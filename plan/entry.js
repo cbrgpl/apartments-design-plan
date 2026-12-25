@@ -57,10 +57,22 @@ function shoeBay(place,projection,uid,slide=0,drying=false){
     }
     return '<g data-shoe="'+i+'">'+body+'</g>'
   }
-  const positions=shoePositions(place)
-  const order=positions.map((_,i)=>i)
-  if(tray||dx<0)order.reverse()
-  if(!projection.empty)for(const i of order)out+=shoe(positions[i][0],positions[i][1],i)
+  if(place.care){
+    // Поперечные разделители и плоские принадлежности для ухода за обувью.
+    const item=(x,y,W,D,H,fill)=>{
+      const a=y+20-slide,b=a+D,X=x+W
+      return face([[x,a,0],[X,a,0],[X,a,H],[x,a,H]],'#99734d')+
+        face([[x,a,H],[X,a,H],[X,b,H],[x,b,H]],fill)
+    }
+    out+='<g data-care="true">'+item(0,255,w,8,38,'#af8457')+
+      item(25,300,290,150,33,'#81b8b1')+item(30,80,112,130,37,'#f7dd96')+
+      item(174,50,102,170,25,'#bd8650')+seq(6,i=>item(180,58+i*26,88,10,35,'#574437'))+'</g>'
+  }else if(!projection.empty){
+    const positions=shoePositions(place)
+    const order=positions.map((_,i)=>i)
+    if(tray||dx<0)order.reverse()
+    for(const i of order)out+=shoe(positions[i][0],positions[i][1],i)
+  }
   if(slide)out+=side(dx>0?w:0,-slide,0,48,'#bd8a5b')+
     L(`M${pt(dx>0?w:0,-slide,9)}L${pt(dx>0?w:0,0,9)}`,'#5f726e',8)+back(-slide,-14,47,'#d7ae7d')+
     L(`M${pt(w/2-50,-slide,23)}h100`,'#684c35',9)
@@ -85,7 +97,7 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
   const projection={dx:scene?.dx ?? -.23,dy:scene?.dy ?? -.34,empty}
   const bay=(x,y,place,n,slide=0,drying=false)=>
     `<g transform="translate(${x} ${y})">${shoeBay(place,projection,uid+n,slide,drying)}</g>`
-  const [tray,shelf,drying]=shoePlaces06
+  const shelf=shoeShelf06,drying=shoeDryer06
   let extended=''
   // Общая штанга по всей ширине шкафа. Над аркой один отсек без перегородок.
   for(const [x,w,h] of [[20,540,400],[560,450,400],[1010,700,580]]){
@@ -113,19 +125,18 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
         line(`M${x-47} 660l47 104 45-104m-45 104v${len}`,cream,6)
     }
   }else out+=line('M515 440V1870')+line('M485 1210v195M545 1210v195','#eed8b5',12)
-  out+=panel(20,1870,540,230,oak)+bay(40,1890,shelf,'daily')
-  for(let i=0;i<tray.levels;i++){
-    const y=1870+tray.pitch*i
-    out+=panel(560,y,450,tray.pitch,open||drawer===i+1?oak:cream)
-    if(drawer===i+1){
-      // Выдвинутый лоток рисуем последним, перед соседними фасадами.
-      extended=bay(615,y+13,tray,'drawer'+i,540)
-    }else if(open)out+=bay(615,y+13,tray,'drawer'+i)
-    else out+=grip(725,y+55,120)
+  const shelfTop=2550-shelf.top,dryerTop=2550-shelf.z
+  out+=panel(20,shelfTop,540,shelf.top-shelf.z,oak)+bay(40,shelfTop+20,shelf,'daily')
+  for(const [i,tray] of shoeTrays06.entries()){
+    const y=2550-tray.top,height=tray.top-tray.z,active=drawer===i+1
+    out+=panel(560,y,450,height,open||active?oak:cream)
+    if(active)extended=bay(615,y+13,tray,'drawer'+i,540)
+    else if(open)out+=bay(615,y+13,tray,'drawer'+i)
+    else out+=grip(725,y+Math.min(height/2,55),120)
   }
-  out+=panel(20,2100,540,450,oak)+panel(45,2520,490,30,'#456461')+bay(50,2100,drying,'drying',0,true)+sockets(48,2200,2)
+  out+=panel(20,dryerTop,540,shelf.z,oak)+panel(45,2520,490,30,'#456461')+bay(50,dryerTop,drying,'drying',0,true)+sockets(48,2200,2)
   if(!empty)out+=line('M88 2240q-30 42 32 85l44 42M168 2240q8 49 125 49t102 85','#756754',6)
-  out+=panel(560,2550-tray.plinth,450,tray.plinth,'#8c735a')
+  out+=panel(560,2550-shoeTrays06[0].z,450,shoeTrays06[0].z,'#8c735a')
   // Светлый дуб, панно с силуэтами гор и три латунных крючка.
   const arch='M1040 1630V989Q1040 669 1360 669T1680 989V1630Z'
   out+=panel(1010,620,700,1010,oak)
@@ -150,7 +161,7 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
   if(scene)out+='</g>'+L(arch,outline,6)
   out+=line('M1160 655h400','#fff0be',12)+panel(1010,1630,700,30,oak)+
     panel(1310,1660,400,160,cream)+grip(1450,1710,120)
-  if(drawer===5){
+  if(drawer===4){
     out+=panel(1010,1660,300,160,oak)+panel(1040,1685,240,110,'#775b43')
     // Вид сверху на содержимое выдвинутого ящика в плоскости его дна.
     const {dx,dy}=projection
@@ -176,7 +187,7 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
   out+=extended
   if(scene)return out.replaceAll('hallOak',uid+'Oak')
   out+=line('M-25 0h-86v2550h86')+'<g transform="translate(-151 1275) rotate(-90)">'+label(0,0,'2 550 мм')+'</g>'
-  const below=drawer===4?180:0
+  const below=drawer===1?180:0
   out+='<g transform="translate(0 '+below+')">'+width(20,540)+width(560,450)+width(1010,700)+label(855,2870,'1 710 мм с добором 20 мм')+'</g>'
   for(const [y,t] of [[40,'2 510'],[620,'1 930'],[890,'1 660'],[1630,'920'],[1820,'730'],[2150,'400'],[2550,'0']])
     out+=line('M1710 '+y+'h60','#8b9690',4)+T(1880,y+19,t,60,'#50655e',500)
@@ -227,21 +238,21 @@ function shoeLayout(){
     R(0,0,115,320,i<2?'#aed0bd':'#e2b488',49,dark,3)+
     R(19,18,77,106,'#536963',33,dark,2)+seq(4,j=>L('M23 '+(141+j*21)+'h69','#fffaf0',8))+'</g>'
   const slots=shoePlaces06.map((place,index)=>{
-    const {clear:[w,d,h],levels,name,across}=place
-    const cx=[245,745,1395][index]
+    const {clear:[w,d,h],name,across}=place
+    const cx=[230,680,1210,1800][index]
     const x=cx-w/2,y=182+(500-d)/2
     return txt(cx,51,name)+txt(cx,113,w+' × '+d+' × '+h,31,'#667875')+
       R(x-10,y-10,w+20,d+20,'#f9eedb',14,'#aa8054',7)+
       shoePositions(place).map(([u,v],i)=>shoe(x+u,y+v,across,i)).join('')+
-      txt(cx,784,levels+' × 2 = '+(levels*2)+' '+(levels===4?'пар':'пары'),42)
+      txt(cx,784,index===3?'2 на сушке':'2 пары',40)
   }).join('')
-  return kitchenSvg('0 0 1790 870','Обувь сверху. Десять пар для хранения и две на поддоне',slots)
+  return kitchenSvg('0 0 2120 870','Обувь сверху. Шесть пар для хранения и две на поддоне',slots)
 }
 
 // Координаты фасада: u от входа к кухне, v от шкафа к постирочной, z от пола.
 const hallViews=[
-  ['От входа',38,['Шкаф и сушка','Четыре лотка','Станция у кухни']],
-  ['Из кухни',-38,['Входная дверь','Четыре лотка','Полка для шапок']],
+  ['От входа',38,['Шкаф и сушка','Два лотка и ящик для ухода','Станция у кухни']],
+  ['Из кухни',-38,['Входная дверь','Два лотка и ящик для ухода','Полка для шапок']],
   ['От шкафа',-146,['Входная дверь','Трубка домофона','Постирочная и лаз']]
 ]
 
@@ -412,9 +423,11 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[]){
           break
         case 'trays':
           for(const o of parts.filter(o=>o.kind==='shoeDrawer')){
-            const b=bounds(o.parts),t=2550-b[5]
-            shape+=line(left,t,end,t)+caption('Лоток '+o.name.at(-1)+(!side&&dimensions?' · '+(b[5]-b[2]):''),t+104,56)
-            if(side)shape+=rect(left+20,t+140,500,13,'#c29760')
+            const b=bounds(o.parts),t=2550-b[5],height=b[5]-b[2]
+            const n=Number(o.name.at(-1)),care=shoeTrays06[n-1].care
+            const title=care?'Уход':'Лоток '+n
+            shape+=line(left,t,end,t)+caption(title+(!side&&dimensions?' · '+height:''),t+height/2+(care?15:18),care?47:56)
+            if(side&&!care)shape+=rect(left+20,t+height-25,500,13,'#c29760')
             if(dimensions&&side)shape+=vertical(measure,t,b[5]-b[2])
           }
           shape+=line(left,2530,end,2530)
@@ -477,7 +490,7 @@ function openEntry(start=0,drawer=1){
   const views=[
     ['Фасад'],
     ['Хранение',()=>entryFace(true,null,drawer,empty),[
-      ['Одежда и обувь','Один отсек шириной 990 мм, без перегородки. Штанга 950 мм на высоте 1 980 мм. По всей ширине до основания 1 300 мм. Внизу 10 пар, ещё две на сушке.'],
+      ['Одежда и обувь','Один отсек шириной 990 мм, без перегородки. Штанга 950 мм на высоте 1 980 мм. По всей ширине до основания 1 300 мм. Внизу 6 пар и ещё 2 на сушке. Лоток № 3 для ухода за обувью.'],
       ['Шапки и мелочи','В арке открытая полка 640 × 260 мм на высоте 1 660 мм. Над ней один большой ящик для мелочей 700 × 396 × 580 мм. Под ключами два ящика. 300 мм для робота, 400 мм для перчаток и ключей.'],
       ['Доступ к С3','Выдвинуть станцию, снять узкий экран и разделитель. Выше снимаются ящики и задник арки. Размер ревизии уточнить по месту.']]],
     ['Робот',()=>entryMap(objects),[
@@ -487,9 +500,9 @@ function openEntry(start=0,drawer=1){
       ['Перед заказом','Сверить боковые зазоры, выезд и подъём крышки с паспортом станции. При необходимости выдвигать базу для обслуживания.']]],
     null,
     ['Обувь',shoeLayout,[
-      ['10 пар в шкафу','Четыре выдвижных лотка по две пары, высота внутри 140 мм. Над сушкой ещё две пары высотой до 190 мм. Проверить по зимней обуви.'],
+      ['6 пар в шкафу','Нижний лоток 320 мм, второй 260 мм. На полке над сушкой ещё две пары. Лоток № 3 высотой 80 мм оставлен для щёток и шнурков.'],
       ['2 пары на сушке','Из 540 мм после двух боковин по 20 мм остаётся 500 мм. Поддон 490 мм, внутри 480 мм. Четыре ботинка по 115 мм занимают 460 мм.'],
-      ['Запас 20 мм на весь ряд','Расчёт для подошвы 320 × 115 мм. От поддона до полки 420 мм, до низа розеток сбоку 240 мм. Для широкой обуви сверить размеры и место под вилки.']]],
+      ['Запас 20 мм на весь ряд','Расчёт для подошвы 320 × 115 мм. От поддона до полки 330 мм, до низа розеток сбоку 240 мм. Для широкой обуви сверить размеры и место под вилки.']]],
     ['Ракурсы']
   ]
   const blocks=entryBlocks(objects)
@@ -501,7 +514,7 @@ function openEntry(start=0,drawer=1){
     <div class="kBody"><div class="kBoard"><div class="kTools"><span></span><div class="hallActions"><button data-empty aria-pressed="false">Без обуви</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
     <div class="eProjections" role="group" aria-label="Проекция"><button data-proj="front">Спереди</button><button data-proj="side">Сбоку</button><button data-proj="top">Сверху</button></div>
     <div class="hallAngles" role="group" aria-label="Сторона обзора">${options}</div>
-    <div class="hallDrawer" role="group" aria-label="Ящики прихожей"><span>Выдвинуть</span>${['Убрать','№ 4','№ 3','№ 2','№ 1','Для робота'].map((label,i)=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
+    <div class="hallDrawer" role="group" aria-label="Ящики прихожей"><span>Выдвинуть</span>${['Убрать','№ 1','№ 2','№ 3 · Уход','Для робота'].map((label,i)=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
     <div class="kViewport"><div class="kCanvas"></div></div><p class="kHint"></p></div>
     <div class="kSide">
       <div class="eSettings">
@@ -557,7 +570,7 @@ function openEntry(start=0,drawer=1){
     }
     find('.eSizes').textContent=displayed.length===1?
       'От пола до низа '+mm(displayed[0].box[2])+' мм, до верха '+mm(displayed[0].box[5])+' мм.':
-      'Лотки по 165 мм, внутри 140 мм. Над ботинком высотой 132 мм осталось 8 мм. Между нижним лотком и ковриком 10 мм.'
+      'Лотки снизу вверх — 320, 260 и 80 мм. Над рамкой розеток до полки 10 мм. Проверить по месту.'
   }
   function render(i){
     current=i
@@ -575,7 +588,9 @@ function openEntry(start=0,drawer=1){
     find('[data-empty]').setAttribute('aria-pressed',empty)
     find('[data-empty]').textContent=empty?'С обувью':'Без обуви'
     for(const b of root.querySelectorAll('[data-drawer]'))b.setAttribute('aria-pressed',+b.dataset.drawer===drawer)
-    const detail=drawer===5?'Зелёный ящик для фильтров, щёток и сухих салфеток. Внутри около 240 × 330 × 110 мм. Фасад показан в разрезе.':'Ход лотка 540 мм. Внутри 340 × 500 × 140 мм для двух пар. Фасад показан в разрезе.'
+    const tray=shoeTrays06[drawer-1]
+    const detail=tray?tray.name+' · фасад '+(tray.top-tray.z)+' мм. Внутри около '+tray.clear.join(' × ')+' мм. '+
+      (tray.care?'Для щётки, губки и шнурков.':'Две пары поперёк. Ход 540 мм.'):'Ящик для фильтров, щёток и сухих салфеток. Внутри около 240 × 330 × 110 мм.'
     if(i===0){facade();scale(false);return}
     if(spatial){
       for(const b of root.querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',+b.dataset.angle===angle)
@@ -628,12 +643,12 @@ function openEntry(start=0,drawer=1){
     }
     if(drawer&&!find('.hallDrawer').hidden){
       focusEntry(4)
-      if(drawer===5){
+      if(drawer===4){
         const kit=objects.find(o=>o.kind==='robotKit')
         range(kit.box[2],kit.box[5]);select(kit)
         return
       }
-      const tray=objects.filter(o=>o.kind==='shoeDrawer').sort((a,b)=>b.box[2]-a.box[2])[drawer-1]
+      const tray=objects.find(o=>o.name==='Обувница · лоток '+drawer)
       range(tray.parts[2][5],tray.parts[3][2])
     }else focusEntry(current===5?2:current)
   }

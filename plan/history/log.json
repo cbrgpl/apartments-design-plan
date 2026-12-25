@@ -414,5 +414,18 @@
     "parent": "4ede87a49cfa",
     "source": "3df6251eeda5",
     "commit": "6de3abf4b7c7"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Обувница · три лотка",
+    "note": "Полка над сушкой 320 мм. Лотки снизу вверх 320, 260 и 80 мм. Верхний для ухода за обувью.",
+    "updated": "2026-12-25T20:24+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "6de3abf4b7c7",
+    "source": "0bf47134da79",
+    "commit": "942852901e70"
   }
 ]

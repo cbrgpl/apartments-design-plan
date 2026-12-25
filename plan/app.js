@@ -162,7 +162,7 @@ $('kitchen06').onclick=e=>{
 function focusEntry(i){
   for(const l of ['furn','tech','decor','light','water'])hidden.delete(l)
   mode('pick');select(null)
-  range(...[[1100,1910],[1640,1910],[0,430],[0,1660],[510,620]][i])
+  range(...[[1100,1910],[1640,1910],[0,360],[0,1660],[510,620]][i])
   center=[5920,3040];zoom=mobile()?3.95:3.28;view()
   main.classList.remove('show')
 }
@@ -708,7 +708,7 @@ if(new URLSearchParams(location.search).get('v')==='6'){
     if(location.hash==='#entry')openEntry()
     if(location.hash==='#entry-shoes')openEntry(4)
     if(location.hash==='#entry-storage')openEntry(1)
-    if(location.hash==='#entry-robot')openEntry(1,5)
+    if(location.hash==='#entry-robot')openEntry(1,4)
     if(location.hash==='#entry-heights')openEntry()
     if(location.hash==='#rails')$('rails06').click()
     const kitchen=location.hash.match(/^#kitchen(?:-(storage|section|plan|lighting))?$/)
