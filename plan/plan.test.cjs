@@ -676,6 +676,23 @@ for(const o of layout06(ceilingPlan)){
         assert([0,1,2].some(j=>a[j+3]<=b[j]||b[j+3]<=a[j]))
     }
   }
+  assert.equal(kitchen.kitchenFace().split('data-bowl=').length-1,2)
+  for(const camera of [0,1,2]){
+    const view=kitchen.kitchenDrawing(kitchens,{projection:'view',camera,empty:true})
+    const bowls=[...view.matchAll(/data-bowl="true".*?<ellipse cx="([^"]+)" cy="([^"]+)" rx="([^"]+)" ry="([^"]+)"/g)]
+    assert.equal(bowls.length,2)
+    for(const [,x,y,rx,ry] of bowls){
+      assert(Number.isFinite(+x)&&Number.isFinite(+y))
+      assert.equal(+rx,103)
+      assert(+ry>0&&+ry<+rx)
+    }
+    // На виде от окна коврик ближе холодильника, на виде от мойки — за ним.
+    const fridge=view.indexOf('data-block="460"')
+    assert(fridge>=0)
+    assert.equal(bowls[0].index>fridge,camera===0)
+    assert.equal(view.includes('data-radiator='),camera!==0)
+    if(camera===0)assert(+bowls[0][2]<+bowls[1][2])
+  }
   for(const camera of [0,1,2]){
     const opts={projection:'view',camera,opened:kitchens[4].drawers[2]}
     assert.match(kitchen.kitchenDrawing(kitchens,opts),/#e19e65/)

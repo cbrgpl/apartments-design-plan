@@ -293,11 +293,55 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
   const colors={kBase:green,kGap:'#91bda9',cab:paper,loft:wood,kTop:wood,fridge:'#d6e3ea',workLight:'#ffd365',
     hood06:'#8ca9ab',tap:'#6795a4',sink:'#bddfe5',mwBoard:wood,kettle06:'#e7bb86',duct06:'#c3d5df',vent:'#b4c7d2'}
   const names={oven:'Духовка',dish:'ПММ',micro06:'СВЧ',fridge:'Холод.',...ventilationLabels,kGap:'ПММ · 300',coffee06:'Кофе',sink:'Мойка'}
-  let body='',labels='',measures=''
+  let body='',labels='',measures='',foreground=''
   if(view){
+    const nearby=objects.filter(o=>o.room===4&&o.box[1]>2300&&o.layer!=='custom')
+    const radiator=nearby.find(o=>o.kind==='radiator')
+    const windowBox=objects.find(o=>o.name==='Окно кухни'&&o.kind==='window')?.box
+    const floor=windowBox?.[1]??2450
     body+=poly([[0,3960,0],[4960,3960,0],[4960,3960,2550],[0,3960,2550]].map(p=>project(...p)),'#fffaf0')+
-      poly([[0,3960,0],[4960,3960,0],[4960,2450,0],[0,2450,0]].map(p=>project(...p)),'#eee6da')
-    for(const o of objects)if(o.room===4&&o.box[1]>2300&&['mat','bowl','radiator'].includes(o.kind)&&o.layer!=='custom')body+=solid(o.box,'#bccdd3')
+      poly([[0,3960,0],[4960,3960,0],[4960,floor,0],[0,floor,0]].map(p=>project(...p)),'#eee6da')
+    if(s>0&&windowBox){
+      const [,b,h,A,B,H]=windowBox
+      const wall=(y,Y,z,Z,fill)=>poly([[A,y,z],[A,Y,z],[A,Y,Z],[A,y,Z]].map(q=>project(...q)),fill)
+      body+=wall(b,3960,0,2550,'#f6f1e8')+wall(b,B,h,H,'#fafcfd')+
+        wall(b+40,B-40,h+40,H-40,'#d6e9ed')+
+        wall((b+B)/2-22,(b+B)/2+22,h,H,'#fafcfd')
+    }
+    // У окна угол с мисками ближе холодильника. От мойки он скрывается за холодильником.
+    const mat=nearby.find(o=>o.kind==='mat')
+    let feeding=''
+    if(mat){
+      const [a,b,h,A,B,H]=mat.box
+      feeding+=poly([[a,b,h],[A,b,h],[A,B,h],[a,B,h]].map(p=>project(...p)),'#b5815a',line,2)+
+        poly([[a,b,H],[A,b,H],[A,B,H],[a,B,H]].map(p=>project(...p)),'#f2c6a1','#986e4f',2)
+    }
+    for(const bowl of nearby.filter(o=>o.kind==='bowl').sort((a,b)=>s*(a.box[0]-b.box[0]))){
+      const [a,b,h,A,B,H]=bowl.box
+      const center=z=>project((a+A)/2,(b+B)/2,z)
+      feeding+=kitchenBowl(center(H),center(h)[1],Math.min(A-a,B-b)/2,.19)
+    }
+    if(s<0)foreground=feeding
+    else body+=feeding
+    // Ближняя стена с радиатором срезана при взгляде от окна.
+    if(radiator&&s>=0){
+      const [a,b,h,A,B,H]=radiator.box
+      body+='<g data-radiator="true">'+
+        poly([[a,b,H],[a,B,H],[A,B,H],[A,b,H]].map(q=>project(...q)),'#fcfbf7')+
+        poly([[a,b,h],[A,b,h],[A,b,H],[a,b,H]].map(q=>project(...q)),'#dbdedd')
+      if(s>0){
+        body+=poly([[A,b,h],[A,B,h],[A,B,H],[A,b,H]].map(q=>project(...q)),'#f4f4ef')
+        for(let j=1;j<12;j++){
+          const v=b+(B-b)*j/12
+          body+=L('M'+project(A,v,h+26)+'L'+project(A,v,H-26),'#a1afaf',6)
+        }
+      }
+      for(let j=1;j<4;j++){
+        const u=a+(A-a)*j/4
+        body+=L('M'+project(u,b+18,H)+'L'+project(u,B-18,H),'#879496',6)
+      }
+      body+='</g>'
+    }
   }
   for(const m of axon||view&&s>0?blocks.slice().reverse():blocks){
     const {id,w,bodies,spaces}=m
@@ -357,6 +401,7 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
     }
     body+='<g data-block="'+id+'"><title>'+esc(kitchenInfo(m)[0])+'</title>'+part+'</g>'
   }
+  body+=foreground
   if(view&&opened?.cargo){
     const {x,w}=opened.cargo,b=front06-opened.travel
     for(const h of [140,560]){
@@ -579,7 +624,7 @@ function openKitchen(start='drawing'){
     if(views||inside&&opened){
       for(const b of root.querySelectorAll('[data-camera]'))b.setAttribute('aria-pressed',+b.dataset.camera===camera)
       sheet.innerHTML=kitchenDrawing(modules,{projection:'view',active:m.id,camera:views?camera:1,opened,empty})
-      el('.kHint').textContent='Галочка отмечает секцию. Ближняя мебель снята. '+(opened?'Передний борт в разрезе. Ход '+opened.travel+' мм условный.':'Выберите секцию на виде или в списке.')
+      el('.kHint').textContent='Галочка отмечает секцию. '+(views&&camera===0?'Ближняя стена с радиатором снята. ':'Ближняя мебель снята. ')+(opened?'Передний борт в разрезе. Ход '+opened.travel+' мм условный.':'Выберите секцию на виде или в списке.')
       if(views){
         el('.kTools>span').textContent=kitchenCameras[camera][0]
         el('.kNotes').innerHTML='<div class="hallLocator">'+kitchenGuide(camera)+'</div><p>1 · Мойка　2 · Вытяжка<br>3 · Пенал СВЧ　4 · Холодильник</p><h3>'+name+'</h3><p>'+tip+'</p>'

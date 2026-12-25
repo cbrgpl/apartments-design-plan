@@ -287,6 +287,16 @@ const ventilationLabels={hood06:'Вытяжка',duct06:'Воздуховод',v
 function kitchenSize([x,y,z,X,Y,Z]){
   return [X-x,Y-y,Z-z].join(' × ')
 }
+// Круглая миска в параллельной проекции. Центры обода и дна уже спроецированы.
+function kitchenBowl([x,y],bottom,r,tilt){
+  const base=r*.76,edge=r*tilt,stroke='#455f65'
+  const ellipse=(radius,fill)=>`<ellipse cx="${x}" cy="${y}" rx="${radius}" ry="${radius*tilt}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`
+  return '<g data-bowl="true">'+
+    L(`M${x-r} ${y} Q${x-r} ${bottom} ${x-base} ${bottom} q${base} ${2*base*tilt} ${2*base} 0 Q${x+r} ${bottom} ${x+r} ${y}Z`,stroke,3,'#afc6c7')+
+    L(`M${x-r} ${y}v5a${r} ${edge} 0 0 0 ${2*r} 0v-5`,stroke,3,'#f4f9f7')+
+    (tilt?ellipse(r,'#f8fcfb')+ellipse(r*.88,'#647f82'):'')+'</g>'
+}
+
 function kitchenFace(){
   const oak='#ebd2ac',sage='#c2dacf',glass='#344553',line='#516065'
   const block=(x,z,w,h,f)=>R(x,2550-z-h,w,h,f,5,line,7)
@@ -299,7 +309,7 @@ function kitchenFace(){
     L('M460 1760H1060M1000 1220v450m0 170v200',line,15)+text(760,1080,'Холод.')+
     L('M460 2575v205M1060 2575v205',line,6)+text(760,2750,'600')+text(1360,2750,'600')+
     block(10,0,440,8,'#b9926b')+text(230,2300,'Миски',82)+text(230,2750,'460')
-  for(const x of [17,237])out+=block(x,8,206,69,oak)
+  for(const x of [17,237])out+=kitchenBowl([x+103,2550-77],2550-8,103,0)
   const {sides,shelf,lid,face,base,upper,loft}=microwave06
   for(const [part,fill] of [[base,sage],[upper,paper],[loft,oak],[shelf,'#cf9854'],[lid,oak],
     ...sides.map(side=>[side,oak]),[face,'#566875']]){
