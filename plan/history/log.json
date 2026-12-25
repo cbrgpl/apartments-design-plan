@@ -687,5 +687,18 @@
     "parent": "8a475c225f9e",
     "source": "5d463fee8ff2",
     "commit": "9b97106ffdba"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Открытая кухня-гостиная",
+    "note": "Убрана вся перегородка за диваном и у стола вместе с подсветкой. До столешницы 910 мм, до холодильника 890 мм.",
+    "updated": "2026-12-26T00:16+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "9b97106ffdba",
+    "source": "aa2a810df4d1",
+    "commit": "f5dc77ee3abf"
   }
 ]

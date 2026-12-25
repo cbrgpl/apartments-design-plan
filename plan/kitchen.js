@@ -245,7 +245,7 @@ function kitchenGuide(camera){
   const [name,x,y,target]=kitchenCameras[camera]
   let body=R(0,1300,4960,2660,paper,0,ink,28)
   for(const o of objects.filter(o=>o.room===4&&o.layer!=='custom'&&
-    ['table','pairSeat','endSeat','sagePanel','radiator','kBase','dish','oven','kGap','fridge','mwBoard'].includes(o.kind))){
+    ['table','pairSeat','endSeat','double','backrest','radiator','kBase','dish','oven','kGap','fridge','mwBoard'].includes(o.kind))){
     for(const [a,b,,A,B] of slice(o.parts,500,500))if(b>=1300)body+=R(a,b,A-a,B-b,b>=3300?green:wood,5,ink,13)
   }
   const angle=Math.atan2(3600-y,target-x)*180/Math.PI
@@ -539,11 +539,11 @@ function openKitchen(start='drawing'){
   let access='all'
   const openings={
     all:['Все контуры','Открывайте технику по очереди. Показаны расчётные зазоры, мм.'],
-    oven:['Духовка','Вылет 550 мм. До стола 510 мм, до угловой стойки по диагонали 282 мм.'],
+    oven:['Духовка','Вылет 550 мм. До стола 510 мм, до угла дивана по диагонали 376 мм.'],
     dish:['ПММ','Вылет 600 мм. Для загрузки проверьте подход сбоку, перед дверцей остаётся 460 мм.'],
     cargo:['Корзины','Вылет 470 мм. До стола 630 мм. Оба яруса выдвигаются вместе.'],
-    column:['Пенал','Ход 450 мм. Между ящиком и рейками 380 мм.'],
-    micro:['СВЧ','Дверца на высоте 1 200 мм. При вылете 480 мм до реек 350 мм.'],
+    column:['Пенал','Ход 450 мм. Между ящиком и диваном 460 мм.'],
+    micro:['СВЧ','Дверца на высоте 1 200 мм. При вылете 480 мм до дивана в плане 430 мм.'],
     fridge:['Холодильник','Петля со стороны окна. Между корпусом и радиатором 305 мм. Проверьте вентили и угол открывания.']
   }
   const scenes={'Готовка':[100,100,100],'Кофе':[100,0,0],'Вечер':[20,0,20],'Выключить':[0,0,0]}
@@ -710,8 +710,8 @@ function openKitchen(start='drawing'){
       notes.innerHTML='<h3>'+title+'</h3><dl class="kStats">'+rows.map(row=>stat(...row)).join('')+'</dl><p>'+description+'</p>'
     }else if(top){
       notes.innerHTML='<div class="kPlanes">'+bar(Object.entries(openings).map(([key,[name]])=>[key,name]),'access')+'</div><p>'+openings[access][1]+'</p><h3>Проходы</h3><dl class="kStats">'+stat('Стол → гарнитур',mm(front06-table06[0][4]))+
-        stat('Рейки → гарнитур',830)+stat('Стол → стена',910)+'</dl><h3>С открытой дверцей</h3><dl class="kStats">'+
-        stat('Духовка → стол',front06-550-table06[0][4])+stat('ПММ → стол',front06-600-table06[0][4])+stat('Корзина → стол',lowerFront06-470-table06[0][4])+stat('СВЧ → рейки',350)+
+        stat('Диван → столешница',front06-sofaBack06)+stat('Стол → стена',910)+'</dl><h3>С открытой дверцей</h3><dl class="kStats">'+
+        stat('Духовка → стол',front06-550-table06[0][4])+stat('ПММ → стол',front06-600-table06[0][4])+stat('Корзина → стол',lowerFront06-470-table06[0][4])+stat('СВЧ → диван в плане',front06-480-sofaBack06)+
         '</dl><p>Вылеты условные. Проверьте зазоры по выбранной технике.</p>'
       for(const b of root.querySelectorAll('[data-access]'))b.setAttribute('aria-pressed',b.dataset.access===access)
     }else{

@@ -175,9 +175,3 @@ button.layer:hover,button.layer[aria-pressed=true]:hover{background:#f2f5f9}
 #kitchen06{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:5px}
 #kitchen06 button{flex:auto;font-size:11px;padding:0 3px;background:#f3f7f5;color:#206552}
 #kitchen06 button:hover,#kitchen06 button[aria-pressed=true]{background:#d7efe4;border-color:#86b4a1}
-#scenarios #rails06{color:#70451f;background:#fff3df;border-color:#e9cea9;padding:0 12px}
-#modal:has(.railStudy){width:min(660px,96vw)}
-.railBar{display:flex;flex-wrap:wrap;gap:5px}
-.railBar button{transition:none;flex:1;background:#eff4f2;font-size:13px;color:#225e51;padding:3px}
-.railBar button[aria-pressed=true]{background:#246354;color:#fff}
-#railHint{margin:12px 0;min-height:4.4em}

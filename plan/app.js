@@ -92,43 +92,6 @@ $('prevPlan').onclick=()=>changeRevision(3)
 $('r04').onclick=()=>changeRevision(4)
 $('r05').onclick=()=>changeRevision(5)
 $('draft').onclick=()=>changeRevision(6)
-$('rails06').onclick=()=>{
-  dialog('Рейки у дивана',`<div class="railStudy">
-    <div class="railBar">
-      <button data-rail="day" aria-pressed="true">День</button>
-      <button data-rail="night" aria-pressed="false">Вечер</button>
-      <button data-rail="dimensions" aria-pressed="false">Размеры</button>
-      <button data-enlarge aria-pressed="false">Увеличить</button>
-    </div>
-    <div class="kViewport"><div class="kCanvas" id="railPreview">${railView('day',extended)}</div></div>
-    <p id="railHint">Вид со стороны ТВ. Стол слева, окно справа. Стол 1 200 × 700 мм. Край столешницы на 150 мм ближе к ТВ, чем спинка дивана. За диваном сохранён просвет 960 × 1 050 мм.</p>
-    <div class="railBar">
-      <button data-cut="1200">Срез 1 200 мм</button>
-      <button data-cut="2520">У потолка</button>
-      <button data-cut="0">На плане</button>
-    </div>
-  </div>`)
-  const fitDrawing=drawingViewport(modal.querySelector('.railStudy'))
-  const hints={day:$('railHint').textContent,
-    night:'Под перемычкой — 900 мм тёплой подсветки 2 700 К. Свет направлен вниз, к кухне. Для игры на ТВ его можно выключить отдельно. Освещение показано условно.',
-    dimensions:'Размеры в мм. Сечение 40 × 50, шаг 100, между рейками 60. До угловой стойки 65 × 50 задняя секция занимает 2 040, боковая 1 100. Наружный габарит 2 105 × 1 150.'}
-  document.querySelector('.railStudy').onclick=e=>{
-    const {rail,cut}=e.target.dataset
-    if(rail){
-      fitDrawing()
-      $('railPreview').innerHTML=railView(rail,extended)
-      $('railHint').textContent=hints[rail]
-      for(const b of document.querySelectorAll('[data-rail]'))b.setAttribute('aria-pressed',b.dataset.rail===rail)
-    }
-    if(cut!==undefined){
-      modal.close()
-      hidden.delete('furn');hidden.delete('light')
-      select(null);mode('pick')
-      range(+cut,+cut||1350);center=[1900,2060];zoom=mobile()?2.72:3.15;view()
-    }
-  }
-}
-
 function sofa(open){
   extended=open
   revisions[6]=layout06(revisions[5],open)
@@ -801,7 +764,6 @@ if(new URLSearchParams(location.search).get('v')==='6'){
     if(location.hash==='#entry-small')openEntry(1,5)
     if(location.hash==='#entry-robot')openEntry(1,4)
     if(location.hash==='#entry-heights')openEntry()
-    if(location.hash==='#rails')$('rails06').click()
     const kitchen=location.hash.match(/^#kitchen(?:-(views|front|storage|section|plan|lighting))?$/)
     if(kitchen)openKitchen(kitchen[1])
   }

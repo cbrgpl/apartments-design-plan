@@ -61,11 +61,7 @@ function dimensions(){
 function drawPart(k,w,h,n){
   const a=w/2,b=h/2,S=Math.min(w,h),rect=(f,r=12,s=ink,sw=12)=>R(0,0,w,h,f,r,s,sw)
   switch(k){
-    case 'oakPost':return rect('#c18d53',5,'#754a26',7)
-    case 'oakTrim':return rect('#ead1ac',3,'#a2744e',6)
-    case 'sagePanel':return rect('#9eb8ac',3,'#506e65',6)
     case 'workLight':return rect('#ffce61',2,'#a16d16',4)
-    case 'railLight':return rect('#ffdc7d',4,'#ae7726',5)
     case 'radiator':return rect('#efdfc6',9,'#997954')+seq(10,i=>L('M16 '+(h*(i+.5)/10)+'h123','#b4926c',10))
     case 'kTop':return rect('#efe9df',5,'#8a7860')+kitchen06.map(([x,width,label],i)=>
       L('M'+(x-kitchen06[0][0]+width)+' 0v'+h,'#937c61',9,'none','27 15')+
@@ -275,10 +271,10 @@ function kitchenAccess(lo,hi,only='all'){
     const mark=(x,y,X,Y)=>L('M'+x+' '+y+'L'+X+' '+Y,tone,11)+C(x,y,17,tone,'none')+C(X,Y,17,tone,'none')+
       R((x+X)/2-142,(y+Y)/2-76,284,152,tone,29,'none')+T((x+X)/2,(y+Y)/2+37,mm(Math.hypot(x-X,y-Y)),101,paper,600)
     if(only==='all')out+=mark(155,1620,650,1620)+mark(4050,tableY06,4960,tableY06)
-    if(show('oven'))out+=mark(2825,2530,kitchen06[2][0],front06-550)+mark(3160,table06[0][4],3160,front06-550)
+    if(show('oven'))out+=mark(3160,table06[0][4],3160,front06-550)
     if(show('cargo'))out+=mark(3600,table06[0][4],3600,lowerFront06-470)
     if(show('dish'))out+=mark(3940,table06[0][4],3940,front06-600)
-    if(only==='column'||only==='micro')out+=mark(1360,2530,1360,front06-(only==='micro'?480:450))
+    if(only==='column'||only==='micro')out+=mark(1360,sofaBack06,1360,front06-(only==='micro'?480:450))
     if(only==='fridge')out+=mark(155,3100,460,3100)
   }
   return out

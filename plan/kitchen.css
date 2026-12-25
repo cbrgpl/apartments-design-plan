@@ -19,7 +19,6 @@
 .kViewport .kCanvas{transform-origin:0 0}
 .kViewport.enlarged{touch-action:none}
 .kViewport.panning,.kViewport.panning *{cursor:grabbing!important}
-.railStudy .kViewport{height:min(49vh,500px);margin-top:12px}
 .kCanvas [data-module]{fill:transparent;cursor:pointer;stroke-width:12px}
 .kCanvas [data-module]:hover{fill:#16715f10;stroke:#16715f85}
 .kCanvas .chosen[data-module]{stroke:var(--leaf);fill:#26735c0b}
