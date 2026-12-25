@@ -676,8 +676,11 @@ $('save').onclick=()=>{
   clone.setAttribute('viewBox','-1190 -4530 12600 9520')
   clone.setAttribute('width','1260');clone.setAttribute('height','952')
   clone.setAttribute('font-family','Arial, sans-serif')
+  downloadSVG(clone,'4C-'+(revision===2?'base02':'svg0'+revision)+(revision===6&&extended?'-double':'')+'-'+lo+'-'+hi+'.svg')
+}
+function downloadSVG(clone,filename){
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}))
-  const a=document.createElement('a');a.href=url;a.download='4C-'+(revision===2?'base02':'svg0'+revision)+(revision===6&&extended?'-double':'')+'-'+lo+'-'+hi+'.svg';a.click()
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 window.onkeydown=e=>{

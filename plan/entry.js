@@ -511,10 +511,94 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[]){
   return kitchenSvg((frame||[a,-218,total-a+310,3240]).join(' '),side?'Боковые разрезы прихожей':'Фасад прихожей в миллиметрах',out)
 }
 
+// Косоугольная проекция. Фасад обращён к постирочной, глубина уходит вправо.
+function entryAxon(plan,blocks,dimensions=true,points=[]){
+  const [x,y,z,X,Y,Z]=bounds(blocks.map(b=>b.box))
+  const W=X-x,D=Y-y,H=Z-z
+  const ink='#344f58',teal='#116354',oak='#dfb985',paper='#fffcf5'
+  const p=(u,v,h)=>[u-.68*v,-.17*u-.43*v-h]
+  const polygon=(pts,fill)=>'<polygon points="'+pts.map(q=>p(...q).join(',')).join(' ')+'" fill="'+fill+'" stroke="'+ink+'" stroke-width="3.5" stroke-linejoin="round"/>'
+  const front=(u,v,h,w,t,color)=>polygon([[u,v,h],[u+w,v,h],[u+w,v,h+t],[u,v,h+t]],color)
+  function solid(u,v,h,w,d,t,color){
+    const a=u+w,b=v+d,c=h+t
+    return polygon([[u,v,c],[a,v,c],[a,b,c],[u,b,c]],'#fcf1db')+
+      polygon([[u,v,h],[u,b,h],[u,b,c],[u,v,c]],'#c4ad8e')+front(u,v,h,w,t,color)
+  }
+  const part=([a,b,c,A,B,C],color)=>solid(X-A,b-y,c-z,A-a,B-b,C-c,color)
+  const pull=(u,h)=>front(u-53,0,h-5,106,10,ink)
+  let body='',shell=''
+  // Дальние секции и нижние детали рисуем первыми.
+  for(const {id,label,box,parts} of [...blocks].sort((a,b)=>a.box[2]-b.box[2]||b.box[0]-a.box[0])){
+    const [a,b,c,A,B,C]=box,u=X-A,h=c-z,w=A-a,d=B-b,t=C-c,m=u+w/2
+    shell+='<g data-section="'+id+'">'+part(box,paper)+'</g>'
+    let s=front(u,0,h,w,t,paper)
+    if(id==='arch'||id==='shelf'||id==='dryer'||id==='dock'){
+      const edge=id==='arch'?30:20
+      const floor=id==='dryer'||id==='dock'?0:20
+      const l=u+edge,r=u+w-edge,k=h+floor
+      // Видимые плоскости ниши с отсечением по передней кромке.
+      const clip='opening-'+id
+      s+='<clipPath id="'+clip+'">'+front(l,0,k,r-l,t-floor,'white')+'</clipPath><g clip-path="url(#'+clip+')">'+
+        front(l,0,k,r-l,t-floor,'#e4d3ba')+
+        polygon([[r,0,k],[r,d,k],[r,d,h+t],[r,0,h+t]],'#c5aa87')+
+        polygon([[l,0,k],[r,0,k],[r,d,k],[l,d,k]],'#f6e3c7')
+      if(id==='arch'){
+        for(const board of [...parts[2].parts,...parts[1].parts])s+=part(board,oak)
+        s+=front(l+20,0,h+t-40,w-2*edge-40,10,'#fffbd8')
+      }
+      if(id==='dryer')s+=part(parts[1].parts[0],'#9bbab7')
+      if(id==='dock')s+=part(parts[0].parts[0],'#d5e1e4')+front(u+45,30,h+25,440,140,'#526d76')+
+        part(parts[3].parts[0],paper)+front(u+w-190,0,h,190,t,oak)
+      s+='</g>'
+    }else if(id==='coats'){
+      for(const i of [0,1])s+=front(u+i*w/2,0,h,w/2,t,'#b5d4c6')+front(m+(i?22:-32),0,h+430,10,208,ink)
+    }else if(id==='trays'||id==='keys'){
+      for(const item of parts){
+        const q=bounds(item.parts),height=q[5]-q[2]
+        s+=front(u,0,q[2]-z,w,height,height<=30?oak:item.kind==='robotKit'?'#b5d4c6':paper)
+        if(height>30)s+=pull(m,q[5]-z-Math.min(50,height/2))
+      }
+    }else s+=pull(m,h+50)
+    body+='<g data-block="'+id+'"><title>'+esc(label)+' · '+[w,d,t].join(' × ')+' мм</title>'+s+'</g>'
+  }
+  body=shell+body
+  const f=Math.max(30,Math.min(66,Math.max(W,D,H)*.029))
+  function dim(start,end,offset,value){
+    const [a,b]=p(...start),[c,d]=p(...end),angle=Math.atan2(d-b,c-a),len=Math.hypot(c-a,d-b)
+    const deg=angle*180/Math.PI,gap=Math.sign(offset)*f*.34
+    const ticks=L(`M0 0V${offset+gap}M${len} 0V${offset+gap}M0 ${offset}h${len}`,teal,2.5)
+    return `<g transform="translate(${a} ${b}) rotate(${deg})">`+ticks+
+      T(len/2,offset+(offset>0?f:-f*.3),mm(value),f,teal,700)+'</g>'
+  }
+  if(dimensions){
+    const pad=1.5*f
+    body+='<g pointer-events="none" data-axes="xyz">'+
+      dim([0,0,0],[W,0,0],pad,W)+dim([0,D,0],[0,0,0],pad,D)+
+      dim([W,0,0],[W,0,H],blocks.length===9?pad*2:pad,H)
+    if(blocks.length===9){
+      for(const {id,box:[a,,c,A,B,C]} of blocks){
+        if(['dock','keys','arch','box'].includes(id))body+=dim([W,0,c-z],[W,0,C-z],pad*.48,C-c)
+        if(A===X)body+=dim([0,D,c-z],[0,D,C-z],-pad*.85,C-c)
+        if(id==='loft'||id==='box')body+=dim([X-A,B-y,H],[X-a,B-y,H],-pad*.75,A-a)
+        if(id==='box')body+=dim([W,B-y,H],[W,0,H],-pad*.75,B-y)
+      }
+    }
+    body+='</g>'
+  }
+  for(const i of points){
+    const [name,,,,edge]=entryPoints[i],box=bounds(plan.find(o=>o.name===name).parts)
+    const [a,,c,A,,C]=box
+    if(A<x||a>X||C<z||c>Z)continue
+    body+=pointNumber(...p(X-(a+A)/2,0,pointHeight(box,edge)-z),i)
+  }
+  const pad=dimensions?f*(blocks.length===9?4.6:3.5):65
+  return kitchenSvg([-pad-.68*D,-H-.43*D-.17*W-pad,W+.68*D+2*pad,H+.43*D+.17*W+2*pad].join(' '),'Чертёж шкафа · ширина, глубина и высота в мм',body)
+}
+
 function openEntry(start=0,drawer=1){
   let angle=0,empty=false
   const views=[
-    ['Фасад'],
+    ['Чертёж'],
     ['Хранение',()=>entryFace(true,null,drawer,empty),[
       ['Одежда и обувь','Над одеждой одна антресоль шириной 990 мм. Обе верхние секции высотой 400 мм. Под штангой 1 300 мм. Внизу 6 пар и ещё 2 на сушке. Лоток № 3 для ухода за обувью.'],
       ['Открытая ниша','Справа две открытые полки 120 × 200 мм. Слева свободны 520 мм. Над полкой для шапок 270 мм до подсветки.'],
@@ -534,12 +618,12 @@ function openEntry(start=0,drawer=1){
   ]
   const blocks=entryBlocks(objects)
   const selected=new Set(blocks.map(b=>b.id))
-  let projection='front',dimensions=true,marks=false
+  let projection='axon',dimensions=true,marks=false
   const options=hallViews.map(([title],i)=>'<button data-angle="'+i+'">'+title+'</button>').join('')
   dialog('Прихожая',`<div class="kitchenStudy entryStudy">
     <div class="kTabs" role="group" aria-label="Вид прихожей">${[0,5,1,4,2].map(i=>'<button data-entry="'+i+'">'+views[i][0]+'</button>').join('')}</div>
-    <div class="kBody"><div class="kBoard"><div class="kTools"><span></span><div class="hallActions"><button data-empty aria-pressed="false">Без обуви</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
-    <div class="eProjections" role="group" aria-label="Проекция"><button data-proj="front">Спереди</button><button data-proj="side">Сбоку</button><button data-proj="top">Сверху</button></div>
+    <div class="kBody"><div class="kBoard"><div class="kTools"><span></span><div class="hallActions"><button data-export title="Скачать чертёж SVG">SVG ↓</button><button data-empty aria-pressed="false">Без обуви</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
+    <div class="eProjections" role="group" aria-label="Проекция"><button data-proj="axon">Объём</button><button data-proj="front">Спереди</button><button data-proj="side">Сбоку</button><button data-proj="top">Сверху</button></div>
     <div class="hallAngles" role="group" aria-label="Сторона обзора">${options}</div>
     <div class="hallDrawer" role="group" aria-label="Ящики прихожей"><span>Выдвинуть</span>${['Убрать','№ 1','№ 2','№ 3 · Уход','Для робота','Мелочи'].map((label,i)=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
     <div class="kViewport"><div class="kCanvas"></div></div><p class="kHint"></p></div>
@@ -569,7 +653,7 @@ function openEntry(start=0,drawer=1){
     view.scrollTo((view.scrollWidth-view.clientWidth)/2,(view.scrollHeight-view.clientHeight)*(on&&rack ? .85 : .5))
   }
   function facade(){
-    const top=projection==='top',side=projection==='side'
+    const top=projection==='top',side=projection==='side',axon=projection==='axon'
     const displayed=blocks.filter(b=>selected.has(b.id))
     const active=marks?[...root.querySelectorAll('[data-point]:checked')].map(b=>+b.dataset.point):[]
     for(const b of root.querySelectorAll('[data-proj]'))b.setAttribute('aria-pressed',b.dataset.proj===projection)
@@ -582,30 +666,33 @@ function openEntry(start=0,drawer=1){
     find('[data-dims]').setAttribute('aria-pressed',!top&&dimensions)
     find('[data-marks]').setAttribute('aria-pressed',marks)
     find('.ePoints').hidden=!marks
-    find('.kTools span').textContent=top?'План · вход справа':side?'Разрезы · стена справа':'Фасад · вход слева'
-    find('.kHint').textContent=top?'Видны проекции выбранных блоков.':
+    find('.kTools span').textContent=axon?'Объём · мм':top?'План · вход справа':side?'Разрезы · стена справа':'Фасад · вход слева'
+    find('.kHint').textContent=axon?'Нажмите на секцию, чтобы оставить её одну. Повторный клик вернёт весь шкаф.':top?'Видны проекции выбранных блоков.':
       side?'Разрез В проходит через правые полки и станцию. Справа от полок указаны просветы в мм.':
       'Нажмите на блок для отдельного вида. Галочками можно собрать несколько блоков.'
     const canvas=find('.kCanvas')
-    if(top){
+    if(axon)canvas.innerHTML=entryAxon(objects,displayed,dimensions,active)
+    else if(top){
       const items=new Set(displayed.flatMap(b=>b.parts))
       const plan=objects.filter(o=>o.room!==9||items.has(o)||o.kind==='doormat'||entryPoints.some(([name])=>name===o.name))
       canvas.innerHTML=entryMap(plan,true,active,displayed)
     }else canvas.innerHTML=entryDrawing(objects,side,selected,dimensions,active)
     if(displayed.length===1&&!top&&!active.length){
-      find('.kHint').textContent=displayed[0].label+' · '+(side?'глубина и высота':'ширина и высота')+' в мм. Нажмите повторно, чтобы вернуть весь шкаф.'
+      find('.kHint').textContent=displayed[0].label+' · '+(axon?'ширина, глубина и высота':side?'глубина и высота':'ширина и высота')+' в мм. Нажмите повторно, чтобы вернуть весь шкаф.'
     }
     const niche=displayed.find(b=>b.id==='arch')
-    const note=displayed.length===1?
+    const note=axon&&dimensions? 'Размеры по выбранным секциям, мм. Слева глубина, внизу ширина, справа высота.':displayed.length===1?
       'От пола до низа '+mm(displayed[0].box[2])+' мм, до верха '+mm(displayed[0].box[5])+' мм.':
       'Лотки снизу вверх — 320, 260 и 80 мм. Над рамкой розеток до полки 10 мм. Проверить по месту.'
-    find('.eSizes').textContent=niche&&dimensions&&!top?entryShelfSizes(niche)+' '+note:note
+    const overall=axon&&displayed.length===blocks.length?'Корпус 1 690 мм. С добором 20 мм — 1 710 мм. До потолка 40 мм. ':''
+    find('.eSizes').textContent=overall+(niche&&dimensions&&!top&&(!axon||displayed.length===1)?entryShelfSizes(niche)+' '+note:note)
   }
   function render(i){
     current=i
     root.classList.toggle('isShoes',i===4)
     for(const b of root.querySelectorAll('[data-entry]'))b.setAttribute('aria-pressed',+b.dataset.entry===i)
     root.classList.toggle('isFacade',i===0)
+    find('[data-export]').hidden=i!==0
     find('.eSettings').hidden=find('.eProjections').hidden=i!==0
     find('.kStack').hidden=i===0
     const spatial=i===5
@@ -645,6 +732,7 @@ function openEntry(start=0,drawer=1){
     find('.kStack').innerHTML=notes.map(([label,t])=>'<div><dt>'+label+'</dt><dd>'+t+'</dd></div>').join('')
     scale(find('[data-enlarge]').getAttribute('aria-pressed')==='true')
   }
+  find('[data-export]').onclick=()=>downloadSVG(find('.kCanvas svg'),'4C-entry-'+projection+'.svg')
   function selectBlock(id){
     const restore=selected.size===1&&selected.has(id)
     selected.clear()
@@ -652,8 +740,8 @@ function openEntry(start=0,drawer=1){
     facade()
   }
   find('.kCanvas').onclick=e=>{
-    const block=e.target.closest('[data-block]')
-    if(block)selectBlock(block.dataset.block)
+    const block=e.target.closest('[data-block],[data-section]')
+    if(block)selectBlock(block.dataset.block||block.dataset.section)
   }
   for(const b of root.querySelectorAll('[data-only]'))b.onclick=()=>selectBlock(b.dataset.only)
   find('[data-all]').onclick=()=>selectBlock()

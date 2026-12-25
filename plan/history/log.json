@@ -479,5 +479,18 @@
     "parent": "2e8c9edd30ba",
     "source": "2c200e097223",
     "commit": "83bc37606f2a"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Объёмный чертёж шкафа",
+    "note": "Ширина, глубина и высота на одном виде. Можно выбрать секции и скачать чертёж в SVG.",
+    "updated": "2026-12-25T20:52+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "83bc37606f2a",
+    "source": "2c200e097223",
+    "commit": "50af97153d4b"
   }
 ]

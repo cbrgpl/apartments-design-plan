@@ -458,6 +458,16 @@ for(const o of layout06(ceilingPlan)){
     pairs+=2
   }
   assert.equal(pairs,8)
+  const blocks=kitchen.entryBlocks(cabinet)
+  for(const selection of [blocks,...blocks.map(b=>[b]),blocks.filter(b=>['arch','keys'].includes(b.id))]){
+    const svg=kitchen.entryAxon(cabinet,selection)
+    assert.doesNotMatch(svg,/undefined|NaN|Infinity/)
+    assert.equal(svg.match(/data-block=/g).length,selection.length)
+    const box=bounds(selection.map(b=>b.box))
+    const axes=svg.split('data-axes="xyz"')[1].replace(/\s/g,'')
+    for(const i of [0,1,2])assert(axes.includes('>'+(box[i+3]-box[i])+'<'))
+    assert.doesNotMatch(kitchen.entryAxon(cabinet,selection,false),/data-axes=/)
+  }
   const sizes=kitchen.entryShelfSizes(kitchen.entryBlocks(kitchen.objects).find(b=>b.id==='arch'))
   assert.match(sizes,/640 × 260 × 20/)
   assert.match(sizes,/120 × 200 × 20/)
