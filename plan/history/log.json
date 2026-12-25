@@ -544,5 +544,18 @@
     "parent": "87fa5b72239d",
     "source": "1118d58cb1ed",
     "commit": "6919cf441e3b"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Открытая обувница",
+    "note": "Общие перегородки толщиной 16 мм, открытые полки и сушка. Обновлены чистые размеры и доступ к стояку.",
+    "updated": "2026-12-25T21:23+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "6919cf441e3b",
+    "source": "3efbddf5a1fd",
+    "commit": "ea3d6938f4e3"
   }
 ]
