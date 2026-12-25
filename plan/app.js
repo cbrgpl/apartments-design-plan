@@ -707,6 +707,7 @@ if(new URLSearchParams(location.search).get('v')==='6'){
   function openDrawing(){
     if(location.hash==='#entry')openEntry()
     if(location.hash==='#entry-shoes')openEntry(4)
+    if(location.hash==='#entry-storage')openEntry(1)
     if(location.hash==='#rails')$('rails06').click()
     const kitchen=location.hash.match(/^#kitchen(?:-(storage|section|plan|lighting))?$/)
     if(kitchen)openKitchen(kitchen[1])

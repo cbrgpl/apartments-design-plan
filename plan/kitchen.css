@@ -108,3 +108,19 @@
   .hallLocator{display:grid;grid-template-columns:minmax(0,1fr) 40%;align-items:center;gap:8px}
   .hallSeat{padding:4px;font-size:12px}
 }
+.hallDrawer{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;margin:4px 0 7px}
+.hallDrawer span,.hallDrawer button{font-size:12px;color:#425968}
+.hallDrawer span{font-weight:600;padding-right:6px}
+.hallDrawer button{padding:0 8px;border:1px solid #d4e0e0;background:#fff}
+.hallDrawer button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:white}
+@media(max-width:520px){
+  .hallDrawer span{display:none}
+  .hallDrawer button{font-size:11px;padding:0 5px}
+}
+.hallActions{display:flex;gap:5px}
+.hallActions [aria-pressed=true]{background:var(--soft);color:var(--leaf)}
+@media(max-width:520px){
+  .entryStudy .kTools{flex-wrap:wrap;gap:4px}
+  .hallActions{margin-left:auto}
+  .hallActions button{padding:0 6px}
+}

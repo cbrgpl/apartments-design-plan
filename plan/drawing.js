@@ -110,8 +110,9 @@ function drawPart(k,w,h,n){
     case 'dock':return rect('#e7edef',21,'#395967',7)+R(22,22,w-44,h-44,'#b7c9ce',15,ink,6)+R(40,26,w-80,179,ink,12,ink,4)
     case 'entryPouf':return rect('#719b8b',85,'#36584f',9)+R(18,18,w-36,h-36,'#a0c0ae',72,'#ecf1dd',6)
     case 'panelEntry':return rect('#c9a47d',3,'#846446',5)
-    case 'shoeDrawer':return rect('#d9b98e',6,'#795e41',6)+seq(4,i=>R(65,44+125*i,320,112,'#fff4dd',49,'#9a7457',6))
-    case 'shoeShelf':return rect('#ead5b3',4,'#795e41',6)+seq(4,i=>R(a-239+122*i,32,112,320,'#fcf4df',52,'#9a7457',5))
+    case 'shoeDrawer':case 'shoeShelf':return rect('#dfbd93',2,'#805b3c',5)
+    case 'shoeLoad':return rect('#89afa1',45,'#41695e',5)+
+      (w>h?R(w-126,18,105,79,ink,30,'none'):R(18,h-126,79,105,ink,30,'none'))
     case 'shoeHorn':return rect('#c9965e',9,'#72462c',4)
     case 'entryPhone':return rect('#566575',10,ink,4)+R(13,11,w-26,h-22,paper,13,'#80939a',5)
     case 'entrySocket':return rect(paper,4,'#a56122',4)+seq(h/80,i=>C(a,40+80*i,10,'#f2af58','#99562c',4))

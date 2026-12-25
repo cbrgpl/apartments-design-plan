@@ -155,11 +155,11 @@ body.sheet .pair svg,body.sheet .grid svg{max-height:340px}
 <section id="entry-views">
 <h1>Прихожая · три ракурса</h1>
 <div class="angleGrid"></div>
-<div class="note">Ближние стены условно сняты. Стрелка на коврике показывает вход из общего коридора. В среднем ракурсе пуф выдвинут на 500 мм и сдвинут на 60 мм к двери. От пуфа до стены постирочной 670 мм. Размеры шкафа и расположение розеток показаны на листе 9.</div>
+<div class="note">Ближние стены условно сняты. На первом виде верхний лоток выдвинут на 540 мм, передний бортик показан в разрезе. В среднем ракурсе пуф выдвинут на 500 мм и сдвинут на 60 мм к двери. От пуфа до стены постирочной 670 мм. Размеры шкафа и расположение розеток показаны на листе 9.</div>
 </section>
 </main>
-<script src="model.js"></script><script src="proposal.js?v=20261225-06w"></script><script src="geometry.js"></script><script src="drawing.js?v=20261225-06w"></script><script src="partition.js?v=20261225-06s"></script>
-<script src="kitchen.js?v=2"></script><script src="entry.js?v=3"></script>
+<script src="model.js"></script><script src="proposal.js?v=20261225-06y"></script><script src="geometry.js"></script><script src="drawing.js?v=20261225-06y"></script><script src="partition.js?v=20261225-06s"></script>
+<script src="kitchen.js?v=2"></script><script src="entry.js?v=5"></script>
 <script>
 document.querySelectorAll('section').forEach((s,i,all)=>{
   s.insertAdjacentHTML('afterbegin','<header><span>4С　 /　 SVG 06　·　НА СОГЛАСОВАНИИ</span><a href="./viewer.html?v=6">Открыть план</a></header>')
@@ -242,7 +242,7 @@ document.getElementById('hallInside').innerHTML=entryFace(true)
 document.getElementById('hallPoints').innerHTML=entryMap(dayPlan,true)
 document.getElementById('hallRobot').innerHTML=entryMap(dayPlan)
 document.querySelector('.angleGrid').innerHTML=hallViews.map(([name,,labels],i)=>
-  '<div><h2>'+name+'</h2>'+entryAngle(dayPlan,i,i===1)+'<ol>'+
+  '<div><h2>'+name+'</h2>'+entryAngle(dayPlan,i,i===1,i===0?1:0)+'<ol>'+
   labels.map(label=>'<li>'+(i===1?label.replace('под обувницей','на коврике'):label)+'</li>').join('')+'</ol></div>').join('')
 const sheet=document.getElementById(new URLSearchParams(location.search).get('sheet'))
 if(sheet?.matches('main > section')){

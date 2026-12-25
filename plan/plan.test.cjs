@@ -157,6 +157,20 @@ for(const open of [false,true]){
   assert.equal(distance('Пуф у входа','Обувница · лоток 1').rise,40)
   assert.equal(plan.filter(o=>o.kind==='shoeDrawer').length,3)
   assert.equal(plan.filter(o=>o.kind==='shoeShelf').length,3)
+  const loads=plan.filter(o=>o.kind==='shoeLoad')
+  assert.equal(loads.length,6)
+  for(const load of loads){
+    const shell=part(load.name.replace(' · обувь',''))
+    const [left,right,base,top,back]=shell
+    assert.equal(load.parts.length,4)
+    for(const [j,shoe] of load.parts.entries()){
+      const [x,y,z,X,Y,Z]=shoe
+      assert.deepEqual([X-x,Y-y].sort((a,b)=>a-b),[115,320])
+      assert.equal(z,base[5])
+      assert(Z<=top[2]&&x>=left[3]&&X<=right[0]&&y>=base[1]&&Y<=back[1])
+      for(const other of load.parts.slice(j+1))assert(gap([shoe],[other]).flat>0)
+    }
+  }
   // Выкат станции, поворот робота, ревизия, проход и открывание шкафа проверяются по отдельности.
   const freeEntry=[
     [[5290,2700,0,5740,3390,400],['Робот-пылесос']],
@@ -366,6 +380,17 @@ for(const o of layout06(ceilingPlan)){
     for(const svg of [parked,pulled,kitchen.entryGuide(angle)]){
       assert.match(svg,/^<svg .*role="img"/)
       assert.doesNotMatch(svg,/NaN|undefined|Infinity/)
+    }
+  }
+  for(const n of [1,2,3]){
+    const filled=kitchen.entryFace(true,null,n)
+    assert.equal(filled.match(/data-shoe=/g).length,26)
+    assert.doesNotMatch(kitchen.entryFace(true,null,n,true),/data-shoe=/)
+    for(const angle of [0,1]){
+      const view=kitchen.entryAngle(kitchen.objects,angle,false,n)
+      assert.match(view,/data-reach="540"/)
+      assert.doesNotMatch(view,/NaN|undefined|Infinity/)
+      assert.doesNotMatch(kitchen.entryAngle(kitchen.objects,angle,true,n),/data-reach=/)
     }
   }
   const places=require('node:vm').runInNewContext('shoePlaces06',kitchen)
