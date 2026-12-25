@@ -200,12 +200,42 @@ function entryFace(open=false,scene=null,drawer=0,empty=false){
   return kitchenSvg('-240 -54 2280 2990','Прихожая со стороны постирочной · размеры в мм',out.replaceAll('hallOak',uid+'Oak'))
 }
 
+// План выезда в координатах квартиры. Слева на плане — правая сторона фасада.
+function robotRoute(plan){
+  const box=name=>bounds(plan.find(o=>o.name===name).parts)
+  const robot=box('Робот-пылесос'),dock=box('Станция робота')
+  const support=box('Правая опора шкафа'),screen=box('С3 · съёмный экран')
+  const left=box('С3 · съёмная щека')[3],right=box('С3 · боковина ниши')[0]
+  const door=box('Проём · Постирочная'),mat=box('Большой входной коврик')
+  const axis=(robot[0]+robot[3])/2,diameter=robot[3]-robot[0],turn=door[4]+510
+  const path=`M${axis} ${robot[1]}V${turn+150}q0-150-150-150H4760`
+  const green='#116354',brown='#805132'
+  const measure=(a,b,color)=>L(`M${a} 3360V3230m0 35H${b}M${b} 3360V3230`,color,7)+
+    R((a+b)/2-83,3144,166,94,'#fffef8',18,'none')+T((a+b)/2,3216,mm(b-a),72,color,700)
+  let svg=L(path,'#cce8db',diameter)+L(path,green,19,'none','56 30')+
+    L(`M4850 ${turn-69}l-90 69 90 69`,green,22)+T(4930,turn-222,'К кухне',74,green,600)+
+    T(axis,turn-230,'Выезд',78,green,600)+T(axis,(robot[1]+robot[4])/2+21,'Ø'+diameter,61,ink,700)+
+    T(axis,dock[4]-54,'Станция',56,ink,700)+measure(left,right,green)+measure(screen[0],screen[3],brown)
+  const x=(right+mat[0])/2
+  svg+=L(`M${x} ${door[4]}V${dock[1]}m-26 0h52M${x-26} ${door[4]}h52`,ink,6)+
+    `<g transform="translate(${x-39} ${(dock[1]+door[4])/2}) rotate(-90)">`+
+    T(0,0,mm(dock[1]-door[4]),68,ink,600)+'</g>'
+  svg+=R(support[0],support[1],support[3]-support[0],support[4]-support[1],brown,0,brown,3)+
+    L(`M${support[0]+8} ${support[1]}l-120-215v-40`,brown,8)+T(4925,3060,'Опора',61,brown,600)
+  for(const [name,label] of [['Подложка · полка 1','Полка 1'],['Подложка · сушка','Сушка']]){
+    const [a,b,z,A,B,Z]=box(name),cx=(a+A)/2,cy=(b+B)/2
+    svg+=T(cx,cy-37,label,67,paper,600)+T(cx,cy+46,'Подложка',57,paper,500)+T(cx,cy+116,(Z-z)+' мм',56,paper,600)
+  }
+  return '<g data-route="true">'+svg+'</g>'
+}
+
 function entryMap(plan,points=false,active=null,footprints=[]){
   const visible=plan.filter(o=>o.room===9||o.room===0&&o.parts.some(([x,y,z,X,Y])=>X>=4960&&x<=7040&&y<=3960&&Y>=2080))
   const clip=points?'hallPointsClip':'hallRouteClip'
   let out='<defs><clipPath id="'+clip+'"><rect x="4690" y="2010" width="2610" height="2140"/></clipPath></defs><g clip-path="url(#'+clip+')">'+R(4900,1940,2470,2200,'#fffef8',0,'none')
   for(const o of visible){
-    const parts=slice(o.parts,0,430)
+    if(!points&&(o.kind==='shoeLoad'||o.kind==='pipe'&&o.parts[0][1]<2200))continue
+    const parts=slice(o.parts,0,points?430:97)
     if(o.kind==='door'&&o.name.includes('Постирочная')){
       out+=R(5210,2080,800,120,'#e8efeb',3,ink,6)+T(5610,2160,'Постирочная',62,ink,600)
     }else if(parts.length&&o.kind!=='entrySocket')out+=symbol(o,parts)
@@ -224,13 +254,7 @@ function entryMap(plan,points=false,active=null,footprints=[]){
       out+=symbol(o,o.parts)+L(`M${(x+X)/2} ${(y+Y)/2}L${a} ${b}`,'#954824',10)+
         C(a,b,82,'#954824',paper,7)+T(a,b+29,i+1,85,paper,700)
     })
-  }else{
-    out+=
-      L('M5096 3360v-130m154 130v-130M5096 3260h154','#855a38',8)+T(5173,3200,'154',68,'#76481e',700)
-    out+=L('M5515 3400V2840Q5515 2710 5385 2710H4760m90-70 -90 70 90 70','#106354',24,'none','60 22')+
-      T(5480,2520,'Выезд',84,'#126051',600)+T(4900,2930,'К кухне',66,ink,600)+
-      L('M5290 3360V3050H5740V3360','#126051',9,'#12605112','30 20')
-  }
+  }else out+=robotRoute(plan)
   return kitchenSvg('4690 2010 2610 2140',points?'Оборудование прихожей':'Выезд робота в прихожей',out+'</g>')
 }
 
@@ -752,8 +776,9 @@ function openEntry(start=0,drawer=0){
       ['Доступ к стояку','Выдвинуть станцию, снять узкий экран и разделитель. Выше снимаются ящики и задник ниши. Размер ревизии уточнить по месту.']]],
     ['Робот',()=>entryMap(objects),[
       ['Станция · Ш × Г × В','450 × 500 × 400 мм. Открытая ниша 498 × 580 × 730 мм. По 24 мм по бокам, 330 мм сверху.'],
-      ['Справа от станции','Крайняя стойка 16 × 396 мм опирается на пол. За съёмным экраном шириной 154 мм расположен стояк. Перед трубой 434 мм до экрана. Оставить доступ для ревизии.'],
-      ['Маршрут','Закрыть дверь постирочной. От передней грани станции до стены 1 190 мм. Робот объезжает коврик со стороны кухни.'],
+      ['Опора и доступ к стояку','Слева на плане, справа на фасаде. Стойка 16 × 396 мм доходит до пола. Между ней и перегородкой съёмный экран шириной 154 мм. Для доступа выдвинуть станцию и снять экран и перегородку.'],
+      ['Выезд к кухне','Закройте дверь постирочной. От станции до двери 1 190 мм. При прямом выезде от края робота до коврика остаётся 163 мм.'],
+      ['Над станцией','Два ящика шириной 700 мм. Снизу «Робот» высотой 190 мм, сверху «Мелочи» высотой 200 мм.'],
       ['Перед заказом','Сверить боковые зазоры, выезд и подъём крышки с паспортом станции. При необходимости выдвигать базу для обслуживания.']]],
     null, null,
     ['Ракурсы']
@@ -851,7 +876,7 @@ function openEntry(start=0,drawer=0){
     find('.shoeGuide').hidden=i!==1
     for(const b of root.querySelectorAll('[data-entry]'))b.setAttribute('aria-pressed',+b.dataset.entry===i)
     root.classList.toggle('isFacade',i===0)
-    find('[data-export]').hidden=i!==0
+    find('[data-export]').hidden=i!==0&&i!==2
     find('.eSettings').hidden=find('.eProjections').hidden=i!==0
     find('.kStack').hidden=i===0
     const spatial=i===5
@@ -885,7 +910,7 @@ function openEntry(start=0,drawer=0){
     }
     const [,draw,notes]=views[i]
     find('.kTools span').textContent=i<2?'От постирочной · вход слева':'План сверху · вход справа'
-    find('.kHint').textContent=i===2?'Штриховая линия — маршрут при закрытой двери.':'Размеры в мм. Высоты указаны от пола.'
+    find('.kHint').textContent=i===2?'Зелёная полоса — путь робота Ø344 мм при закрытой двери. Размеры в мм.':'Размеры в мм. Высоты указаны от пола.'
     if(i===1)find('.kHint').textContent=drawer?detail:'Выберите полку или сушку, чтобы выделить их на чертеже.'
     find('.kCanvas').innerHTML=draw()
     if(i===1){
@@ -910,7 +935,7 @@ function openEntry(start=0,drawer=0){
     find('.kStack').innerHTML=notes.map(([label,t])=>'<div><dt>'+label+'</dt><dd>'+t+'</dd></div>').join('')
     scale(find('[data-enlarge]').getAttribute('aria-pressed')==='true')
   }
-  find('[data-export]').onclick=()=>downloadSVG(find('.kCanvas svg'),'4C-entry-'+projection+'.svg')
+  find('[data-export]').onclick=()=>downloadSVG(find('.kCanvas svg'),'4C-entry-'+(current===2?'robot':projection)+'.svg')
   function selectBlock(id){
     const restore=selected.size===1&&selected.has(id)
     selected.clear()

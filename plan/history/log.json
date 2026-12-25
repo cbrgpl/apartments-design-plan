@@ -570,5 +570,18 @@
     "parent": "ea3d6938f4e3",
     "source": "d5b35fe75df4",
     "commit": "89402207f062"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "План выезда робота",
+    "note": "Уровень пола с двумя подложками, опорой, экраном и полосой движения робота.",
+    "updated": "2026-12-25T21:38+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "89402207f062",
+    "source": "d5b35fe75df4",
+    "commit": "e6181e162653"
   }
 ]
