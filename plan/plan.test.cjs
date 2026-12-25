@@ -157,15 +157,19 @@ for(const open of [false,true]){
   assert.equal(distance('Станция робота','С3 · съёмная щека').flat,20)
   assert.equal(distance('Станция робота','С3 · боковина ниши').flat,20)
   assert.equal(distance('Трубка домофона','Проём · Постирочная').flat,510)
-  assert.equal(distance('Пуф у входа','Большой входной коврик').flat,40)
+  assert(!plan.some(o=>o.room===9&&/пуф/i.test(o.name)))
   assert(!plan.some(o=>o.room===9&&o.kind==='entryMirror'))
-  assert.equal(extent('Встроенный шкаф · верхняя одежда')[3]-extent('Шкаф · короткие куртки')[0],990)
+  const coats='Встроенный шкаф · верхняя одежда'
+  assert.deepEqual(extent(coats),[5780,3360,680,6770,3940,2110])
+  assert.deepEqual(extent('Штанга для верхней одежды'),[5800,3635,1965,6750,3665,1995])
+  assert.equal(extent('Обувница · лоток 4')[5],extent(coats)[2])
+  assert.equal(extent('Обувница · полка над сушкой')[5],extent(coats)[2])
+  assert.equal(extent('Обувница · лоток 1')[2]-extent('Большой входной коврик')[5],10)
   assert.equal(extent('Полка для шапок и мелочей')[5],1660)
-  assert.equal(distance('Пуф у входа','Обувница · лоток 1').rise,40)
-  assert.equal(plan.filter(o=>o.kind==='shoeDrawer').length,3)
+  assert.equal(plan.filter(o=>o.kind==='shoeDrawer').length,4)
   assert.equal(plan.filter(o=>o.kind==='shoeShelf').length,1)
   const loads=plan.filter(o=>o.kind==='shoeLoad')
-  assert.equal(loads.length,5)
+  assert.equal(loads.length,6)
   const dryer='Поддон для сушки обуви', outlet=extent('Розетки для сушилок · 2 шт.')
   assert.equal(outlet[3],part('Ниша сушки · боковины')[1][0])
   assert.equal((outlet[2]+outlet[5])/2,310)
@@ -197,10 +201,8 @@ for(const open of [false,true]){
     [[4510,2500,0,5715,2910,110],[]],
     [[5080,3320,0,5250,3810,730],['С3 · съёмный экран']],
     [[5210,2200,0,6010,3000,2100],['Большой входной коврик']],
-    [[6230,3090,680,6770,3360,2110],[]],
-    [[5780,2910,1050,6230,3360,2110],[]],
-    [[5780,2820,480,6230,3360,1050],[]],
-    [[5820,2870,0,6190,3370,450],['Большой входной коврик']],
+    [[5780,2865,680,6770,3360,2110],[]],
+    [[5780,2820,20,6230,3360,680],[]],
     [[5080,2330,10,6790,3330,2100],[]]]
   for(const [box,exceptions] of freeEntry)for(const o of plan){
     if(exceptions.includes(o.name))continue
@@ -395,38 +397,42 @@ for(const o of layout06(ceilingPlan)){
   }
   for(const angle of [0,1,2]){
     const parked=kitchen.entryAngle(kitchen.objects,angle)
-    const pulled=kitchen.entryAngle(kitchen.objects,angle,true)
-    assert.notEqual(parked,pulled)
-    for(const svg of [parked,pulled,kitchen.entryGuide(angle)]){
+    for(const svg of [parked,kitchen.entryGuide(angle)]){
       assert.match(svg,/^<svg .*role="img"/)
       assert.doesNotMatch(svg,/NaN|undefined|Infinity/)
     }
   }
-  for(const n of [1,2,3]){
+  for(const n of [1,2,3,4]){
     const filled=kitchen.entryFace(true,null,n)
-    assert.equal(filled.match(/data-shoe=/g).length,20)
+    assert.equal(filled.match(/data-shoe=/g).length,24)
     assert.doesNotMatch(kitchen.entryFace(true,null,n,true),/data-shoe=/)
     for(const angle of [0,1]){
-      const view=kitchen.entryAngle(kitchen.objects,angle,false,n)
+      const view=kitchen.entryAngle(kitchen.objects,angle,n)
       assert.match(view,/data-reach="540"/)
       assert.doesNotMatch(view,/NaN|undefined|Infinity/)
-      assert.doesNotMatch(kitchen.entryAngle(kitchen.objects,angle,true,n),/data-reach=/)
+      assert.doesNotMatch(kitchen.entryAngle(kitchen.objects,angle,0),/data-reach=/)
     }
   }
-  assert.match(kitchen.entryFace(true,null,4),/data-kit="350"/)
+  assert.match(kitchen.entryFace(true,null,5),/data-kit="350"/)
   assert.doesNotMatch(kitchen.entryFace(false),/data-kit=/)
-  for(const angle of [0,1])assert.match(kitchen.entryAngle(kitchen.objects,angle,false,4),/data-kit="350"/)
+  for(const angle of [0,1])assert.match(kitchen.entryAngle(kitchen.objects,angle,5),/data-kit="350"/)
   const places=require('node:vm').runInNewContext('shoePlaces06',kitchen)
   let pairs=0
   for(const {levels,clear:[w,d,h],across} of places){
     assert(across?w>=320&&d>=4*115:w>=4*115&&d>=320)
-    assert(h>=150)
+    assert(h>=140)
     pairs+=levels*2
   }
-  assert.equal(pairs,10)
-  const heights=kitchen.entryHeights(kitchen.objects)
-  assert.doesNotMatch(heights,/NaN|undefined/)
-  for(const label of ['2 550','580','730','190','Мелочи'])assert(heights.includes(label),label)
+  assert.equal(pairs,12)
+  for(const side of [false,true]){
+    const heights=kitchen.entryDrawing(kitchen.objects,side)
+    assert.doesNotMatch(heights,/NaN|undefined|Пуф/)
+    for(const label of ['2 550','580','730','165','Мелочи'])assert(heights.includes(label),label)
+    const solo=kitchen.entryDrawing(kitchen.objects,side,new Set(['coats']),false)
+    assert.match(solo,/data-block="coats"/)
+    assert.doesNotMatch(solo,/Лоток|Мелочи|2 550/)
+    assert.notEqual(heights,kitchen.entryDrawing(kitchen.objects,side,null,true,[0,1,2,3,4]))
+  }
   assert.doesNotMatch(kitchen.shoeLayout(),/undefined|NaN/)
   const units=kitchen.kitchenModules()
   assert.equal(units.length,8)

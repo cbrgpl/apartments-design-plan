@@ -401,5 +401,18 @@
     "parent": "308949c1731d",
     "source": "b2ae103aafe3",
     "commit": "4ede87a49cfa"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Единый шкаф и чертёж",
+    "note": "Общая штанга, четыре лотка вместо пуфа. На фасаде можно выбрать блоки, проекции, размеры и точки.",
+    "updated": "2026-12-25T20:11+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "4ede87a49cfa",
+    "source": "3df6251eeda5",
+    "commit": "6de3abf4b7c7"
   }
 ]

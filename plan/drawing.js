@@ -110,7 +110,7 @@ function drawPart(k,w,h,n){
     case 'robotKit':return rect('#b6d2c6',5,'#41695e',6)+R(28,30,w-56,h-60,'#f7edda',3,'#7c937c',4)+
       L('M28 185H272M160 185V366','#7c937c',6)+T(a,142,'Робот',65,ink,700)
     case 'dock':return rect('#e7edef',21,'#395967',7)+R(22,22,w-44,h-44,'#b7c9ce',15,ink,6)+R(40,26,w-80,179,ink,12,ink,4)
-    case 'entryPouf':return rect('#719b8b',85,'#36584f',9)+R(18,18,w-36,h-36,'#a0c0ae',72,'#ecf1dd',6)
+    case 'coatBay':return rect('#9bb7aa',2,'#47685a',5)
     case 'panelEntry':return rect('#c9a47d',3,'#846446',5)
     case 'shoeDrawer':case 'shoeShelf':return rect('#dfbd93',2,'#805b3c',5)
     case 'shoeLoad':return rect('#89afa1',45,'#41695e',5)+
@@ -245,10 +245,9 @@ function clearance(lo,hi){
   if(hi>=365&&lo<=725)s+=access(9375,290,320,500)+move(9675,540,9375,540)
   if(hi>=990&&lo<=1210)s+=move(9650,1740,9650,1490)
   if(lo<890&&hi>730)s+=access(5080,3010,400,350)+access(5480,3010,300,350)
-  if(lo<1050&&hi>480) s+=access(5780,2820,450,540)
-  if(lo<2110&&hi>1050)s+=L('M5780 3360h450a450 450 0 0 0 -450 -450Z','#795e41',8,'#c9a27420','24 16')
-  if(lo<2110&&hi>680)for(const [x,d] of [[6230,1],[6770,-1]])
-    s+=L('M'+x+' 3360h'+(270*d)+'a270 270 0 0 '+(d>0?0:1)+' '+(-270*d)+' -270Z','#795e41',8,'#c9a27420','24 16')
+  if(lo<680&&hi>20) s+=access(5780,2820,450,540)
+  if(lo<2110&&hi>680)for(const [x,d] of [[5780,1],[6770,-1]])
+    s+=L('M'+x+' 3360h'+(495*d)+'a495 495 0 0 '+(d>0?0:1)+' '+(-495*d)+' -495Z','#795e41',8,'#c9a27420','24 16')
   if(lo<730)s+=move(5160,3800,5160,3130)
   return s
 }
