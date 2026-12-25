@@ -240,6 +240,14 @@ for(const open of [false,true]){
   }
   const care=part('Обувница · ящик ухода')
   assert.deepEqual([care[2][0]-5780,6230-care[3][3],care[3][0]-care[2][3]],[13,13,392])
+  const [bottom,careBack,sideL,sideR,facade,front]=care
+  assert.equal(care.length,6)
+  assert.equal(facade[4],front[1])
+  assert.equal(front[4]+500,careBack[1])
+  assert.deepEqual([sideL[3],sideR[0]],[front[0],front[3]])
+  assert.deepEqual([bottom[3]-bottom[0],bottom[4]-bottom[1],careBack[5]-bottom[2]],[424,532,95])
+  assert.deepEqual([facade[3]-facade[0],careBack[4]-facade[1],facade[5]-facade[2]],[450,548,111])
+  assert.equal(careBack[5]-bottom[5],79)
   assert.equal(shelfBottom-outlet[5],10)
   assert.equal(shelfBottom-extent(dryer)[5],330)
   assert.deepEqual(extent('Антресоль · прихожая'),[5780,3360,2110,6770,3940,2510])
@@ -501,6 +509,8 @@ for(const o of layout06(ceilingPlan)){
   assert.match(kitchen.entryFace(true,null,5),/data-personal="350"/)
   for(const angle of [0,1])assert.match(kitchen.entryAngle(kitchen.objects,angle,5),/data-personal="350"/)
   for(const angle of [0,1])assert.match(kitchen.entryAngle(kitchen.objects,angle,4),/data-kit="350"/)
+  const section=kitchen.careSection(cabinet.find(o=>o.kind==='shoeDrawer').parts)
+  for(const label of ['450','392','500','Дно 16 мм','Фасад 16 мм','Стенки 16 мм'])assert(section.includes('>'+label+'<'))
   const places=require('node:vm').runInNewContext('shoePlaces06',kitchen)
   let pairs=0
   for(const {clear:[w,d,h],across} of places){

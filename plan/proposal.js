@@ -378,7 +378,8 @@ const table06=[
 // Прихожая 06. По обмеру 02 между стенами 1 710 мм. Слева на плане стояк С3.
 // Прихожая. ЛДСП 16 мм, ориентировочный зазор под направляющие 13 мм с каждой стороны.
 const board06=16
-const drawerInset06=2*board06+13
+const runner06=13
+const drawerInset06=2*board06+runner06
 // Переносим весь выигрыш от снятия цоколя и нижней плиты в ящик ухода.
 const pad06=5
 const gain06=20+board06-pad06
@@ -387,7 +388,7 @@ const shoeTrays06=shoeLevels06.slice(0,-1).map((z,i)=>{
   const top=shoeLevels06[i+1],care=i===2
   const allowance=care?2*board06:i===0?pad06:board06
   return {name:care?'Ящик ухода':'Полка '+(i+1),z,top,
-    clear:[care?450-2*(drawerInset06-board06):450,500,top-z-allowance],across:true,care}
+    clear:[care?450-2*(board06+runner06):450,500,top-z-allowance],across:true,care}
 })
 const shoeShelf06={name:'Полка',clear:[540-2*board06,350,320-board06],z:360,top:680}
 const shoeDryer06={name:'Сушка',clear:[480,410,shoeShelf06.z-30]}
@@ -474,8 +475,16 @@ function entry06(){
   loadShoes('Подложка · полка 1',shoeTrays06[0],6230,3360,pad06)
   openShelf('Обувница · полка 2',shoeTrays06[1],5780,6230)
   const care=shoeTrays06[2]
-  add('Обувница · ящик ухода','shoeDrawer',drawer(5780-t,6230+t,care.z,care.top,3940,500).slice(2),
-    'Единственный выдвижной ящик обувницы. Внутри 392 × 500 × 79 мм для щётки и шнурков. Ход 540 мм уточнить по направляющим.')
+  // Проём уже ограничен стойками. За вкладным фасадом — отдельный четырёхстенный короб.
+  const [cw,cd,ch]=care.clear, cx=5780+runner06+t, cy=3360+2*t, cz=care.z+t
+  add('Обувница · ящик ухода','shoeDrawer',[
+    [cx-t,cy-t,care.z,cx+cw+t,cy+cd+t,cz], // дно
+    [cx,cy+cd,cz,cx+cw,cy+cd+t,cz+ch],
+    [cx-t,cy-t,cz,cx,cy+cd+t,cz+ch],
+    [cx+cw,cy-t,cz,cx+cw+t,cy+cd+t,cz+ch],
+    [5780,3360,care.z,6230,3360+t,care.top],
+    [cx,cy-t,cz,cx+cw,cy,cz+ch]
+  ],'Выдвижной ящик. Четыре стенки, дно и фасад из ЛДСП 16 мм. Короб 424 × 532 × 95 мм, внутри 392 × 500 × 79 мм. По 13 мм на направляющие. Ход 540 мм уточнить по фурнитуре.')
   add('Стойки обувницы','panelEntry',[[6230,3360,360,6246,3940,680],[6754,3360,360,6770,3940,680]],
     'Продолжение боковин сушки. Одна перегородка между рядами обуви.')
   add('Ниша сушки · боковины','panelEntry',[[6230,3360,0,6246,3940,shoeShelf06.z],[6754,3360,0,6770,3940,shoeShelf06.z]],
