@@ -23,7 +23,7 @@ function shoeBay(place,projection,uid,slide=0,drying=false){
     out+='</g>'+frame+'<g data-reach="'+slide+'">'+
       back(rear,0,h,'#986940')+base(rear,rear+t,h,'#f2d3a3')+
       side(dx>0?0:w,front-t,rear+t,h,'#b8875a')+wall(dx>0?-t:w)+
-      base(front,rear,0,'#f4d6aa')
+      base(front,rear,0,usableFill)
   }
   if(drying)out+=base(0,d,0,'#627c79')
 
@@ -187,7 +187,7 @@ function entryFace(open=false,scene=null,drawer=0,empty=false){
       continue
     }
     out+=panel(1010,y,700,height,oak)+panel(1055,y+16,610,height-32,'#775b43')
-    const contents=panel(0,0,610,330,'#f4dcbc')+(n===4?
+    const contents=panel(0,0,610,330,usableFill)+(n===4?
       panel(18,16,258,134,'#fffcf0',6)+seq(12,i=>line('M'+(33+i*21)+' 25v114','#b5b7a8',4))+
       line('M300 0V330M300 165H610','#95754c')+
       panel(320,180,270,135,'#8db3bb',8)+seq(3,i=>line('M340 '+(210+i*38)+'h235','#dcece8',6))+
@@ -419,21 +419,32 @@ function entryShelfSizes(niche){
   return 'Ш × Г × толщина, мм. Для шапок — '+size(hats.parts[0])+'. Справа две по '+size(small.parts[0])+'.'
 }
 
+const usableFill='#bcead9'
+function drawerSpace(parts){
+  const [base,back,l,r,,inner]=parts.slice(-6)
+  const x=l[3],y=inner[4],z=base[5]
+  const w=r[0]-x,d=back[1]-y,h=back[5]-z
+  return {x,y,z,w,d,h,litres:(w*d*h/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})}
+}
+
 // Чистые проёмы по внутренним граням. Для ящиков вычитаем также место направляющих.
 function entryOpenings(id,parts){
   const [a,b,c]=parts
   const [l,r,base,cap]=a.parts
   const size=(w,h)=>mm(w)+' × '+mm(h)
+  const drawerSize=o=>{
+    const {w,h}=drawerSpace(o.parts)
+    return size(w,h)
+  }
   if(id==='trays'||id==='shelf')return parts.slice(0,-1).map(o=>{
     const p=o.parts
     if(o.kind==='shoeTray')return size(p[0][3]-p[0][0],parts[1].parts[0][2]-p[0][5])
-    if(o.kind==='shoeDrawer')return size(p[3][0]-p[2][3],p[1][5]-p[0][5])
+    if(o.kind==='shoeDrawer')return drawerSize(o)
     return size(p[0][3]-p[0][0],p[1][5]-p[0][5])
   })
   if(id==='coats')return [size(l[0]-r[0],l[5]-r[5])]
   if(id==='loft')return [size(l[0]-r[0],base[2]-r[5])]
-  if(id==='keys')return parts.slice(0,-1).map(({parts:p})=>
-    size(p[5][0]-p[4][3],p[3][5]-p[2][5]))
+  if(id==='keys')return parts.slice(0,-1).map(drawerSize)
   if(id==='dock')return [size(c.parts[0][0]-parts[5].parts[0][3],c.parts[0][5]-c.parts[0][2])]
   if(id==='dryer')return [size(r[0]-l[3],l[5]-b.parts[0][5])]
   if(id==='arch'){
@@ -504,6 +515,11 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[],lev
       if(id==='dock'&&!side)shape+=cut(left,top,16,h)+cut(end-16,top,16,h)
       function drawerCut(o){
         const [bottom,back,l,r,face,inner]=o.parts.slice(-6)
+        if(showClear){
+          const free=drawerSpace(o.parts)
+          const start=side?free.y-y:X-free.x-free.w
+          shape+=R(left+start,2550-free.z-free.h,side?free.d:free.w,free.h,usableFill,0,teal,2)
+        }
         for(const panel of side?[bottom,face,inner,back]:[bottom,l,r]){
           const offset=side?panel[1]-y:X-panel[3]
           shape+=cut(left+offset,2550-panel[5],side?panel[4]-panel[1]:panel[3]-panel[0],panel[5]-panel[2])
@@ -530,10 +546,10 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[],lev
             const {z,top:upper}=shoeTrays06[i],t=2550-upper,height=upper-z
             const n=i+1,care=o.kind==='shoeDrawer'
             const title=care?'Ящик · Уход':'Полка '+n
+            if(care)drawerCut(o)
             shape+=line(left,t,end,t)+(care&&showClear?
               txt(mid,t+47,title,37)+clear(i,t+86,mid,38):
               caption(title,t+height/2+(showClear?-22:15),care?43:53)+clear(n-1,t+height/2+46))
-            if(care)drawerCut(o)
             if(i===0){
               shape+=rect(left,2550-pad06,side?500:w,pad06,'#456461')+caption('Подложка'+(dimensions?' 5 мм':''),2519,44)
               if(side)shape+=cut(left+500,t,16,height-pad06)
@@ -669,7 +685,9 @@ function entryAxon(plan,blocks,dimensions=true,points=[],showClear=true){
     shell+='<g data-section="'+id+'">'+part(box,paper)+'</g>'
     function drawerEdges(item){
       const [base,,l,r]=item.parts.slice(-6)
-      return [base,l,r].map(b=>front(X-b[3],0,b[2]-z,b[3]-b[0],b[5]-b[2],oak)).join('')
+      const free=drawerSpace(item.parts)
+      const fill=showClear?front(X-free.x-free.w,0,free.z-z,free.w,free.h,usableFill):''
+      return fill+[base,l,r].map(b=>front(X-b[3],0,b[2]-z,b[3]-b[0],b[5]-b[2],oak)).join('')
     }
     let s=front(u,0,h,w,t,paper)
     if(['coats','loft','box','keys'].includes(id)){
@@ -713,7 +731,7 @@ function entryAxon(plan,blocks,dimensions=true,points=[],showClear=true){
     }else if(id==='keys'){
       for(const item of parts){
         const q=bounds(item.parts),height=q[5]-q[2]
-        s+=height<=30?front(u,0,q[2]-z,w,height,oak):front(u+16,0,q[2]-z,w-32,height,item.kind==='robotKit'?'#b5d4c6':paper)
+        s+=height<=30?front(u,0,q[2]-z,w,height,oak):front(u+16,0,q[2]-z,w-32,height,paper)
         if(height>30)s+=drawerEdges(item)+pull(m,q[5]-z-25)
       }
     }else s+=pull(m,h+50)
@@ -790,17 +808,23 @@ function entryAxon(plan,blocks,dimensions=true,points=[],showClear=true){
 function drawerSection(parts,name){
   const [base,back,left,right,face,inner]=parts
   const width=face[3]-face[0],depth=back[4]-face[1],mid=width/2
+  const {x,y,w,d,h,litres}=drawerSpace(parts)
+  const u=face[3]-x-w,v=back[4]-y-d
   const ink='#344f58',teal='#116354'
   let out=R(face[3]-base[3],0,base[3]-base[0],base[4]-base[1],'#fff8ed',0,ink,2)
   for(const b of [left,right,back,inner,face]){
     out+=R(face[3]-b[3],back[4]-b[4],b[3]-b[0],b[4]-b[1],b===face?'#8bb5a6':'#dbb585',0,ink,2)
   }
   const dim=(x,y,w)=>L(`M${x} ${y}h${w}m0 -9v18M${x} ${y-9}v18`,teal,2)+T(x+w/2,y-10,w,27,teal,650)
-  out+=dim(0,-20,width)+dim(face[3]-right[0],depth*.28,right[0]-left[3])+
-    `<g transform="translate(85 16) rotate(90)">`+dim(0,0,back[1]-inner[4])+'</g>'+
-    T(mid+18,depth*.53,'Дно 16 мм',30,ink,600)+T(mid+18,depth*.67,'Стенки 16 мм',28,ink,500)+
-    T(mid,depth+38,'Фасад 16 мм',27,teal,600)
-  return kitchenSvg([-20,-66,width+40,depth+127].join(' '),name+' · разрез сверху, мм',out)
+  out+='<g data-usable="true">'+R(u,v,w,d,usableFill,0,teal,2)+
+    dim(0,-20,width)+dim(u,v+d*.22,w)+
+    `<g transform="translate(${u+41} ${v}) rotate(90)">`+dim(0,0,d)+'</g>'+
+    T(mid+20,v+d*.44,'Полезное место',26,teal,600)+
+    T(mid+20,v+d*.60,[w,d,h].join(' × ')+' мм',width>500?36:28,ink,700)+
+    T(mid+20,v+d*.77,'≈ '+litres+' л',32,teal,700)+'</g>'+
+    T(mid,depth+38,'Фасад 16 мм',27,teal,600)+
+    T(width*.25,depth+78,'Дно 16 мм',23,ink,500)+T(width*.75,depth+78,'Стенки 16 мм',23,ink,500)
+  return kitchenSvg([-20,-66,width+40,depth+161].join(' '),name+' · разрез сверху, мм',out)
 }
 
 function openEntry(start=0,drawer=0){
@@ -908,7 +932,7 @@ function openEntry(start=0,drawer=0){
     const overall=axon&&displayed.length===blocks.length?'Корпус 1 690 мм. С добором 20 мм — 1 710 мм. До потолка 40 мм. ':''
     const inside={coats:'Штанга 974 мм. До дна 1 284 мм.',loft:'Внутри 974 × 548 × 368 мм.',box:'Внутри 668 × 364 × 368 мм.',dryer:'Проём 508 мм. Над поддоном 330 мм.',shelf:'Внутри 508 × 350 × 304 мм.',trays:'Полки 450 × 500 мм, просветы 304 и 244 мм. Ящик внутри 392 × 500 × 79 мм. Четыре стенки, дно и фасад по 16 мм. Зазоры по 13 мм.',keys:'Внутри 610 × 330 мм. Высоты 158 и 168 мм. Направляющие — по 13 мм условно.',dock:'Ширина 498 мм, по 24 мм сбоку. Справа опора 16 × 396 × 730 мм до пола.'}
     const detail=displayed.length===1?inside[displayed[0].id]||'':''
-    find('.eSizes').textContent=(showClear&&!top?'Внутри — чистые Ш × В в мм. ':'')+'ЛДСП 16 мм. '+detail+' '+overall+(niche&&dimensions&&!top&&(!axon||displayed.length===1)?entryShelfSizes(niche)+' До подсветки над полкой 210 мм.':note)
+    find('.eSizes').textContent=(showClear&&!top?'Внутри — чистые Ш × В в мм. Зелёным выделено полезное место в ящиках. ':'')+'ЛДСП 16 мм. '+detail+' '+overall+(niche&&dimensions&&!top&&(!axon||displayed.length===1)?entryShelfSizes(niche)+' До подсветки над полкой 210 мм.':note)
   }
   function render(i){
     current=i
@@ -982,7 +1006,7 @@ function openEntry(start=0,drawer=0){
       const reach=drawer===3?540:350,overlap=back[1]-face[1]-reach
       const travel=' При ходе '+reach+' мм '+(overlap>0?overlap+' мм у задней стенки остаются под корпусом.':'весь внутренний объём доступен сверху.')
       stack.innerHTML='<div><dt>'+name+' · разрез сверху</dt><dd>'+drawerSection(parts,name)+
-        'Короб '+size.join(' × ')+' мм. По 13 мм с каждой стороны под направляющие.</dd></div>'+
+        'Внутри — Ш × Г × В до верха стенок. Короб '+size.join(' × ')+' мм. По 13 мм с каждой стороны под направляющие.</dd></div>'+
         '<div><dt>За фасадом</dt><dd>Передняя стенка и фасад — две отдельные плиты по 16 мм. Глубина с фасадом '+depth+' мм. Запас сзади '+reserve+' мм.'+travel+'</dd></div>'
     }else stack.innerHTML=notes.map(([label,t])=>'<div><dt>'+label+'</dt><dd>'+t+'</dd></div>').join('')
     scale(find('[data-enlarge]').getAttribute('aria-pressed')==='true')

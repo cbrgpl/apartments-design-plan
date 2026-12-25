@@ -508,6 +508,7 @@ for(const o of layout06(ceilingPlan)){
       assert.doesNotMatch(kitchen.entryAngle(kitchen.objects,angle,0),/data-reach=/)
     }
   }
+  for(const n of [3,4,5])assert(kitchen.entryFace(true,null,n).includes('#bcead9'))
   assert.match(kitchen.entryFace(true,null,4),/data-kit="350"/)
   assert.doesNotMatch(kitchen.entryFace(false),/data-kit=|data-personal=|data-reach=|>С3</)
   assert.match(kitchen.entryFace(false),/M1026 440h668v974h-668Z/)
@@ -520,6 +521,18 @@ for(const o of layout06(ceilingPlan)){
   }
   const section=kitchen.drawerSection(cabinet.find(o=>o.kind==='shoeDrawer').parts,'Уход')
   for(const label of ['450','392','500','Дно 16 мм','Фасад 16 мм','Стенки 16 мм'])assert(section.includes('>'+label+'<'))
+  for(const [name,w,d,h,litres] of [
+    ['Обувница · ящик ухода',392,500,79,'15,5'],
+    ['С3 · ящик для мелочей',610,330,168,'33,8'],
+    ['Ящик для робота',610,330,158,'31,8']
+  ]){
+    const parts=cabinet.find(o=>o.name===name).parts.slice(-6)
+    const space=kitchen.drawerSpace(parts)
+    assert.deepEqual([space.w,space.d,space.h,space.litres],[w,d,h,litres])
+    const svg=kitchen.drawerSection(parts,name)
+    assert(svg.includes([w,d,h].join(' × ')+' мм')&&svg.includes('≈ '+litres+' л'))
+    assert(svg.includes('width="'+w+'" height="'+d+'" rx="0" fill="#bcead9"'))
+  }
   const places=require('node:vm').runInNewContext('shoePlaces06',kitchen)
   let pairs=0
   for(const {clear:[w,d,h],across} of places){
@@ -553,6 +566,7 @@ for(const o of layout06(ceilingPlan)){
     const heights=kitchen.entryDrawing(kitchen.objects,side)
     assert.doesNotMatch(heights,/NaN|undefined|Пуф|Крючки|>С3<|Лоток/)
     for(const svg of [heights,kitchen.entryAxon(cabinet,blocks)]){
+      assert.equal(svg.split('#bcead9').length-1,3)
       const labels=svg.replace(/\s/g,'')
       for(const value of ['974×1414','974×368','668×368','508×304','508×330','392×79','450×244','450×304','610×158','610×168','668×250','548×708','120×228','498×730']){
         assert(labels.includes(value),value)
@@ -561,6 +575,7 @@ for(const o of layout06(ceilingPlan)){
     }
     assert.match(kitchen.entryDrawing(cabinet,side,null,false),/610 × 168/)
     const hidden=kitchen.entryDrawing(cabinet,side,null,true,[],true,false)
+    assert(!hidden.includes('#bcead9'))
     assert.doesNotMatch(hidden,/610 × 168|392 × 79|120 × 224/)
     assert.match(hidden,/data-levels-axis/)
     assert.match(hidden,/2 550/)
