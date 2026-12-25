@@ -514,6 +514,11 @@ for(const o of layout06(ceilingPlan)){
     assert.doesNotMatch(marked,/Напротив|Домофон/i)
   }
   assert.doesNotMatch(kitchen.shoeLayout(),/undefined|NaN/)
+  for(const place of places){
+    const top=kitchen.shoeLayout(place)
+    assert.equal(top.match(/<g transform="translate/g).length,4)
+    assert(top.includes(place.name+' сверху'))
+  }
   const units=kitchen.kitchenModules()
   assert.equal(units.length,8)
   assert.equal(units[0].name,'Мойка')

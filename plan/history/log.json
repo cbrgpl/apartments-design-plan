@@ -518,5 +518,18 @@
     "parent": "bf11c7f77520",
     "source": "1118d58cb1ed",
     "commit": "4ddff55fc0df"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Обувь в разделе хранения",
+    "note": "Вид шкафа и четыре раскладки обуви с внутренними размерами на одном экране.",
+    "updated": "2026-12-25T21:08+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "4ddff55fc0df",
+    "source": "1118d58cb1ed",
+    "commit": "87fa5b72239d"
   }
 ]

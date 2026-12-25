@@ -231,20 +231,26 @@ function entryMap(plan,points=false,active=null,footprints=[]){
 }
 
 // Вид сверху. Проверочный габарит одного ботинка 320 × 115 мм.
-function shoeLayout(){
+function shoeLayout(placeOnly=null){
   const dark='#355650'
   const txt=(x,y,t,n=32,c=dark)=>T(x,y,t,n,c,600)
   const shoe=(x,y,across,i)=>`<g transform="translate(${x} ${y})${across?' rotate(-90 0 0) translate(-115 0)':''}">`+
     R(0,0,115,320,i<2?'#aed0bd':'#e2b488',49,dark,3)+
     R(19,18,77,106,'#536963',33,dark,2)+seq(4,j=>L('M23 '+(141+j*21)+'h69','#fffaf0',8))+'</g>'
+  function tray(place,x,y){
+    const [w,d]=place.clear
+    return R(x-10,y-10,w+20,d+20,'#f9eedb',14,'#aa8054',7)+
+      '<g class="shoePairs">'+shoePositions(place).map(([u,v],i)=>shoe(x+u,y+v,place.across,i)).join('')+'</g>'
+  }
+  if(placeOnly){
+    const [w,d]=placeOnly.clear
+    return kitchenSvg('-16 -16 '+(w+32)+' '+(d+32),placeOnly.name+' сверху',tray(placeOnly,0,0))
+  }
   const slots=shoePlaces06.map((place,index)=>{
-    const {clear:[w,d,h],name,across}=place
+    const {clear:[w,d,h],name}=place
     const cx=[230,680,1210,1800][index]
-    const x=cx-w/2,y=182+(500-d)/2
     return txt(cx,51,name)+txt(cx,113,w+' × '+d+' × '+h,31,'#667875')+
-      R(x-10,y-10,w+20,d+20,'#f9eedb',14,'#aa8054',7)+
-      shoePositions(place).map(([u,v],i)=>shoe(x+u,y+v,across,i)).join('')+
-      txt(cx,784,index===3?'2 на сушке':'2 пары',40)
+      tray(place,cx-w/2,182+(500-d)/2)+txt(cx,784,index===3?'2 на сушке':'2 пары',40)
   }).join('')
   return kitchenSvg('0 0 2120 870','Обувь сверху. Шесть пар для хранения и две на поддоне',slots)
 }
@@ -638,11 +644,12 @@ function entryAxon(plan,blocks,dimensions=true,points=[]){
 }
 
 function openEntry(start=0,drawer=1){
-  let angle=0,empty=false
+  let angle=0,empty=false,spot=null
   const views=[
     ['Чертёж'],
     ['Хранение',()=>entryFace(true,null,drawer,empty),[
-      ['Одежда и обувь','Над одеждой одна антресоль шириной 990 мм. Обе верхние секции высотой 400 мм. Под штангой 1 284 мм. Внизу 6 пар и ещё 2 на сушке. Лоток № 3 для ухода за обувью.'],
+      ['Одежда','Над одеждой одна антресоль шириной 990 мм. Обе верхние секции высотой 400 мм. Под штангой 1 284 мм.'],
+      ['Уход за обувью','Верхний лоток № 3 высотой 80 мм отведён под щётки и шнурки. Внутри по высоте 48 мм.'],
       ['Открытая ниша','Справа две открытые полки 120 × 200 мм. Слева свободны 548 мм. Над полкой для шапок 270 мм до подсветки.'],
       ['Под столешницей','Два ящика шириной 700 мм. Сверху 200 мм для мелочей, снизу 190 мм для расходников робота. Столешница на высоте 1 136 мм.'],
       ['Доступ к С3','Выдвинуть станцию, снять узкий экран и разделитель. Выше снимаются ящики и задник ниши. Размер ревизии уточнить по месту.']]],
@@ -651,11 +658,7 @@ function openEntry(start=0,drawer=1){
       ['Слева от станции','Узкая боковина занимает 16 мм. За экраном шириной 170 мм в глубине стоит С3. Перед трубой 434 мм до экрана. Оставить доступ для ревизии.'],
       ['Маршрут','Закрыть дверь постирочной. От передней грани станции до стены 1 190 мм. Робот объезжает коврик со стороны кухни.'],
       ['Перед заказом','Сверить боковые зазоры, выезд и подъём крышки с паспортом станции. При необходимости выдвигать базу для обслуживания.']]],
-    null,
-    ['Обувь',shoeLayout,[
-      ['6 пар в шкафу','Нижний лоток 320 мм, второй 260 мм. На полке над сушкой ещё две пары. Лоток № 3 высотой 80 мм оставлен для щёток и шнурков.'],
-      ['2 пары на сушке','Из 540 мм после двух боковин по 16 мм остаётся 508 мм. Поддон 490 мм, внутри 480 мм. Четыре ботинка по 115 мм занимают 460 мм.'],
-      ['Запас 20 мм на весь ряд','Расчёт для подошвы 320 × 115 мм. От поддона до полки 330 мм, до низа розеток сбоку 240 мм. Для широкой обуви сверить размеры и место под вилки.']]],
+    null, null,
     ['Ракурсы']
   ]
   const blocks=entryBlocks(objects)
@@ -663,12 +666,21 @@ function openEntry(start=0,drawer=1){
   let projection='axon',dimensions=true,marks=false,levels=false
   const options=hallViews.map(([title],i)=>'<button data-angle="'+i+'">'+title+'</button>').join('')
   dialog('Прихожая',`<div class="kitchenStudy entryStudy">
-    <div class="kTabs" role="group" aria-label="Вид прихожей">${[0,5,1,4,2].map(i=>'<button data-entry="'+i+'">'+views[i][0]+'</button>').join('')}</div>
+    <div class="kTabs" role="group" aria-label="Вид прихожей">${[0,5,1,2].map(i=>'<button data-entry="'+i+'">'+views[i][0]+'</button>').join('')}</div>
     <div class="kBody"><div class="kBoard"><div class="kTools"><span></span><div class="hallActions"><button data-export title="Скачать чертёж SVG">SVG ↓</button><button data-empty aria-pressed="false">Без обуви</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
     <div class="eProjections" role="group" aria-label="Проекция"><button data-proj="axon">Объём</button><button data-proj="front">Спереди</button><button data-proj="side">Сбоку</button><button data-proj="top">Сверху</button></div>
     <div class="hallAngles" role="group" aria-label="Сторона обзора">${options}</div>
     <div class="hallDrawer" role="group" aria-label="Ящики прихожей"><span>Выдвинуть</span>${['Убрать','№ 1','№ 2','№ 3 · Уход','Для робота','Мелочи'].map((label,i)=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
-    <div class="kViewport"><div class="kCanvas"></div></div><p class="kHint"></p></div>
+    <div class="hallStorage"><div class="kViewport"><div class="kCanvas"></div></div>
+      <section class="shoeGuide" hidden>
+        <h3>Обувь</h3><p>6 пар в шкафу · 2 на сушке</p>
+        <div class="shoeGrid">${shoePlaces06.map((place,i)=>`<button data-place="${i}" aria-pressed="false">
+          <b>${['Лоток № 1','Лоток № 2','Полка','Сушка'][i]}</b>
+          ${shoeLayout(place)}<span>${place.clear.join(' × ')}</span></button>`).join('')}</div>
+        <p>Вид сверху · Ш × Г × В внутри, мм</p>
+        <div class="shoeInfo" aria-live="polite"></div>
+      </section>
+    </div><p class="kHint"></p></div>
     <div class="kSide">
       <div class="eSettings">
         <div class="eSwitches"><button data-dims>Размеры</button><button data-levels title="Высоты от пола на боковой оси">Ось</button><button data-marks>Точки</button></div>
@@ -736,7 +748,8 @@ function openEntry(start=0,drawer=1){
   }
   function render(i){
     current=i
-    root.classList.toggle('isShoes',i===4)
+    root.classList.toggle('isStorage',i===1)
+    find('.shoeGuide').hidden=i!==1
     for(const b of root.querySelectorAll('[data-entry]'))b.setAttribute('aria-pressed',+b.dataset.entry===i)
     root.classList.toggle('isFacade',i===0)
     find('[data-export]').hidden=i!==0
@@ -772,10 +785,29 @@ function openEntry(start=0,drawer=1){
       return
     }
     const [,draw,notes]=views[i]
-    find('.kTools span').textContent=i===4?'Сверху · полезные размеры':i<2?'От постирочной · вход слева':'План сверху · вход справа'
-    find('.kHint').textContent=i===4?'Ширина × глубина × высота в мм. Указано место внутри одного уровня.':i===2?'Штриховая линия — маршрут при закрытой двери.':'Размеры в мм. Высоты указаны от пола.'
-    if(i===1&&drawer)find('.kHint').textContent=detail
+    find('.kTools span').textContent=i<2?'От постирочной · вход слева':'План сверху · вход справа'
+    find('.kHint').textContent=i===2?'Штриховая линия — маршрут при закрытой двери.':'Размеры в мм. Высоты указаны от пола.'
+    if(i===1)find('.kHint').textContent=drawer?detail:'Выберите лоток, полку или сушку, чтобы выделить их на чертеже.'
     find('.kCanvas').innerHTML=draw()
+    if(i===1){
+      const selected=drawer===1||drawer===2?drawer-1:drawer?null:spot
+      for(const b of root.querySelectorAll('[data-place]'))b.setAttribute('aria-pressed',+b.dataset.place===selected)
+      find('.shoeGuide').classList.toggle('empty',empty)
+      const info=[
+        'Нижний лоток рассчитан на две пары высотой до 288 мм.',
+        'Во второй лоток помещаются две пары высотой до 228 мм.',
+        'Полка над сушкой · две пары в ряд. Высота секции 320 мм, внутри 288 мм.',
+        'Секция 540 мм, между боковинами 508 мм. Поддон 490 мм. До низа розеток 240 мм. Проверьте место для вилок.'
+      ]
+      find('.shoeInfo').textContent=(info[selected]||'Выберите место, чтобы увидеть его на чертеже.')+
+        ' Расчёт для подошвы 320 × 115 мм.'+
+        (selected===3?' На сушке четыре ботинка занимают 460 из 480 мм. Запас 20 мм на весь ряд.':'')
+      if(selected!=null){
+        const place=shoePlaces06[selected],tray=selected<2
+        const x=tray?560:20,w=tray?450:540,z=place.z||0,top=place.top||shoeShelf06.z
+        find('.kCanvas svg').insertAdjacentHTML('beforeend',R(x,2550-top,w,top-z,'none',6,'#15715a',10))
+      }
+    }
     find('.kStack').innerHTML=notes.map(([label,t])=>'<div><dt>'+label+'</dt><dd>'+t+'</dd></div>').join('')
     scale(find('[data-enlarge]').getAttribute('aria-pressed')==='true')
   }
@@ -808,6 +840,11 @@ function openEntry(start=0,drawer=1){
       focusEntry(0);range(block.box[2],block.box[5]);select(block.parts[0])
       return
     }
+    if(current===1&&!drawer&&spot!=null){
+      const target=objects.find(o=>o.kind===(spot===2?'shoeShelf':'shoeTray'))
+      focusEntry(4);range(target.box[2],target.box[5]);select(target)
+      return
+    }
     if(drawer&&!find('.hallDrawer').hidden){
       focusEntry(4)
       if(drawer>=4){
@@ -823,8 +860,15 @@ function openEntry(start=0,drawer=1){
   for(const b of root.querySelectorAll('[data-entry]'))b.onclick=()=>render(+b.dataset.entry)
   for(const b of root.querySelectorAll('[data-angle]'))b.onclick=()=>{angle=+b.dataset.angle;render(5)}
   for(const b of root.querySelectorAll('[data-drawer]'))b.onclick=()=>{
+    spot=null
     drawer=+b.dataset.drawer
     render(current)
+  }
+  for(const b of root.querySelectorAll('[data-place]'))b.onclick=()=>{
+    const i=+b.dataset.place
+    drawer=i<2?i+1:0
+    spot=i<2?null:i
+    render(1)
   }
   find('[data-empty]').onclick=()=>{empty=!empty;render(current)}
   render(start)
