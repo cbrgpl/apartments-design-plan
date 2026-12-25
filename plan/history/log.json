@@ -557,5 +557,18 @@
     "parent": "6919cf441e3b",
     "source": "3efbddf5a1fd",
     "commit": "ea3d6938f4e3"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Ящики и подложки",
+    "note": "Правая опора до пола, штанга для плечиков и глубокие полки. Ящик ухода выше на 31 мм.",
+    "updated": "2026-12-25T21:34+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "ea3d6938f4e3",
+    "source": "d5b35fe75df4",
+    "commit": "89402207f062"
   }
 ]

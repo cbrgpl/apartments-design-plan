@@ -162,7 +162,7 @@ $('kitchen06').onclick=e=>{
 function focusEntry(i){
   for(const l of ['furn','tech','decor','light','water'])hidden.delete(l)
   mode('pick');select(null)
-  range(...[[1136,2110],[1780,2110],[0,360],[0,1800],[510,620]][i])
+  range(...[[1136,2110],[1844,2110],[0,360],[0,1860],[510,620]][i])
   center=[5920,3040];zoom=mobile()?3.95:3.28;view()
   main.classList.remove('show')
 }
