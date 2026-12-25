@@ -628,6 +628,28 @@ for(const o of layout06(ceilingPlan)){
     for(const d of dimensions)assert(svg.includes('>'+d+'</text>'))
     assert.equal(svg.match(/data-block=/g).length,selection.length)
   }
+  const stove=kitchens.find(m=>m.index===2)
+  const stack=['600 × 400 × 300','600 × 400 × 290','600 × 560 × 350']
+  assert.equal(stove.spaces.length,0)
+  for(const projection of ['front','side','axon']){
+    const detail=kitchen.kitchenDrawing([stove],{projection,clear:false})
+    const noDims=kitchen.kitchenDrawing([stove],{projection,dims:false})
+    const cabinet=kitchen.kitchenDrawing([kitchens[0]],{projection})
+    for(const size of stack){
+      assert(detail.includes(size),projection+' '+size)
+      assert(!noDims.includes(size))
+    }
+    for(const depth of [340,560])assert(cabinet.includes('>Г '+depth+'<'))
+    assert(!cabinet.includes('Вытяжка'))
+  }
+  for(const plane of [3,4]){
+    const svg=kitchen.kitchenDrawing(kitchens,{projection:'top',plane})
+    for(const depth of plane===3?[340,400]:[560])assert(svg.includes('>Г '+depth+'<'))
+  }
+  for(const size of stack){
+    assert(kitchen.kitchenFace().includes(size))
+    assert(kitchen.kitchenCut(stove).includes(size))
+  }
   const front=kitchen.kitchenDrawing(kitchens,{projection:'front',clear:false,points:[2]})
   assert.doesNotMatch(front,/506 ×|#bcead9|>\+/)
   assert.match(front,/#a74e26/)

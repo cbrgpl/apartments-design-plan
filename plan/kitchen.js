@@ -93,7 +93,7 @@ function kitchenCut({x,w,name,index}){
   const parts=objects.filter(o=>o.room===4&&o.layer!=='custom'&&o.box[1]>=3300&&o.box[0]<=axis&&axis<o.box[3])
     .sort((a,b)=>a.box[2]-b.box[2])
   const labels={kTop:'Столешница',cab:'Шкаф',loft:'Антресоль',oven:'Духовка',dish:'ПММ',
-    hob:'Панель',hood06:'Вытяжка',duct06:'Канал',vent:'Доступ к каналу',fridge:'Холодильник',
+    hob:'Панель',...ventilationLabels,fridge:'Холодильник',
     kBase:index===5?'Тумба':name,kettle06:'Чайник',kGap:'Корзины ПММ',coffee06:'Кофемашина',tap:'Смеситель',sink:'Мойка'}
   let out=R(830,25,28,2555,'#d9dfe1',0,'none')+L('M60 2580H882',ink,6)
   const notes=[]
@@ -124,7 +124,8 @@ function kitchenCut({x,w,name,index}){
     if(k==='sink')out+=L('M480 1840v65q0 100 110 100H810','#497485',26)+
       L('M330 1680v95q0 65 65 65h195q65 0 65-65v-95',ink,5,'#d1e3e9')
     if(k==='hood06'||k==='duct06'||k==='vent')out+=L('M487 '+b+'v'+height+'M615 '+b+'v'+height,ink,5,'none','16 13')
-    notes.push({x:a+depth,y:b+height/2,text:labels[k]+' · '+depth+' мм',z:Z})
+    const size=ventilationLabels[k]?kitchenSize(item.box):''
+    notes.push({x:a+depth,y:b+height/2,text:size?labels[k]:labels[k]+' · '+depth+' мм',size,z:Z})
   }
   // Разводим выноски тонких деталей, сохраняя фактические отметки.
   let last=-100
@@ -132,7 +133,7 @@ function kitchenCut({x,w,name,index}){
     const y=Math.max(note.y,last+185,110)
     out+=L('M'+note.x+' '+note.y+' L875 '+note.y+' L960 '+y+' H1010','#718691',4)+
       '<text x="1050" y="'+(y+18)+'" fill="#233849" font-size="65">'+esc(note.text)+'</text>'+
-      '<text x="1050" y="'+(y+88)+'" fill="#506b78" font-size="53">верх +'+mm(note.z)+'</text>'
+      '<text x="1050" y="'+(y+88)+'" fill="#506b78" font-size="53">'+(note.size?note.size+' · ':'')+'верх +'+mm(note.z)+'</text>'
     last=y
   }
   const depth=parts.find(o=>o.box[2]===0).box
@@ -158,10 +159,14 @@ function kitchenTop(i,only){
     const parts=slice(o.parts,low,high)
     if(!parts.length)continue
     body+=symbol(o,parts)
+    if(i===3&&o.kind==='hood06'){
+      const [x,y,,X,Y]=o.box
+      body+=R(x+120,y+50,360,116,paper,10,'none')+T((x+X)/2,y+133,'Г '+(Y-y),68,ink,650)
+    }
     if(i>=3&&['cab','loft','vent'].includes(o.kind)){
       const [x,y,,X,Y]=o.box
       const name=o.kind==='vent'?'Канал':o.name.startsWith('Пенал')?'Пенал':o.name.split(' · ').at(-1)
-      body+=T((x+X)/2,(y+Y)/2+27,name,Math.min(81,(X-x)/(name.length*.68)),ink,700)
+      body+=T((x+X)/2,(y+Y)/2-8,name,Math.min(76,(X-x)/(name.length*.68)),ink,700)+T((x+X)/2,(y+Y)/2+88,'Г '+(Y-y),59,ink,600)
     }
   }
   if(!i)body+=kitchenAccess(low,high,only)
@@ -287,7 +292,7 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
   }
   const colors={kBase:green,kGap:'#91bda9',cab:paper,loft:wood,kTop:wood,fridge:'#d6e3ea',workLight:'#ffd365',
     hood06:'#8ca9ab',tap:'#6795a4',sink:'#bddfe5',mwBoard:wood,kettle06:'#e7bb86',duct06:'#c3d5df',vent:'#b4c7d2'}
-  const names={oven:'Духовка',dish:'ПММ',micro06:'СВЧ',fridge:'Холод.',hood06:'Вытяжка',vent:'Канал',kGap:'ПММ · 300',coffee06:'Кофе',sink:'Мойка'}
+  const names={oven:'Духовка',dish:'ПММ',micro06:'СВЧ',fridge:'Холод.',...ventilationLabels,kGap:'ПММ · 300',coffee06:'Кофе',sink:'Мойка'}
   let body='',labels='',measures=''
   if(view){
     body+=poly([[0,3960,0],[4960,3960,0],[4960,3960,2550],[0,3960,2550]].map(p=>project(...p)),'#fffaf0')+
@@ -305,15 +310,21 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
       part+=solid(box,colors[kind]||'#52687a')
       if(!top&&label&&H-h>120&&(!side||B-b>130)&&(!view||c>.6)){
         const [u,v]=project((a+A)/2,side?(b+B)/2:b,(h+H)/2)
-        part+=T(u,v+18,label,Math.min(65,(side?B-b:A-a)*1.48/label.length),colors[kind]?ink:paper,650)
+        if(!view&&dims&&ventilationLabels[kind]){
+          const shift=axon&&kind==='duct06'?43:0
+          part+=`<g transform="translate(${u} ${v}) rotate(${axon?-9.65:0})">`+
+            T(0,shift-12,label,side?49:60,ink,650)+T(0,shift+57,kitchenSize(box),side?39:52,'#163e42',700)+'</g>'
+        }else part+=T(u,v+18,label,Math.min(65,(side?B-b:A-a)*1.48/label.length),colors[kind]?ink:paper,650)
       }
       if(kind==='fridge'&&!top&&!side)part+=L('M'+project(a,b,790)+'L'+project(A,b,790),ink,7)
     }
     if(top){
       const [a,b,,A,B]=m.box
-      const name=kitchenInfo(m)[0]
+      const vent=bodies.find(o=>ventilationLabels[o.kind])
+      const name=vent?ventilationLabels[vent.kind]:kitchenInfo(m)[0]
       const size=Math.min(61,w*1.48/name.length)
       part+=R(a+8,(b+B)/2-size*.72,A-a-16,size*1.44,'#f7faf6',8,'none')+T((a+A)/2,(b+B)/2+size*.34,name,size,'#193c40',700)
+      if(dims&&plane>=3)part+=T((a+A)/2,(b+B)/2+102,'Г '+(B-b),55,teal,700)
     }else for(const space of spaces){
       const [a,b,h,A,B,H]=space.box,drawer=space.parts
       const front=drawer?drawer[4][1]:b-16
@@ -328,6 +339,12 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
         part+=`<g transform="translate(${u} ${v}) rotate(${axon?-9.65:0})">`+
           T(0,17,(A-a)+' × '+(H-h),Math.min(54,(side?B-b:A-a)/5.4),teal,700)+'</g>'
       }
+    }
+    if(dims&&!view&&!top)for(const {box:[a,b,h,A,B,H],kind} of bodies){
+      if(kind!=='loft'&&(kind!=='cab'||!h))continue
+      const [u,v]=project(mid,side?(b+B)/2:b,kind==='loft'?H-65:h+68)
+      part+=`<g transform="translate(${u} ${v}) rotate(${axon?-9.65:0})">`+
+        T(0,16,'Г '+(B-b),48,ink,600)+'</g>'
     }
     if(view&&active===id){
       const [u,v]=project(mid,m.box[1],m.box[5]+110)
@@ -516,7 +533,7 @@ function openKitchen(start='drawing'){
     el('[data-plane="0"]').hidden=drawing
     for(const b of root.querySelectorAll('[data-plane]'))b.setAttribute('aria-pressed',+b.dataset.plane===(drawing?sliceIndex:plane))
     el('.kTools>span').textContent=top?'На плане · окно слева':cut?'Сбоку · стена справа':'Из комнаты · окно справа'
-    el('.kHint').textContent=top?kitchenPlanes[plane][3]:cut?'Глубины и отметки от пола в мм. Раскладка полок условная.':
+    el('.kHint').textContent=top?kitchenPlanes[plane][3]:cut?'Глубины и отметки от пола в мм. Для вентиляции — Ш × Г × В.':
       inside?'Выберите секцию на схеме. Полки и наполнение показаны условно.':'Выберите секцию на схеме или в списке. Размеры в мм.'
     if(drawing){
       for(const b of root.querySelectorAll('[data-proj]'))b.setAttribute('aria-pressed',b.dataset.proj===projection)
@@ -535,12 +552,28 @@ function openKitchen(start='drawing'){
       }
       el('[data-all]').disabled=visible.size===modules.length
       const [x,y,,X,Y,Z]=bounds(drawn.map(b=>b.box))
-      el('.eSizes').textContent='Охват по всем ярусам '+[X-x,Y-y,Z].join(' × ')+' мм с выступами. Внутри — чистые Ш × В. Зелёным выделены ящики. Боковины и полки 18 мм, короб и фасад 16 мм, направляющие по 13 мм — допущение.'
+      el('.eSizes').textContent='Габариты '+[X-x,Y-y,Z].join(' × ')+' мм. Г — глубина корпуса. Полки и ящики — чистые Ш × В, вентиляция — габариты Ш × Г × В. Приняты плиты 18 мм, короба и фасады 16 мм, зазоры по 13 мм.'
       el('.kTools>span').textContent=projections[projection]+' · мм'
       el('.kHint').textContent=above?kitchenPlanes[sliceIndex][3]:side?'Сечение выбранного модуля. Фасад слева. Ось показывает верх деталей и уровни полок от пола.':'Нажмите на блок для изоляции. Повторное нажатие вернёт весь гарнитур.'
       const points=layers.marks?enabled.flatMap((on,i)=>on?[i]:[]):[]
       sheet.innerHTML=kitchenDrawing(drawn,{projection,...layers,points,plane:sliceIndex})
       el('.kNotes').innerHTML='<div class="kPlanes"><button data-kview="front">Фасад с техникой</button><button data-kview="section">Подробный разрез</button></div>'+(side?'<p>'+tip+'</p>':'')
+      const bodies=drawn.flatMap(b=>b.bodies)
+      if(layers.dims){
+        const vent=bodies.filter(o=>ventilationLabels[o.kind]).sort((a,b)=>a.box[2]-b.box[2])
+        const depths=[]
+        for(const [kind,title] of [['cab','Навесные'],['loft','Антресоли']]){
+          const cabinet=bodies.find(o=>o.kind===kind&&o.box[2]>0&&o.box[0]>=kitchen06[0][0])
+          if(!cabinet)continue
+          const [x,y,z,,Y,Z]=cabinet.box
+          const shelf=drawn.find(m=>m.x===x)?.spaces.find(s=>s.box[2]>=z&&s.box[5]<=Z)
+          if(shelf)depths.push(stat(title,(Y-y)+' / '+(shelf.box[4]-shelf.box[1])))
+        }
+        if(depths.length)el('.kNotes').innerHTML+='<h3>Глубина корпуса / внутри</h3><dl class="kStats">'+depths.join('')+'</dl>'
+        if(vent.length)el('.kNotes').innerHTML+='<h3>Вентиляция · Ш × Г × В</h3><dl class="kStats">'+
+          vent.map(o=>stat(ventilationLabels[o.kind],kitchenSize(o.box))).join('')+
+          '</dl><p>Указаны габариты секций. Сечение трубы нужно уточнить по обмеру.</p>'
+      }
       return
     }
     if(views||inside&&opened){

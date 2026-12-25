@@ -283,6 +283,10 @@ function kitchenAccess(lo,hi,only='all'){
 }
 
 // Одна размерная цепочка для фасада, интерактивной схемы и альбома.
+const ventilationLabels={hood06:'Вытяжка',duct06:'Воздуховод',vent:'Канал'}
+function kitchenSize([x,y,z,X,Y,Z]){
+  return [X-x,Y-y,Z-z].join(' × ')
+}
 function kitchenFace(){
   const oak='#ebd2ac',sage='#c2dacf',glass='#344553',line='#516065'
   const block=(x,z,w,h,f)=>R(x,2550-z-h,w,h,f,5,line,7)
@@ -308,15 +312,17 @@ function kitchenFace(){
     seq(3,i=>pull(1060,1430+395*i,600))+text(1360,1640,'+1 200',78)
   kitchen06.forEach(([x,w,label],i)=>{
     out+=text(x+w/2,2750,w,99)+L('M'+x+' 2575v205',line,6)
-    out+=block(x,2160,w,350,i===2?'#b6c7d2':oak)
-    if(i===2)out+=block(x,1870,w,290,'#d7e3e8')+
-      L('M3100 665V110M3220 665V110','#53737e',9,'none','28 15')+
-      text(3160,368,'Канал',80)+block(x,1570,w,300,sage)+text(3160,839,'Вытяжка',88)+
-      block(x,1570,w,66,glass)+block(2920,1592,138,20,'#ffe6a5')+block(3262,1592,138,20,'#ffe6a5')+
-      L('M3160 1030V1584m-40-40 40 40 40-40 M3120 1070l40-40 40 40',line,8)+
-      R(2990,1210,340,160,'#fffcf6',12,'none')+text(3160,1323,'654',95)
-    else{
-      out+=block(x,1480,w,680,paper)+pull(x,1000,w)
+    if(i===2){
+      for(const [kind,box] of Object.entries(ventilation06)){
+        const [a,,z,A,,Z]=box,mid=(a+A)/2,cy=2550-(z+Z)/2-(kind==='hood06'?30:0)
+        out+=block(a,z,A-a,Z-z,kind==='hood06'?sage:kind==='vent'?'#b6c7d2':'#d7e3e8')+
+          text(mid,cy-14,ventilationLabels[kind],67)+text(mid,cy+65,kitchenSize(box),53,'#214f49')
+      }
+      out+=block(x,1570,w,66,glass)+block(2920,1592,138,20,'#ffe6a5')+block(3262,1592,138,20,'#ffe6a5')+
+        L('M3160 1030V1584m-40-40 40 40 40-40 M3120 1070l40-40 40 40',line,8)+
+        R(2990,1210,340,160,'#fffcf6',12,'none')+text(3160,1323,'654',95)
+    }else{
+      out+=block(x,2160,w,350,oak)+block(x,1480,w,680,paper)+pull(x,1000,w)
       if(upperDishes06[i])out+=text(x+w/2,773,upperDishes06[i])
     }
     if(i===2)out+=device(x,0,865,'Духовка')
