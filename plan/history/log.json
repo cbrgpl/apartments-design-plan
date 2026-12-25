@@ -388,5 +388,18 @@
     "parent": "0dd445158695",
     "source": "dfbc166eb3f3",
     "commit": "308949c1731d"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Ящик для робота",
+    "note": "Под ключами два ящика шириной 300 и 400 мм. Над станцией осталось 330 мм. Показан доступ к С3.",
+    "updated": "2026-12-25T19:56+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "308949c1731d",
+    "source": "b2ae103aafe3",
+    "commit": "4ede87a49cfa"
   }
 ]

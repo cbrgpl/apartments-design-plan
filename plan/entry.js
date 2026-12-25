@@ -160,7 +160,23 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
     L('M1165 860Q1170 716 1255 722T1340 860Z',outline,4,'#769a86')+
     panel(1153,842,200,46,'#98b7a5',13)+C(1255,722,22,'#769a86',outline,4))
   if(scene)out+='</g>'+L(arch,outline,6)
-  out+=line('M1160 655h400','#fff0be',12)+panel(1010,1630,700,30,oak)+panel(1010,1660,700,160,cream)+grip(1290,1710,140)
+  out+=line('M1160 655h400','#fff0be',12)+panel(1010,1630,700,30,oak)+
+    panel(1310,1660,400,160,cream)+grip(1450,1710,120)
+  if(drawer===4){
+    out+=panel(1010,1660,300,160,oak)+panel(1040,1685,240,110,'#775b43')
+    // Вид сверху на содержимое выдвинутого ящика в плоскости его дна.
+    const {dx,dy}=projection
+    const contents=panel(0,0,240,330,'#f4dcbc')+
+      panel(14,12,212,112,'#fffcf0',6)+seq(12,i=>line('M'+(24+i*17)+' 20v96','#b5b7a8',4))+
+      line('M0 138H240M126 138V330','#95754c')+
+      panel(10,154,104,160,'#8db3bb',8)+seq(3,i=>line('M24 '+(178+i*48)+'h76','#dcece8',6))+
+      seq(3,i=>`<g transform="translate(183 238) rotate(${i*120})">`+line('M0 0V-65','#4d6160',10)+'</g>')+
+      C(183,238,20,green,outline,4)
+    extended=`<g data-kit="350" transform="translate(1040 1795)">`+
+      L(`M0 0l${-dx*330} ${-dy*330}h240l${dx*330} ${dy*330}Z`,outline,4,oak)+
+      `<g transform="matrix(1 0 ${-dx} ${-dy} 0 0)">${contents}</g>`+
+      panel(-350*dx-30,-350*dy-36,300,60,green,6)+grip(-350*dx+75,-350*dy-7,90)+'</g>'
+  }else out+=panel(1010,1660,300,160,green)+grip(1115,1710,90)
   out+=line('M1025 900v625','#60452f',15)+panel(1012,1508,27,92,brass,12)+C(1025,900,14,brass,outline,4)
   // Пылесос без порога. Справа от ниши съёмный экран перед С3.
   out+=panel(1030,1820,490,730,'#af8b68')+sockets(1040,1955,1)+
@@ -201,6 +217,8 @@ function entryMap(plan,points=false){
         C(a,b,82,'#954824',paper,7)+T(a,b+29,i+1,85,paper,700)
     })
   }else{
+    out+=R(5080,3380,170,430,'#f5e4c5',0,'#b47e44',5)+
+      L('M5080 3360v-130m170 130v-130M5080 3260h170','#855a38',8)+T(5165,3200,'170',68,'#76481e',700)
     out+=L('M5515 3400V2840Q5515 2710 5385 2710H4760m90-70 -90 70 90 70','#106354',24,'none','60 22')+
       T(5480,2520,'Выезд',84,'#126051',600)+T(4900,2930,'К кухне',66,ink,600)+
       L('M5290 3360V3050H5740V3360','#126051',9,'#12605112','30 20')
@@ -361,7 +379,7 @@ function entryHeights(plan){
       [tray(1)[2],'Пуф',blue],...[1,2,3].map(n=>[tray(n)[5],'Лоток '+n,woodTone]),
       [jacket[5],'Куртки',green],[top,'Антресоль',cream]])+
     column(1680,bin[3]-bin[0],[
-      [box('С3 · ящик для мелочей')[2],'Станция',blue],[box('С3 · полка для ключей')[5],'Ящик и полка',woodTone],
+      [box('С3 · ящик для мелочей')[2],'Станция',blue],[box('С3 · полка для ключей')[5],'Ящики и полка',woodTone],
       [box('Полка для шапок и мелочей')[5],'Крючки',green],[bin[2],'Шапки',woodTone],[top,'Мелочи',cream]])+
     rule('M-40 0h-85v2550h85')+
     '<g transform="translate(-175 1275) rotate(-90)">'+text(0,0,'2 550 мм от пола до потолка',72)+'</g>'+
@@ -369,19 +387,20 @@ function entryHeights(plan){
   return kitchenSvg('-315 -165 3070 3090','Высоты секций в мм, от пола до потолка 2 550 мм',out)
 }
 
-function openEntry(start=5){
-  let angle=0,pulled=false,drawer=1,empty=false
+function openEntry(start=5,drawer=1){
+  let angle=0,pulled=false,empty=false
   const views=[
     ['Фасад',()=>entryFace(),[
       ['Шкаф · 990 мм + добор 20 мм','У двери 540 мм для пальто. Рядом 450 мм для коротких курток. Внизу открытая сушка для двух пар.'],
       ['Пуф под обувницей','Пуф 370 × 370 × 440 мм. Перед посадкой выдвинуть на коврик, затем убрать в нишу. Ложка на стойке арки.'],
-      ['У кухни · 700 мм','Дубовая арка с тёплой подсветкой. Крючки для поводка и шлейки, лоток для ключей и закрытый ящик.']]],
+      ['У кухни · 700 мм','Дубовая арка с тёплой подсветкой. Крючки для поводка и шлейки, полка для ключей и два ящика под ней.']]],
     ['Хранение',()=>entryFace(true,null,drawer,empty),[
       ['Одежда и обувь','Штанги на высоте 1 980 мм. Под ними 1 300 мм для пальто и 930 мм для курток. Под одеждой 8 пар, на поддоне ещё 2.'],
-      ['Шапки и мелочи','В арке открытая полка 640 × 260 мм на высоте 1 660 мм. Над ней один большой ящик для мелочей 700 × 396 × 580 мм. Внизу полка для ключей и ящик.'],
-      ['Доступ к С3','Выдвинуть станцию, снять узкий экран и разделитель. Выше снимаются ящик и задник арки. Размер ревизии уточнить по месту.']]],
+      ['Шапки и мелочи','В арке открытая полка 640 × 260 мм на высоте 1 660 мм. Над ней один большой ящик для мелочей 700 × 396 × 580 мм. Под ключами два ящика. 300 мм для робота, 400 мм для перчаток и ключей.'],
+      ['Доступ к С3','Выдвинуть станцию, снять узкий экран и разделитель. Выше снимаются ящики и задник арки. Размер ревизии уточнить по месту.']]],
     ['Робот',()=>entryMap(objects),[
       ['Станция · Ш × Г × В','450 × 500 × 400 мм. Открытая ниша 490 × 580 × 730 мм. По 20 мм по бокам, 330 мм сверху.'],
+      ['Слева от станции','Узкая боковина занимает 20 мм. За экраном шириной 170 мм в глубине стоит С3. Перед трубой 430 мм до экрана. Оставить доступ для ревизии.'],
       ['Маршрут','Закрыть дверь постирочной. От передней грани станции до стены 1 190 мм. Робот объезжает коврик со стороны кухни.'],
       ['Перед заказом','Сверить боковые зазоры, выезд и подъём крышки с паспортом станции. При необходимости выдвигать базу для обслуживания.']]],
     ['Точки',()=>entryMap(objects,true),[
@@ -405,7 +424,7 @@ function openEntry(start=5){
     <div class="kTabs" role="group" aria-label="Вид прихожей">${[5,0,1,6,2,3,4].map(i=>'<button data-entry="'+i+'">'+views[i][0]+'</button>').join('')}</div>
     <div class="kBody"><div class="kBoard"><div class="kTools"><span></span><div class="hallActions"><button data-empty aria-pressed="false">Без обуви</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
     <div class="hallAngles" role="group" aria-label="Сторона обзора">${options}</div>
-    <div class="hallDrawer" role="group" aria-label="Лотки над пуфом"><span>Лоток</span>${['Убрать','Верхний','Средний','Нижний'].map((label,i)=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
+    <div class="hallDrawer" role="group" aria-label="Ящики прихожей"><span>Выдвинуть</span>${['Убрать','Верхний','Средний','Нижний','Для робота'].map((label,i)=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
     <div class="kViewport"><div class="kCanvas"></div></div><p class="kHint"></p></div>
     <div class="kSide"><div class="hallLocator"><div></div><button class="hallSeat" aria-pressed="false">Выдвинуть пуф</button></div><dl class="kStack" aria-live="polite"></dl><button class="link" data-locate>Показать на плане ↗</button></div></div>
   </div>`)
@@ -433,7 +452,7 @@ function openEntry(start=5){
     find('[data-empty]').setAttribute('aria-pressed',empty)
     find('[data-empty]').textContent=empty?'С обувью':'Без обуви'
     for(const b of root.querySelectorAll('[data-drawer]'))b.setAttribute('aria-pressed',+b.dataset.drawer===drawer)
-    const detail='Ход лотка 540 мм. Внутри 340 × 500 × 150 мм для двух пар. Фасад показан в разрезе.'
+    const detail=drawer===4?'Зелёный ящик для фильтров, щёток и сухих салфеток. Внутри около 240 × 330 × 110 мм. Фасад показан в разрезе.':'Ход лотка 540 мм. Внутри 340 × 500 × 150 мм для двух пар. Фасад показан в разрезе.'
     if(spatial){
       for(const b of root.querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',+b.dataset.angle===angle)
       find('.hallSeat').textContent=pulled?'Убрать пуф':'Выдвинуть пуф'
@@ -463,6 +482,11 @@ function openEntry(start=5){
     modal.close()
     if(drawer&&!find('.hallDrawer').hidden){
       focusEntry(4)
+      if(drawer===4){
+        const kit=objects.find(o=>o.kind==='robotKit')
+        range(kit.box[2],kit.box[5]);select(kit)
+        return
+      }
       const z=objects.filter(o=>o.kind==='shoeDrawer').sort((a,b)=>b.box[2]-a.box[2])[drawer-1].box[2]
       range(z+20,z+150)
     }else focusEntry(current===6?1:current===5?2:current)

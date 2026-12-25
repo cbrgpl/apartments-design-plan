@@ -145,6 +145,13 @@ for(const open of [false,true]){
   assert.equal(plan.filter(o=>o.kind==='robot').length,1)
   assert.equal(extent('Встроенный шкаф · бельё')[2],0)
   assert.equal(distance('Станция робота',pipe).flat,60)
+  const personal=extent('С3 · ящик для мелочей'),kit=extent('Ящик для робота')
+  assert.deepEqual(kit,[5480,3360,730,5780,3756,890])
+  assert.equal(personal[3]-personal[0],400)
+  assert.equal(personal[3],kit[0])
+  assert.equal(distance('Станция робота','Ящик для робота').rise,330)
+  assert.equal(distance('Розетка станции','Ящик для робота').rise,135)
+  assert.equal(extent(pipe)[1]-extent('С3 · съёмный экран')[4],430)
   assert.equal(distance('Станция робота','С3 · ящик для мелочей').rise,330)
   assert.equal(distance('С3 · кассета · мелочи',pipe).flat,30)
   assert.equal(distance('Станция робота','С3 · съёмная щека').flat,20)
@@ -184,6 +191,8 @@ for(const open of [false,true]){
   }
   // Выкат станции, поворот робота, ревизия, проход и открывание шкафа проверяются по отдельности.
   const freeEntry=[
+    [[kit[0],kit[1]-350,kit[2],kit[3],kit[1],kit[5]],[]],
+    [[personal[0],personal[1]-350,personal[2],personal[3],personal[1],personal[5]],[]],
     [[5290,2700,0,5740,3390,400],['Робот-пылесос']],
     [[4510,2500,0,5715,2910,110],[]],
     [[5080,3320,0,5250,3810,730],['С3 · съёмный экран']],
@@ -404,6 +413,9 @@ for(const o of layout06(ceilingPlan)){
       assert.doesNotMatch(kitchen.entryAngle(kitchen.objects,angle,true,n),/data-reach=/)
     }
   }
+  assert.match(kitchen.entryFace(true,null,4),/data-kit="350"/)
+  assert.doesNotMatch(kitchen.entryFace(false),/data-kit=/)
+  for(const angle of [0,1])assert.match(kitchen.entryAngle(kitchen.objects,angle,false,4),/data-kit="350"/)
   const places=require('node:vm').runInNewContext('shoePlaces06',kitchen)
   let pairs=0
   for(const {levels,clear:[w,d,h],across} of places){
