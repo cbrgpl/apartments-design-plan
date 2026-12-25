@@ -674,5 +674,18 @@
     "parent": "ba9e2b99767a",
     "source": "b5c74c0e35d5",
     "commit": "8a475c225f9e"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Мойка, духовка и чайник",
+    "note": "Уточнены силуэты на чертеже и ракурсах. Чайник на стыке тумб показан целиком.",
+    "updated": "2026-12-25T23:02+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "8a475c225f9e",
+    "source": "5d463fee8ff2",
+    "commit": "9b97106ffdba"
   }
 ]

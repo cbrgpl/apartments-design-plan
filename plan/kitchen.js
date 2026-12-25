@@ -85,6 +85,10 @@ function kitchenSvg(viewBox,label,body){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+viewBox+'" role="img" aria-label="'+esc(label)+'" font-family="Arial,sans-serif">'+body+'</svg>'
 }
 
+function ovenSection(x,y){
+  return `<g transform="translate(${x} ${y})">`+R(52,105,475,448,'#243643',18,'#92a6b1',8)+
+    L('M78 273H500M78 391H500M12 122V534','#b7cbd5',12)+'</g>'
+}
 function kitchenCut({x,w,name,index}){
   if(x===microwave06.sides[0][0])return microwaveSection()
   // Вертикальная плоскость проходит через центр модуля, у зоны напитков — через приборы.
@@ -105,9 +109,9 @@ function kitchenCut({x,w,name,index}){
       k==='duct06'?'#c2d4df':item.layer==='water'?'#abd1dc':'#b8d3c9'
     if(k==='tap'){
       out+=L(`M${a+depth-25} ${b+height}v-210q0-90-90-90H${a+15}v60`,'#4a7384',23)
-    }else out+=R(a,b,depth,height,fill,k==='kettle06'?38:3,ink,4)
+    }else if(k==='kettle06')out+=`<g transform="translate(${a} ${b}) scale(${depth/260} 1)">`+kettleFace()+'</g>'
+    else out+=R(a,b,depth,height,fill,3,ink,4)
     if(k==='coffee06')out+=R(a,b+77,84,265,'#283b44',6,ink,4)+R(a,b+232,68,94,paper,9,ink,4)
-    if(k==='kettle06')out+=R(a+42,b-5,depth-84,25,wood,6,ink,4)
     if(k==='cab'||k==='kBase'&&index!==5){
       const levels=k==='cab'?kitchenShelves06().map(level=>Z-level-18):index===0?[200,405]:[245,525]
       for(const t of levels)out+=R(a+16,b+t,depth-34,18,'#ecbd85',0,ink,3)
@@ -121,6 +125,7 @@ function kitchenCut({x,w,name,index}){
     if(k==='cab')out+=R(a+42,1100,16,10,'#ffce61',1,'#935c3f',3)
     if(k==='fridge')out+=L('M'+a+' 1790h'+depth,ink,6)
     if(k==='oven'||k==='dish'||k==='fridge')out+=R(a+12,b+18,29,height-36,'#dfe9e9',2,'none')
+    if(k==='oven')out+=ovenSection(a,b)
     if(k==='sink')out+=L('M480 1840v65q0 100 110 100H810','#497485',26)+
       L('M330 1680v95q0 65 65 65h195q65 0 65-65v-95',ink,5,'#d1e3e9')
     if(k==='hood06'||k==='duct06')out+=L('M487 '+b+'v'+height+'M615 '+b+'v'+height,ink,5,'none','16 13')
@@ -274,6 +279,10 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
     return axon?[u-.68*d,-.17*u-.43*d-h]:[u,-h]
   }
   const teal='#116354',line='#526870',vertices=[]
+  // Переносим плоский символ на фасад или столешницу в текущей проекции.
+  function planeSymbol([x,y],[u,v],[p,q],svg){
+    return `<g transform="matrix(${u-x} ${v-y} ${p-x} ${q-y} ${x} ${y})">${svg}</g>`
+  }
   const poly=(ps,fill,stroke=line,sw=4)=>{
     vertices.push(...ps)
     return '<polygon points="'+ps.join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>'
@@ -295,7 +304,7 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
       L(`M0 0V${offset}H${len}V0`,teal,3)+T(len/2,offset+(offset<0?-20:65),mm(value),64,teal,650)+'</g>'
   }
   const colors={kBase:green,kGap:'#91bda9',cab:paper,kTop:wood,fridge:'#d6e3ea',workLight:'#ffd365',
-    hood06:'#8ca9ab',tap:'#6795a4',sink:'#bddfe5',mwBoard:wood,kettle06:'#e7bb86',duct06:'#c3d5df'}
+    hood06:'#8ca9ab',sink:'#bddfe5',mwBoard:wood,duct06:'#c3d5df'}
   const names={oven:'Духовка',dish:'ПММ',micro06:'СВЧ',fridge:'Холод.',...ventilationLabels,kGap:'ПММ · 300',coffee06:'Кофе',sink:'Мойка'}
   let body='',labels='',measures='',foreground=''
   if(view){
@@ -347,17 +356,56 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
       body+='</g>'
     }
   }
+  // Чайник стоит на стыке двух тумб. Рисуем целиком после обеих частей столешницы.
+  let kettle=''
   for(const m of axon||view&&s>0?blocks.slice().reverse():blocks){
     const {id,w,bodies,spaces}=m
     const mid=m.x+w/2
     let part=''
-    for(const {box,kind} of bodies.slice().sort((a,b)=>a.box[2]-b.box[2]||b.box[1]-a.box[1])){
+    for(const {box,kind,item} of bodies.slice().sort((a,b)=>a.box[2]-b.box[2]||b.box[1]-a.box[1])){
       const [a,b,h,A,B,H]=box
       if(side&&!(a<=mid&&mid<A)&&(kind!=='kettle06'||m.index!==1))continue
+      if(kind==='kettle06'){
+        if(kettle)continue
+        const [l,,,r]=item.box
+        if(top){
+          vertices.push([l,b],[r,B])
+          kettle=symbol(item,item.parts)
+        }else{
+          const [u,v]=project((l+r)/2,(b+B)/2,h),width=side?B-b:r-l
+          vertices.push([u-width/2,v],[u+width/2,v])
+          kettle=`<g transform="translate(${u-width/2} ${v-(H-h)}) scale(${width/260} 1)">`+kettleFace()+'</g>'
+        }
+        continue
+      }
+      if(top&&['sink','tap','hob','coffee06'].includes(kind)){
+        part+=symbol(item,item.parts)
+        continue
+      }
+      if(kind==='tap'){
+        const root=project(mid,B-25,h-25),bend=project(mid,B-25,H-14)
+        const tip=project(mid,b+15,H-14)
+        // На прямом виде слегка поворачиваем излив, чтобы читался изгиб.
+        if(Math.abs(tip[0]-bend[0])<50)tip[0]+=110
+        const path=`M${root}V${bend[1]+95}Q${bend} ${(bend[0]+tip[0])/2} ${(bend[1]+tip[1])/2}T${tip[0]} ${tip[1]+95}`
+        part+=L(path,'#365666',29)+L(path,'#aecbd3',14)+R(root[0]-23,root[1]-35,46,35,'#7295a4',6,line,4)
+        continue
+      }
       const label=names[kind]
       part+=solid(box,colors[kind]||'#52687a')
+      if(kind==='oven'&&!top)part+=side?ovenSection(...project(A,b,H)):
+        planeSymbol(project(A,b,H),project(A-1,b,H),project(A,b,H-1),ovenFace())
+      if(kind==='sink'){
+        if(axon||view){
+          part+=planeSymbol(project(A,b,H),project(A-1,b,H),project(A,b+1,H),drawPart('sink',A-a,B-b,item.name))
+        }else{
+          const [u,v]=project(A,b,h-35),width=side?B-b:A-a
+          part+=L(`M${u+45} ${v}v90q0 65 65 65h${width-220}q65 0 65-65v-90`,line,7,side?'#cde2e9':'none',side?'':'22 14')
+        }
+      }
       if(!top&&label&&H-h>120&&(!side||B-b>130)&&(!view||c>.6)){
-        const [u,v]=project((a+A)/2,side?(b+B)/2:b,(h+H)/2)
+        const center=kind==='oven'?H-(side?330:376):(h+H)/2
+        const [u,v]=project((a+A)/2,side?(b+B)/2:b,center)
         if(!view&&dims&&ventilationLabels[kind]){
           part+=`<g transform="translate(${u} ${v}) rotate(${axon?-9.65:0})">`+
             T(0,-12,label,side?49:60,ink,650)+T(0,57,kitchenSize(box),side?39:52,'#163e42',700)+'</g>'
@@ -365,14 +413,14 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
       }
       if(kind==='fridge'&&!top&&!side)part+=L('M'+project(a,b,790)+'L'+project(A,b,790),ink,7)
     }
-    if(top){
+    if(top&&!(plane===2&&m.index>=0)){
       const [a,b,,A,B]=m.box
       const vent=bodies.find(o=>ventilationLabels[o.kind])
       const name=vent?ventilationLabels[vent.kind]:kitchenInfo(m)[0]
       const size=Math.min(61,w*1.48/name.length)
       part+=R(a+8,(b+B)/2-size*.72,A-a-16,size*1.44,'#f7faf6',8,'none')+T((a+A)/2,(b+B)/2+size*.34,name,size,'#193c40',700)
       if(dims&&(plane===1||plane>=3))part+=T((a+A)/2,(b+B)/2+102,'Г '+(B-b),55,teal,700)
-    }else for(const space of side||!m.opening?spaces:[m.opening,...m.drawers]){
+    }else if(!top)for(const space of side||!m.opening?spaces:[m.opening,...m.drawers]){
       const [a,b,h,A,B,H]=space.box,drawer=space.parts
       const front=drawer?drawer[4][1]:b-16
       if(drawer&&!side&&space!==opened)part+=solid(drawer[4],'#b6d6c9')
@@ -403,7 +451,7 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
     }
     body+='<g data-block="'+id+'"><title>'+esc(kitchenInfo(m)[0])+'</title>'+part+'</g>'
   }
-  body+=foreground
+  body+=foreground+'<g pointer-events="none">'+kettle+'</g>'
   if(view&&opened?.cargo){
     const {x,w}=opened.cargo,b=lowerFront06-opened.travel
     for(const h of [140,560]){

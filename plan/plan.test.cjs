@@ -674,6 +674,19 @@ for(const o of layout06(ceilingPlan)){
     assert(kitchen.kitchenCut(stove).includes(size))
   }
   const front=kitchen.kitchenDrawing(kitchens,{projection:'front',clear:false,points:[2]})
+  // На стыке двух тумб чайник остаётся целым, в том числе при изоляции любой из них.
+  const drinks=kitchens.filter(m=>m.index===0||m.index===1)
+  for(const selection of [drinks,...drinks.map(m=>[m])]){
+    for(const projection of ['front','axon','top']){
+      const svg=kitchen.kitchenDrawing(selection,{projection,plane:2})
+      if(projection==='top'){
+        const [x,,w]=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number)
+        assert(x<=2125&&x+w>=2385)
+        assert.equal(svg.split('translate(2125 3410)').length,2)
+      }else assert.equal(svg.split('data-appliance="kettle"').length,2)
+    }
+  }
+  for(const drawing of [front,kitchen.kitchenFace()])assert.match(drawing,/data-appliance="oven"/)
   assert.doesNotMatch(front,/506 ×|#bcead9|>\+/)
   assert.match(front,/#a74e26/)
   assert.match(front,/4\s?500/)
@@ -713,6 +726,8 @@ for(const o of layout06(ceilingPlan)){
   assert.equal(kitchen.kitchenFace().split('data-bowl=').length-1,2)
   for(const camera of [0,1,2]){
     const view=kitchen.kitchenDrawing(kitchens,{projection:'view',camera,empty:true})
+    for(const kind of ['oven','kettle'])assert.equal(view.split('data-appliance="'+kind+'"').length,2)
+    assert(view.includes(kitchen.drawPart('sink',600,410,'Кухонная мойка')))
     const bowls=[...view.matchAll(/data-bowl="true".*?<ellipse cx="([^"]+)" cy="([^"]+)" rx="([^"]+)" ry="([^"]+)"/g)]
     assert.equal(bowls.length,2)
     for(const [,x,y,rx,ry] of bowls){

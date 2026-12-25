@@ -194,6 +194,8 @@ function drawPart(k,w,h,n){
     case 'pipe':return rect('#fad9c3',7,'#b7623e')+C(a,b,S*.31,'#fffaf3','#b7623e')
     case 'counter':return rect('#efe9df',5,'#8a7860')
     case 'hob':return rect('#53606f',24)+seq(4,i=>C(152+276*(i%2),134+240*Math.floor(i/2),90,'none','#e1e6ec',13))
+    case 'tap':if(n==='Смеситель кухни')return C(a,h-a,a-3,'#afc7cc',ink,6)+L(`M${a} ${h-a}V12`,ink,24)+L(`M${a} ${h-a}V12`,'#d9edf1',10)
+      return rect('#dce4eb',10)
     case 'sink':return rect('#d5e7ed',22)+R(55,59,w-110,h-118,'#f6fbff',61,'#6d91a2')+C(a,b,24,'#a9c4d3','#6d91a2')
     case 'shower':return rect('#e3f2f6',26)+L(`M26 26L${w-26} ${h-26}M26 ${h-26}L${w-26} 26`,'#a3c1cd')+C(a,b,54,paper)
     case 'wc':return rect('#f6fbff',159)+R(44,45,w-88,h-187,'#daebf2',152,'#7f96a2')+R(1,h-129,w-2,129,paper,18)
@@ -297,14 +299,31 @@ function kitchenBowl([x,y],bottom,r,tilt){
     (tilt?ellipse(r,'#f8fcfb')+ellipse(r*.88,'#647f82'):'')+'</g>'
 }
 
+// Условные силуэты в размерах фасада. Те же детали используются в печатной развёртке.
+function kettleFace(){
+  return '<g data-appliance="kettle" stroke-linejoin="round"><title>Чайник</title>'+
+    L('M84 65H43Q12 65 12 107V144Q12 189 78 202',ink,22)+
+    L('M185 88L255 55L208 167','#815638',8,'#edbc83')+
+    L('M86 42H180Q205 44 210 100L223 212Q225 254 188 255H84Q52 250 55 211L67 88Q70 48 86 42Z','#815638',7,'#f6d5a6')+
+    R(75,22,116,23,ink,11,'none')+R(113,3,41,25,ink,10,'none')+
+    R(109,80,35,129,'#c1e4eb',17,ink,6)+L('M110 119h20M110 151h20M110 183h20',ink,6)+
+    R(48,255,184,24,ink,10,'none')+'</g>'
+}
+function ovenFace(){
+  return '<g data-appliance="oven"><title>Духовка</title>'+
+    R(4,4,592,604,'#364451',6,ink,5)+R(10,10,580,100,'#9db0b8',2,'none')+
+    [88,512].map(x=>C(x,60,33,'#e7eef0',ink,7)+L(`M${x} 32v24`,ink,7)).join('')+
+    R(212,27,176,66,'#293b46',9,'none')+T(300,77,'180°',50,'#fdd39a',600)+
+    R(48,135,504,25,'#dce8ed',9,'none')+R(62,198,476,346,'#1e303c',22,'#768b95',7)+
+    L('M95 249H505M95 490H505','#718695',7)+L('M89 309l42-42m-38 94 92-92','#58707d',10)+
+    L('M86 665H514M86 695H514','#344553',10)+'</g>'
+}
 function kitchenFace(){
   const oak='#ebd2ac',sage='#c2dacf',glass='#344553',line='#516065'
   const block=(x,z,w,h,f)=>R(x,2550-z-h,w,h,f,5,line,7)
   // Стена внизу плана. Из комнаты ось X направлена влево, текст читается как обычно.
   const text=(x,y,t,size=87,c=line)=>'<g transform="scale(-1 1)">'+T(-x,y,t,size,c,600)+'</g>'
   const pull=(x,y,w)=>L('M'+(x+w*.25)+' '+y+'h'+w*.5,line,13)
-  const device=(x,z,h,name)=>block(x,z,600,h,'#556573')+block(x+34,z+36,532,h-136,glass)+
-    C(x+64,2600-z-h,22,paper,'none')+text(x+300,2630-z-h/2,name,91,paper)
   let out=L('M0 0H4960V2550H0Z',line,8,'#fffcf6')+block(460,0,600,1990,'#d7e2e7')+
     L('M460 1760H1060M1000 1220v450m0 170v200',line,15)+text(760,1080,'Холод.')+
     L('M460 2575v205M1060 2575v205',line,6)+text(760,2750,'600')+text(1360,2750,'600')+
@@ -335,7 +354,7 @@ function kitchenFace(){
       out+=block(x,1480,w,ceiling06-1480,paper)+pull(x,1000,w)
       if(upperDishes06[i])out+=text(x+w/2,773,upperDishes06[i])
     }
-    if(i===2)out+=device(x,0,865,'Духовка')
+    if(i===2)out+=block(x,0,w,865,'#556573')+'<g transform="translate('+(x+w)+' 1685) scale(-1 1)">'+ovenFace()+'</g>'+text(x+300,2090,'Духовка',80,paper)
     else if(i===4)out+=block(x,0,w,865,'#bdcbd4')+pull(x,1780,w)+text(x+w/2,2160,'ПММ')
     else{
       out+=block(x,0,w,865,i===3?'#89bda5':sage)
@@ -348,8 +367,7 @@ function kitchenFace(){
       out+=pull(x,1750,w)+text(x+w/2,i===0?2025:2110,label,88)
     }
   })
-  out+=block(2125,900,260,280,'#f4dbb6')+block(2150,1160,210,20,oak)+
-    L('M2175 1410H2335M2175 1590H2335',line,9)+
+  out+='<g transform="translate(2385 1370) scale(-1 1)">'+kettleFace()+'</g>'+
     block(1710,900,355,407,'#536462')+block(1760,930,255,228,glass)+
     block(1820,950,135,90,paper)+L('M1887 1392v85M1770 1325H2005','#c2d9cc',14)
   out+=block(1660,865,3300,35,oak)+block(2870,900,580,16,glass)+block(4360,900,600,25,'#c8dde4')+
