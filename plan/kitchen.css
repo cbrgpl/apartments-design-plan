@@ -178,3 +178,19 @@
   .eRow,.ePoints label{min-height:38px}
   .eRow button{min-height:36px}
 }
+
+.kitchenSet .kSide{min-width:0;max-height:calc(94dvh - 110px);overflow:auto}
+.kitchenSet .kTools,.kitchenSet .eSwitches,.kitchenSet .hallAngles{flex-wrap:wrap}
+.kitchenSet .kNotes svg{width:100%;max-height:240px}
+.kitchenSet .kNotes svg+svg{max-height:130px}
+.kitchenSet .eRow button[aria-pressed=true]{background:var(--soft)}
+.kitchenSet [data-block]{cursor:pointer}
+.kitchenSet [data-locate]{margin-top:12px}
+@media(max-width:760px){
+  .kitchenSet .kSide{max-height:none}
+  .kitchenSet .kTools{gap:4px}
+  .kitchenSet .kViewport{height:min(46vh,85vw)}
+}
+@media(min-width:761px){
+  .kitchenSet.isFacade .kBody{grid-template-columns:minmax(0,1fr) 338px}
+}

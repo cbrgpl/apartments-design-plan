@@ -404,6 +404,14 @@ function shoePositions(place){
   })
 }
 
+// Внутри проёма. Дно, задник, две боковины, вкладной фасад и передняя стенка.
+function drawerBox(x,X,z,Z,d){
+  const t=board06,y=front06,l=x+runner06+t,r=X-runner06-t,b=z+t,h=Z-t,f=y+t
+  return [[l-t,f,z,r+t,f+d+2*t,b],[l,f+d+t,b,r,f+d+2*t,h],
+    [l-t,f,b,l,f+d+2*t,h],[r,f,b,r+t,f+d+2*t,h],
+    [x,y,z,X,f,Z],[l,f,b,r,f+t,h]]
+}
+
 function entry06(){
   const items=[]
   function add(name,kind,parts,note,layer='furn'){
@@ -420,13 +428,6 @@ function entry06(){
     const y=3360,l=x+t,r=X-t
     return [[x,y,z,l,Y,Z],[r,y,z,X,Y,Z],[l,y,z,r,Y,z+t],[l,y,Z-t,r,Y,Z],
       [l,back,z+t,r,back+t,Z-t],[l,y,z+t,r,y+t,Z-t]]
-  }
-  // Внутри проёма. Дно, задник, две боковины, вкладной фасад и передняя стенка.
-  function drawerBox(x,X,z,Z,d){
-    const y=3360,l=x+runner06+t,r=X-runner06-t,b=z+t,h=Z-t,f=y+t
-    return [[l-t,f,z,r+t,f+d+2*t,b],[l,f+d+t,b,r,f+d+2*t,h],
-      [l-t,f,b,l,f+d+2*t,h],[r,f,b,r+t,f+d+2*t,h],
-      [x,y,z,X,f,Z],[l,f,b,r,f+t,h]]
   }
   function drawer(x,X,z,Z,Y,d){
     return [[x,3360,z,x+t,Y,Z],[X-t,3360,z,X,Y,Z],...drawerBox(x+t,X-t,z,Z,d)]

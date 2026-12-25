@@ -253,24 +253,31 @@ function clearance(lo,hi){
   return s
 }
 
-function kitchenAccess(lo,hi){
+function kitchenAccess(lo,hi,only='all'){
+  const show=key=>only==='all'||only===key
   const tone='#a4512d'
   const swing=(x,y,d)=>L('M'+(x+d)+' '+y+'a'+d+' '+d+' 0 0 0 -'+d+' -'+d,tone,11,'none','36 23')+
     L('M'+x+' '+y+'v-'+d,tone,25)
-  let out=lo<1990?swing(microwave06.sides[0][0]-600,3340,600):''
+  let out=show('fridge')&&lo<1990?swing(microwave06.sides[0][0]-600,3340,600):''
   const [x,y,,X,,Z]=microwave06.base
-  if(lo<Z&&hi>0)out+=L(`M${x} ${y}v-450h${X-x}v450`,tone,10,'#b86c3914','28 16')
-  if(lo<865&&hi>0)out+=L('M3460 '+front06+'v-470h300v470',tone,10,'#b86c3914','28 16')
+  if(show('column')&&lo<Z&&hi>0)out+=L(`M${x} ${y}v-450h${X-x}v450`,tone,10,'#b86c3914','28 16')
+  if(show('cargo')&&lo<865&&hi>0)out+=L('M3460 '+front06+'v-470h300v470',tone,10,'#b86c3914','28 16')
   const [,,base,hinge,,top]=microwave06.face
-  if(hi>base&&lo<top)out+='<g transform="translate('+hinge+' 0) scale(-1 1)">'+swing(0,microwave06.face[1],480)+'</g>'
+  if(show('micro')&&hi>base&&lo<top)out+='<g transform="translate('+hinge+' 0) scale(-1 1)">'+swing(0,microwave06.face[1],480)+'</g>'
   if(lo<865)for(const [i,d] of [[2,550],[4,600]]){
+    if(!show(i===2?'oven':'dish'))continue
     const [x,w,label]=kitchen06[i]
     out+=L('M'+x+' 3340v-'+d+'h'+w+'v'+d+'Z',tone,13,'#b86c3922','35 16')+T(x+w/2,3380-d/2,label,100,tone,600)
   }
   if(lo<660&&hi>120){
     const mark=(x,y,X,Y)=>L('M'+x+' '+y+'L'+X+' '+Y,tone,11)+C(x,y,17,tone,'none')+C(X,Y,17,tone,'none')+
       R((x+X)/2-142,(y+Y)/2-76,284,152,tone,29,'none')+T((x+X)/2,(y+Y)/2+37,mm(Math.hypot(x-X,y-Y)),101,paper,600)
-    out+=mark(155,1620,650,1620)+mark(2825,2530,kitchen06[2][0],2790)+mark(3160,table06[0][4],3160,2790)+mark(3600,table06[0][4],3600,front06-470)+mark(3940,table06[0][4],3940,2740)+mark(4050,tableY06,4960,tableY06)
+    if(only==='all')out+=mark(155,1620,650,1620)+mark(4050,tableY06,4960,tableY06)
+    if(show('oven'))out+=mark(2825,2530,kitchen06[2][0],2790)+mark(3160,table06[0][4],3160,2790)
+    if(show('cargo'))out+=mark(3600,table06[0][4],3600,front06-470)
+    if(show('dish'))out+=mark(3940,table06[0][4],3940,2740)
+    if(only==='column'||only==='micro')out+=mark(1360,2530,1360,front06-(only==='micro'?480:450))
+    if(only==='fridge')out+=mark(155,3100,460,3100)
   }
   return out
 }

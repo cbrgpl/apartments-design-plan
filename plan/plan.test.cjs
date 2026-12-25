@@ -608,6 +608,58 @@ for(const o of layout06(ceilingPlan)){
     assert.equal(top.match(/<g transform="translate/g).length,4)
     assert(top.includes(place.name+' сверху'))
   }
+  for(const [device,gap] of Object.entries({dish:440,oven:490,cargo:590,column:380,micro:350,fridge:305})){
+    const access=kitchen.kitchenAccess(0,1350,device)
+    assert(access.includes('>'+gap+'</text>'))
+    if(device!=='dish')assert.doesNotMatch(access,/>440</)
+  }
+  const kitchens=kitchen.kitchenBlocks()
+  assert.doesNotMatch(kitchen.kitchenInside(kitchens,true),/Соль/)
+  assert.match(kitchen.kitchenInside(kitchens,true),/Сифон/)
+  assert.equal(new Set(kitchens.map(m=>m.id)).size,8)
+  assert.equal(kitchens[6].target.name,'Пенал · нижние ящики')
+  assert.equal(kitchens[7].target.kind,'fridge')
+  for(const [selection,dimensions] of [
+    [kitchens,[4500,615,2510]],[[kitchens[0],kitchens[6]],[3900,615,2510]],[[kitchens[7]],[600,610,1990]]
+  ]){
+    const [x,y,z,X,Y,Z]=bounds(selection.map(m=>m.box))
+    assert.deepEqual([X-x,Y-y,Z-z],dimensions)
+    const svg=kitchen.kitchenDrawing(selection).replace(/\s/g,'')
+    for(const d of dimensions)assert(svg.includes('>'+d+'</text>'))
+    assert.equal(svg.match(/data-block=/g).length,selection.length)
+  }
+  const front=kitchen.kitchenDrawing(kitchens,{projection:'front',clear:false,points:[2]})
+  assert.doesNotMatch(front,/506 ×|#bcead9|>\+/)
+  assert.match(front,/#a74e26/)
+  assert.match(front,/4\s?500/)
+  const clear=kitchen.kitchenDrawing(kitchens,{projection:'front',dims:false,axis:true})
+  assert.match(clear,/506 × 213/)
+  assert.match(clear,/>\+2\s?510/)
+  assert.doesNotMatch(clear,/>4\s?500<|#a74e26/)
+  assert.equal(kitchen.kitchenSlice(kitchens,4).length,7)
+  assert(!kitchen.kitchenSlice(kitchens,2).some(m=>m.bodies.some(o=>o.kind==='kBase')))
+  assert.equal(kitchens.flatMap(m=>m.drawers).length,9)
+  for(const m of kitchens){
+    const side=kitchen.kitchenDrawing([m],{projection:'side'})
+    for(const space of m.spaces){
+      const {w,d,h,items}=kitchen.kitchenLoad(space)
+      assert.match(side,new RegExp(w+' × '+h))
+      for(const [u,v,a,b,c] of items)assert(u>=0&&v>=0&&u+a<=w&&v+b<=d&&c<=h)
+      if(!space.parts)continue
+      const box=bounds(space.parts)
+      assert.equal(box[4]-box[1],d+48)
+      assert.equal(box[3]-box[0],w+58)
+      assert.equal(space.box[4]-box[1]-space.travel,62)
+      for(const [i,a] of space.parts.entries())for(const b of space.parts.slice(i+1))
+        assert([0,1,2].some(j=>a[j+3]<=b[j]||b[j+3]<=a[j]))
+    }
+  }
+  for(const camera of [0,1,2]){
+    const opts={projection:'view',camera,opened:kitchens[4].drawers[2]}
+    assert.match(kitchen.kitchenDrawing(kitchens,opts),/#e19e65/)
+    assert.doesNotMatch(kitchen.kitchenDrawing(kitchens,{...opts,empty:true}),/#e19e65|undefined|NaN/)
+    assert.doesNotMatch(kitchen.kitchenGuide(camera),/NaN|undefined/)
+  }
   const units=kitchen.kitchenModules()
   assert.equal(units.length,8)
   assert.equal(units[0].name,'Мойка')
