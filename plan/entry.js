@@ -884,14 +884,7 @@ function openEntry(start=0,drawer=0){
   const root=modal.querySelector('.entryStudy')
   const find=s=>root.querySelector(s)
   let current=start
-  function scale(on){
-    const view=find('.kViewport')
-    view.classList.toggle('enlarged',on)
-    find('[data-enlarge]').textContent=on?'Вписать':'Увеличить'
-    find('[data-enlarge]').setAttribute('aria-pressed',on)
-    const rack=current===1||current===5&&angle!==2
-    view.scrollTo((view.scrollWidth-view.clientWidth)/2,(view.scrollHeight-view.clientHeight)*(on&&rack ? .85 : .5))
-  }
+  const fitDrawing=drawingViewport(root,()=>[.5,(current===1||current===5&&angle!==2) ? .67 : .5])
   function facade(){
     const top=projection==='top',side=projection==='side',axon=projection==='axon'
     const displayed=blocks.filter(b=>selected.has(b.id))
@@ -935,6 +928,7 @@ function openEntry(start=0,drawer=0){
     find('.eSizes').textContent=(showClear&&!top?'Внутри — чистые Ш × В в мм. Зелёным выделено полезное место в ящиках. ':'')+'ЛДСП 16 мм. '+detail+' '+overall+(niche&&dimensions&&!top&&(!axon||displayed.length===1)?entryShelfSizes(niche)+' До подсветки над полкой 210 мм.':note)
   }
   function render(i){
+    if(current!==i)fitDrawing()
     current=i
     root.classList.toggle('isStorage',i===1)
     find('.shoeGuide').hidden=i!==1
@@ -957,7 +951,7 @@ function openEntry(start=0,drawer=0){
       'Стенки и дно 16 мм, под направляющие по 13 мм.':
       drawer===5?'Верхний ящик · фасад 200 мм. Внутри около 610 × 330 × 168 мм.':
       'Нижний ящик для робота · фасад 190 мм. Внутри около 610 × 330 × 158 мм.'
-    if(i===0){facade();scale(false);return}
+    if(i===0){facade();return}
     if(spatial){
       for(const b of root.querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',+b.dataset.angle===angle)
       find('.kTools span').textContent='Объёмный вид · '+hallViews[angle][0].toLowerCase()
@@ -969,7 +963,6 @@ function openEntry(start=0,drawer=0){
         'Входная дверь прямо по ходу из кухни. Справа от неё шкаф с обувницей.',
         'Спиной к шкафу. Напротив дверь постирочной, справа выход из квартиры.'][angle]
       if(drawers&&drawer)find('.kHint').textContent=detail
-      scale(find('[data-enlarge]').getAttribute('aria-pressed')==='true')
       return
     }
     const [,draw,notes]=views[i]
@@ -1009,13 +1002,13 @@ function openEntry(start=0,drawer=0){
         'Внутри — Ш × Г × В до верха стенок. Короб '+size.join(' × ')+' мм. По 13 мм с каждой стороны под направляющие.</dd></div>'+
         '<div><dt>За фасадом</dt><dd>Передняя стенка и фасад — две отдельные плиты по 16 мм. Глубина с фасадом '+depth+' мм. Запас сзади '+reserve+' мм.'+travel+'</dd></div>'
     }else stack.innerHTML=notes.map(([label,t])=>'<div><dt>'+label+'</dt><dd>'+t+'</dd></div>').join('')
-    scale(find('[data-enlarge]').getAttribute('aria-pressed')==='true')
   }
   find('[data-export]').onclick=()=>downloadSVG(find('.kCanvas svg'),'4C-entry-'+(current===2?'robot':projection)+'.svg')
   function selectBlock(id){
     const restore=selected.size===1&&selected.has(id)
     selected.clear()
     for(const b of blocks)if(restore||!id||b.id===id)selected.add(b.id)
+    fitDrawing()
     facade()
   }
   find('.kCanvas').onclick=e=>{
@@ -1024,14 +1017,17 @@ function openEntry(start=0,drawer=0){
   }
   for(const b of root.querySelectorAll('[data-only]'))b.onclick=()=>selectBlock(b.dataset.only)
   find('[data-all]').onclick=()=>selectBlock()
-  for(const b of root.querySelectorAll('[data-proj]'))b.onclick=()=>{projection=b.dataset.proj;facade();scale(false)}
+  for(const b of root.querySelectorAll('[data-proj]'))b.onclick=()=>{projection=b.dataset.proj;facade();fitDrawing()}
   find('[data-clear-size]').onclick=()=>{showClear=!showClear;facade()}
   find('[data-dims]').onclick=()=>{dimensions=!dimensions;facade()}
   find('[data-levels]').onclick=()=>{levels=!levels;facade()}
   find('[data-marks]').onclick=()=>{marks=!marks;facade()}
   find('.eSettings').onchange=e=>{
     const id=e.target.dataset.toggle
-    if(id)e.target.checked?selected.add(id):selected.delete(id)
+    if(id){
+      fitDrawing()
+      e.target.checked?selected.add(id):selected.delete(id)
+    }
     facade()
   }
   find('[data-locate]').onclick=()=>{
@@ -1058,7 +1054,6 @@ function openEntry(start=0,drawer=0){
       range(tray.parts[0][5],tray.parts[1][5]);select(tray)
     }else focusEntry(current===5?2:current)
   }
-  find('[data-enlarge]').onclick=()=>scale(!find('.kViewport').classList.contains('enlarged'))
   for(const b of root.querySelectorAll('[data-entry]'))b.onclick=()=>render(+b.dataset.entry)
   for(const b of root.querySelectorAll('[data-angle]'))b.onclick=()=>{angle=+b.dataset.angle;render(5)}
   for(const b of root.querySelectorAll('[data-drawer]'))b.onclick=()=>{

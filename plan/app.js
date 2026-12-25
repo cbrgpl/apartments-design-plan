@@ -98,8 +98,9 @@ $('rails06').onclick=()=>{
       <button data-rail="day" aria-pressed="true">День</button>
       <button data-rail="night" aria-pressed="false">Вечер</button>
       <button data-rail="dimensions" aria-pressed="false">Размеры</button>
+      <button data-enlarge aria-pressed="false">Увеличить</button>
     </div>
-    <div id="railPreview">${railView('day',extended)}</div>
+    <div class="kViewport"><div class="kCanvas" id="railPreview">${railView('day',extended)}</div></div>
     <p id="railHint">Вид со стороны ТВ. Стол слева, окно справа. Стол 1 200 × 700 мм. Край столешницы на 150 мм ближе к ТВ, чем спинка дивана. За диваном сохранён просвет 960 × 1 050 мм.</p>
     <div class="railBar">
       <button data-cut="1200">Срез 1 200 мм</button>
@@ -107,12 +108,14 @@ $('rails06').onclick=()=>{
       <button data-cut="0">На плане</button>
     </div>
   </div>`)
+  const fitDrawing=drawingViewport(modal.querySelector('.railStudy'))
   const hints={day:$('railHint').textContent,
     night:'Под перемычкой — 900 мм тёплой подсветки 2 700 К. Свет направлен вниз, к кухне. Для игры на ТВ его можно выключить отдельно. Освещение показано условно.',
     dimensions:'Размеры в мм. Сечение 40 × 50, шаг 100, между рейками 60. До угловой стойки 65 × 50 задняя секция занимает 2 040, боковая 1 100. Наружный габарит 2 105 × 1 150.'}
   document.querySelector('.railStudy').onclick=e=>{
     const {rail,cut}=e.target.dataset
     if(rail){
+      fitDrawing()
       $('railPreview').innerHTML=railView(rail,extended)
       $('railHint').textContent=hints[rail]
       for(const b of document.querySelectorAll('[data-rail]'))b.setAttribute('aria-pressed',b.dataset.rail===rail)
@@ -621,6 +624,89 @@ $('minus').onclick=()=>magnify(zoom/1.25)
 $('percent').onclick=()=>magnify(1)
 $('fit').onclick=fit
 const modal=$('modal')
+// Масштабируем обёртку, чтобы координаты чертежа и выгружаемый SVG не менялись.
+function drawingViewport(root,focus=()=>[.5,.5]){
+  const view=root.querySelector('.kViewport'),canvas=view.querySelector('.kCanvas')
+  const button=root.querySelector('[data-enlarge]'),label=button.querySelector('span')||button
+  let scale=1,x=0,y=0,drag=null,moved=false
+  view.title='Колесо — масштаб, зажатая левая кнопка — перемещение'
+  function paint(){
+    // Смещения в долях окна. При изменении его размера сохраняем точку обзора.
+    const box=canvas.querySelector('svg')?.viewBox.baseVal
+    if(box?.width&&box.height){
+      // Учитываем пустые поля вокруг SVG, вписанного с сохранением пропорций.
+      const aspect=(box.width/box.height)/(view.clientWidth/view.clientHeight)
+      const limit=(offset,ratio)=>{
+        const half=scale*Math.min(1,ratio)/2
+        const edge=Math.min(.25,half)-half
+        return clamp(offset+scale/2,edge,1-edge)-scale/2
+      }
+      x=limit(x,aspect)
+      y=limit(y,1/aspect)
+    }
+    canvas.style.transform=`translate(${x*100}%,${y*100}%) scale(${scale})`
+    const changed=Math.abs(scale-1)+Math.abs(x)+Math.abs(y)>1e-6
+    view.classList.toggle('enlarged',changed)
+    button.setAttribute('aria-pressed',changed)
+    label.textContent=changed?'Вписать':'Увеличить'
+  }
+  function fit(){
+    scale=1
+    x=y=0
+    paint()
+  }
+  button.onclick=()=>{
+    if(view.classList.contains('enlarged'))return fit()
+    const [u,v]=focus()
+    scale=matchMedia('(max-width:760px)').matches?2.35:1.9
+    x=.5-u*scale
+    y=.5-v*scale
+    paint()
+  }
+  view.addEventListener('wheel',e=>{
+    if(!e.deltaY)return
+    e.preventDefault()
+    const rect=view.getBoundingClientRect()
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?rect.height:1)
+    const next=clamp(scale*Math.exp(-clamp(delta,-240,240)*.0025),.5,10)
+    if(next===scale)return
+    const ratio=next/scale
+    x+=(1-ratio)*((e.clientX-rect.left)/rect.width-x)
+    y+=(1-ratio)*((e.clientY-rect.top)/rect.height-y)
+    scale=next
+    paint()
+  },{passive:false})
+  view.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    moved=false
+    if(e.pointerType==='touch'&&!view.classList.contains('enlarged'))return
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+    // Захват на исходном элементе сохраняет обычный клик по секции.
+    e.target.setPointerCapture(e.pointerId)
+  }
+  view.onpointermove=e=>{
+    if(drag?.id!==e.pointerId||!(e.buttons&1))return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    if(!moved&&Math.hypot(dx,dy)<4)return
+    moved=true
+    view.classList.add('panning')
+    x+=dx/view.clientWidth
+    y+=dy/view.clientHeight
+    drag.x=e.clientX
+    drag.y=e.clientY
+    paint()
+  }
+  view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+    if(drag?.id!==e.pointerId)return
+    drag=null
+    view.classList.remove('panning')
+  }
+  view.addEventListener('click',e=>{
+    if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
+  },true)
+  return fit
+}
+
 function dialog(title,html){
   $('title').textContent=title;$('content').innerHTML=html;modal.showModal()
 }

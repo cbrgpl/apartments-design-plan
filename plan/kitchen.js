@@ -469,18 +469,11 @@ function openKitchen(start='drawing'){
   </div>`)
   const root=modal.querySelector('.kitchenStudy')
   const el=s=>root.querySelector(s)
-  const sheet=el('.kCanvas'),viewport=el('.kViewport'),choose=el('select')
-  function enlarge(on){
-    viewport.classList.toggle('enlarged',on)
-    el('[data-enlarge]').setAttribute('aria-pressed',on)
-    el('[data-enlarge] span').textContent=on?'Вписать':'Увеличить'
-    if(!on)viewport.scrollTo(0,0)
-    else{
-      const m=modules[current]
-      const part=tab==='section'||tab==='plan'||tab==='lighting'||tab==='drawing'||tab==='views' ? 0.5 : 1-(m.x+m.w/2)/4960
-      viewport.scrollTo(sheet.clientWidth*part-viewport.clientWidth/2,(sheet.clientHeight-viewport.clientHeight)/2)
-    }
-  }
+  const sheet=el('.kCanvas'),choose=el('select')
+  const fitDrawing=drawingViewport(root,()=>{
+    const m=modules[current]
+    return [tab==='front'||tab==='storage'?1-(m.x+m.w/2)/4960:.5,.5]
+  })
   function showLight(){
     sheet.innerHTML=kitchenSvg('-65 -55 5090 2930','Группы света кухни',kitchenLighting(lights))
     for(const b of root.querySelectorAll('[data-scene]'))
@@ -617,10 +610,11 @@ function openKitchen(start='drawing'){
     if(current!==i){opened=null;place=0}
     current=i
   }
-  choose.onchange=()=>{pick(+choose.value);render();enlarge(false)}
+  choose.onchange=()=>{pick(+choose.value);render();fitDrawing()}
   el('.eSettings').onchange=e=>{
     const {toggle,point}=e.target.dataset
     if(toggle){
+      fitDrawing()
       if(e.target.checked){visible.add(toggle);pick(modules.findIndex(m=>m.id===toggle))}
       else if(visible.size>1)visible.delete(toggle)
       if(!visible.has(modules[current].id))pick(modules.findIndex(m=>visible.has(m.id)))
@@ -632,7 +626,7 @@ function openKitchen(start='drawing'){
     const button=e.target.closest('button,[data-module],[data-block]')
     if(!button)return
     const d=button.dataset
-    if('enlarge' in d)return enlarge(!viewport.classList.contains('enlarged'))
+    if('enlarge' in d)return
     if(d.scene){lights=[...scenes[d.scene]];return showLight()}
     if(d.lamp!==undefined){
       const i=+d.lamp
@@ -706,7 +700,7 @@ function openKitchen(start='drawing'){
       else plane=+d.plane
     }
     if(d.module!==undefined)pick(+d.module)
-    else enlarge(false)
+    else if(d.kview||d.proj||d.step||d.only||d.block||'all' in d)fitDrawing()
     render()
   }
   render()

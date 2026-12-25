@@ -14,9 +14,12 @@
 .kPlanes{flex-wrap:wrap;gap:3px;margin:5px 0}
 .kPlanes button{padding:0 10px;font-size:12px}
 .kPlanes button[aria-pressed=true],.kPicker button:hover,.kTools button:hover{color:var(--leaf);background:var(--soft)}
-.kViewport{height:clamp(320px,52vh,490px);overflow:auto;margin:auto 0;overscroll-behavior:contain}
+.kViewport{height:clamp(320px,52vh,490px);overflow:clip;margin:auto 0;overscroll-behavior:contain;cursor:grab;user-select:none}
 .kCanvas,.kCanvas svg{width:100%;height:100%;display:block}
-.kViewport.enlarged .kCanvas{width:190%;height:190%}
+.kViewport .kCanvas{transform-origin:0 0}
+.kViewport.enlarged{touch-action:none}
+.kViewport.panning,.kViewport.panning *{cursor:grabbing!important}
+.railStudy .kViewport{height:min(49vh,500px);margin-top:12px}
 .kCanvas [data-module]{fill:transparent;cursor:pointer;stroke-width:12px}
 .kCanvas [data-module]:hover{fill:#16715f10;stroke:#16715f85}
 .kCanvas .chosen[data-module]{stroke:var(--leaf);fill:#26735c0b}
@@ -50,7 +53,6 @@
   .kSide{padding:14px;border-left:none}
   .kViewport{height:clamp(162px,54vw,355px)}
   .kitchenStudy[data-view=section] .kViewport{height:min(52vh,450px)}
-  .kViewport.enlarged .kCanvas{width:235%;height:235%}
   .kTools,.kHint{font-size:12px}
   .kPlanes button{padding:0 6px}
   .kNotes .kOverall{margin-top:10px}
