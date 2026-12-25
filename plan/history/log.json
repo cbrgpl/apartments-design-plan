@@ -596,5 +596,18 @@
     "parent": "e6181e162653",
     "source": "4e0610efe98f",
     "commit": "ab5c6c5ea9bc"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Короба над станцией",
+    "note": "Ящики «Мелочи» и «Робот» со стенками и дном из ЛДСП 16 мм, отдельными фасадами и разрезами сверху.",
+    "updated": "2026-12-25T21:55+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "ab5c6c5ea9bc",
+    "source": "7fe2b8a46807",
+    "commit": "d1d0ae8c4fc4"
   }
 ]

@@ -712,6 +712,7 @@ if(new URLSearchParams(location.search).get('v')==='6'){
     if(['#entry-shoes','#entry-storage'].includes(location.hash))openEntry(1)
     if(location.hash==='#entry-care')openEntry(1,3)
     if(location.hash==='#entry-route')openEntry(2)
+    if(location.hash==='#entry-small')openEntry(1,5)
     if(location.hash==='#entry-robot')openEntry(1,4)
     if(location.hash==='#entry-heights')openEntry()
     if(location.hash==='#rails')$('rails06').click()
