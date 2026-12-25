@@ -68,7 +68,7 @@ function drawPart(k,w,h,n){
     case 'railLight':return rect('#ffdc7d',4,'#ae7726',5)
     case 'radiator':return rect('#efdfc6',9,'#997954')+seq(10,i=>L('M16 '+(h*(i+.5)/10)+'h123','#b4926c',10))
     case 'kTop':return rect('#efe9df',5,'#8a7860')+kitchen06.map(([x,width,label],i)=>
-      L('M'+(x-kitchen06[0][0]+width)+' 0v615','#937c61',9,'none','27 15')+
+      L('M'+(x-kitchen06[0][0]+width)+' 0v'+h,'#937c61',9,'none','27 15')+
       (i===3?R(x-kitchen06[0][0]+3,7,width-6,h-14,'#c0dacd',5,'none')+T(x-kitchen06[0][0]+width/2,335,'300',102,'#275743',700):'')+
       (i===4?R(x-kitchen06[0][0]+12,12,width-24,133,'#607481',8,'none')+T(x-kitchen06[0][0]+width/2,115,'ПММ',105,paper,600):'')
     ).join('')
@@ -261,21 +261,21 @@ function kitchenAccess(lo,hi,only='all'){
   let out=show('fridge')&&lo<1990?swing(microwave06.sides[0][0]-600,3340,600):''
   const [x,y,,X,,Z]=microwave06.base
   if(show('column')&&lo<Z&&hi>0)out+=L(`M${x} ${y}v-450h${X-x}v450`,tone,10,'#b86c3914','28 16')
-  if(show('cargo')&&lo<865&&hi>0)out+=L('M3460 '+front06+'v-470h300v470',tone,10,'#b86c3914','28 16')
+  if(show('cargo')&&lo<865&&hi>0)out+=L('M3460 '+lowerFront06+'v-470h300v470',tone,10,'#b86c3914','28 16')
   const [,,base,hinge,,top]=microwave06.face
   if(show('micro')&&hi>base&&lo<top)out+='<g transform="translate('+hinge+' 0) scale(-1 1)">'+swing(0,microwave06.face[1],480)+'</g>'
   if(lo<865)for(const [i,d] of [[2,550],[4,600]]){
     if(!show(i===2?'oven':'dish'))continue
     const [x,w,label]=kitchen06[i]
-    out+=L('M'+x+' 3340v-'+d+'h'+w+'v'+d+'Z',tone,13,'#b86c3922','35 16')+T(x+w/2,3380-d/2,label,100,tone,600)
+    out+=L('M'+x+' '+front06+'v-'+d+'h'+w+'v'+d+'Z',tone,13,'#b86c3922','35 16')+T(x+w/2,front06+40-d/2,label,100,tone,600)
   }
   if(lo<660&&hi>120){
     const mark=(x,y,X,Y)=>L('M'+x+' '+y+'L'+X+' '+Y,tone,11)+C(x,y,17,tone,'none')+C(X,Y,17,tone,'none')+
       R((x+X)/2-142,(y+Y)/2-76,284,152,tone,29,'none')+T((x+X)/2,(y+Y)/2+37,mm(Math.hypot(x-X,y-Y)),101,paper,600)
     if(only==='all')out+=mark(155,1620,650,1620)+mark(4050,tableY06,4960,tableY06)
-    if(show('oven'))out+=mark(2825,2530,kitchen06[2][0],2790)+mark(3160,table06[0][4],3160,2790)
-    if(show('cargo'))out+=mark(3600,table06[0][4],3600,front06-470)
-    if(show('dish'))out+=mark(3940,table06[0][4],3940,2740)
+    if(show('oven'))out+=mark(2825,2530,kitchen06[2][0],front06-550)+mark(3160,table06[0][4],3160,front06-550)
+    if(show('cargo'))out+=mark(3600,table06[0][4],3600,lowerFront06-470)
+    if(show('dish'))out+=mark(3940,table06[0][4],3940,front06-600)
     if(only==='column'||only==='micro')out+=mark(1360,2530,1360,front06-(only==='micro'?480:450))
     if(only==='fridge')out+=mark(155,3100,460,3100)
   }
@@ -283,7 +283,7 @@ function kitchenAccess(lo,hi,only='all'){
 }
 
 // Одна размерная цепочка для фасада, интерактивной схемы и альбома.
-const ventilationLabels={hood06:'Вытяжка',duct06:'Воздуховод',vent:'Канал'}
+const ventilationLabels={hood06:'Вытяжка',duct06:'Канал'}
 function kitchenSize([x,y,z,X,Y,Z]){
   return [X-x,Y-y,Z-z].join(' × ')
 }
@@ -310,8 +310,8 @@ function kitchenFace(){
     L('M460 2575v205M1060 2575v205',line,6)+text(760,2750,'600')+text(1360,2750,'600')+
     block(10,0,440,8,'#b9926b')+text(230,2300,'Миски',82)+text(230,2750,'460')
   for(const x of [17,237])out+=kitchenBowl([x+103,2550-77],2550-8,103,0)
-  const {sides,shelf,lid,face,base,upper,loft}=microwave06
-  for(const [part,fill] of [[base,sage],[upper,paper],[loft,oak],[shelf,'#cf9854'],[lid,oak],
+  const {sides,shelf,lid,face,base,upper}=microwave06
+  for(const [part,fill] of [[base,sage],[upper,paper],[shelf,'#cf9854'],[lid,oak],
     ...sides.map(side=>[side,oak]),[face,'#566875']]){
     const [x,,z,X,,Z]=part
     out+=block(x,z,X-x,Z-z,fill)
@@ -325,14 +325,14 @@ function kitchenFace(){
     if(i===2){
       for(const [kind,box] of Object.entries(ventilation06)){
         const [a,,z,A,,Z]=box,mid=(a+A)/2,cy=2550-(z+Z)/2-(kind==='hood06'?30:0)
-        out+=block(a,z,A-a,Z-z,kind==='hood06'?sage:kind==='vent'?'#b6c7d2':'#d7e3e8')+
+        out+=block(a,z,A-a,Z-z,kind==='hood06'?sage:'#d7e3e8')+
           text(mid,cy-14,ventilationLabels[kind],67)+text(mid,cy+65,kitchenSize(box),53,'#214f49')
       }
       out+=block(x,1570,w,66,glass)+block(2920,1592,138,20,'#ffe6a5')+block(3262,1592,138,20,'#ffe6a5')+
         L('M3160 1030V1584m-40-40 40 40 40-40 M3120 1070l40-40 40 40',line,8)+
         R(2990,1210,340,160,'#fffcf6',12,'none')+text(3160,1323,'654',95)
     }else{
-      out+=block(x,2160,w,350,oak)+block(x,1480,w,680,paper)+pull(x,1000,w)
+      out+=block(x,1480,w,ceiling06-1480,paper)+pull(x,1000,w)
       if(upperDishes06[i])out+=text(x+w/2,773,upperDishes06[i])
     }
     if(i===2)out+=device(x,0,865,'Духовка')
@@ -361,18 +361,18 @@ function kitchenFace(){
 
 // Центральный разрез пенала. По горизонтали глубина от фасада к стене.
 function microwaveSection(){
-  const {shelf,lid,body,face,base,upper,loft}=microwave06
+  const {shelf,lid,body,face,base,upper}=microwave06
   const box=([,y,z,,Y,Z],color)=>R(y-3220,2580-Z,Y-y,Z-z,color,1,'#40566a',5)
   const call=(x,z,t)=>L('M'+x+' '+(2580-z)+'H835','#718691',5)+
     '<text x="865" y="'+(2601-z)+'" font-size="63" fill="#233849">'+t+'</text>'
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2250 2830" font-family="Arial,sans-serif" role="img" aria-label="Разрез пенала СВЧ, размеры в миллиметрах">'+
     R(0,0,2250,2680,'#faf8f4',16,'none')+R(740,25,32,2555,'#d9dfe1',0,'none')+
-    box(loft,wood)+box(upper,paper)+box(lid,wood)+box(body,'#54697a')+box(face,'#263949')+
+    box(upper,paper)+kitchenShelves06(true).map(z=>R(156,2580-z-18,534,18,wood,0,ink,4)).join('')+box(lid,wood)+box(body,'#54697a')+box(face,'#263949')+
     box(base,'#c2dacf')+box(shelf,'#df9e45')+T(365,1230,'СВЧ',85,paper,600)+
-    R(680,70,50,2510,'#f0ece1',0,'#728087',2)+
+    R(690,30,50,2550,'#f0ece1',0,'#728087',2)+
     L('M140 1790H680M140 2190H680M60 2580H780',ink,5)+
-    L('M140 2610v115m0-55h590m0-60v115',ink,4)+T(435,2770,'590 мм',70,ink,600)+
-    call(680,2320,'Антресоль · верх +2 510')+call(680,1900,'Верхний шкаф')+
+    L('M140 2610v115m0-55h600m0-60v115',ink,4)+T(440,2770,'600 мм',70,ink,600)+
+    call(690,2320,'Шкаф до потолка · 2 550')+call(690,1900,'Внутренняя полка')+
     call(610,1440,'Корпус печи · глубина 450')+call(680,1190,'Полка 20 · верх +1 200')+
     call(706,970,'Резерв сзади · 50')+call(680,575,'Три выдвижных ящика')+'</svg>'
 }

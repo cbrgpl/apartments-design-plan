@@ -34,7 +34,7 @@ function kitchenInside(modules,empty=false){
   for(const {x:X,w,index:i} of modules){
     const x=4960-X-w
     if(i<0||i===2)continue
-    out+=open(x,40,w,350)+open(x,390,w,680)+shelf(x,712,w)
+    out+=open(x,0,w,1070)+kitchenShelves06().map(z=>shelf(x,2550-z-18,w)).join('')
     if(!empty)out+=bin(x+32,370,w-64)+rack(x,w,i,710)+rack(x,w,i,1053)
     if(i===4)continue
     out+=open(x,1685,w,865)
@@ -74,7 +74,7 @@ function kitchenInside(modules,empty=false){
     }
   }
   const x=4960-microwave06.sides[1][3]
-  out+=open(x,40,600,350)+(empty?'':bin(x+38,370,524))+open(x,390,600,540)+shelf(x,642,600)
+  out+=open(x,0,600,930)+kitchenShelves06(true).map(z=>shelf(x,2550-z-18,600)).join('')+(empty?'':bin(x+38,370,524))
   if(!empty)for(const y of [640,910])out+=seq(4,j=>jar(x+50+125*j,y,100+31*j,j))
   out+=open(x,1370,600,1180)
   for(const y of [1760,2160,2530])out+=shelf(x,y,600)+(empty?'':bin(x+48,y,504))
@@ -92,7 +92,7 @@ function kitchenCut({x,w,name,index}){
   const axis=index===0||index===1?(Math.max(x,device.box[0])+Math.min(x+w,device.box[3]))/2:x+w/2
   const parts=objects.filter(o=>o.room===4&&o.layer!=='custom'&&o.box[1]>=3300&&o.box[0]<=axis&&axis<o.box[3])
     .sort((a,b)=>a.box[2]-b.box[2])
-  const labels={kTop:'Столешница',cab:'Шкаф',loft:'Антресоль',oven:'Духовка',dish:'ПММ',
+  const labels={kTop:'Столешница',cab:'Шкаф',oven:'Духовка',dish:'ПММ',
     hob:'Панель',...ventilationLabels,fridge:'Холодильник',
     kBase:index===5?'Тумба':name,kettle06:'Чайник',kGap:'Корзины ПММ',coffee06:'Кофемашина',tap:'Смеситель',sink:'Мойка'}
   let out=R(830,25,28,2555,'#d9dfe1',0,'none')+L('M60 2580H882',ink,6)
@@ -101,15 +101,15 @@ function kitchenCut({x,w,name,index}){
     const k=item.kind
     if(!labels[k])continue
     const [,y,z,,Y,Z]=item.box, a=y-3130, b=2580-Z, depth=Y-y, height=Z-z
-    const fill=k==='kTop'||k==='loft'?wood:k==='cab'?paper:item.layer==='tech'?'#536877':
-      k==='vent'||k==='duct06'?'#c2d4df':item.layer==='water'?'#abd1dc':'#b8d3c9'
+    const fill=k==='kTop'?wood:k==='cab'?paper:item.layer==='tech'?'#536877':
+      k==='duct06'?'#c2d4df':item.layer==='water'?'#abd1dc':'#b8d3c9'
     if(k==='tap'){
       out+=L(`M${a+depth-25} ${b+height}v-210q0-90-90-90H${a+15}v60`,'#4a7384',23)
     }else out+=R(a,b,depth,height,fill,k==='kettle06'?38:3,ink,4)
     if(k==='coffee06')out+=R(a,b+77,84,265,'#283b44',6,ink,4)+R(a,b+232,68,94,paper,9,ink,4)
     if(k==='kettle06')out+=R(a+42,b-5,depth-84,25,wood,6,ink,4)
     if(k==='cab'||k==='kBase'&&index!==5){
-      const levels=k==='cab'?[322]:index===0?[200,405]:[245,525]
+      const levels=k==='cab'?kitchenShelves06().map(level=>Z-level-18):index===0?[200,405]:[245,525]
       for(const t of levels)out+=R(a+16,b+t,depth-34,18,'#ecbd85',0,ink,3)
     }
     if(k==='kGap'){
@@ -118,12 +118,12 @@ function kitchenCut({x,w,name,index}){
     }
     if(k==='kBase'&&index===0)out+=R(a+55,b+485,400,280,'#eab47d',22,ink,5)
     if(k==='kBase'&&index===1)out+=R(a+46,b+125,480,43,wood,7,ink,4)
-    if(k==='cab')out+=R(522,1100,16,10,'#ffce61',1,'#935c3f',3)
+    if(k==='cab')out+=R(a+42,1100,16,10,'#ffce61',1,'#935c3f',3)
     if(k==='fridge')out+=L('M'+a+' 1790h'+depth,ink,6)
     if(k==='oven'||k==='dish'||k==='fridge')out+=R(a+12,b+18,29,height-36,'#dfe9e9',2,'none')
     if(k==='sink')out+=L('M480 1840v65q0 100 110 100H810','#497485',26)+
       L('M330 1680v95q0 65 65 65h195q65 0 65-65v-95',ink,5,'#d1e3e9')
-    if(k==='hood06'||k==='duct06'||k==='vent')out+=L('M487 '+b+'v'+height+'M615 '+b+'v'+height,ink,5,'none','16 13')
+    if(k==='hood06'||k==='duct06')out+=L('M487 '+b+'v'+height+'M615 '+b+'v'+height,ink,5,'none','16 13')
     const size=ventilationLabels[k]?kitchenSize(item.box):''
     notes.push({x:a+depth,y:b+height/2,text:size?labels[k]:labels[k]+' · '+depth+' мм',size,z:Z})
   }
@@ -144,10 +144,10 @@ function kitchenCut({x,w,name,index}){
 
 const kitchenPlanes=[
   ['Открывание',0,1350,'Условные вылеты дверец и ящиков. Открывайте технику по очереди.'],
-  ['Тумбы',500,500,'Срез на высоте 500 мм. Глубина нижнего ряда и пенала 590 мм.'],
+  ['Тумбы',500,500,'Срез на высоте 500 мм. Тумбы 560 мм, пенал 600 мм. Резерв техники 590 мм.'],
   ['Столешница',865,1190,'Уровень 865–1 190 мм. Видны мойка, плита и зона напитков.'],
-  ['Навесные',1650,1650,'Срез на высоте 1 650 мм. Глубина обычного шкафа 340 мм, вытяжки 400 мм.'],
-  ['Антресоли',2300,2300,'Срез на высоте 2 300 мм. Над вытяжкой проходит канал, над холодильником свободно.']
+  ['Навесные',1650,1650,'Срез на высоте 1 650 мм. Шкафы 360 мм, вытяжка 400 мм.'],
+  ['Над вытяжкой',2300,2300,'Срез на высоте 2 300 мм через те же шкафы и съёмную панель канала. Над холодильником свободно.']
 ]
 function kitchenTop(i,only){
   const [label,low,high]=kitchenPlanes[i]
@@ -163,9 +163,9 @@ function kitchenTop(i,only){
       const [x,y,,X,Y]=o.box
       body+=R(x+120,y+50,360,116,paper,10,'none')+T((x+X)/2,y+133,'Г '+(Y-y),68,ink,650)
     }
-    if(i>=3&&['cab','loft','vent'].includes(o.kind)){
+    if(i>=3&&['cab','duct06'].includes(o.kind)){
       const [x,y,,X,Y]=o.box
-      const name=o.kind==='vent'?'Канал':o.name.startsWith('Пенал')?'Пенал':o.name.split(' · ').at(-1)
+      const name=o.kind==='duct06'?'Канал':o.name.startsWith('Пенал')?'Пенал':o.name.split(' · ').at(-1)
       body+=T((x+X)/2,(y+Y)/2-8,name,Math.min(76,(X-x)/(name.length*.68)),ink,700)+T((x+X)/2,(y+Y)/2+88,'Г '+(Y-y),59,ink,600)
     }
   }
@@ -185,7 +185,7 @@ function kitchenInfo({index:i,x}){
     ['Для ПММ','Единая выдвижная корзина с защёлкой от питомцев. Сверху таблетки в закрытой упаковке, отдельно щётка для фильтра и воронка. Снизу соль и ополаскиватель в съёмном поддоне.','Специи под рукой.','Запас специй.',
       'Два яруса за одним фасадом. Для Hettich Cargo IQ plus 300 нужен проём от 262 × 495 × 590 мм. При боковинах 18 мм внутри 264 мм. Запас 2 мм. Проверить направляющие и отступы от духовки.'],
     ['Посудомойка','Ниша для ПММ шириной 600 мм.','Тарелки над посудомойкой.','Запасные чашки.',
-      'При вылете дверцы 600 мм до стола остаётся 440 мм. Проверьте возможность загрузки сбоку.'],
+      'При вылете дверцы 600 мм до стола остаётся 460 мм. Проверьте возможность загрузки сбоку.'],
     ['Мойка','Доступ к сифону, кранам и выводам С3.','Сушка для посуды.','Запасные принадлежности.',
       'Мойка шириной 600 мм примыкает к стене. Проверить вырез и петли у стены по шаблону модели.'],
     ['Пенал СВЧ','Три ящика до опорной полки.','СВЧ на высоте 1 200 мм. Выше закрытый шкаф.','Для редко используемой посуды.',
@@ -199,7 +199,7 @@ function kitchenInfo({index:i,x}){
 // Общую столешницу и пересекающие стык приборы режем только на границе видимых секций.
 function kitchenBlocks(plan=objects){
   const items=plan.filter(o=>o.room===4&&o.layer!=='custom'&&
-    ['kBase','kTop','kGap','oven','dish','sink','tap','hob','cab','loft','vent','hood06','duct06',
+    ['kBase','kTop','kGap','oven','dish','sink','tap','hob','cab','hood06','duct06',
       'micro06','mwBoard','coffee06','kettle06','fridge','workLight'].includes(o.kind))
   return kitchenModules(plan).map(m=>{
     const {x,w,index:i}=m,X=x+w,column=x===microwave06.sides[0][0]
@@ -208,16 +208,20 @@ function kitchenBlocks(plan=objects){
       if(a>=X||b<=x||y<3300)continue
       const box=[Math.max(a,x),y,z,Math.min(b,X),Y,Z]
       bodies.push({box,kind:item.kind,item})
-      if(item.kind!=='loft'&&(item.kind!=='cab'||!z))continue
+      if(item.kind!=='cab'||!z)continue
       const l=x+18,r=X-18,back=Y-(column?50:18)
-      const shelf=column?1890:1820
-      const levels=item.kind==='loft'?[[z+18,Z-18]]:[[column?z:z+18,shelf],[shelf+18,Z-18]]
-      for(const [base,top] of levels)spaces.push({box:[l,y+16,base,r,back,top],name:item.name})
+      let bottom=column?z:z+18
+      for(const top of [...kitchenShelves06(column),Z-18]){
+        spaces.push({box:[l,y+16,bottom,r,back,top],name:item.name})
+        bottom=top+18
+      }
     }
+    // В закрытом виде верх — один проём. Внутренние полки нужны только на разрезе и в хранении.
+    const opening=spaces.length?{box:bounds(spaces.map(o=>o.box))}:null
     // Деления по фасаду, вкладные короба 16 мм и запас под направляющие по 13 мм — эскиз.
     const cuts=column?[0,390,790,1180]:i===0?[0,460,665,865]:i===1?[0,340,620,865]:[]
     const drawers=cuts.slice(1).map((top,n)=>{
-      const parts=drawerBox(x+18,X-18,cuts[n],top,480)
+      const parts=drawerBox(x+18,X-18,cuts[n],top,480,column?front06:lowerFront06)
       const {x:a,y,z,w,d,h}=drawerSpace(parts)
       const name=(column?['Запасы','Посуда','Мелочи']:i===0?['Доски','Хранение','Мелочи']:['Сковороды','Кастрюли','Приборы'])[n]
       const drawer={name,travel:450,parts,box:[a,y,z,a+w,y+d,z+h]}
@@ -225,7 +229,7 @@ function kitchenBlocks(plan=objects){
       return drawer
     })
     const box=bounds(bodies.map(b=>b.box))
-    return {...m,bodies,spaces,drawers,box,target:bodies.find(b=>b.box[2]===0&&b.kind!=='mwBoard').item}
+    return {...m,bodies,spaces,opening,drawers,box,target:bodies.find(b=>b.box[2]===0&&b.kind!=='mwBoard').item}
   })
 }
 
@@ -290,8 +294,8 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
     return `<g transform="translate(${a} ${b}) rotate(${deg})">`+
       L(`M0 0V${offset}H${len}V0`,teal,3)+T(len/2,offset+(offset<0?-20:65),mm(value),64,teal,650)+'</g>'
   }
-  const colors={kBase:green,kGap:'#91bda9',cab:paper,loft:wood,kTop:wood,fridge:'#d6e3ea',workLight:'#ffd365',
-    hood06:'#8ca9ab',tap:'#6795a4',sink:'#bddfe5',mwBoard:wood,kettle06:'#e7bb86',duct06:'#c3d5df',vent:'#b4c7d2'}
+  const colors={kBase:green,kGap:'#91bda9',cab:paper,kTop:wood,fridge:'#d6e3ea',workLight:'#ffd365',
+    hood06:'#8ca9ab',tap:'#6795a4',sink:'#bddfe5',mwBoard:wood,kettle06:'#e7bb86',duct06:'#c3d5df'}
   const names={oven:'Духовка',dish:'ПММ',micro06:'СВЧ',fridge:'Холод.',...ventilationLabels,kGap:'ПММ · 300',coffee06:'Кофе',sink:'Мойка'}
   let body='',labels='',measures='',foreground=''
   if(view){
@@ -355,9 +359,8 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
       if(!top&&label&&H-h>120&&(!side||B-b>130)&&(!view||c>.6)){
         const [u,v]=project((a+A)/2,side?(b+B)/2:b,(h+H)/2)
         if(!view&&dims&&ventilationLabels[kind]){
-          const shift=axon&&kind==='duct06'?43:0
           part+=`<g transform="translate(${u} ${v}) rotate(${axon?-9.65:0})">`+
-            T(0,shift-12,label,side?49:60,ink,650)+T(0,shift+57,kitchenSize(box),side?39:52,'#163e42',700)+'</g>'
+            T(0,-12,label,side?49:60,ink,650)+T(0,57,kitchenSize(box),side?39:52,'#163e42',700)+'</g>'
         }else part+=T(u,v+18,label,Math.min(65,(side?B-b:A-a)*1.48/label.length),colors[kind]?ink:paper,650)
       }
       if(kind==='fridge'&&!top&&!side)part+=L('M'+project(a,b,790)+'L'+project(A,b,790),ink,7)
@@ -368,15 +371,14 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
       const name=vent?ventilationLabels[vent.kind]:kitchenInfo(m)[0]
       const size=Math.min(61,w*1.48/name.length)
       part+=R(a+8,(b+B)/2-size*.72,A-a-16,size*1.44,'#f7faf6',8,'none')+T((a+A)/2,(b+B)/2+size*.34,name,size,'#193c40',700)
-      if(dims&&plane>=3)part+=T((a+A)/2,(b+B)/2+102,'Г '+(B-b),55,teal,700)
-    }else for(const space of spaces){
+      if(dims&&(plane===1||plane>=3))part+=T((a+A)/2,(b+B)/2+102,'Г '+(B-b),55,teal,700)
+    }else for(const space of side||!m.opening?spaces:[m.opening,...m.drawers]){
       const [a,b,h,A,B,H]=space.box,drawer=space.parts
       const front=drawer?drawer[4][1]:b-16
       if(drawer&&!side&&space!==opened)part+=solid(drawer[4],'#b6d6c9')
       if(drawer&&space===opened)part+=solid(drawer[4],'#486267')
       if(side&&drawer)for(const board of [drawer[0],drawer[1],drawer[4],drawer[5]])part+=solid(board,wood)
       if(!drawer&&side)part+=solid(space.box,'#fff9ee')
-      if(!drawer&&!side)part+=L('M'+project(a,front,h)+'L'+project(A,front,h),line,5)
       if(clear&&!view){
         if(drawer)part+=solid([a,side?b:front,h,A,side?B:front,H],usableFill)
         const [u,v]=project(mid,side?(b+B)/2:front,(h+H)/2)
@@ -384,9 +386,9 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
           T(0,17,(A-a)+' × '+(H-h),Math.min(54,(side?B-b:A-a)/5.4),teal,700)+'</g>'
       }
     }
-    if(dims&&!view&&!top)for(const {box:[a,b,h,A,B,H],kind} of bodies){
-      if(kind!=='loft'&&(kind!=='cab'||!h))continue
-      const [u,v]=project(mid,side?(b+B)/2:b,kind==='loft'?H-65:h+68)
+    if(dims&&!view&&!top)for(const {box:[,b,h,,B],kind} of bodies){
+      if(!['kBase','kGap','cab'].includes(kind))continue
+      const [u,v]=project(mid,side?(b+B)/2:b,h+65)
       part+=`<g transform="translate(${u} ${v}) rotate(${axon?-9.65:0})">`+
         T(0,16,'Г '+(B-b),48,ink,600)+'</g>'
     }
@@ -403,7 +405,7 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
   }
   body+=foreground
   if(view&&opened?.cargo){
-    const {x,w}=opened.cargo,b=front06-opened.travel
+    const {x,w}=opened.cargo,b=lowerFront06-opened.travel
     for(const h of [140,560]){
       body+=solid([x+25,b+16,h,x+w-25,b+480,h+40],'#80aba6')
       if(!empty)body+=solid([x+50,b+48,h+40,x+w-50,b+225,h+200],'#efc994')
@@ -428,7 +430,7 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
     if(side||top)measures+=dim(project(top?X:x,y,0),project(top?X:x,Y,0),Y-y,top?-135:130)
   }
   if(axis&&(side||projection==='front')){
-    const levels=new Set(blocks.flatMap(m=>[...m.bodies.map(o=>o.box[5]),...m.spaces.filter(o=>!o.parts).map(o=>o.box[2])]))
+    const levels=new Set(blocks.flatMap(m=>[...m.bodies.map(o=>o.box[5]),...(side?m.spaces.filter(o=>!o.parts).map(o=>o.box[2]):[])]))
     let prev=-Z-120
     for(const h of [...levels].sort((a,b)=>b-a)){
       const u=(side?Y-y:X-x)+270,v=Math.max(prev+74,-h)
@@ -442,7 +444,7 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
       labels+='<g><title>'+esc(point.name)+' · +'+mm(point.z)+'</title>'+pointNumber(...project(point.x,point.y,point.z),n)+'</g>'
   }
   if(view)for(const [n,a] of [4660,3160,1360,760].entries()){
-    const [u,v]=project(a,3340,a===760?1990:2510)
+    const [u,v]=project(a,front06,a===760?1990:ceiling06)
     labels+=L(`M${u} ${v}v-205`,teal,5)+C(u,v-260,64,teal,paper,5)+T(u,v-238,n+1,66,paper,700)
   }
   const xs=vertices.map(p=>p[0]),ys=vertices.map(p=>p[1])
@@ -454,7 +456,7 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,clear=true,axis=fals
 
 const kitchenPoints=[
   ...workLights06.map(([name,[x,y,z,X,Y]])=>({name:'Свет · '+name,x:(x+X)/2,y:(y+Y)/2,z})),
-  {name:'Низ вытяжки',x:kitchen06[2][0]+kitchen06[2][1]/2,y:3550,z:1570},
+  {name:'Низ вытяжки',x:kitchen06[2][0]+kitchen06[2][1]/2,y:ventilation06.hood06[1],z:ventilation06.hood06[2]},
   {name:'Полка СВЧ · верх',x:(microwave06.shelf[0]+microwave06.shelf[3])/2,y:front06,z:microwave06.shelf[5]}
 ]
 function kitchenLoad(space){
@@ -489,9 +491,9 @@ function openKitchen(start='drawing'){
   let access='all'
   const openings={
     all:['Все контуры','Открывайте технику по очереди. Показаны расчётные зазоры, мм.'],
-    oven:['Духовка','Вылет 550 мм. До стола 490 мм, до угловой стойки по диагонали 262 мм.'],
-    dish:['ПММ','Вылет 600 мм. Для загрузки проверьте подход сбоку, перед дверцей остаётся 440 мм.'],
-    cargo:['Корзины','Вылет 470 мм. До стола 590 мм. Оба яруса выдвигаются вместе.'],
+    oven:['Духовка','Вылет 550 мм. До стола 510 мм, до угловой стойки по диагонали 282 мм.'],
+    dish:['ПММ','Вылет 600 мм. Для загрузки проверьте подход сбоку, перед дверцей остаётся 460 мм.'],
+    cargo:['Корзины','Вылет 470 мм. До стола 630 мм. Оба яруса выдвигаются вместе.'],
     column:['Пенал','Ход 450 мм. Между ящиком и рейками 380 мм.'],
     micro:['СВЧ','Дверца на высоте 1 200 мм. При вылете 480 мм до реек 350 мм.'],
     fridge:['Холодильник','Петля со стороны окна. Между корпусом и радиатором 305 мм. Проверьте вентили и угол открывания.']
@@ -597,7 +599,7 @@ function openKitchen(start='drawing'){
       }
       el('[data-all]').disabled=visible.size===modules.length
       const [x,y,,X,Y,Z]=bounds(drawn.map(b=>b.box))
-      el('.eSizes').textContent='Габариты '+[X-x,Y-y,Z].join(' × ')+' мм. Г — глубина корпуса. Полки и ящики — чистые Ш × В, вентиляция — габариты Ш × Г × В. Приняты плиты 18 мм, короба и фасады 16 мм, зазоры по 13 мм.'
+      el('.eSizes').textContent='Охват с выступами '+[X-x,Y-y,Z].join(' × ')+' мм. Г — глубина корпуса. Ш × В — проём за фасадом, сбоку — просветы между полками. Вентиляция — Ш × Г × В. Уточнить зазор у натяжного потолка.'
       el('.kTools>span').textContent=projections[projection]+' · мм'
       el('.kHint').textContent=above?kitchenPlanes[sliceIndex][3]:side?'Сечение выбранного модуля. Фасад слева. Ось показывает верх деталей и уровни полок от пола.':'Нажмите на блок для изоляции. Повторное нажатие вернёт весь гарнитур.'
       const points=layers.marks?enabled.flatMap((on,i)=>on?[i]:[]):[]
@@ -606,15 +608,14 @@ function openKitchen(start='drawing'){
       const bodies=drawn.flatMap(b=>b.bodies)
       if(layers.dims){
         const vent=bodies.filter(o=>ventilationLabels[o.kind]).sort((a,b)=>a.box[2]-b.box[2])
-        const depths=[]
-        for(const [kind,title] of [['cab','Навесные'],['loft','Антресоли']]){
-          const cabinet=bodies.find(o=>o.kind===kind&&o.box[2]>0&&o.box[0]>=kitchen06[0][0])
-          if(!cabinet)continue
+        const cabinet=bodies.find(o=>o.kind==='cab'&&o.box[2]>0&&o.box[0]>=kitchen06[0][0])
+        if(cabinet){
           const [x,y,z,,Y,Z]=cabinet.box
           const shelf=drawn.find(m=>m.x===x)?.spaces.find(s=>s.box[2]>=z&&s.box[5]<=Z)
-          if(shelf)depths.push(stat(title,(Y-y)+' / '+(shelf.box[4]-shelf.box[1])))
+          if(shelf)el('.kNotes').innerHTML+='<h3>Навесные шкафы</h3><dl class="kStats">'+
+            stat('Высота',mm(Z-z))+stat('Глубина / внутри',(Y-y)+' / '+(shelf.box[4]-shelf.box[1]))+
+            '</dl><p>Общий фасад до потолка. Внутренние полки видны сбоку и в хранении.</p>'
         }
-        if(depths.length)el('.kNotes').innerHTML+='<h3>Глубина корпуса / внутри</h3><dl class="kStats">'+depths.join('')+'</dl>'
         if(vent.length)el('.kNotes').innerHTML+='<h3>Вентиляция · Ш × Г × В</h3><dl class="kStats">'+
           vent.map(o=>stat(ventilationLabels[o.kind],kitchenSize(o.box))).join('')+
           '</dl><p>Указаны габариты секций. Сечение трубы нужно уточнить по обмеру.</p>'
@@ -653,23 +654,23 @@ function openKitchen(start='drawing'){
     if(top&&plane){
       const [title,rows,description]=[
         null,
-        ['Нижний ряд',[['Глубина тумб',590],['Ширина пенала',600],['Модуль между приборами',300]],'Слева от духовки приборы и ножи, справа корзины для ПММ. Доски в тумбе у пенала.'],
-        ['Рабочая поверхность',[['Длина','3 300'],['Глубина',615],['Высота',900],['Плита → мойка',910],['Чайник → плита',485]],'Для кофемашины и чайника нужны две розетки. Проверить свободный выход пара и доступ к баку.'],
-        ['Глубина модулей',[['Обычный шкаф',340],['Вытяжка',400],['Пенал',590]],'Кружки над кофемашиной, тарелки над ПММ. Сушка над мойкой. Вытяжка по центру варочной панели.'],
-        ['Верхний ряд',[['Высота модуля',350],['Глубина',560],['До потолка',40]],'Секция над вытяжкой оставлена под воздуховод. Съёмный фасад нужен для обслуживания. Над холодильником шкафа нет.']
+        ['Нижний ряд',[['Глубина тумб',560],['Глубина пенала',600],['Модуль между приборами',300]],'Слева от духовки приборы и ножи, справа корзины для ПММ. Доски в тумбе у пенала.'],
+        ['Рабочая поверхность',[['Длина','3 300'],['Глубина',600],['Высота',900],['Плита → мойка',910],['Чайник → плита',485]],'Для кофемашины и чайника нужны две розетки. Проверить свободный выход пара и доступ к баку.'],
+        ['Глубина модулей',[['Обычный шкаф',360],['Вытяжка',400],['Пенал',600]],'Кружки над кофемашиной, тарелки над ПММ. Сушка над мойкой. Вытяжка по центру варочной панели.'],
+        ['Верхний ряд',[['Высота шкафа',1070],['Глубина',360],['Верх от пола',2550]],'Единые шкафы до потолка. Монтажный зазор под натяжной потолок уточнить. Съёмный фасад нужен для обслуживания. Над холодильником шкафа нет.']
       ][plane]
       notes.innerHTML='<h3>'+title+'</h3><dl class="kStats">'+rows.map(row=>stat(...row)).join('')+'</dl><p>'+description+'</p>'
     }else if(top){
-      notes.innerHTML='<div class="kPlanes">'+bar(Object.entries(openings).map(([key,[name]])=>[key,name]),'access')+'</div><p>'+openings[access][1]+'</p><h3>Проходы</h3><dl class="kStats">'+stat('Стол → гарнитур',mm(3340-table06[0][4]))+
-        stat('Рейки → гарнитур',810)+stat('Стол → стена',910)+'</dl><h3>С открытой дверцей</h3><dl class="kStats">'+
-        stat('Духовка → стол',2790-table06[0][4])+stat('ПММ → стол',2740-table06[0][4])+stat('Корзина → стол',front06-470-table06[0][4])+stat('СВЧ → рейки',350)+
+      notes.innerHTML='<div class="kPlanes">'+bar(Object.entries(openings).map(([key,[name]])=>[key,name]),'access')+'</div><p>'+openings[access][1]+'</p><h3>Проходы</h3><dl class="kStats">'+stat('Стол → гарнитур',mm(front06-table06[0][4]))+
+        stat('Рейки → гарнитур',830)+stat('Стол → стена',910)+'</dl><h3>С открытой дверцей</h3><dl class="kStats">'+
+        stat('Духовка → стол',front06-550-table06[0][4])+stat('ПММ → стол',front06-600-table06[0][4])+stat('Корзина → стол',lowerFront06-470-table06[0][4])+stat('СВЧ → рейки',350)+
         '</dl><p>Вылеты условные. Проверьте зазоры по выбранной технике.</p>'
       for(const b of root.querySelectorAll('[data-access]'))b.setAttribute('aria-pressed',b.dataset.access===access)
     }else{
       const fridge=m.name==='Холодильник'
-      const stack='<dl class="kStack">'+line(fridge?'Над холодильником':'Антресоль',high)+line(m.index<0?'Средняя часть':'Навесной шкаф',middle)+line('Нижний ярус',bottom)+'</dl>'
-      const metrics='<dl class="kStats">'+stat('Ширина',m.w)+stat('Глубина внизу',fridge?610:back06-front06)+
-        (m.index<0?stat('Высота',fridge?'1 990':'2 510'):stat('Глубина сверху',m.index===2?400:340)+stat('Глубина антресоли',560))+'</dl>'
+      const stack='<dl class="kStack">'+line(fridge?'Над холодильником':m.index===2?'Канал':'Верхняя полка',high)+line(m.index<0?'Средняя часть':'Навесной шкаф',middle)+line('Нижний ярус',bottom)+'</dl>'
+      const metrics='<dl class="kStats">'+stat('Ширина',m.w)+stat('Глубина внизу',fridge?610:m.index<0?600:[2,4].includes(m.index)?590:560)+
+        (m.index<0?stat('Высота',fridge?'1 990':'2 550'):stat('Глубина сверху',360)+stat('Верх от пола',2550))+'</dl>'
       notes.innerHTML=inside?stack:'<h3>'+name+'</h3>'+metrics+'<p>'+tip+'</p>'
       if(inside){
         const spaces=m.spaces
@@ -677,11 +678,11 @@ function openKitchen(start='drawing'){
         const space=!opened?.cargo&&spaces[place]
         notes.innerHTML=(space?'<div class="kPlanes">'+bar(cards,'place')+'</div>'+
           (space.parts?drawerSection(space.parts,space.name):'')+kitchenSample(space,empty):'')+
-          (opened?'<p>Ход '+opened.travel+' мм. '+(opened.parts?'Под корпусом остаётся '+Math.max(0,opened.box[4]-front06-opened.travel)+' мм полезной глубины. Короб 16 мм, направляющие по 13 мм.':'Обе корзины за одним фасадом. До стола '+(front06-opened.travel-table06[0][4])+' мм.')+'</p>':'')+stack+'<p>'+tip+'</p>'
+          (opened?'<p>Ход '+opened.travel+' мм. '+(opened.parts?'Под столешницей или пеналом остаётся '+Math.max(0,opened.box[4]-front06-opened.travel)+' мм полезной глубины. Короб 16 мм, направляющие по 13 мм.':'Обе корзины за одним фасадом. До стола '+(front06-opened.travel-table06[0][4])+' мм.')+'</p>':'')+stack+'<p>'+tip+'</p>'
         for(const b of root.querySelectorAll('[data-place]'))b.setAttribute('aria-pressed',!!space&&+b.dataset.place===place)
       }
       if(tab==='front')notes.innerHTML+='<dl class="kStats kOverall">'+stat('Длина столешницы','3 300')+stat('Высота от пола',900)+'</dl>'
-      if(cut&&m.index===2)notes.innerHTML+='<p>Шкаф и антресоль отведены под канал вытяжки.</p>'
+      if(cut&&m.index===2)notes.innerHTML+='<p>Под канал оставлен единый отсек 600 × 360 × 680 мм.</p>'
     }
   }
   function pick(i){
