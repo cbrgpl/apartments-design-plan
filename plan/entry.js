@@ -367,20 +367,26 @@ function pointNumber(x,y,i){
   return C(x,y,55,'#a74e26',paper,7)+T(x,y+21,i+1,63,paper,700)
 }
 
+function entryShelfSizes(niche){
+  const size=([x,y,z,X,Y,Z])=>[X-x,Y-y,Z-z].join(' × ')
+  const [,hats,small]=niche.parts
+  return 'Ш × Г × толщина, мм. Для шапок — '+size(hats.parts[0])+'. Справа две по '+size(small.parts[0])+'. Знак «+» отмечает высоту верха полки от пола.'
+}
+
 function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[]){
   const blocks=entryBlocks(plan),shown=blocks.filter(o=>!visible||visible.has(o.id))
   const ink='#304c58',teal='#116354',dim='#4f7682'
   const line=(x,y,X,Y,color=ink,dash='')=>L(`M${x} ${y}L${X} ${Y}`,color,4,'none',dash)
   const txt=(x,y,t,n=62,c=ink)=>T(x,y,t,n,c,600)
   const rect=(x,y,w,h,c)=>R(x,y,w,h,c,0,ink,5)
-  function horizontal(x,y,w,t){
-    return line(x,y,x+w,y,dim)+line(x,y-22,x,y+22,dim)+line(x+w,y-22,x+w,y+22,dim)+txt(x+w/2,y-26,t,66,teal)
+  function horizontal(x,y,w,t,n=66){
+    return line(x,y,x+w,y,dim)+line(x,y-22,x,y+22,dim)+line(x+w,y-22,x+w,y+22,dim)+txt(x+w/2,y-26,t,n,teal)
   }
   function vertical(x,y,h){
     return line(x,y,x,y+h,dim)+line(x-17,y,x+17,y,dim)+line(x-17,y+h,x+17,y+h,dim)+txt(x+115,y+h/2+19,mm(h),57,teal)
   }
   // Для боковых разрезов передняя грань слева, стена справа.
-  const cuts=side?[[6500,0,'А · Сушка'],[6005,910,'Б · Лотки'],[5515,1820,'В · Робот']]:[]
+  const cuts=side?[[6500,0,'А · Сушка'],[6005,910,'Б · Лотки'],[5515,1820,'В · Ниша и робот']]:[]
   const total=side?2400:1710,axisX=side?-94:-405
   const single=shown.length===1&&!points.length
   let frame
@@ -401,6 +407,7 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[]){
   const colors={coats:'#d8eae4',loft:'#faf6eb',trays:'#f7e9cf',shelf:'#f7e9cf',dryer:'#dfebf4',box:'#faf6eb',arch:'#f9ebd3',keys:'#f5dfbd',dock:'#e5f0f5'}
   for(const {id,label,box,parts} of shown){
     const [x,y,z,X,Y,Z]=box,top=2550-Z,h=Z-z
+    // Разрез В ступенчатый. В нише плоскость проходит через правые полки, ниже — через станцию.
     const sections=side?cuts.filter(([axis])=>axis>=x&&axis<X).map(([,offset])=>[offset+y-3360,Y-y,offset+670]):[[6790-X,X-x,1760]]
     if(single&&side)sections.splice(1)
     for(const [left,w,measure] of sections){
@@ -436,18 +443,33 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[]){
         case 'dryer':
           shape+=caption('Сушка',2420)+rect(left+(side?30:25),2520,side?420:490,30,'#94aeb6');break
         case 'box':shape+=caption('Мелочи');break
-        case 'arch':
-          shape+=caption('Шапки',625)+rect(side?end-280:left+30,750,side?260:w-60,20,'#d0a673')
-          if(side){
-            shape+=caption('Мелочи',1100)
-            if(dimensions)shape+=caption('+1 800',860,53)
-          }else{
-            for(const [x,,z,X,,Z] of parts[2].parts)shape+=rect(6790-X,2550-Z,X-x,Z-z,'#d0a673')
-            shape+=txt(left+280,1080,'Мелочи')
-            if(dimensions)shape+=txt(left+280,860,'+1 800',53)+horizontal(left+30,1325,520,'520')+
-              horizontal(end-150,1325,120,'120')
+        case 'arch':{
+          const hats=parts[1].parts[0],small=parts[2].parts
+          const boards=[hats,...small].sort((a,b)=>b[5]-a[5])
+          let above=Z
+          for(const board of boards){
+            const [bx,by,bz,bX,bY,bZ]=board
+            const start=side?left+by-y:6790-bX
+            const span=side?bY-by:bX-bx,t=2550-bZ
+            shape+=rect(start,t,span,bZ-bz,'#d0a673')
+            if(dimensions){
+              shape+=horizontal(start,t-34,span,mm(span),52)
+              shape+=txt(side?left+96:left+280,t+(side||board===hats?69:23),'+'+mm(bZ),49,teal)
+              if(side)shape+=vertical(end+35,2550-above,above-bZ)
+            }
+            above=bz
           }
+          if(side&&dimensions)shape+=vertical(end+35,2550-above,above-z)
+          shape+=caption('Шапки',top+153,55)
+          if(!side){
+            shape+=txt(left+280,top+638,'Мелочи',54)
+            if(dimensions){
+              const free=hats[3]-small[0][3]
+              shape+=horizontal(6790-hats[3],top+h-62,free,mm(free),54)
+            }
+          }else if(!dimensions)shape+=caption('Мелочи',top+650)
           break
+        }
         case 'keys':
           shape+=rect(left,top,w,30,'#d0a673')+line(left,1630,end,1630)+
             caption(dimensions?'Мелочи · 200':'Мелочи',1549,55)+
@@ -463,9 +485,9 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[]){
       if(single){
         if(dimensions){
           out+=horizontal(left,top+h+170,w,mm(w))
-          if(!side||id!=='trays')out+=vertical(end+60,top,h)
+          if(!side||id!=='trays')out+=vertical(side&&id==='arch'?measure:end+60,top,h)
         }
-        frame=[left-100,top-120,w+400,h+400]
+        frame=[left-100,top-120,w+(side&&id==='arch'&&dimensions?620:400),h+400]
         break
       }
       if(dimensions&&!(side&&id==='trays')){
@@ -562,7 +584,7 @@ function openEntry(start=0,drawer=1){
     find('.ePoints').hidden=!marks
     find('.kTools span').textContent=top?'План · вход справа':side?'Разрезы · стена справа':'Фасад · вход слева'
     find('.kHint').textContent=top?'Видны проекции выбранных блоков.':
-      side?'Разрезы от двери к кухне. Справа от секций высота, снизу глубина в мм.':
+      side?'Разрез В проходит через правые полки и станцию. Справа от полок указаны просветы в мм.':
       'Нажмите на блок для отдельного вида. Галочками можно собрать несколько блоков.'
     const canvas=find('.kCanvas')
     if(top){
@@ -573,9 +595,11 @@ function openEntry(start=0,drawer=1){
     if(displayed.length===1&&!top&&!active.length){
       find('.kHint').textContent=displayed[0].label+' · '+(side?'глубина и высота':'ширина и высота')+' в мм. Нажмите повторно, чтобы вернуть весь шкаф.'
     }
-    find('.eSizes').textContent=displayed.length===1?
+    const niche=displayed.find(b=>b.id==='arch')
+    const note=displayed.length===1?
       'От пола до низа '+mm(displayed[0].box[2])+' мм, до верха '+mm(displayed[0].box[5])+' мм.':
       'Лотки снизу вверх — 320, 260 и 80 мм. Над рамкой розеток до полки 10 мм. Проверить по месту.'
+    find('.eSizes').textContent=niche&&dimensions&&!top?entryShelfSizes(niche)+' '+note:note
   }
   function render(i){
     current=i

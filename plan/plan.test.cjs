@@ -458,11 +458,20 @@ for(const o of layout06(ceilingPlan)){
     pairs+=2
   }
   assert.equal(pairs,8)
+  const sizes=kitchen.entryShelfSizes(kitchen.entryBlocks(kitchen.objects).find(b=>b.id==='arch'))
+  assert.match(sizes,/640 × 260 × 20/)
+  assert.match(sizes,/120 × 200 × 20/)
   for(const side of [false,true]){
     const heights=kitchen.entryDrawing(kitchen.objects,side)
     assert.doesNotMatch(heights,/NaN|undefined|Пуф|Крючки/)
     assert.match(heights,/Мелочи · 200/)
-    assert.match(heights,/\+1 800/)
+    const niche=new Set(['arch'])
+    const detail=kitchen.entryDrawing(kitchen.objects,side,niche,true).replace(/\s/g,' ')
+    for(const label of ['+1 800','+1 580','+1 360',...(side?['260','310','190']:['640','520'])]){
+      assert(detail.includes('>'+label+'<'),label)
+    }
+    assert.equal(detail.split(side?'>200<':'>120<').length-1,side?4:2)
+    assert(!kitchen.entryDrawing(kitchen.objects,side,niche,false).includes('+1'))
     if(!side)assert.match(heights,/Антресоль · 990/)
     else assert.match(heights,/>580</)
     assert.match(heights,/Робот · 190/)
