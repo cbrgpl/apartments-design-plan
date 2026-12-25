@@ -1,0 +1,180 @@
+#modal:has(.kitchenStudy){width:min(1160px,96vw);max-height:94dvh;max-width:96vw;padding:0;--leaf:#186453;--soft:#e4f1eb}
+#modal:has(.kitchenStudy)>.row{margin:0;padding:15px 22px 9px;position:sticky;top:0;background:white;z-index:1}
+.kitchenStudy{color:#253741}
+.kTabs,.kPlanes,.kPicker,.kTools{display:flex;align-items:center}
+.kTabs{padding:0 22px;gap:22px;border-bottom:1px solid var(--line)}
+.kTabs button,.kPlanes button,.kPicker button,.kTools button{font-size:13px;font-weight:600;border-radius:6px;color:#526478}
+.kTabs button{height:43px;border-radius:0;border-bottom:3px solid transparent;padding:1px 2px 0;font-size:14px}
+.kTabs button[aria-pressed=true]{background:none;border-color:var(--leaf);color:var(--leaf)}
+.kBody{display:grid;grid-template-columns:minmax(0,1fr) 296px}
+.kBoard{min-width:0;background:#f6f8f9;padding:14px 20px;display:flex;flex-direction:column}
+.kTools{justify-content:space-between;color:#586978;font-size:13px;font-weight:500}
+.kTools button{background:white;border:1px solid #dce3e7;gap:5px;font-size:12px}
+.kTools .ico{width:15px}
+.kPlanes{flex-wrap:wrap;gap:3px;margin:5px 0}
+.kPlanes button{padding:0 10px;font-size:12px}
+.kPlanes button[aria-pressed=true],.kPicker button:hover,.kTools button:hover{color:var(--leaf);background:var(--soft)}
+.kViewport{height:clamp(320px,52vh,490px);overflow:auto;margin:auto 0;overscroll-behavior:contain}
+.kCanvas,.kCanvas svg{width:100%;height:100%;display:block}
+.kViewport.enlarged .kCanvas{width:190%;height:190%}
+.kCanvas [data-module]{fill:transparent;cursor:pointer;stroke-width:12px}
+.kCanvas [data-module]:hover{fill:#16715f10;stroke:#16715f85}
+.kCanvas .chosen[data-module]{stroke:var(--leaf);fill:#26735c0b}
+.kHint{margin:8px 0 0;font-size:12px;color:#536773}
+.kSide{border-left:1px solid var(--line);padding:20px}
+.kPicker{border:1px solid #d3dfe1;border-radius:8px;overflow:hidden}
+.kPicker select{font-family:inherit;font-size:13px;font-weight:600;color:#235548;flex:1;min-width:0;height:38px;border:0;background:white;cursor:pointer}
+.kPicker button{font-size:22px;width:32px;font-weight:400;height:38px}
+.kNotes h3{font-size:16px;margin:21px 0 6px}
+.kNotes h3:first-child{margin-top:16px}
+.kNotes dl,.kNotes dd{margin:0}
+.kNotes dt{color:#516573}
+.kStats>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #e6ecec;font-size:13px}
+.kStats dd{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kNotes p{margin:16px 0 0;color:#425968;font-size:13px;line-height:1.55}
+.kNotes .kOverall{margin-top:18px}
+.kNotes .kOverall dd{color:var(--leaf)}
+.kStack>div{padding:17px 0;border-bottom:1px solid var(--line)}
+.kStack dt{font-size:12px;font-weight:600;color:var(--leaf);margin-bottom:4px}
+.kStack dd{font-size:14px;line-height:1.5}
+@media(max-width:900px){
+  .kBody{grid-template-columns:minmax(0,1fr) 254px}
+  .kBoard,.kSide{padding:12px}
+}
+@media(max-width:760px){
+  #modal:has(.kitchenStudy)>.row{padding:10px 12px 3px}
+  .kTabs{gap:2px;justify-content:space-between;padding:0 9px}
+  .kTabs button{font-size:clamp(11px,3.4vw,14px)}
+  .kBody{display:block}
+  .kBoard{padding:7px 10px 12px}
+  .kSide{padding:14px;border-left:none}
+  .kViewport{height:clamp(162px,54vw,355px)}
+  .kitchenStudy[data-view=section] .kViewport{height:min(52vh,450px)}
+  .kViewport.enlarged .kCanvas{width:235%;height:235%}
+  .kTools,.kHint{font-size:12px}
+  .kPlanes button{padding:0 6px}
+  .kNotes .kOverall{margin-top:10px}
+  .kPicker button{width:42px}
+  .kStack>div{padding:10px 0}
+}
+.kScenes{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 10px}
+.kScenes button{font-size:13px;color:#526478}
+.kScenes button[aria-pressed=true]{background:var(--leaf);color:white}
+.kNotes [data-lamp]{width:100%;justify-content:space-between;font-size:13px;padding:10px 8px;margin:7px 0;background:#f1f4f6;text-align:left;white-space:normal}
+.kNotes [data-lamp][aria-pressed=true]{color:#70451f;background:#fff1d3}
+.kNotes [data-lamp] small{color:inherit;font-weight:700}
+@media(max-width:520px){
+  .kTabs{display:grid;grid-template-columns:repeat(6,1fr);gap:0 5px;padding:4px 9px 8px}
+  .kTabs button{grid-column:span 2;height:34px;font-size:12px;border:0}
+  .kTabs button:nth-child(n+4){grid-column:span 3}
+  .kTabs button[aria-pressed=true]{background:var(--soft)}
+  .kScenes{gap:2px}
+  .kScenes button{padding:0 5px;font-size:12px}
+}
+#modal:has(.entryStudy){width:min(980px,96vw)}
+.entryStudy .kBody{grid-template-columns:minmax(0,1fr) 340px}
+.entryStudy .kViewport{height:clamp(355px,62vh,670px)}
+.entryStudy .kStack,.entryStudy .kStack dd{margin:0}
+.entryStudy .kStack>div{padding:12px 0}
+.entryStudy .kStack dt{font-size:14px}
+.entryStudy .kStack dd{font-size:13px}
+.entryStudy [data-locate]{margin-top:9px}
+.entryStudy .kTabs{display:flex}
+@media(max-width:760px){
+  .entryStudy .kViewport{height:min(47vh,440px)}
+  .entryStudy .kTabs{gap:2px}
+  .entryStudy .kTabs button{font-size:clamp(11px,3.5vw,14px)}
+}
+
+#modal:has(.isStorage){width:min(1150px,96vw)}
+.hallStorage{display:contents}
+.isStorage .hallStorage{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,41%);align-items:center;gap:14px;margin:auto 0}
+.shoeGuide{padding:15px;background:white;border:1px solid var(--line);border-radius:12px}
+.shoeGuide h3{font-size:17px;margin:0;color:#253741}
+.shoeGuide p,.shoeInfo{margin:5px 0 0;font-size:12px;line-height:1.45;color:#536773}
+.shoeGuide h3+p{font-size:14px;color:var(--leaf);font-weight:600}
+.shoeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 8px}
+.shoeGrid button{display:grid;justify-items:center;gap:6px;padding:9px 2px;color:#344f58;background:#f9fafb;border:1px solid #dbe4e6;border-radius:9px;font-size:12px}
+.shoeGrid button:hover{border-color:#77ad9d}
+.shoeGrid button[aria-pressed=true]{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf);color:var(--leaf);background:#edf7f3}
+.shoeGrid svg{width:90%;height:clamp(66px,10vh,105px)}
+.shoeGrid span{font-size:11px;font-variant-numeric:tabular-nums}
+.shoeGuide.empty .shoePairs{display:none}
+.shoeInfo{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;min-height:6.2em}
+@media(max-width:960px){
+  .isStorage .hallStorage{grid-template-columns:minmax(0,1fr)}
+  .isStorage .shoeInfo{min-height:0}
+}
+@media(max-width:760px){
+  .entryStudy .kTabs{flex-wrap:wrap}
+}
+
+.hallAngles{display:flex;gap:4px;justify-content:center;padding:5px 0}
+.hallAngles button{font-size:13px;color:#425968}
+.hallAngles button[aria-pressed=true]{color:var(--leaf);background:var(--soft)}
+.hallLocator svg{width:100%;max-height:186px}
+.entryStudy.isSpatial .kViewport{height:clamp(320px,56vh,580px)}
+.isSpatial .kStack dt{display:flex;align-items:center;gap:10px}
+.isSpatial .kStack span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#155c52;color:white;font-size:12px}
+@media(max-width:760px){
+  .entryStudy.isSpatial .kViewport{height:min(51vh,470px)}
+  .entryStudy .kTabs{display:flex;gap:2px}
+  .entryStudy .kTabs button:nth-child(n){grid-column:auto}
+  .hallAngles button{padding:0 6px;font-size:12px}
+  .hallLocator svg{max-height:130px}
+}
+.hallDrawer{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;margin:4px 0 7px}
+.hallDrawer span,.hallDrawer button{font-size:12px;color:#425968}
+.hallDrawer span{font-weight:600;padding-right:6px}
+.hallDrawer button{padding:0 8px;border:1px solid #d4e0e0;background:#fff}
+.hallDrawer button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:white}
+@media(max-width:520px){
+  .hallDrawer span{display:none}
+  .hallDrawer button{font-size:11px;padding:0 5px}
+}
+.hallActions{display:flex;gap:5px}
+.hallActions [aria-pressed=true]{background:var(--soft);color:var(--leaf)}
+@media(max-width:520px){
+  .entryStudy .kTools{flex-wrap:wrap;gap:4px}
+  .hallActions{margin-left:auto}
+  .hallActions button{padding:0 6px}
+}
+
+/* Размерный чертёж прихожей */
+#modal:has(.isFacade){width:min(1150px,96vw)}
+.entryStudy.isFacade .kBody{grid-template-columns:minmax(0,1fr) 332px}
+.isFacade .kBoard{background:#f7f9f9}
+.isFacade .kViewport{height:clamp(345px,61vh,680px)}
+.isFacade .kCanvas{background:white;border:1px solid #e1e7e9;border-radius:8px}
+.isFacade [data-section],.isFacade [data-block]{cursor:pointer}
+.isFacade [data-block]:hover > rect:first-of-type{fill:#b2dbd0;stroke:#176554;stroke-width:8}
+.eProjections,.eSwitches,.eHead,.eRow,.ePoints label{display:flex;align-items:center}
+.eProjections,.eSwitches{gap:4px;margin:6px 0 11px}
+.eProjections{justify-content:center;flex-wrap:wrap}
+.isFacade [data-block]:hover polygon{stroke:#147563;stroke-width:5}
+@media(max-width:480px){.eProjections button[data-proj]{padding:0 6px;font-size:12px}}
+.eProjections button,.eSwitches button{font-size:13px;color:#486063;min-height:34px}
+.eSwitches button{flex:1 0 auto;padding:0 6px;gap:4px;background:#f1f4f7}
+@media(max-width:380px){.eSwitches button{font-size:12px;padding:0 3px}}
+.eProjections button[aria-pressed=true],.eSwitches button[aria-pressed=true]{background:#186453;color:white}
+.eSwitches button:before{content:"";border:1px solid currentColor;width:10px;height:10px;border-radius:50%}
+.eSwitches button[aria-pressed=true]:before{background:white}
+.eHead{justify-content:space-between;margin-top:5px}
+.eRow,.ePoints label{gap:9px;min-height:31px;cursor:pointer}
+.eSettings input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--leaf);flex:none;cursor:pointer}
+.eRow button{justify-content:flex-start;flex:1;font-size:12px;padding:0 5px;min-height:30px}
+.eRow button small{font-size:11px;margin-left:auto;font-variant-numeric:tabular-nums}
+.eRow input:not(:checked)+button{color:#70818e}
+.ePoints{border-bottom:1px solid var(--line);padding:0 0 10px}
+.ePoints label{font-size:12px}
+.ePoints small{margin-left:auto}
+.ePoints b{width:17px;height:17px;text-align:center;border-radius:100%;background:#a74e26;color:white}
+.eSizes{font-size:12px;color:#425968;line-height:1.65;border-top:1px solid var(--line);padding-top:9px}
+@media(min-width:761px){
+  .entryStudy.isFacade .kSide{max-height:calc(94dvh - 110px);overflow:auto}
+}
+@media(max-width:760px){
+  .isFacade .kViewport{height:clamp(285px,90vw,475px)}
+  .eRow,.ePoints label{min-height:38px}
+  .eRow button{min-height:36px}
+}

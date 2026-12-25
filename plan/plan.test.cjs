@@ -483,13 +483,28 @@ for(const o of layout06(ceilingPlan)){
     for(const i of [0,1,2])assert(axes.includes('>'+(box[i+3]-box[i])+'<'))
     assert.doesNotMatch(kitchen.entryAxon(cabinet,selection,false),/data-axes=/)
   }
+  const outer=kitchen.entryAxon(cabinet,blocks,true,[],false)
+  assert.match(outer,/data-axes=/)
+  assert.doesNotMatch(outer,/610 × 168|360 × 48/)
+  assert.match(kitchen.entryAxon(cabinet,blocks,false),/610 × 168/)
   const sizes=kitchen.entryShelfSizes(kitchen.entryBlocks(kitchen.objects).find(b=>b.id==='arch'))
   assert.match(sizes,/668 × 260 × 16/)
   assert.match(sizes,/120 × 200 × 16/)
   for(const side of [false,true]){
     const heights=kitchen.entryDrawing(kitchen.objects,side)
     assert.doesNotMatch(heights,/NaN|undefined|Пуф|Крючки/)
-    assert.match(heights,/Мелочи · 200/)
+    for(const svg of [heights,kitchen.entryAxon(cabinet,blocks)]){
+      const labels=svg.replace(/\s/g,'')
+      for(const value of ['958×1398','958×368','668×368','508×288','508×330','360×48','360×228','360×288','610×158','610×168','668×310','548×648','120×208','498×730']){
+        assert(labels.includes(value),value)
+      }
+      assert.equal(labels.split('120×204').length-1,2)
+    }
+    assert.match(kitchen.entryDrawing(cabinet,side,null,false),/610 × 168/)
+    const hidden=kitchen.entryDrawing(cabinet,side,null,true,[],true,false)
+    assert.doesNotMatch(hidden,/610 × 168|360 × 48|120 × 204/)
+    assert.match(hidden,/data-levels-axis/)
+    assert.match(hidden,/2 550/)
     const niche=new Set(['arch'])
     const detail=kitchen.entryDrawing(kitchen.objects,side,niche,true).replace(/\s/g,' ')
     assert.doesNotMatch(heights,/data-levels-axis|>\+|>1\s(980|800|580|360)</)
@@ -499,13 +514,13 @@ for(const o of layout06(ceilingPlan)){
     for(const label of side?['260','310','208','204']:['668','548']){
       assert(detail.includes('>'+label+'<'),label)
     }
-    assert.equal(detail.split(side?'>200<':'>120<').length-1,2)
+    if(side)assert.equal(detail.split('>200<').length-1,2)
     assert(!kitchen.entryDrawing(kitchen.objects,side,niche,false).includes('+1'))
-    if(!side)assert.match(heights,/Антресоль · 990/)
+    if(!side)assert.match(heights,/Антресоль/)
     else assert.match(heights,/>580</)
-    assert.match(heights,/Робот · 190/)
-    if(!side)assert.match(heights,/>120</)
-    for(const label of ['2 550','400','974','406','730','320','260','80','Уход','Мелочи'])assert(heights.includes(label),label)
+    assert.match(heights,/Робот/)
+    if(!side)assert.match(heights,/>120 × 208</)
+    for(const label of ['2 550','400','974','406','730','320','Уход','Мелочи'])assert(heights.includes(label),label)
     const solo=kitchen.entryDrawing(kitchen.objects,side,new Set(['coats']),false)
     assert.match(solo,/data-block="coats"/)
     assert.doesNotMatch(solo,/Лоток|Мелочи|2 550/)

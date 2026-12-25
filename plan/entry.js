@@ -379,7 +379,24 @@ function entryShelfSizes(niche){
   return 'Ш × Г × толщина, мм. Для шапок — '+size(hats.parts[0])+'. Справа две по '+size(small.parts[0])+'.'
 }
 
-function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[],levels=false){
+// Чистые проёмы по внутренним граням. Для ящиков вычитаем также место направляющих.
+function entryOpenings(id,parts){
+  const [a,b,c]=parts
+  const [l,r,base,cap]=a.parts
+  const size=(w,h)=>mm(w)+' × '+mm(h)
+  if(id==='trays'||id==='keys')return parts.slice(0,-1).map(({parts:p})=>
+    size(p[5][0]-p[4][3],p[3][5]-p[2][5]))
+  if(id==='dock')return [size(c.parts[0][0]-b.parts[0][3]-board06,c.parts[0][5]-c.parts[0][2])]
+  if(id==='dryer')return [size(r[0]-l[3],l[5]-b.parts[0][5])]
+  if(id==='arch'){
+    const hat=b.parts[0],[low,high]=c.parts
+    return [size(hat[3]-hat[0],l[5]-hat[5]),size(hat[3]-low[3],hat[2]-l[2]),
+      size(high[3]-high[0],hat[2]-high[5]),size(low[3]-low[0],high[2]-low[5]),size(low[3]-low[0],low[2]-l[2])]
+  }
+  return [size(r[0]-l[3],cap[2]-base[5])]
+}
+
+function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[],levels=false,showClear=true){
   const blocks=entryBlocks(plan),shown=blocks.filter(o=>!visible||visible.has(o.id))
   const ink='#304c58',teal='#116354',dim='#4f7682'
   const line=(x,y,X,Y,color=ink,dash='')=>L(`M${x} ${y}L${X} ${Y}`,color,4,'none',dash)
@@ -420,6 +437,8 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[],lev
       const mid=left+w/2,end=left+w,u=left+20
       let shape=rect(left,top,w,h,colors[id])
       const caption=(t,Y=top+h/2+20,n=62)=>txt(mid,Y,t,Math.min(n,(w-32)/(.62*t.length)))
+      const sizes=entryOpenings(id,parts)
+      const clear=(i,y,x=mid,n=56)=>showClear?txt(x,y,sizes[i],n,teal):''
       // Кромки в разрезе, в масштабе чертежа.
       const cut=(a,b,w,h)=>R(a,b,w,h,'#d4b48c',0,ink,2)
       if(['coats','loft','box','shelf','arch','dryer','trays','keys'].includes(id)){
@@ -435,24 +454,26 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[],lev
       }
       switch(id){
         case 'coats':
-          shape+=caption(side?'Одежда':'Единое отделение',995)+(side?'':caption(dimensions?'Штанга 958':'Штанга',1100))
+          shape+=caption('Одежда',992)+clear(0,1082)
           if(side)shape+=C(mid,570,18,ink,'none')+
             L(`M${mid} 590v90l-215 123h430l-215-123`,dim,5)+
             line(left+75,810,left+75,1750,dim,'18 15')+line(end-75,810,end-75,1750,dim,'18 15')+
             (dimensions?caption('1 284 до дна',1450,51):'')
           else shape+=line(u,570,end-20,570,teal)+line(mid,top,mid,898,dim,'24 20')+line(mid,1150,mid,dimensions?1380:top+h,dim,'24 20')+
             (dimensions?line(mid,1530,mid,top+h,dim,'24 20'):'')+
-            (dimensions?caption('2 × 479',1480):'')
+            (dimensions?caption('Створки по 479',1480,51):'')
           break
         case 'loft':
-          shape+=caption(side||!dimensions?'Антресоль':'Антресоль · 990')
+          shape+=caption('Антресоль',top+170)+clear(0,top+253)
           break
         case 'trays':
           for(const o of parts.filter(o=>o.kind==='shoeDrawer')){
             const b=bounds(o.parts),t=2550-b[5],height=b[5]-b[2]
             const n=Number(o.name.at(-1)),care=shoeTrays06[n-1].care
             const title=care?'Уход':'Лоток '+n
-            shape+=line(left,t,end,t)+caption(title+(!side&&dimensions?' · '+height:''),t+height/2+(care?15:18),care?47:56)
+            shape+=line(left,t,end,t)+(care&&showClear?
+              txt(mid,t+48,'Уход · '+sizes[n-1],41,teal):
+              caption(title,t+height/2+(showClear?-22:15),care?43:53)+clear(n-1,t+height/2+46))
             if(side)shape+=rect(left+16,t+height-16,516,16,'#c29760')
             if(dimensions&&side)shape+=vertical(measure,t,b[5]-b[2])
           }
@@ -460,45 +481,51 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[],lev
           break
         case 'shelf':
           if(side)shape+=cut(left+shoeShelf06.clear[1],top+16,16,h-32)
-          shape+=txt(side?left+175:mid,top+h/2+20,'Полка',55)
+          const center=side?left+182:mid
+          shape+=txt(center,top+132,'Полка',55)+clear(0,top+210,center,side?47:56)
           break
         case 'dryer':
-          shape+=caption('Сушка',2420)+rect(left+(side?30:25),2520,side?420:490,30,'#94aeb6');break
-        case 'box':shape+=caption('Мелочи');break
+          shape+=caption('Сушка',2340)+clear(0,2425)+rect(left+(side?30:25),2520,side?420:490,30,'#94aeb6');break
+        case 'box':shape+=caption('Мелочи',top+160)+clear(0,top+235);break
         case 'arch':{
           const hats=parts[1].parts[0],small=parts[2].parts
           const boards=[hats,...small].sort((a,b)=>b[5]-a[5])
           let above=Z
-          for(const board of boards){
+          for(const [index,board] of boards.entries()){
             const [bx,by,bz,bX,bY,bZ]=board
             const start=side?left+by-y:6790-bX
             const span=side?bY-by:bX-bx,t=2550-bZ
             shape+=rect(start,t,span,bZ-bz,'#d0a673')
             if(dimensions){
-              shape+=horizontal(start,t-34,span,mm(span),52)
+              if(side||index===0)shape+=horizontal(start,t-34,span,mm(span),52)
               if(side)shape+=vertical(end+35,2550-above,above-bZ)
             }
             above=bz
           }
           if(side&&dimensions)shape+=vertical(end+35,2550-above,above-z)
-          shape+=caption('Шапки',top+153,55)
+          shape+=caption('Шапки',top+112,52)+clear(0,top+185)
+          if(showClear){
+            if(side)shape+='<g transform="translate('+(left+79)+' '+(top+620)+') rotate(-90)">'+clear(1,0,0,51)+'</g>'
+            const gaps=[...boards.map(b=>2550-b[2]),top+h]
+            for(let j=0;j<3;j++)shape+=clear(2+j,gaps[j]+(side?71:112),side?left+240:end-145,side?47:46)
+          }
           if(!side){
-            shape+=txt(left+280,top+638,'Мелочи',54)
+            shape+=txt(left+187,top+568,'Мелочи',51)+clear(1,top+640,left+187,49)
             if(dimensions){
               const free=hats[3]-small[0][3]
               shape+=horizontal(6790-hats[3],top+h-62,free,mm(free),54)
             }
-          }else if(!dimensions)shape+=caption('Мелочи',top+650)
+          }else if(!showClear)shape+=caption('Мелочи',top+650)
           break
         }
         case 'keys':
           shape+=rect(left,top,w,board06,'#d0a673')+line(left,1630,end,1630)+
-            caption(dimensions?'Мелочи · 200':'Мелочи',1549,55)+
-            caption(dimensions?'Робот · 190':'Робот',1744,55)
+            caption('Мелочи',1510,49)+clear(0,1577,mid,51)+
+            caption('Робот',1706,49)+clear(1,1771,mid,51)
           break
         case 'dock':
-          shape+=rect(left+(side?30:40),2150,side?500:450,400,'#b6d3dc')+caption('Ниша',2085)
-          shape+=txt(left+(side?280:255),2370,dimensions?(side?'500 × 400':'450 × 400'):'Робот',54)
+          shape+=rect(left+(side?30:40),2150,side?500:450,400,'#b6d3dc')+txt(left+(side?280:265),1960,'Ниша',56)+clear(0,2050,left+(side?280:265))
+          shape+=txt(left+(side?280:255),2370,'Станция',54)
           if(!side)shape+=line(left+530,1820,left+530,2550)+txt(end-85,2240,'С3')
           break
       }
@@ -556,7 +583,7 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[],lev
 }
 
 // Косоугольная проекция. Фасад обращён к постирочной, глубина уходит вправо.
-function entryAxon(plan,blocks,dimensions=true,points=[]){
+function entryAxon(plan,blocks,dimensions=true,points=[],showClear=true){
   const [x,y,z,X,Y,Z]=bounds(blocks.map(b=>b.box))
   const W=X-x,D=Y-y,H=Z-z
   const ink='#344f58',teal='#116354',oak='#dfb985',paper='#fffcf5'
@@ -607,6 +634,27 @@ function entryAxon(plan,blocks,dimensions=true,points=[]){
         if(height>30)s+=pull(m,q[5]-z-Math.min(50,height/2))
       }
     }else s+=pull(m,h+50)
+    if(showClear){
+      const sizes=entryOpenings(id,parts)
+      function stamp(i,U,H,n=56){
+        const [px,py]=p(U,0,H)
+        const width=sizes[i].length*n*.54+24
+        return `<g transform="translate(${px} ${py}) rotate(-9.65)">`+
+          R(-width/2,-n*.63,width,n*1.26,'#fffef6',9,'none')+T(0,n*.34,sizes[i],n,teal,700)+'</g>'
+      }
+      s+='<g pointer-events="none">'
+      if(id==='trays'||id==='keys'){
+        sizes.forEach((_,i)=>{
+          const q=bounds(parts[i].parts),tiny=q[5]-q[2]<100
+          s+=stamp(i,m,(q[2]+q[5])/2-z-(tiny?0:23),tiny?43:52)
+        })
+      }else if(id==='arch'){
+        s+=stamp(0,m,h+t-143)+stamp(1,u+180,h+310,48)
+        const [low,high]=parts[2].parts
+        ;[parts[1].parts[0],high,low].forEach((q,i)=>{s+=stamp(2+i,u+w-155,q[2]-z-104,46)})
+      }else s+=stamp(0,id==='dock'?u+265:m,id==='dock'?h+t-138:h+t/2+(id==='coats'?148:0))
+      s+='</g>'
+    }
     body+='<g data-block="'+id+'"><title>'+esc(label)+' · '+[w,d,t].join(' × ')+' мм</title>'+s+'</g>'
   }
   body=shell+body
@@ -663,7 +711,7 @@ function openEntry(start=0,drawer=1){
   ]
   const blocks=entryBlocks(objects)
   const selected=new Set(blocks.map(b=>b.id))
-  let projection='axon',dimensions=true,marks=false,levels=false
+  let projection='axon',dimensions=true,showClear=true,marks=false,levels=false
   const options=hallViews.map(([title],i)=>'<button data-angle="'+i+'">'+title+'</button>').join('')
   dialog('Прихожая',`<div class="kitchenStudy entryStudy">
     <div class="kTabs" role="group" aria-label="Вид прихожей">${[0,5,1,2].map(i=>'<button data-entry="'+i+'">'+views[i][0]+'</button>').join('')}</div>
@@ -683,7 +731,7 @@ function openEntry(start=0,drawer=1){
     </div><p class="kHint"></p></div>
     <div class="kSide">
       <div class="eSettings">
-        <div class="eSwitches"><button data-dims>Размеры</button><button data-levels title="Высоты от пола на боковой оси">Ось</button><button data-marks>Точки</button></div>
+        <div class="eSwitches"><button data-dims>Размеры</button><button data-clear-size title="Чистые ширина и высота отсеков">Ш × В</button><button data-levels title="Высоты от пола на боковой оси">Ось</button><button data-marks>Точки</button></div>
         <div class="ePoints">${entryPoints.map(([name,label,,,edge],i)=>{
           const b=bounds(objects.find(o=>o.name===name).parts)
           const height=pointHeight(b,edge)
@@ -719,6 +767,8 @@ function openEntry(start=0,drawer=1){
     const axis=find('[data-levels]')
     axis.hidden=axon||top||!(selected.has('arch')||selected.has('coats'))
     axis.setAttribute('aria-pressed',levels)
+    find('[data-clear-size]').hidden=top
+    find('[data-clear-size]').setAttribute('aria-pressed',showClear)
     find('[data-dims]').disabled=top
     find('[data-dims]').setAttribute('aria-pressed',!top&&dimensions)
     find('[data-marks]').setAttribute('aria-pressed',marks)
@@ -728,12 +778,12 @@ function openEntry(start=0,drawer=1){
       side?'Разрез В проходит через правые полки и станцию. Справа от полок указаны просветы в мм.':
       'Нажмите на блок для отдельного вида. Галочками можно собрать несколько блоков.'
     const canvas=find('.kCanvas')
-    if(axon)canvas.innerHTML=entryAxon(objects,displayed,dimensions,active)
+    if(axon)canvas.innerHTML=entryAxon(objects,displayed,dimensions,active,showClear)
     else if(top){
       const items=new Set(displayed.flatMap(b=>b.parts))
       const plan=objects.filter(o=>o.room!==9||items.has(o)||o.kind==='doormat'||entryPoints.some(([name])=>name===o.name))
       canvas.innerHTML=entryMap(plan,true,active,displayed)
-    }else canvas.innerHTML=entryDrawing(objects,side,selected,dimensions,active,levels&&!axis.hidden)
+    }else canvas.innerHTML=entryDrawing(objects,side,selected,dimensions,active,levels&&!axis.hidden,showClear)
     if(displayed.length===1&&!top&&!active.length){
       find('.kHint').textContent=displayed[0].label+' · '+(axon?'ширина, глубина и высота':side?'глубина и высота':'ширина и высота')+' в мм. Нажмите повторно, чтобы вернуть весь шкаф.'
     }
@@ -744,7 +794,7 @@ function openEntry(start=0,drawer=1){
     const overall=axon&&displayed.length===blocks.length?'Корпус 1 690 мм. С добором 20 мм — 1 710 мм. До потолка 40 мм. ':''
     const inside={coats:'Штанга 958 мм. До дна 1 284 мм.',loft:'Внутри 958 × 548 × 368 мм.',box:'Внутри 668 × 364 × 368 мм.',dryer:'Проём 508 мм. Над поддоном 330 мм.',shelf:'Внутри 508 × 350 × 288 мм.',trays:'Внутри 360 × 500 мм. Высоты 288, 228 и 48 мм. Направляющие — по 13 мм условно.',keys:'Внутри 610 × 330 мм. Высоты 158 и 168 мм. Направляющие — по 13 мм условно.',dock:'Ширина 498 мм, по 24 мм сбоку.'}
     const detail=displayed.length===1?inside[displayed[0].id]||'':''
-    find('.eSizes').textContent='ЛДСП 16 мм. '+detail+' '+overall+(niche&&dimensions&&!top&&(!axon||displayed.length===1)?entryShelfSizes(niche)+' '+note:note)
+    find('.eSizes').textContent=(showClear&&!top?'Внутри — чистые Ш × В в мм. ':'')+'ЛДСП 16 мм. '+detail+' '+overall+(niche&&dimensions&&!top&&(!axon||displayed.length===1)?entryShelfSizes(niche)+' До подсветки над полкой 270 мм.':note)
   }
   function render(i){
     current=i
@@ -825,6 +875,7 @@ function openEntry(start=0,drawer=1){
   for(const b of root.querySelectorAll('[data-only]'))b.onclick=()=>selectBlock(b.dataset.only)
   find('[data-all]').onclick=()=>selectBlock()
   for(const b of root.querySelectorAll('[data-proj]'))b.onclick=()=>{projection=b.dataset.proj;facade();scale(false)}
+  find('[data-clear-size]').onclick=()=>{showClear=!showClear;facade()}
   find('[data-dims]').onclick=()=>{dimensions=!dimensions;facade()}
   find('[data-levels]').onclick=()=>{levels=!levels;facade()}
   find('[data-marks]').onclick=()=>{marks=!marks;facade()}

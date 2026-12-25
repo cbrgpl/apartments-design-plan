@@ -147,14 +147,15 @@
 .isFacade .kViewport{height:clamp(345px,61vh,680px)}
 .isFacade .kCanvas{background:white;border:1px solid #e1e7e9;border-radius:8px}
 .isFacade [data-section],.isFacade [data-block]{cursor:pointer}
-.isFacade [data-block]:hover rect:first-child{fill:#b2dbd0;stroke:#176554;stroke-width:8}
+.isFacade [data-block]:hover > rect:first-of-type{fill:#b2dbd0;stroke:#176554;stroke-width:8}
 .eProjections,.eSwitches,.eHead,.eRow,.ePoints label{display:flex;align-items:center}
 .eProjections,.eSwitches{gap:4px;margin:6px 0 11px}
 .eProjections{justify-content:center;flex-wrap:wrap}
 .isFacade [data-block]:hover polygon{stroke:#147563;stroke-width:5}
 @media(max-width:480px){.eProjections button[data-proj]{padding:0 6px;font-size:12px}}
 .eProjections button,.eSwitches button{font-size:13px;color:#486063;min-height:34px}
-.eSwitches button{flex:1;background:#f1f4f7}
+.eSwitches button{flex:1 0 auto;padding:0 6px;gap:4px;background:#f1f4f7}
+@media(max-width:380px){.eSwitches button{font-size:12px;padding:0 3px}}
 .eProjections button[aria-pressed=true],.eSwitches button[aria-pressed=true]{background:#186453;color:white}
 .eSwitches button:before{content:"";border:1px solid currentColor;width:10px;height:10px;border-radius:50%}
 .eSwitches button[aria-pressed=true]:before{background:white}
