@@ -477,7 +477,11 @@ for(const o of layout06(ceilingPlan)){
     assert.match(heights,/Мелочи · 200/)
     const niche=new Set(['arch'])
     const detail=kitchen.entryDrawing(kitchen.objects,side,niche,true).replace(/\s/g,' ')
-    for(const label of ['+1 800','+1 580','+1 360',...(side?['260','310','190']:['640','520'])]){
+    assert.doesNotMatch(heights,/data-levels-axis|>\+|>1\s(980|800|580|360)</)
+    const axis=kitchen.entryDrawing(kitchen.objects,side,null,true,[],true).split('data-levels-axis')[1]
+    for(const h of ['980','800','580','360'])assert(axis.replace(/\s/g,'').includes('>1'+h+'<'))
+    assert(!kitchen.entryDrawing(kitchen.objects,side,niche,true,[],true).includes('Штанга'))
+    for(const label of side?['260','310','190']:['640','520']){
       assert(detail.includes('>'+label+'<'),label)
     }
     assert.equal(detail.split(side?'>200<':'>120<').length-1,side?4:2)
