@@ -108,7 +108,7 @@ function drawPart(k,w,h,n){
     case 'nest':return rect('#dfac78',162,'#8b512e')+R(35,35,w-70,h-70,'#fcdfb6',148,'#a45e32')+R(72,72,w-144,h-144,'#8eb5a4',130,'#537762')
     case 'portholes':return rect('#99542a',7)
     case 'robotKit':return rect('#b6d2c6',5,'#41695e',6)+R(28,30,w-56,h-60,'#f7edda',3,'#7c937c',4)+
-      L('M28 185H272M160 185V366','#7c937c',6)+T(a,142,'Робот',65,ink,700)
+      L('M28 185H672M350 185V366','#7c937c',6)+T(a,142,'Робот',65,ink,700)
     case 'dock':return rect('#e7edef',21,'#395967',7)+R(22,22,w-44,h-44,'#b7c9ce',15,ink,6)+R(40,26,w-80,179,ink,12,ink,4)
     case 'coatBay':return rect('#9bb7aa',2,'#47685a',5)
     case 'panelEntry':return rect('#c9a47d',3,'#846446',5)
@@ -244,7 +244,7 @@ function clearance(lo,hi){
   if(hi>=780&&lo<=1430)s+=access(8425,1350,600,390)+move(8670,1740,8670,1390)
   if(hi>=365&&lo<=725)s+=access(9375,290,320,500)+move(9675,540,9375,540)
   if(hi>=990&&lo<=1210)s+=move(9650,1740,9650,1490)
-  if(lo<890&&hi>730)s+=access(5080,3010,400,350)+access(5480,3010,300,350)
+  if(lo<1020&&hi>730)s+=access(5080,3010,700,350)
   if(lo<680&&hi>20) s+=access(5780,2820,450,540)
   if(lo<2110&&hi>680)for(const [x,d] of [[5780,1],[6770,-1]])
     s+=L('M'+x+' 3360h'+(495*d)+'a495 495 0 0 '+(d>0?0:1)+' '+(-495*d)+' -495Z','#795e41',8,'#c9a27420','24 16')

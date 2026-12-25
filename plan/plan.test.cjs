@@ -146,13 +146,25 @@ for(const open of [false,true]){
   assert.equal(extent('Встроенный шкаф · бельё')[2],0)
   assert.equal(distance('Станция робота',pipe).flat,60)
   const personal=extent('С3 · ящик для мелочей'),kit=extent('Ящик для робота')
-  assert.deepEqual(kit,[5480,3360,730,5780,3756,890])
-  assert.equal(personal[3]-personal[0],400)
-  assert.equal(personal[3],kit[0])
+  assert.deepEqual(kit,[5080,3360,730,5780,3756,920])
+  assert.deepEqual(personal,[5080,3360,920,5780,3756,1020])
+  assert.deepEqual(extent('С3 · полка для ключей'),[5080,3360,1020,5780,3756,1050])
+  assert(!plan.some(o=>o.name==='С3 · крючки'))
+  const shelves=part('С3 · полки справа')
+  assert.equal(shelves.length,2)
+  const [first,second]=shelves
+  const arch=part('С3 · арка у входа')
+  for(const board of shelves){
+    assert.equal(board[0],arch[0][3])
+    assert.deepEqual([board[3]-board[0],board[4]-board[1],board[5]-board[2]],[120,200,20])
+    assert.equal(arch[1][0]-board[3],520)
+  }
+  assert.deepEqual([first[2]-extent('С3 · полка для ключей')[5],second[2]-first[5],extent('Полка для шапок и мелочей')[2]-second[5]],[180,180,190])
+  assert.equal(distance('С3 · полки справа',pipe).flat,74)
   assert.equal(distance('Станция робота','Ящик для робота').rise,330)
   assert.equal(distance('Розетка станции','Ящик для робота').rise,135)
   assert.equal(extent(pipe)[1]-extent('С3 · съёмный экран')[4],430)
-  assert.equal(distance('Станция робота','С3 · ящик для мелочей').rise,330)
+  assert.equal(distance('Станция робота','С3 · ящик для мелочей').rise,520)
   assert.equal(distance('С3 · кассета · мелочи',pipe).flat,30)
   assert.equal(distance('Станция робота','С3 · съёмная щека').flat,20)
   assert.equal(distance('Станция робота','С3 · боковина ниши').flat,20)
@@ -425,7 +437,9 @@ for(const o of layout06(ceilingPlan)){
     }
   }
   assert.match(kitchen.entryFace(true,null,4),/data-kit="350"/)
-  assert.doesNotMatch(kitchen.entryFace(false),/data-kit=/)
+  assert.doesNotMatch(kitchen.entryFace(false),/data-kit=|data-personal=/)
+  assert.match(kitchen.entryFace(true,null,5),/data-personal="350"/)
+  for(const angle of [0,1])assert.match(kitchen.entryAngle(kitchen.objects,angle,5),/data-personal="350"/)
   for(const angle of [0,1])assert.match(kitchen.entryAngle(kitchen.objects,angle,4),/data-kit="350"/)
   const places=require('node:vm').runInNewContext('shoePlaces06',kitchen)
   let pairs=0
@@ -437,7 +451,10 @@ for(const o of layout06(ceilingPlan)){
   assert.equal(pairs,8)
   for(const side of [false,true]){
     const heights=kitchen.entryDrawing(kitchen.objects,side)
-    assert.doesNotMatch(heights,/NaN|undefined|Пуф/)
+    assert.doesNotMatch(heights,/NaN|undefined|Пуф|Крючки/)
+    assert.match(heights,/Мелочи · 100/)
+    assert.match(heights,/Робот · 190/)
+    if(!side)assert.match(heights,/>120</)
     for(const label of ['2 550','580','730','320','260','80','Уход','Мелочи'])assert(heights.includes(label),label)
     const solo=kitchen.entryDrawing(kitchen.objects,side,new Set(['coats']),false)
     assert.match(solo,/data-block="coats"/)
