@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4С · Э04 · Турин 160</title>
+<link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}
+:root{font:14px/1.43 Inter,"Segoe UI",Arial,sans-serif;color:#202937;--blue:#325dec;--pale:#edf2ff;--line:#e3e7ed;--gray:#647186;--panel:274px;--shadow:0 3px 14px #2132530b,0 1px 3px #0c1a3210}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:white}
+button,input{font:inherit;color:inherit}
+button,.brand,nav,.actions,header,.row,.tabs,label,#zoom,#ranges,.inputs,.ticks{display:flex;align-items:center}
+button{border:0;cursor:pointer;background:none;min-height:34px;padding:0 10px;border-radius:7px;gap:7px;font-weight:500;justify-content:center;white-space:nowrap;transition:background .12s}
+button:hover{background:#f0f3f7}
+button[aria-pressed=true]{background:var(--pale);color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+header{height:68px;border-bottom:1px solid var(--line);justify-content:space-between;padding:0 22px;flex:none;position:relative;gap:12px}
+.brand{gap:11px;min-width:204px}
+.brand b{display:block;font-size:17px;letter-spacing:-.45px}
+small{font-size:12px;color:var(--gray)}
+.ico{height:18px;width:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#logo{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:var(--blue);color:white}
+#logo svg{width:26px;height:26px}
+nav,.actions{gap:4px}
+nav{padding:4px;border:1px solid var(--line);border-radius:11px;color:#505c70}
+nav button{height:34px;font-size:13px}
+nav button[aria-pressed=true],#save,.primary{background:var(--blue);color:white}
+#save,.primary{height:37px;gap:8px;padding:0 15px;font-size:13px;font-weight:600}
+#save:hover,.primary:hover{background:#224bd8}
+.actions{gap:10px}
+#help{color:#59677d}
+#help svg{width:21px;height:21px}
+#sidebar,#dismiss{display:none}
+main{display:flex;flex:1;min-height:0;position:relative}
+aside{width:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:auto;background:white;z-index:2}
+.tabs{flex:none;height:53px;border-bottom:1px solid var(--line);padding:0 18px;gap:23px}
+.tabs button{padding:0 4px;border-radius:0;color:var(--gray);height:100%;font-weight:600;border-bottom:2px solid transparent;background:none;font-size:13px}
+.tabs button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+section{border-bottom:1px solid var(--line);padding:18px}
+.row,.ticks{justify-content:space-between;gap:8px}
+.inputs{gap:9px;margin:13px 0 5px;color:#909bad}
+input,.inputs label{border:1px solid #dce1e9;border-radius:7px;min-width:0;background:white;width:100%;padding:8px 9px;color:#273445;font-variant-numeric:tabular-nums}
+.inputs label{color:var(--gray);font-size:12px;padding:7px 10px}
+.inputs input{padding:0;border:0;text-align:right;font-weight:600;font-size:14px;appearance:textfield;outline:none}
+.inputs label:focus-within{border-color:var(--blue)}
+input::-webkit-inner-spin-button{appearance:none}
+.slider{position:relative;height:28px;touch-action:none;cursor:pointer}
+.slider:before,#band{content:"";position:absolute;left:7px;right:7px;top:13px;height:4px;border-radius:5px;background:#e0e5ee}
+#band{background:var(--blue)}
+.slider input{position:absolute;left:0;top:0;appearance:none;pointer-events:none;background:none;border:0;margin:0;padding:0;height:28px}
+.slider input::-webkit-slider-thumb{appearance:none;pointer-events:auto;width:15px;height:15px;border-radius:50%;background:white;border:2.5px solid var(--blue);box-shadow:var(--shadow);cursor:grab}
+.slider input::-moz-range-thumb{pointer-events:auto;width:11px;height:11px;border-radius:50%;background:white;border:2px solid var(--blue);cursor:grab}
+.ticks{font-size:11px;color:#798397;font-variant-numeric:tabular-nums}
+#ranges{gap:4px;margin-top:13px}
+#ranges button{flex:1;font-size:12px;padding:0 7px;min-height:29px;border:1px solid var(--line)}
+#ranges button[aria-pressed=true]{border-color:#b9ccff}
+#pane{display:flex;flex-direction:column;flex:1}
+.group{padding:13px 11px}
+.group .row,.listTitle{padding:0 7px;margin-bottom:8px}
+.link{color:var(--blue);font-size:12px;padding:0 4px;min-height:26px}
+.layer{width:100%;height:39px;justify-content:start;font-size:13px;gap:10px;padding:0 8px}
+.layer .ico:last-child{color:#617084;width:17px}
+.layer small{margin-left:auto;color:#828ea0}
+.layer.off{opacity:.48}
+.badge{border-radius:7px;display:inline-grid;place-items:center;background:var(--tint);color:var(--ink);width:27px;height:27px;flex:none}
+.badge .ico{width:17px;height:17px}
+.settings{border-top:1px solid var(--line);padding:10px 18px}
+.settings button{width:100%;padding:0;justify-content:space-between;color:#404e61;font-size:13px;background:none}
+.switch{border-radius:14px;background:#d8dfe8;width:29px;height:17px;padding:3px}
+.switch:after{content:"";display:block;background:white;width:11px;height:11px;border-radius:50%}
+[aria-pressed=true] .switch{background:var(--blue)}
+[aria-pressed=true] .switch:after{margin-left:auto}
+.foot{margin-top:auto;padding:13px 17px;color:var(--gray);font-size:12px;display:flex;gap:7px;line-height:1.5;align-items:center}
+.foot .ico{width:16px}
+article{position:relative;min-width:0;flex:1;overflow:hidden;background-color:#f6f8fb;background-image:radial-gradient(#d9dfe9 .8px,transparent .9px);background-size:18px 18px;user-select:none}
+#plan{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#plan [data-id]{cursor:pointer}
+#plan[data-mode=hand],#plan[data-mode=hand] *{cursor:grab}
+#plan[data-mode=add],#plan[data-mode=add] *,#plan[data-mode=measure],#plan[data-mode=measure] *{cursor:crosshair}
+#plan.panning,#plan.panning *{cursor:grabbing}
+#north{position:absolute;top:24px;right:24px;display:grid;justify-items:center;font-size:11px;color:#364358;pointer-events:none}
+#north svg{width:28px;height:28px}
+#scale{position:absolute;left:26px;bottom:22px;font-size:11px;color:#455166;pointer-events:none;text-align:center}
+#scale:after{content:"";display:block;border:solid currentColor;border-width:0 1.5px 1.5px;height:5px;margin-top:3px}
+#zoom,#toolbox,#info{position:absolute;background:white;box-shadow:var(--shadow);padding:4px;border-radius:11px;border:1px solid #dce1e9}
+#zoom{bottom:18px;right:20px}
+#percent{font-size:13px;min-width:60px;padding:0}
+#zoom #fit{border-left:1px solid var(--line);border-radius:0 6px 6px 0}
+#toolbox,#info{left:50%;transform:translateX(-50%);top:14px;white-space:nowrap;font-size:13px}
+#toolbox:not([hidden]){display:flex;align-items:center;gap:4px}
+#toolbox span{padding:5px 10px}
+#info{bottom:18px;top:auto;padding:10px 14px;pointer-events:none}
+#tip{position:absolute;pointer-events:none;box-shadow:var(--shadow);background:#1d2b40;color:white;font-size:12px;border-radius:7px;padding:6px 10px;max-width:96%}
+#tip span{color:#cfdaec;margin-left:8px}
+#tip b{display:block;color:#a7c7ff;margin-top:3px}
+.search{display:flex;align-items:center;gap:6px;margin:14px;border:1px solid #dce1e9;border-radius:9px;padding:0 9px;color:var(--gray)}
+.search input{border:0;padding:9px 0;outline:none}
+.search:focus-within{border-color:var(--blue)}
+.results{padding:0 8px 12px}
+.results button{display:flex;width:100%;justify-content:start;white-space:normal;text-align:left;padding:6px 9px;font-size:13px}
+.results span:nth-child(2){overflow-wrap:anywhere}
+.results small{display:block;font-size:11px;font-weight:400}
+.results button>.ico{margin-left:auto;width:15px}
+h2,h3,p{margin:0}
+h2{font-size:19px;letter-spacing:-.4px}
+h3{font-size:16px;margin:9px 0 5px;overflow-wrap:anywhere}
+p{font-size:13px;color:var(--gray);line-height:1.5;margin:8px 0}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0 11px;gap:6px}
+.spec div{display:grid;background:#f3f5f9;border-radius:7px;padding:8px}
+.spec b{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+section .row+.row{margin-top:7px}
+.pair{background:#f3f6ff}
+.pair h2{color:var(--blue);margin:10px 0}
+.wide{width:100%;margin-top:12px}
+dialog{padding:23px;border:0;border-radius:16px;width:min(420px,95vw);color:inherit;box-shadow:0 12px 60px #141e3b29}
+dialog::backdrop{background:#1824384d}
+dialog .row{margin-bottom:15px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form label{display:block;font-size:12px;color:var(--gray)}
+form input{margin-top:3px;font-size:14px}
+form label:first-child,form .row,form .primary{grid-column:1/-1}
+.danger{color:#b53b32}
+[hidden]{display:none!important}
+@media(max-height:775px){section{padding:12px 16px}.group{padding:9px}.layer{height:34px}.settings{padding:7px 17px}.tabs{height:44px}.foot{padding:8px 16px}}
+@media(max-width:1060px){nav button{font-size:0;gap:0}header{height:60px;padding:0 14px}:root{--panel:246px}.inputs{gap:4px}#ranges button{padding:0 5px}#info{bottom:72px}#north{right:11px;top:13px}}
+@media(max-width:740px){#sidebar,#dismiss{display:flex}#dismiss{margin-left:auto}aside{position:absolute;inset:0 auto 0 0;transform:translateX(-100%);box-shadow:var(--shadow);width:min(310px,92vw)}main.show aside{transform:none}header{gap:4px;padding:0 6px}.actions{gap:0}nav{gap:0;border:0;padding:0}header button,#save{font-size:0;gap:0;padding:0 8px}.brand{min-width:0;gap:4px}.brand b{font-size:13px;white-space:nowrap}.brand small{display:none}#logo{width:29px;height:29px}#logo svg{width:21px}.actions .ico{width:17px!important}#zoom{bottom:12px;right:10px}#scale{left:15px}#toolbox{max-width:98%}#toolbox button{font-size:12px;padding:0 7px}#north{top:70px}#info{white-space:normal;width:max-content;max-width:94%}.layer{height:41px}}
+@media(max-width:390px){.brand b{display:none}nav button{min-width:36px}}
+button.layer[aria-pressed=true]{color:inherit;background:white}
+button.layer:hover,button.layer[aria-pressed=true]:hover{background:#f2f5f9}
+#saveLevel{gap:1px}
+#saveLevel .ico{width:16px}
+#height .row b small{font-weight:400;margin-left:2px}
+#levels .row{gap:0;margin-top:6px}
+#levels button[data-level]{justify-content:space-between;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;flex:1;padding:5px 7px;font-size:12px}
+#levels button small{white-space:nowrap}
+#levels button[data-delete]{width:25px;padding:0;color:var(--gray)}
+.near{justify-content:space-between;text-align:left;padding:5px 4px;width:100%;font-size:12px}
+.near span{min-width:0}
+.near small{display:block;text-overflow:ellipsis;overflow:hidden}
+.near b{font-weight:600}
+@media(max-height:840px){.group{padding:10px 9px}.layer{height:35px}.foot{padding:7px 12px}.tabs{height:45px}section{padding:12px 16px}}
+.neighbors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.near{display:block;text-align:left;padding:6px 7px;background:#f5f7fa}
+.near:hover{background:var(--pale)}
+.near small{font-size:11px}
+#comparison .primary{white-space:normal}
+#comparison section{padding-top:12px}
+@media(min-width:900px) and (max-width:1060px){nav button{font-size:13px;gap:6px;padding:0 8px}}
+#coach{position:absolute;pointer-events:none;bottom:30px;left:50%;transform:translateX(-50%);color:#5d6b80;font-size:12px;white-space:nowrap}
+#coach kbd{font:inherit;background:white;border:1px solid #d6dde9;border-radius:5px;padding:2px 5px;color:#485771}
+#info:not([hidden])+#coach{display:none}
+@media(max-width:970px),(max-height:570px){#coach{display:none}}
+#plan[data-mode=pick] [data-layer=custom]{cursor:move}
+#revision{padding:12px 15px 9px;border-bottom:1px solid var(--line);text-align:center}
+#revision .row{background:#f1f4f8;border-radius:9px;gap:0;padding:3px}
+#revision button{flex:1;min-height:31px;font-size:13px;color:var(--gray)}
+#revision button[aria-pressed=true]{background:white;color:#2757df;box-shadow:var(--shadow);font-weight:600}
+#revision a{display:block;color:#325ada;font-size:12px;margin-top:9px;text-decoration:none}
+#revision a:hover{text-decoration:underline}
+.projectNote{padding:9px 10px;border-radius:6px;background:#eef4ef;color:#305846;font-size:12px}
+#status{color:#426f61}
+#revision button{padding:0 5px}
+#petViews{display:flex;gap:6px;margin-top:7px}
+#petViews button{flex:1;font-size:11px;min-height:28px;padding:0 4px;border:1px solid #eed9c9;color:#895334;background:#fff8f2}
+#petViews button[aria-pressed=true]{background:#ffdec4;border-color:#d38d58}
+#scenarios{padding:7px 14px 10px}
+#scenarios .row{gap:4px;margin:0}
+#scenarios button{min-height:28px;padding:0 6px;font-size:12px;border:1px solid var(--line)}
+#scenarios #daySofa,#scenarios #twoSofa{flex:1;margin:5px 0}
+#scenarios [aria-pressed=true]{border-color:#acbffd}
+#service[aria-pressed=true]{background:#dff6ee;color:#17654a}
+#details06{display:flex;justify-content:space-between;gap:2px}
+#details06 button{font-size:11px;flex:auto;padding:0 2px}
+#revision button{padding:0 3px}
+#revision #draft{min-width:54px}
+
+#revision button{min-width:0}
+#revision .row button{padding:0 1px}
+#scenarios button{font-weight:600}
+@media(max-width:1060px){#scenarios{padding:6px 9px}}
+
+:root{--blue:#206557;--pale:#e2f2ec}
+#experiment{padding:14px 16px;background:#fcfbf7}
+#experiment h3{margin-top:0}
+#experiment p{font-size:12px}
+#experiment button{border:1px solid #b8ccc6;font-size:12px;flex:1}
+#experiment button[aria-pressed=true]{background:#fbe9d7;color:#8e431c;border-color:#edc4a1}
+#experiment .link{border:none;margin:8px 0 0}
+
+#experiment {background:#f6faf8;padding:14px}
+#experiment .row{gap:5px}
+#experiment button{padding:3px 6px;background:white;transition:none;min-height:31px;color:#28483f}
+#experiment button[aria-pressed=true]{background:#206557;color:white;border-color:#206557}
+#experiment button:hover{box-shadow:0 0 0 2px #b4d5c8}
+#experiment #old[aria-pressed=true]{background:#a14728;border-color:#a14728}
+#experiment p{min-height:3em;margin:10px 1px;color:#405451}
+#experiment .link{background:transparent;padding:0;margin:6px 0 0;min-height:23px;color:#206557}
+#experiment h3{font-size:15px;margin:0 0 10px}
+#experiment .switch button{font-weight:600}
+
+#experiment #devices button{background:#fbf0de;color:#7b4317;border-color:#efce9e}
+#experiment #about{font-weight:600}
+#modal:has(.elevation){width:min(960px,96vw)}
+.elevation{display:grid;grid-template-columns:1.53fr 1fr;gap:20px}
+.elevation svg{width:100%;height:clamp(240px,42vh,435px);background:#fcfaf6}
+.elevation p{font-size:14px}
+@media(max-width:660px){.elevation{grid-template-columns:1fr}}
+#experiment #detailsSofa{width:100%;color:var(--blue);margin-top:8px;font-weight:600}
+#experiment .row button{padding:3px 4px}
+#modal:has(.sofaGallery){width:min(780px,96vw)}
+.sofaGallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sofaGallery figure{margin:0;text-align:center;font-size:13px}
+.sofaGallery img{width:100%;aspect-ratio:1.8;object-fit:contain}
+#modal a{color:#116750}
+@media(max-width:560px){.sofaGallery{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../viewer-nav.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span id="logo" data-icon="logo"></span><div><b>Квартира 4С</b><small id="status">Э04 · потолок 2,55 м</small></div></div>
+  <nav aria-label="Инструменты">
+    <button id="sidebar" data-icon="layers" aria-label="Панель слоёв"></button>
+    <button data-tool="pick" data-icon="pick" title="Выбор (V)">Выбор</button>
+    <button data-tool="hand" data-icon="hand" title="Перемещение (H или удерживайте пробел)">Рука</button>
+    <button data-tool="measure" data-icon="measure" title="Измерение (M)">Измерить</button>
+    <button data-tool="add" data-icon="add" title="Отметить предмет (R)">Объект</button>
+  </nav>
+  <div class="actions"><button id="help" data-icon="help" title="Как пользоваться (?)" aria-label="Помощь"></button><button id="save" data-icon="download" title="Скачать видимые слои в SVG">Скачать SVG</button></div>
+</header>
+<main>
+  <aside>
+    <section id="experiment">
+      <div class="row switch"><button id="old" data-state="old" aria-pressed="false">Э03 · было</button><button id="new" aria-pressed="true">Э04 · Турин</button></div>
+      <div class="row"><button data-state="day" aria-pressed="true">День</button><button data-state="corner" aria-pressed="false">Угол</button><button data-state="meal" aria-pressed="false">Ужин</button><button data-state="movie" aria-pressed="false">Кино</button></div>
+      <button id="detailsSofa">Фото и размеры дивана ↗</button>
+      <p id="scenario" aria-live="polite"></p>
+      <div class="row"><button id="zone">Кухня</button><button id="check" aria-pressed="true">Проходы</button><button id="access" aria-pressed="false">Дверцы</button></div>
+      <div class="row"><button id="whole">Вся квартира</button><button id="about">Развёртки ↗</button></div>
+      <div class="row" id="devices"><button data-find="espresso">Кофемашина</button><button data-find="kettle">Чайник</button><button data-find="microwave">СВЧ</button></div>
+    </section>
+    <div class="tabs"><button id="layersTab" data-icon="layers">Слои</button><button id="listTab" data-icon="list">Объекты</button><button id="dismiss" data-icon="close" aria-label="Закрыть панель"></button></div>
+    <section id="height">
+      <div class="row"><b>Высота от пола <small>мм</small></b><button class="link" id="saveLevel" title="Запомнить диапазон высот" aria-label="Создать слой высоты" data-icon="plus">Слой</button></div>
+      <div class="inputs"><label>от <input id="lo" type="number" min="0" max="2550" step="1" aria-label="Нижняя граница, мм"></label><span>—</span><label>до <input id="hi" type="number" min="0" max="2550" step="1" aria-label="Верхняя граница, мм"></label></div>
+      <div class="slider"><div id="band"></div>
+        <input type="range" id="from" min="0" max="2550" step="1" aria-label="От высоты">
+        <input type="range" id="to" min="0" max="2550" step="1" aria-label="До высоты">
+      </div>
+      <div class="ticks"><span>0</span><span>850</span><span>1 700</span><span>2 550</span></div>
+      <div id="ranges">
+        <button data-range="0,300">У пола</button><button data-range="0,1350">Мебель</button><button data-range="1350,2550">Верх</button><button data-range="0,2550">Всё</button>
+      </div>
+      <div id="levels"></div>
+    </section>
+    <div id="pane"></div>
+  </aside>
+  <article id="stage">
+    <svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="План квартиры 4С. Объекты доступны также в списке.">
+      <g id="floor"></g><g id="drawing"></g><g id="labels" pointer-events="none"></g><g id="dims" pointer-events="none"></g><g id="marks" pointer-events="none"></g>
+    </svg>
+    <div id="toolbox" hidden></div>
+    <div id="north" title="Север · верх плана 11°"><b>С</b><svg viewBox="0 0 32 32"><g transform="rotate(-11 16 16)"><path d="M16 2 6 29 16 23Z" fill="currentColor"/><path d="M16 2 26 29 16 23Z" fill="#a4afbf"/></g></svg></div>
+    <div id="tip" hidden></div>
+    <div id="info" role="status" hidden></div>
+    <div id="coach"></div>
+    <div id="scale"></div>
+    <div id="zoom"><button id="minus" data-icon="minus" title="Уменьшить (−)" aria-label="Уменьшить"></button><button id="percent" title="Вернуть 100%"></button><button id="plus" data-icon="plus" title="Увеличить (+)" aria-label="Увеличить"></button><button id="fit" data-icon="fit" title="Вписать план (0)" aria-label="Вписать план"></button></div>
+  </article>
+</main>
+<dialog id="modal"><div class="row"><h2 id="title"></h2><button id="close" data-icon="close" aria-label="Закрыть"></button></div><div id="content"></div></dialog>
+<script>
+const common=[{"name":"Стена · Окно кабинета","room":0,"layer":"walls","kind":"wall","parts":[[895,-3360,0,1730,-3060,2700]]},{"name":"Под окном · Окно кабинета","room":0,"layer":"walls","kind":"sill","parts":[[1730,-3360,0,3560,-3060,850]]},{"name":"Перемычка · Окно кабинета","room":0,"layer":"walls","kind":"lintel","parts":[[1730,-3360,2350,3560,-3060,2700]]},{"name":"Окно кабинета","room":0,"layer":"open","kind":"window","parts":[[1730,-3360,850,3560,-3060,2350]]},{"name":"Стена · Окно кабинета","room":0,"layer":"walls","kind":"wall","parts":[[3560,-3360,0,4230,-3060,2700]]},{"name":"Стена · Фасад","room":0,"layer":"walls","kind":"wall","parts":[[4230,-3580,0,4890,-3280,2700]]},{"name":"Под окном · Фасад","room":0,"layer":"walls","kind":"sill","parts":[[4890,-3580,0,6720,-3280,850]]},{"name":"Перемычка · Окно офиса","room":0,"layer":"walls","kind":"lintel","parts":[[4890,-3580,2350,6720,-3280,2700]]},{"name":"Окно офиса","room":0,"layer":"open","kind":"window","parts":[[4890,-3580,850,6720,-3280,2350]]},{"name":"Стена · Фасад","room":0,"layer":"walls","kind":"wall","parts":[[6720,-3580,0,7750,-3280,2700]]},{"name":"Под окном · Фасад","room":0,"layer":"walls","kind":"sill","parts":[[7750,-3580,0,9580,-3280,850]]},{"name":"Перемычка · Окно спальни","room":0,"layer":"walls","kind":"lintel","parts":[[7750,-3580,2350,9580,-3280,2700]]},{"name":"Окно спальни","room":0,"layer":"open","kind":"window","parts":[[7750,-3580,850,9580,-3280,2350]]},{"name":"Стена · Фасад","room":0,"layer":"walls","kind":"wall","parts":[[9580,-3580,0,10510,-3280,2700]]},{"name":"Стена · К лоджии","room":0,"layer":"walls","kind":"wall","parts":[[895,-3060,0,1195,-1595,2700]]},{"name":"Перемычка · Выход на лоджию","room":0,"layer":"walls","kind":"lintel","parts":[[895,-1595,2100,1195,-685,2700]]},{"name":"Проём · Выход на лоджию","room":0,"layer":"open","kind":"door","parts":[[895,-1595,0,1195,-685,2100]]},{"name":"Стена · К лоджии","room":0,"layer":"walls","kind":"wall","parts":[[895,-685,0,1195,-120,2700]]},{"name":"Несущая часть","room":0,"layer":"walls","kind":"wall","parts":[[4230,-3280,0,4480,-1400,2700]]},{"name":"Стена · Перегородка","room":0,"layer":"walls","kind":"wall","parts":[[4230,-1400,0,4350,-120,2700]]},{"name":"Стена · Перегородка","room":0,"layer":"walls","kind":"wall","parts":[[7075,-3280,0,7195,-120,2700]]},{"name":"Стена · Правая стена","room":0,"layer":"walls","kind":"wall","parts":[[10210,-3280,0,10510,0,2700]]},{"name":"Стена · Входы из коридора","room":0,"layer":"walls","kind":"wall","parts":[[1195,-120,0,2940,0,2700]]},{"name":"Перемычка · Кабинет","room":0,"layer":"walls","kind":"lintel","parts":[[2940,-120,2100,3840,0,2700]]},{"name":"Проём · Кабинет","room":0,"layer":"open","kind":"door","parts":[[2940,-120,0,3840,0,2100]]},{"name":"Стена · Входы из коридора","room":0,"layer":"walls","kind":"wall","parts":[[3840,-120,0,5785,0,2700]]},{"name":"Перемычка · Офис","room":0,"layer":"walls","kind":"lintel","parts":[[5785,-120,2100,6685,0,2700]]},{"name":"Проём · Офис","room":0,"layer":"open","kind":"door","parts":[[5785,-120,0,6685,0,2100]]},{"name":"Стена · Входы из коридора","room":0,"layer":"walls","kind":"wall","parts":[[6685,-120,0,7325,0,2700]]},{"name":"Перемычка · Спальня","room":0,"layer":"walls","kind":"lintel","parts":[[7325,-120,2100,8225,0,2700]]},{"name":"Проём · Спальня","room":0,"layer":"open","kind":"door","parts":[[7325,-120,0,8225,0,2100]]},{"name":"Стена · Входы из коридора","room":0,"layer":"walls","kind":"wall","parts":[[8225,-120,0,10210,0,2700]]},{"name":"Стена · Уступ","room":0,"layer":"walls","kind":"wall","parts":[[-300,-120,0,1195,130,2700]]},{"name":"Стена · Стена с двумя окнами","room":0,"layer":"walls","kind":"wall","parts":[[-300,130,0,0,545,2700]]},{"name":"Под окном · Стена с двумя окнами","room":0,"layer":"walls","kind":"sill","parts":[[-300,545,0,0,1855,850]]},{"name":"Перемычка · Окно гостиной","room":0,"layer":"walls","kind":"lintel","parts":[[-300,545,2350,0,1855,2700]]},{"name":"Окно гостиной","room":0,"layer":"open","kind":"window","parts":[[-300,545,850,0,1855,2350]]},{"name":"Стена · Стена с двумя окнами","room":0,"layer":"walls","kind":"wall","parts":[[-300,1855,0,0,2235,2700]]},{"name":"Под окном · Стена с двумя окнами","room":0,"layer":"walls","kind":"sill","parts":[[-300,2235,0,0,3545,850]]},{"name":"Перемычка · Окно кухни","room":0,"layer":"walls","kind":"lintel","parts":[[-300,2235,2350,0,3545,2700]]},{"name":"Окно кухни","room":0,"layer":"open","kind":"window","parts":[[-300,2235,850,0,3545,2350]]},{"name":"Стена · Стена с двумя окнами","room":0,"layer":"walls","kind":"wall","parts":[[-300,3545,0,0,3960,2700]]},{"name":"Стена · Нижняя стена","room":0,"layer":"walls","kind":"wall","parts":[[-300,3960,0,7040,4210,2700]]},{"name":"Стена · К гостиной","room":0,"layer":"walls","kind":"wall","parts":[[4960,1000,0,5080,2200,2700]]},{"name":"Стена · К коридору","room":0,"layer":"walls","kind":"wall","parts":[[5080,1000,0,6790,1120,2700]]},{"name":"Стена · К нише","room":0,"layer":"walls","kind":"wall","parts":[[6790,1000,0,6910,1940,2700]]},{"name":"Стена · К прихожей","room":0,"layer":"walls","kind":"wall","parts":[[5080,2080,0,5210,2200,2700]]},{"name":"Перемычка · Постирочная","room":0,"layer":"walls","kind":"lintel","parts":[[5210,2080,2100,6010,2200,2700]]},{"name":"Проём · Постирочная","room":0,"layer":"open","kind":"door","parts":[[5210,2080,0,6010,2200,2100]]},{"name":"Стена · К прихожей","room":0,"layer":"walls","kind":"wall","parts":[[6010,2080,0,6790,2200,2700]]},{"name":"Стена · У кухни","room":0,"layer":"walls","kind":"wall","parts":[[4960,3320,0,5080,3960,2700]]},{"name":"Стена · Входная стена","room":0,"layer":"walls","kind":"wall","parts":[[6790,2190,0,7040,2330,2700]]},{"name":"Перемычка · Вход в квартиру","room":0,"layer":"walls","kind":"lintel","parts":[[6790,2330,2100,7040,3330,2700]]},{"name":"Проём · Вход в квартиру","room":0,"layer":"open","kind":"door","parts":[[6790,2330,0,7040,3330,2100]]},{"name":"Стена · Входная стена","room":0,"layer":"walls","kind":"wall","parts":[[6790,3330,0,7040,3960,2700]]},{"name":"Стена · К коридору","room":0,"layer":"walls","kind":"wall","parts":[[8295,0,0,8415,390,2700]]},{"name":"Перемычка · Санузел","room":0,"layer":"walls","kind":"lintel","parts":[[8295,390,2100,8415,1190,2700]]},{"name":"Проём · Санузел","room":0,"layer":"open","kind":"door","parts":[[8295,390,0,8415,1190,2100]]},{"name":"Стена · К коридору","room":0,"layer":"walls","kind":"wall","parts":[[8295,1190,0,8415,1940,2700]]},{"name":"Стена · Правая стена","room":0,"layer":"walls","kind":"wall","parts":[[10225,0,0,10525,1940,2700]]},{"name":"Стена · Нижняя стена","room":0,"layer":"walls","kind":"wall","parts":[[6790,1940,0,10525,2190,2700]]},{"name":"Стена · Простенок","room":0,"layer":"walls","kind":"wall","parts":[[-175,-320,0,895,-120,2700]]},{"name":"Стена · Торец","room":0,"layer":"walls","kind":"wall","parts":[[-175,-3250,0,895,-3130,2700]]},{"name":"Стена · Разделение","room":0,"layer":"walls","kind":"wall","parts":[[-55,-2330,0,35,-2260,2700]]},{"name":"Перемычка · Выход на балкон","room":0,"layer":"walls","kind":"lintel","parts":[[35,-2330,2100,805,-2260,2700]]},{"name":"Проём · Выход на балкон","room":0,"layer":"open","kind":"door","parts":[[35,-2330,0,805,-2260,2100]]},{"name":"Стена · Разделение","room":0,"layer":"walls","kind":"wall","parts":[[805,-2330,0,895,-2260,2700]]},{"name":"Стена · Стойка","room":0,"layer":"walls","kind":"wall","parts":[[-175,-2330,0,-55,-2260,2700]]},{"name":"Ограждение","room":10,"layer":"walls","kind":"rail","parts":[[-175,-2260,0,-55,-320,1100]]},{"name":"Ограждение","room":11,"layer":"walls","kind":"rail","parts":[[-175,-3130,0,-55,-2330,1100]]},{"name":"Остекление лоджии","room":10,"layer":"open","kind":"window","parts":[[-124,-2260,1100,-116,-320,2700]]},{"name":"Скамья","room":10,"layer":"furn","kind":"seat","parts":[[-20,-645,0,860,-335,460]]},{"name":"Растение","room":11,"layer":"decor","kind":"plant","parts":[[511,-2999,0,789,-2721,227]]},{"name":"Растение","room":2,"layer":"decor","kind":"plant","parts":[[6844,-2869,750,6972,-2741,856]]},{"name":"Растение","room":2,"layer":"decor","kind":"plant","parts":[[4822,-1758,482,4938,-1642,578]]},{"name":"С1 • Хозпомещение","room":0,"layer":"water","kind":"pipe","parts":[[6640,1930,0,6790,2080,2700]]},{"name":"С2 • Санузел","room":0,"layer":"water","kind":"pipe","parts":[[8415,1790,0,8565,1940,2700]]},{"name":"С3 • Прихожая у кухни","room":0,"layer":"water","kind":"pipe","parts":[[5080,3810,0,5230,3960,2700]]},{"name":"Кровать 160 × 200","room":1,"layer":"furn","kind":"bed","parts":[[7200,-2690,0,7290,-1090,1050],[7290,-2690,0,9290,-1090,515]],"note":"Матрас 1 600 × 2 000. Подъёмное основание с бельевым коробом вместо тумбы в ногах. До экрана 830 мм в проекции."},{"name":"Прикроватная тумба 1","room":1,"layer":"furn","kind":"night","parts":[[7200,-3180,0,7575,-2800,420]]},{"name":"Ночник 1","room":1,"layer":"light","kind":"lamp","parts":[[7279,-3096,420,7491,-2884,685]]},{"name":"Прикроватная полка","room":1,"layer":"furn","kind":"shelf","parts":[[7200,-1070,490,7440,-740,530]],"note":"240 × 330. Телефон и книга за пределами дуги двери. Зарядка у стены.","proposed":true},{"name":"Бра у кровати","room":1,"layer":"light","kind":"lamp","parts":[[7200,-1010,920,7340,-870,1190]],"note":"Отдельное включение со стороны двери. Направить на книгу, не на подушку соседа.","proposed":true},{"name":"Ковёр у кровати","room":1,"layer":"decor","kind":"rug","parts":[[7660,-2980,1,9500,-830,9]]},{"name":"Рабочий стол · Кабинет","room":3,"layer":"furn","kind":"desk","parts":[[3450,-2790,716,4200,-1190,750],[3481,-2759,0,3519,-2721,716],[3481,-1259,0,3519,-1221,716],[4131,-2759,0,4169,-2721,716],[4131,-1259,0,4169,-1221,716]]},{"name":"Рабочее кресло · Кабинет","room":3,"layer":"furn","kind":"chair","parts":[[2794,-2274,422,3343,-1706,1069],[3059,-2029,60,3137,-1951,435]]},{"name":"Клавиатура · Кабинет","room":3,"layer":"tech","kind":"keyboard","parts":[[3530,-2200,750,3684,-1780,769]]},{"name":"Мышь · Кабинет","room":3,"layer":"tech","kind":"mouse","parts":[[3561,-1690,750,3651,-1629,784]]},{"name":"Настенная полка · Кабинет","room":3,"layer":"furn","kind":"shelf","parts":[[3974,-2732,1570,4192,-1248,1599]]},{"name":"Рабочий стол · Офис","room":2,"layer":"furn","kind":"desk","parts":[[6400,-2920,716,7050,-1520,750],[6431,-2889,0,6469,-2851,716],[6431,-1589,0,6469,-1551,716],[6981,-2889,0,7019,-2851,716],[6981,-1589,0,7019,-1551,716]]},{"name":"Рабочее кресло · Офис","room":2,"layer":"furn","kind":"chair","parts":[[5744,-2504,422,6293,-1936,1069],[6009,-2259,60,6087,-2181,435]]},{"name":"Клавиатура · Офис","room":2,"layer":"tech","kind":"keyboard","parts":[[6480,-2430,750,6634,-2010,769]]},{"name":"Мышь · Офис","room":2,"layer":"tech","kind":"mouse","parts":[[6511,-1920,750,6601,-1859,784]]},{"name":"Лампа · Офис","room":2,"layer":"light","kind":"lamp","parts":[[6503,-1713,750,6701,-1515,1244]]},{"name":"Настенная полка · Офис","room":2,"layer":"furn","kind":"shelf","parts":[[6824,-2862,1570,7042,-1578,1599]]},{"name":"Монитор 3","room":2,"layer":"tech","kind":"monitor","parts":[[6823,-2516,890,6864,-1924,1239],[6787,-2317,750,6981,-2123,762],[6869,-2235,762,6899,-2205,1008]]},{"name":"Кресло для чтения","room":2,"layer":"furn","kind":"arm","parts":[[4505,-2740,0,5145,-2020,850]]},{"name":"Приставной столик","room":2,"layer":"furn","kind":"round","parts":[[4702,-1908,0,5078,-1532,482]]},{"name":"Панель за ТВ","room":4,"layer":"furn","kind":"shelf","parts":[[338,131,0,2338,180,2550],[1195,1,0,2338,131,2550]]},{"name":"Телевизор 85″","room":4,"layer":"tech","kind":"tv","parts":[[388,216,800,2288,286,1900],[397,286,809,2279,289,1891]]},{"name":"Полотенцесушитель","room":7,"layer":"water","kind":"rail","parts":[[8640,50,850,9125,88,1434]]},{"name":"Зеркало","room":8,"layer":"decor","kind":"glass","parts":[[5300,976,810,6380,998,2000]]},{"name":"Плафон 1","room":3,"layer":"light","kind":"lamp","parts":[[2565,-1935,2474,2935,-1565,2550]]},{"name":"Плафон 2","room":2,"layer":"light","kind":"lamp","parts":[[5425,-1935,2474,5795,-1565,2550]]},{"name":"Плафон 3","room":1,"layer":"light","kind":"lamp","parts":[[8515,-2035,2474,8885,-1665,2550]]},{"name":"Плафон 4","room":4,"layer":"light","kind":"lamp","parts":[[1715,1125,2474,2085,1495,2550]]},{"name":"Плафон 6","room":6,"layer":"light","kind":"lamp","parts":[[5655,1495,2474,5905,1745,2550]]},{"name":"Плафон 7","room":7,"layer":"light","kind":"lamp","parts":[[9065,630,2474,9315,880,2550]]},{"name":"Плафон 8","room":8,"layer":"light","kind":"lamp","parts":[[5455,385,2474,5705,635,2550]]},{"name":"Плафон 9","room":8,"layer":"light","kind":"lamp","parts":[[7425,385,2474,7675,635,2550]]},{"name":"Плафон 10","room":9,"layer":"light","kind":"lamp","parts":[[5855,2665,2474,6105,2915,2550]]},{"room":9,"layer":"furn","name":"Встроенный шкаф · верхняя одежда","kind":"built","parts":[[5484,3360,0,6107,3940,2110]],"note":"Внизу две обувные полки до +510. Штанга на +2 000. Фасады с врезными ручками. До стены постирочной 1 160 мм.","proposed":true},{"room":9,"layer":"furn","name":"Встроенный шкаф · полки","kind":"built","parts":[[6107,3360,0,6790,3940,2110]],"note":"Восемь отделений. Фасады парные, до 330 мм на створку. Со стороны входа проверить наличник и узел примыкания.","proposed":true},{"room":9,"layer":"furn","name":"Антресоль · прихожая","kind":"built","parts":[[5484,3360,2110,6790,3940,2550]],"note":"Два отсека под сезонное хранение. Общая ширина встроенного шкафа с боковым модулем и доборами 1 710 мм.","proposed":true},{"room":9,"layer":"decor","name":"Большой входной коврик","kind":"doormat","parts":[[5850,2230,0,6750,3330,10]],"note":"Отступ от порога 40 мм, от шкафа 30 мм. Полоса прямого выезда робота остаётся слева от коврика.","proposed":true},{"room":2,"layer":"furn","name":"Шкаф-купе · офис","kind":"coupe","parts":[[4350,-1400,0,4970,-120,2550]],"note":"Вдоль левой стены в нише 130 мм. Выступ за плоскость несущей части 490 мм. Две раздвижные створки, штанга и полки. Размер с доборами. Проверить глубину уступа и плечиков.","proposed":true},{"room":3,"layer":"furn","name":"Стеллаж над лотком","kind":"book","parts":[[1200,-2830,0,1222,-1840,1770],[1222,-2830,0,1527,-2810,1770],[1222,-1860,0,1527,-1840,1770],[1222,-2810,690,1527,-1860,1770]],"note":"Сняты две нижние полки. Под книгами 690 мм в свету. Поддон выступает на 103 мм.","proposed":true},{"room":3,"layer":"pets","name":"Шпиц • лоток 1","kind":"tray","parts":[[1230,-2630,0,1630,-2030,43]],"note":"600 × 400, длинной стороной вдоль стеллажа. Съёмный поддон. При закрытой двери нужен отдельный доступ.","proposed":true},{"room":2,"layer":"pets","name":"Шпиц • лоток 2","kind":"tray","parts":[[5135,-540,0,5735,-140,43]],"note":"600 × 400 у свободной стены офиса, в 50 мм от проёма. Доступ при открытой двери. Рядом раздвижной фасад.","proposed":true},{"room":3,"layer":"pets","name":"Лежанка шпица","kind":"cushion","parts":[[2590,-2970,0,3255,-2565,164]],"note":"Перенесена правее, подальше от лотка. Уточнить радиатор.","proposed":true},{"room":3,"layer":"pets","name":"Нюхательный коврик","kind":"sniff","parts":[[2193,-2670,0,2577,-2286,34]],"note":"","proposed":true},{"room":1,"layer":"furn","name":"Высокий комод","kind":"built","parts":[[8390,-480,0,9340,-130,1020]],"note":"Пять ящиков глубиной до 300. До кровати 610 мм, при открытом ящике останется 310 мм. Открывать сбоку.","proposed":true},{"room":1,"layer":"decor","name":"Растение","kind":"plant","parts":[[8867,-390,1020,9013,-244,1140]],"note":"","proposed":true},{"room":1,"layer":"furn","name":"Туалетный столик","kind":"vanity","parts":[[9360,-535,660,10180,-130,760],[9360,-535,0,9380,-130,660],[10160,-535,0,10180,-130,660]],"note":"Столешница 820 × 405, высота 760. Сверху неглубокий ящик, внизу место для пуфа шириной 780 мм.","proposed":true},{"room":1,"layer":"furn","name":"Пуф у зеркала","kind":"pouf","parts":[[9590,-510,0,9950,-150,440]],"note":"Ø360. Выдвигается вдоль правой стороны кровати.","proposed":true},{"room":1,"layer":"decor","name":"Зеркало столика","kind":"glass","parts":[[9445,-160,920,10095,-125,1860]],"note":"","proposed":true},{"room":1,"layer":"light","name":"Свет у зеркала слева","kind":"strip","parts":[[9395,-165,970,9425,-130,1810]],"note":"","proposed":true},{"room":1,"layer":"light","name":"Свет у зеркала справа","kind":"strip","parts":[[10115,-165,970,10145,-130,1810]],"note":"","proposed":true},{"room":7,"layer":"water","name":"Короб · от С2 за унитазом","kind":"chase","parts":[[8415,1740,0,8565,1790,2550],[8565,1740,0,9225,1940,2550]],"note":"Зона глубиной 200 мм, включая резерв С2. До облицовки заложить доступ к ревизии. Нижняя часть для подключения напольного умного унитаза, без скрытого бачка.","proposed":true},{"room":7,"layer":"water","name":"Душевой поддон","kind":"shower","parts":[[9225,890,0,10075,1740,52]],"note":"Габарит до облицовки короба 850 × 850. Угловой вход со стороны прохода. Проверить фактический проём кабины.","proposed":true},{"room":7,"layer":"water","name":"Раздвижное стекло душа","kind":"corner","parts":[[9225,890,52,9240,1740,2050],[9240,890,52,10075,905,2050]],"note":"Две створки сдвигаются от входного угла вдоль неподвижных стёкол. Дуга распахивания отсутствует.","proposed":true},{"room":7,"layer":"water","name":"Умный унитаз","kind":"wc","parts":[[8610,1102,0,9008,1733,559]],"note":"Напольный, подвод к С2 за коробом. Проверить выпуск и сервисные зазоры по паспорту.","proposed":true},{"room":7,"layer":"furn","name":"Шкаф над унитазом","kind":"built","parts":[[8470,1580,1500,9140,1740,2510]],"note":"Для полотенец и запаса бумаги. Нижняя кромка выше люка на 90 мм.","proposed":true},{"room":3,"layer":"tech","name":"Системный блок","kind":"pc","parts":[[3680,-2770,750,4125,-2524,1260]],"note":"На столе у окна. Корпус 445 × 246 × 510. До стены сзади 105 мм, над корпусом 310 мм до полки. Проверить кабели и вентиляцию выбранного ПК.","proposed":true},{"room":3,"layer":"tech","name":"Монитор 1","kind":"monitor","parts":[[3973,-2482,890,4014,-1890,1239],[3937,-2283,750,4131,-2089,762],[4019,-2201,762,4049,-2171,1008]],"note":"Мониторы сдвинуты на 105 мм к входу, чтобы освободить край столешницы.","proposed":true},{"room":3,"layer":"tech","name":"Монитор 2","kind":"monitor","parts":[[3973,-1880,890,4014,-1288,1239],[3937,-1681,750,4131,-1487,762],[4019,-1599,762,4049,-1569,1008]],"note":"Мониторы сдвинуты на 105 мм к входу, чтобы освободить край столешницы.","proposed":true},{"room":3,"layer":"light","name":"Лампа · Кабинет","kind":"lamp","parts":[[3510,-1410,750,3708,-1212,1244]],"note":"","proposed":true},{"room":3,"layer":"decor","name":"Растение","kind":"plant","parts":[[1280,-2720,1770,1408,-2592,1876]],"note":"С рабочего стола на стеллаж.","proposed":true},{"room":8,"layer":"furn","name":"Встроенный шкаф · одежда","kind":"built","parts":[[7600,1250,0,8295,1940,2110]],"note":"Правый модуль 695 мм. Штанга на +1 980 мм и две нижние полки. Фасад в 60 мм от края проёма санузла.","proposed":true},{"room":8,"layer":"furn","name":"Антресоль · ниша","kind":"built","parts":[[6910,1250,2110,8295,1940,2550]],"note":"Вся ширина 1 385 мм, глубина 690 мм. В верхнюю отметку входят доборы. Четыре фасада по осям нижних дверей.","proposed":true},{"room":7,"layer":"water","name":"Раковина","kind":"basinLeft","parts":[[9675,230,820,10075,850,910]],"note":"620 × 400. Подход слева, со стороны входной двери. Смеситель справа на плане. Между раковиной и душевым углом 40 мм, проверить профиль стекла.","proposed":true},{"room":7,"layer":"water","name":"Кран раковины","kind":"tap","parts":[[9895,525,910,10055,555,1110]],"note":"","proposed":true},{"room":7,"layer":"furn","name":"Тумба раковины","kind":"leftCab","parts":[[9695,240,280,10075,840,820]],"note":"Два ящика с вырезом под сифон, открываются в сторону двери. При выдвижении на 320 мм до порога остаётся 960 мм.","proposed":true},{"room":7,"layer":"furn","name":"Зеркальный шкаф","kind":"leftCab","parts":[[9930,230,1160,10075,850,1960]],"note":"Над раковиной напротив двери. Две створки, глубина 145 мм. Полки для ежедневных средств.","proposed":true},{"room":7,"layer":"furn","name":"Пенал для полотенец","kind":"built","parts":[[9205,0,350,9605,220,2380]],"note":"Подвесной пенал глубиной 220 мм, ширина 400 мм. Полотенца и запас средств. До полотенцесушителя 80 мм. Проверить нагрев и открывание.","proposed":true},{"room":4,"layer":"pets","name":"Защита со стороны ТВ","kind":"rail","parts":[[2340,0,750,2358,840,2132]],"note":"Глухой боковой экран между телевизором и подъёмом. Опора независима от телевизора и декоративной панели.","proposed":true},{"room":4,"layer":"pets","name":"Кошка · кормовая площадка","kind":"feeding","parts":[[2390,445,1438,2860,845,1470]],"note":"Две съёмные миски Ø125 справа в поддоне с бортиком. Подход со стороны ступени. Для гарантированного ограничения доступа предусмотреть кормушку по чипу, если шпиц запрыгивает на старт.","proposed":true},{"room":4,"layer":"pets","name":"Миска кошки 1","kind":"catBowl","parts":[[2705,490,1470,2830,615,1520]],"note":"Съёмная миска Ø125 на отметке +1 470. Отдельный поддон для мытья, за защитным экраном. Не размещать над телевизором.","proposed":true},{"room":4,"layer":"pets","name":"Миска кошки 2","kind":"catBowl","parts":[[2705,665,1470,2830,790,1520]],"note":"Съёмная миска Ø125 на отметке +1 470. Отдельный поддон для мытья, за защитным экраном. Не размещать над телевизором.","proposed":true},{"room":9,"layer":"furn","name":"С3 · обувной отсек","kind":"built","parts":[[5080,3360,0,5484,3756,920]],"note":"Три уровня хранения. Полки и спинка съёмные. От спинки до условной грани стояка 54 мм, нужен обмер ревизии.","proposed":true},{"room":9,"layer":"furn","name":"С3 · арка у входа","kind":"portal","parts":[[5080,3360,920,5120,3756,1910],[5466,3360,920,5484,3756,1910],[5120,3740,920,5466,3756,1910]],"note":"Вставка под дуб. Внутри 346 мм, верх проёма +1 880. Съёмная спинка с силуэтами гор. Крепления только к мебели.","proposed":true},{"room":9,"layer":"furn","name":"С3 · полка для ключей","kind":"catchall","parts":[[5120,3380,920,5466,3740,960]],"note":"Полка с бортиком и съёмным лотком для мелочей.","proposed":true},{"room":9,"layer":"furn","name":"С3 · крючки","kind":"rail","parts":[[5163,3650,1453,5197,3740,1487],[5276,3650,1453,5310,3740,1487],[5389,3650,1453,5423,3740,1487]],"note":"Три крючка под латунь. Центральный для поводка.","proposed":true},{"room":9,"layer":"light","name":"С3 · подсветка","kind":"strip","parts":[[5183,3412,1840,5403,3428,1850]],"note":"Тёплая подсветка арки, вывод с боковины. Оставить свободный съём спинки.","proposed":true},{"room":9,"layer":"furn","name":"С3 · верхний отсек","kind":"built","parts":[[5080,3360,1910,5484,3756,2550]],"note":"Глухой фасад до фриза. Доступ к стояку через разборный модуль.","proposed":true},{"room":3,"layer":"furn","name":"Шкаф · Кабинет","kind":"built","parts":[[1195,-580,0,2720,-120,2160]],"note":"Габарит с доборами 1 525 × 460. Слева закрыто 125 мм, у задней стены 10 мм. Край справа прежний, до двери 220 мм. До проёма лоджии по стене 105 мм.","proposed":true},{"room":1,"layer":"tech","name":"Телевизор 65″ · спальня","kind":"tv","parts":[[10120,-2610,930,10210,-1170,1740]],"note":"В ногах кровати. Центр экрана на оси матраса, +1 335. Габарит с кронштейном принят 1 440 × 810 × 90. Проход у ног 830 мм.","proposed":true},{"room":4,"layer":"tech","name":"Роутер · у коридора","kind":"router","parts":[[4230,0,1770,4530,95,1990]],"note":"Плоский настенный корпус напротив кухни. До низа моста 142 мм. Питание и подвод кабеля спрятать в кабель-канал, оставить доступ к разъёмам.","proposed":true},{"room":4,"layer":"pets","name":"Домик шпица у ТВ","kind":"kennel","parts":[[2340,50,0,2860,750,720]],"note":"Съёмная подушка и моющаяся подстилка. Перед входом остаётся 970 мм до разложенного дивана, под краем крыши 880 мм.","proposed":true},{"room":4,"layer":"pets","name":"Кошка · крыша домика","kind":"leaf","parts":[[2338,40,720,2870,840,750]],"note":"Отдельная консоль над съёмным домиком. Первый прыжок с пола 750. Верх с пробковой накладкой, на стенке сменный сизаль.","proposed":true},{"room":4,"layer":"pets","name":"Когтеточка","kind":"rail","parts":[[2358,383,750,2390,470,2110]],"note":"Сменное сизалевое полотно на внутренней стороне стойки.","proposed":true},{"room":4,"layer":"pets","name":"Кошка · лепесток 1","kind":"leaf","parts":[[2360,0,1078,2860,375,1110]],"note":"Лист с закруглённым носом и вставкой из войлока. Чередовать с площадками со стороны комнаты.","proposed":true},{"room":4,"layer":"pets","name":"Кошка · лепесток 2","kind":"leaf","parts":[[2360,0,1788,2860,375,1820]],"note":"Лист с закруглённым носом и вставкой из войлока. Чередовать с площадками со стороны комнаты.","proposed":true},{"room":4,"layer":"pets","name":"Кошка · верхняя площадка","kind":"leaf","parts":[[2360,445,2132,2860,845,2170]],"note":"Смотровой балкон с открытой стороной к мостику.","proposed":true},{"room":4,"layer":"pets","name":"Мост · разворот у ТВ","kind":"leaf","parts":[[2860,0,2132,3200,845,2170]],"note":"Ступени ведут на скруглённую угловую площадку.","proposed":true},{"room":4,"layer":"pets","name":"Мост · над кабинетом","kind":"bridge","parts":[[3200,0,2132,3900,320,2170]],"note":"Жёсткий настил с наборными планками без открытых щелей. До проёма 32 мм.","proposed":true},{"room":4,"layer":"pets","name":"Мост · над роутером","kind":"catwalk","parts":[[3900,0,2132,4960,320,2170]],"note":"Дубовый настил с волнистой полосой сменной пробки.","proposed":true},{"room":4,"layer":"pets","name":"Галерея · северная ветка","kind":"catwalk","parts":[[4960,0,2132,6220,320,2170]],"note":"Начало короткого кольца над постирочной.","proposed":true},{"room":4,"layer":"pets","name":"Галерея · развилка","kind":"leaf","parts":[[6220,0,2132,6560,320,2170]],"note":"Направо к лежанке, поперёк к короткой петле.","proposed":true},{"room":4,"layer":"pets","name":"Мост у гостиной","kind":"bridge","parts":[[4960,320,2132,5300,680,2170]],"note":"Переход между ветками.","proposed":true},{"room":4,"layer":"pets","name":"Мост над постирочной","kind":"bridge","parts":[[6220,320,2132,6560,680,2170]],"note":"Петля замыкается до шкафа и за пределами его фасадов.","proposed":true},{"room":4,"layer":"pets","name":"Галерея · над зеркалом","kind":"catwalk","parts":[[4960,680,2132,6560,1000,2170]],"note":"Укорочена до стены постирочной. На уровне антресоли перед шкафом полок нет.","proposed":true},{"room":4,"layer":"pets","name":"Галерея · тихая ветка","kind":"catwalk","parts":[[6560,0,2132,7770,320,2170]],"note":"Только вдоль противоположной стены. До закрытого шкафа 930 мм.","proposed":true},{"room":4,"layer":"pets","name":"Кошка · лежанка у спальни","kind":"nest","parts":[[7770,0,2132,8295,480,2170]],"note":"Скруглённый мыс 525 × 480, съёмный войлок. До шкафа 770 мм, до раскрытых на 90° дверец не менее 422 мм.","proposed":true},{"room":4,"layer":"pets","name":"Кошка · ширма с иллюминаторами","kind":"portholes","parts":[[6660,295,2170,7280,320,2350]],"note":"Боковой экран с двумя круглыми окнами, закрытыми прозрачными вставками. Верх открыт. Крепления и защиту от падения проверить на месте.","proposed":true},{"room":9,"layer":"furn","name":"С3 · кассета · обувь","kind":"pocket","parts":[[5260,3756,70,5484,3940,900]],"note":"Съёмный блок 224 × 184 рядом с трубой. Достаётся вперёд через проём шириной 346 мм после снятия полок или панели. Проверить реальную ревизию С3.","proposed":true},{"room":9,"layer":"furn","name":"С3 · кассета · мелочи","kind":"pocket","parts":[[5260,3756,920,5484,3940,1890]],"note":"Съёмный блок 224 × 184 рядом с трубой. Достаётся вперёд через проём шириной 346 мм после снятия полок или панели. Проверить реальную ревизию С3.","proposed":true},{"room":9,"layer":"furn","name":"С3 · кассета · запас","kind":"pocket","parts":[[5260,3756,1910,5484,3940,2490]],"note":"Съёмный блок 224 × 184 рядом с трубой. Достаётся вперёд через проём шириной 346 мм после снятия полок или панели. Проверить реальную ревизию С3.","proposed":true},{"room":8,"layer":"furn","name":"Встроенный шкаф · бельё","kind":"built","parts":[[6910,1250,690,7600,1940,2110]],"note":"Полки и ящики подняты над доком. Глухие двери с нижней кромкой на +150, открываются к коридору. Для бака открыть обе створки.","proposed":true},{"room":8,"layer":"furn","name":"Портал станции 6910","kind":"rail","parts":[[6910,1250,0,6930,1940,690]],"note":"Боковая опора шкафа.","proposed":true},{"room":8,"layer":"furn","name":"Портал станции 7580","kind":"rail","parts":[[7580,1250,0,7600,1940,690]],"note":"Боковая опора шкафа.","proposed":true},{"room":8,"layer":"tech","name":"Станция робота","kind":"dock","parts":[[7030,1450,0,7480,1852,542]],"note":"Под бельевой секцией. Для обслуживания выкатить вперёд. Проём в цоколе 650 × 150. Запас над роботом 53 мм, проверить по модели.","proposed":true},{"room":8,"layer":"tech","name":"Робот-пылесос","kind":"robot","parts":[[7083,1230,0,7427,1574,97]],"note":"Выезд прямо в коридор. Оставить порог ровным.","proposed":true},{"room":6,"layer":"pets","name":"Шаровой лоток кошки","kind":"sphereFront","parts":[[5100,1140,30,5700,1740,680]],"note":"Слева в постирочной. Вытащить основание на себя, сдвинув вправо на 210 мм к центру проёма. Коврик на время выката отодвинуть. Вход обращён к двери. Проверить вентиляцию и реальный размер корпуса.","proposed":true},{"room":6,"layer":"furn","name":"Платформа лотка","kind":"mat","parts":[[5090,1130,0,5710,1750,30]],"note":"Площадка 620 × 620 мм на низких роликах с фиксацией. Для выката отодвинуть коврик, распахнуть дверь и сместить площадку вправо на 210 мм. Проверить порог и ширину в свету.","proposed":true},{"room":6,"layer":"pets","name":"Лаз в двери постирочной","kind":"hatch","parts":[[5330,2080,30,5600,2200,355]],"note":"Вставка в полотне с доступом по чипу. Чистый проём уточнить по кошке. При закрытой двери кошка попадает к лотку, шпиц остаётся снаружи.","proposed":true},{"room":6,"layer":"tech","name":"Стиральная машина","kind":"washer","parts":[[6230,1140,0,6770,1740,850]],"note":"Полный установочный габарит 540 × 600, включая люк и подводы. Загрузка влево, до площадки лотка 520 мм. Для крупной загрузки выкатить площадку.","proposed":true},{"room":6,"layer":"furn","name":"Рабочая поверхность","kind":"shelf","parts":[[6200,1130,920,6780,1750,955]],"note":"Рабочая полка над машиной, 580 × 620.","proposed":true},{"room":6,"layer":"furn","name":"Шкаф над машиной","kind":"built","parts":[[6410,1140,1160,6780,1740,2490]],"note":"Глубина 370. Здесь хранить химию за закрытым фасадом.","proposed":true},{"room":6,"layer":"furn","name":"Бельевой шкаф постирочной","kind":"built","parts":[[5100,1130,1020,5710,1470,2490]],"note":"Снизу 340 мм над лотком. Две секции для текстиля.","proposed":true},{"room":6,"layer":"tech","name":"Место пылесоса","kind":"reserve","parts":[[6050,1760,0,6350,2060,1500]],"note":"Съёмная база, рядом доступ к С1.","proposed":true},{"room":6,"layer":"tech","name":"Вертикальный пылесос","kind":"vacuum","parts":[[6075,1785,0,6325,2035,1450]],"note":"Основание 250 × 250. Для доступа к С1 убрать вместе с базой.","proposed":true},{"room":7,"layer":"water","name":"Короб · за душем","kind":"chase","parts":[[9225,1740,0,10075,1940,2550]],"note":"В задней стенке 200 мм. Подвод к смесителю из зоны С2. Трассы подтвердить на объекте.","proposed":true},{"room":7,"layer":"water","name":"Короб · боковые ниши","kind":"chase","parts":[[10075,0,0,10225,1940,900],[10075,0,900,10225,1045,1620],[10075,1585,900,10225,1940,1620],[10175,1045,900,10225,1585,1620],[10075,0,1620,10225,1940,2550]],"note":"Керамогранит. За нишами остаётся 50 мм. Водопровод вести вне их объёма, слив раковины ниже.","proposed":true},{"room":7,"layer":"water","name":"Полка в коробе 1","kind":"recess","parts":[[10075,1045,900,10175,1585,1240]],"note":"Правая стенка. В чистоте 540 × 340 × 100. Гидроизоляция по периметру, уклон к душу.","proposed":true},{"room":7,"layer":"water","name":"Полка в коробе 2","kind":"recess","parts":[[10075,1045,1280,10175,1585,1620]],"note":"Правая стенка. В чистоте 540 × 340 × 100. Гидроизоляция по периметру, уклон к душу.","proposed":true},{"room":7,"layer":"water","name":"Перемычка между полками","kind":"rail","parts":[[10075,1045,1240,10175,1585,1280]],"proposed":true},{"room":7,"layer":"water","name":"Скрытый блок душа","kind":"valve","parts":[[9540,1740,990,9760,1835,1210]],"note":"Обслуживание картриджа спереди из душевой. Проверить паспорт узла и возможность замены через накладку.","proposed":true},{"room":7,"layer":"water","name":"Душевая лейка","kind":"tap","parts":[[9530,1260,2100,9770,1500,2140],[9635,1500,2110,9665,1740,2140]],"note":"Задняя стенка над центром поддона. Поддон и вход сохранены.","proposed":true},{"room":7,"layer":"water","name":"Люк к С2","kind":"hatch","parts":[[8425,1740,780,9025,1760,1430]],"note":"Сухая сторона над унитазом. Панель 600 × 650 снимается на себя. За ней резерв для ревизии и арматуры, расположение уточнить.","proposed":true},{"room":7,"layer":"water","name":"Ревизия под раковиной","kind":"hatch","parts":[[10075,290,365,10095,790,725]],"note":"Вынуть ящики, снять заднюю панель 500 × 360. Доступ к кранам, сифону и соединениям раковины. Не замуровывать арматуру.","proposed":true},{"room":4,"layer":"water","name":"Радиатор у гостиной","kind":"radiator","parts":[[0,680,120,155,1700,660]],"note":"Условное положение по эскизу."},{"room":4,"layer":"water","name":"Радиатор у кухни","kind":"radiator","parts":[[0,2390,120,155,3470,660]],"note":"Условное положение по эскизу."},{"room":4,"layer":"furn","name":"Подвесная тумба ТВ","kind":"cab","parts":[[410,185,220,2200,490,525]],"note":"Неглубокая тумба для приставки с открытым задником и кабельным вводом. Под ней проедет робот.","proposed":true},{"room":4,"layer":"furn","name":"Диван · два места","kind":"pairSeat","parts":[[995,2820,0,2395,3720,880]],"note":"Два выкатных кресла по 700 мм с общей задней планкой. Освободить зону перед диваном от столиков и ковра.","proposed":true},{"room":4,"layer":"furn","name":"Диван · боковины","kind":"backrest","parts":[[960,2820,0,995,3720,595],[2395,2820,0,2430,3720,595],[960,3720,0,2430,3880,830]],"note":"Габарит в сложенном виде 1 470 × 1 060 с боковинами. За спинкой 80 мм до стены.","proposed":true},{"room":4,"layer":"tech","name":"Холодильник","kind":"cold","parts":[[4310,1010,0,4960,1610,2000]],"note":"У верхнего края стены постирочной, дверца открывается к коридору. 650 мм в глубину вместе с отступами и ручкой. Проверить требуемый угол и выемку ящиков.","proposed":true},{"room":4,"layer":"furn","name":"Антресоль над холодильником","kind":"leftCab","parts":[[4380,1010,2080,4960,1610,2510]],"note":"Отдельное крепление. Зазор 80 мм предварительный, проверить путь отвода тепла.","proposed":true},{"room":4,"layer":"light","name":"Подсветка за ТВ","kind":"strip","parts":[[450,182,880,2220,193,1820]],"note":"Мягкий отражённый свет для игры. Выключается отдельно от кухни.","proposed":true},{"room":4,"layer":"light","name":"Свет кухни","kind":"lamp","parts":[[3820,2630,2474,4080,2890,2550]],"note":"","proposed":true}]
+const cinema={"room":4,"layer":"furn","name":"Диван · на двоих","kind":"double","parts":[[995,1720,0,2395,3720,455]],"note":"Общая поверхность 1 400 × 2 000 без центрального подлокотника. Ноги в сторону ТВ. Два независимых выкатных модуля, механизм и чистый размер проверить в салоне.","proposed":true}
+function design03(state='day'){
+  const plan=common.map(o=>state==='movie'&&o.kind==='pairSeat'?cinema:o)
+  const add=(layer,name,kind,parts,note='')=>plan.push({room:4,layer,name,kind,
+    parts:Array.isArray(parts[0])?parts:[parts],note,proposed:true})
+  const furn=(...args)=>add('furn',...args)
+  const tech=(...args)=>add('tech',...args)
+  const lights=(...args)=>add('light',...args)
+  const meal=state==='meal'
+  furn('Полуостров · разделочная поверхность','island',[2520,1700,865,3170,3350,900],
+    '1 650 × 650 без стыков и стационарной техники. Ближний торец скруглить. К духовке подход со стороны кухни, к столу со стороны дивана.')
+  furn('Опоры ниши стола','rail',[[2520,1700,0,3170,1720,865],[2520,2780,0,3170,2800,865],[3090,1720,0,3110,2780,790]],
+    'Под столешницей проём 1 060 × 570, по высоте 790. Со стороны дивана без порога и поперечины у пола.')
+  furn('Ящик для приборов','cab',[2540,1720,790,3160,2780,865],'Неглубокий ящик над столом. Открывается со стороны кухни. Проверить высоту направляющих.')
+  const x=meal?2000:2540
+  const feet=[x+12,x+468].flatMap(u=>[1750,2710].map(y=>[u,y,0,u+40,y+40,720]))
+  furn('Выкатной стол на двоих','rollout',[[x,1740,720,x+520,2760,750],...feet],
+    '1 020 × 520, высота 750. Опоры с фиксаторами и мягкими роликами для линолеума. К ужину достать табуреты и выкатить стол к дивану. Перед раскладыванием дивана убрать обратно.')
+  for(const [i,y] of [1810,2300].entries()){
+    const u=meal?1550:2605
+    furn('Табурет '+(i+1),'stool',[u,y,0,u+390,y+390,450],'Без спинки, Ø390, сиденье на 450 мм. Хранится под столом, оба стоят на полу.')
+  }
+  furn('Рейки у дивана','slats',Array.from({length:9},(_,i)=>[2460,2810+130*i,0,2500,2860+130*i,2550]),
+    '9 реек за спинкой и боковиной дивана. В зоне выката стола реек нет. Согласовать крепление до натяжки потолка.')
+  furn('Моющаяся панель','rail',[2500,2800,0,2520,3950,900])
+  furn('Угловой шкаф','cab',[2520,2800,0,3170,3950,865],'Фасад шириной 550 открывается со стороны полуострова. Дальняя полка для редко используемой посуды. Не открывать вместе с духовкой.')
+  furn('Добор угла','rail',[3170,3350,0,3240,3950,865],'70 мм под открывание духовки и углового фасада. Ручки врезные.')
+  furn('Основная столешница','counter',[2520,3350,865,4950,3950,900],'Длина 2 430 мм. Между варочной поверхностью и мойкой свободно 530 мм. В углу дополнительное место для временной техники.')
+  tech('Духовой шкаф','oven',[3240,3350,0,3840,3950,865],'Снизу под плитой. Открывается при выдвинутом обеденном столе.')
+  tech('Варочная поверхность','hob',[3250,3395,900,3830,3905,916],'580 × 510. Вытяжка по оси. Расстояние до навесной техники уточнить по инструкциям производителей.')
+  tech('Посудомоечная машина 450','dish',[3840,3350,0,4290,3950,865],'Под свободной поверхностью возле мойки. Сначала закрыть дверцу, затем пользоваться СВЧ.')
+  furn('Тумба под мойкой','cab',[4290,3350,0,4950,3950,865],'660 мм для мойки, сифона и сортировки отходов. Доступ со стороны фасада.')
+  add('water','Кухонная мойка','sink',[4360,3430,900,4860,3840,925],'Чаша 500 × 410. Сохранена у С3. Вырез и выводы проверить по шаблону мойки.')
+  add('water','Смеситель кухни','tap',[4580,3680,925,4625,3910,1235])
+  furn('Шкафы над кухней','cab',[[2520,3610,1480,3240,3950,2160],[4440,3610,1480,4950,3950,2160],[3840,3560,1740,4440,3950,2160]],'Над СВЧ отдельная секция. Шкаф над мойкой под сушку.')
+  tech('Вытяжка','box',[3240,3550,1570,3840,3950,2160],'Закладная высота. Тип и отступы от варочной поверхности проверить по паспорту.')
+  tech('Микроволновая печь · СВЧ','microwave',[3840,3560,1320,4440,3950,1740],
+    'Резерв под модуль 600 × 390 × 420 мм с корпусом и вентиляцией. Низ +1 320. Подобрать встраиваемую СВЧ для верхнего шкафа, проверить глубину, высоту тарелки и открывание у вытяжки.')
+  furn('Антресоли кухни','loft',[[2520,3390,2160,3240,3950,2510],[3840,3390,2160,4950,3950,2510]],'До натяжного потолка 40 мм.')
+  furn('Ревизия вытяжки','vent',[3240,3390,2160,3840,3950,2510])
+  lights('Свет рабочей стены','strip',[[2550,3620,1465,3210,3640,1480],[4470,3620,1465,4930,3640,1480]])
+  lights('Свет над полуостровом','strip',[2890,1840,2490,2960,3180,2550],'Линейный светильник со стороны рабочей кромки, отдельное управление. Над выкатным столом проход свободен.')
+  furn('Ящики чая и кофе','cab',[4380,1610,0,4960,2310,865],'Верхний ящик для чая, кофе и ложек, нижние для кружек и запасов. Со стороны входа глухая боковина, ручки врезные.')
+  furn('Столешница для напитков','brew',[4360,1610,865,4960,2310,900],'700 × 600. Скруглить наружный угол. Выступ за стену 110 мм. Верх открыт для пара и заправки. Питание предусмотреть на стене в пределах простенка, без проводов через проход.')
+  tech('Кофемашина','espresso',[4420,1645,900,4840,2000,1307],'355 по фасаду × 420 × 407 мм. Сохранён габарит Э03 с поворотом к полуострову. Сзади 120 мм. Проверить доступ к воде и баку для зёрен.')
+  tech('Чайник','kettle',[4500,2050,900,4760,2270,1180],'Резерв 220 по фасаду × 260 × 280 мм вместе с ручкой и базой. Открытый верх, до кофемашины 50 мм. Носик ориентировать к свободной стороне.')
+  add('pets','Коврик для мисок','mat',[1790,515,0,2310,765,8],'У домика, вне кухонной зоны. Не мешает раскладыванию дивана.')
+  for(const [i,u] of [1818,2076].entries())add('pets','Миска шпица '+(i+1),'bowl',[u,537,8,u+206,743,77],'На моющемся коврике рядом с домиком.')
+  return plan
+}
+function design(state='day'){
+  if(state==='old')return design03()
+  const open=state==='movie'
+  const plan=design03(state).filter(o=>o.room!==4||!['pairSeat','double','backrest','stool'].includes(o.kind))
+  const add=(name,kind,parts,note)=>plan.push({name,kind,parts,note,room:4,layer:'furn',proposed:true})
+  const arms=[[690,2860,0,760,3880,560],[2360,2860,0,2430,3880,560]]
+  if(open){
+    add('Турин 160 · ложе','turinBed',[[760,1720,0,2360,3720,450]],
+      'Ложе 1 600 × 2 000. Справа и слева по 800 мм. Высота, положение стыков и точный вылет требуют замера.')
+    add('Турин · запас под спинку','turinReserve',[[760,3720,0,2360,3880,560]],
+      'Условные 160 мм сверх ложа. Для проверки прохода принято 2 160 мм вместе со спинкой. Полный размер изготовитель не указал.')
+    add('Турин · подлокотники','turinArms',arms,'Разница корпуса и ложа 140 мм поделена пополам. Высота условная.')
+  }else{
+    add('Турин 160 · М053','turin',[[760,2860,0,2360,3460,450],[760,3460,0,2360,3880,940],...arms],
+      'НаДиван, 21169 · Velutto 32. Корпус 1 740 × 1 020 × 940. Границы подушек и высота посадки эскизные. Слева до радиатора 535 мм. Сверить допустимый отступ по паспорту.')
+  }
+  for(let i=0;i<2;i++){
+    const [x,y]=state==='corner'?[960,2060+400*i]:state==='meal'?[1540,1805+490*i]:[2600,1805+490*i]
+    add('Пуф ФОКУС · '+(i+1),'cube',[[x,y,0,x+400,y+400,430]],
+      'Ozon 3855069794 · 400 × 400 × 430. Приставная опора для ног. Под столом стоит без штабелирования. Перед раскладыванием убрать оба пуфа.')
+  }
+  const dog=plan.find(o=>o.kind==='kennel')
+  if(dog)dog.note='Съёмная подстилка. При расчётном вылете дивана до его передней кромки 970 мм по Y.'
+  return plan
+}
+const objects=design()
+</script>
+<script>
+// Прямоугольные габариты деталей в мм. X вправо, Y вниз, Z вверх.
+function bounds(parts) {
+  return parts[0].map((_,i)=>(i<3?Math.min:Math.max)(...parts.map(p=>p[i])))
+}
+function slice(parts,lo,hi){
+  return parts.filter(p=>lo===hi ? p[2]<=lo && p[5]>=hi : p[2]<hi && p[5]>lo)
+}
+function segment(a,b,c,d){
+  if(b<c)return [b,c]
+  if(d<a)return [a,d]
+  const t=(Math.max(a,c)+Math.min(b,d))/2
+  return [t,t]
+}
+// Для составных предметов проверяем все пары, включая пустоту в углу дивана.
+function gap(A,B){
+  let best, spatial=Infinity
+  for(const a of A)for(const b of B){
+    const [x,X]=segment(a[0],a[3],b[0],b[3])
+    const [y,Y]=segment(a[1],a[4],b[1],b[4])
+    const [z,Z]=segment(a[2],a[5],b[2],b[5])
+    const flat=Math.hypot(X-x,Y-y), rise=Math.abs(Z-z)
+    spatial=Math.min(spatial,Math.hypot(flat,rise))
+    if(!best || flat<best.flat || flat===best.flat && rise<best.rise)
+      best={x,y,X,Y,flat,rise}
+  }
+  return {...best,spatial}
+}
+// Ближайшие соседи по четырём направлениям с перекрытием по высоте и поперечной оси.
+function neighbors(selected,visible,lo,hi){
+  const result={}
+  const active=slice(selected.parts,lo,hi)
+  for(const o of visible){
+    if(o===selected||o.kind==='door'||o.kind==='rug')continue
+    for(const a of active)for(const b of slice(o.parts,lo,hi)){
+      if(a[2]>=b[5]||a[5]<=b[2])continue
+      for(const i of [0,1]){
+        const j=1-i, start=Math.max(a[j],b[j]),end=Math.min(a[j+3],b[j+3])
+        if(end<=start)continue
+        const [u,v]=segment(a[i],a[i+3],b[i],b[i+3])
+        if(u===v)continue
+        const side=i===0?(v<u?'Слева':'Справа'):(v<u?'Сверху':'Снизу')
+        const distance=Math.abs(v-u),mid=(start+end)/2
+        if(result[side] && result[side].distance<=distance)continue
+        result[side]={o,distance,coords:i?[mid,u,mid,v]:[u,mid,v,mid]}
+      }
+    }
+  }
+  return result
+}
+if(typeof module!=='undefined')module.exports={bounds,slice,gap,neighbors}
+
+</script>
+<script>
+'use strict'
+const rooms=[
+ [3,'Кабинет',2250,-1400,'1195,-3060 4230,-3060 4230,-120 1195,-120'],
+ [2,'Офис',5810,-1230,'4480,-3280 7075,-3280 7075,-120 4350,-120 4350,-1400 4480,-1400'],
+ [1,'Спальня',8650,-750,'7195,-3280 10210,-3280 10210,-120 7195,-120'],
+ [4,'Кухня-гостиная',3130,790,'0,130 1195,130 1195,0 4960,0 4960,3960 0,3960'],
+ [6,'Постирочная',5940,1840,'5080,1120 6790,1120 6790,2080 5080,2080'],
+ [7,'Санузел',9680,740,'8415,0 10225,0 10225,1940 8415,1940'],
+ [8,'Коридор',6270,500,'4960,0 8295,0 8295,1940 6910,1940 6910,1000 4960,1000'],
+ [9,'Прихожая',5880,2780,'4960,2200 6790,2200 6790,3960 5080,3960 5080,3320 4960,3320'],
+ [10,'Лоджия',410,-1330,'-55,-2260 895,-2260 895,-320 -55,-320'],
+ [11,'Балкон',405,-2510,'-55,-3130 895,-3130 895,-2330 -55,-2330']
+]
+const roomName=id=>rooms.find(r=>r[0]===id)?.[1]||'Квартира 4С'
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const mm=n=>Math.round(n).toLocaleString('ru-RU')
+const R=(x,y,w,h,f='none',r=0,stroke='currentColor',sw=11)=>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${stroke}" stroke-width="${sw}"/>`
+const L=(d,s='currentColor',w=11,f='none',dash='')=>
+  `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`
+const C=(x,y,r,f='none',s='currentColor',w=10)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`
+const T=(x,y,t,size,color,weight=500)=>`<text x="${x}" y="${y}" fill="${color}" text-anchor="middle" font-size="${size}" font-weight="${weight}">${esc(t)}</text>`
+const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const paper='#fffefb',wood='#eed8b7',ink='#495361',green='#a9c7bf',muted='#98a5ad'
+function floors(){
+  return `<defs><pattern id="tile" width="300" height="300" patternUnits="userSpaceOnUse"><rect width="300" height="300" fill="#f2f6f7" stroke="#dfe6ea" stroke-width="7"/></pattern><pattern id="hatch" width="58" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="58" height="58" fill="#ebe4d8"/><path d="M0 0V58" stroke="#dad1c1" stroke-width="14"/></pattern></defs>`+
+    rooms.map(([id,,,,points])=>`<polygon points="${points}" fill="${[6,7,10,11].includes(id)?'url(#tile)':paper}" />`).join('')
+}
+function names(revision,lo,hi){
+  const draft=revision!==2
+  return rooms.map(([id,n,x,y,points])=>{
+    if(revision>=4&&id===4){
+      if(lo===1438&&hi===1520)return ''
+      x=lo>=1350?3970:3680;y=lo>=1350?655:269
+    }
+    if(draft&&id===9)x=5860
+    if(id===3){x=2260;y=-1250}
+    if(id===1){x=8580;y=-808}
+    if(draft&&id===6){x=5610;y=1410}
+    if(revision===6&&id===6&&doors&&lo<700)return ''; if(revision===6&&id===6){x=5575;y=1890}
+    if(revision===6&&id===8){x=5760;y=488}
+    if(draft&&id===7){x=9010;y=594}
+    const v=points.split(' ').map(s=>s.split(',').map(Number))
+    const area=Math.abs(v.reduce((s,[a,b],i)=>{const [c,d]=v[(i+1)%v.length];return s+a*d-c*b},0)/2e6)
+    const size=revision===6&&id===6?118:revision===6&&id===8&&lo>=1350?120:id>=10?145:id===6?144:179
+    const w=n.length*size*.595+116
+    return `<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-${size}" width="${w}" height="${size*2.37}" rx="44" fill="#fffefb" fill-opacity=".87"/>`+
+      T(0,-2,n,size,'#303947',600)+T(0,size*1.07,area.toFixed(2).replace('.',',')+' м²',size*.86,'#687481')+'</g>'
+  }).join('')
+}
+function dimension(a,b,base,line,vertical=false){
+  const color='#53637c', dir=base>line?1:-1
+  return `<g transform="${vertical?'rotate(-90) translate('+(-a-b)+' 0)':''}">`+
+    L(`M${a} ${base}V${line-85*dir}M${b} ${base}V${line-85*dir}M${a} ${line}H${b}`, '#a3aebb',10)+
+    [a,b].map(x=>L(`M${x-49} ${line+49}l98 -98`,color,16)).join('')+T((a+b)/2,line-60,mm(b-a),165,color,500)+'</g>'
+}
+function dimensions(){
+  return dimension(1195,4230,-3420,-3990)+dimension(4350,7075,-3640,-3990)+dimension(7195,10210,-3640,-3990)+
+    dimension(0,4960,4270,4600)+dimension(5080,6790,4270,4600)+dimension(8415,10225,2250,2650)+
+    dimension(-3060,-120,-235,-720,true)+dimension(130,3960,-360,-720,true)+
+    dimension(-3280,-120,10580,10940,true)+dimension(0,1940,10580,10940,true)
+}
+function drawPart(k,w,h,n){
+  const a=w/2,b=h/2,S=Math.min(w,h),rect=(f,r=12,s=ink,sw=12)=>R(0,0,w,h,f,r,s,sw)
+  const placeAt=y=>C(258,y,148,paper,'#b18f67')+C(258,y,111,'none','#d0bc95')+C(418,y-144,38,'#c8d7d4','#708880')
+  const place=x=>C(x,b,149,paper,'#b49b76')+C(x,b,112,'none','#ddcaaa',9)+C(x+145,b+155,43,'#d6e9e7','#709794',8)
+  switch(k){
+    case 'island':return rect('#e4efdf',20,'#487663')+
+      L('M60 70H590V1580H60Z','#77a895',9,'none','45 25')+
+      '<g transform="translate(325 825) rotate(-90)">'+T(0,36,'1 650 × 650',142,'#276954',600)+'</g>'
+    case 'rollout':return w<100?rect(wood):rect(wood,24,'#956e4c')+placeAt(255)+placeAt(765)
+    case 'brew':return rect('#f7e5c9',32,'#907657')
+    case 'espresso':return rect('#434b50',26,'#242e36')+R(12,34,170,287,'#707f86',9)+C(90,177,66,paper,'#1d2428')+C(90,177,47,'#a86b3e','none')+L('M208 50V305','#b9d1d2',22)+C(345,83,23,'#b6dcae')
+    case 'kettle':return C(140,110,104,'#fff9eb','#865a35',12)+C(140,110,60,'#e4c490','#865a35',11)+L('M208 53Q287 110 208 167M55 68L9 110L55 152','#805632',14)
+    case 'microwave':return lo<1320?
+      L('M0 0H600V390H0Z','#485d72',12,'#40567c13','38 24')+R(26,68,490,238,'#455368',28,'none')+T(271,178,'СВЧ',114,'white',600)+T(271,276,'+1 320',86,'white',500):
+      rect('#475365',10,'#243244')+R(14,10,w-28,84,'#222d36',6)+C(w-60,49,18,'#e1ded2')+T(a,b+58,'СВЧ',130,'#fff',600)
+    case 'prep':return rect('#f4e8d5',3,'#987f5c')
+    case 'dining':return rect('#ebd2ac',10,'#997342')+(w<150?'':state==='meal'?place(250):lo<770?L('M105 245a195 195 0 1 0 390 0a195 195 0 1 0 -390 0','#b6956c',10,'none','35 21'):'')
+    case 'flap':return rect('#ebd2ac',10,'#997342')+(w<150?'':place(150))
+    case 'stool':return C(a,b,190,'#e3a271','#8a5033')+C(a,b,141,'#ffe5c4','#a66c48')
+    case 'dish':return rect('#cad6dc')+L('M45 50H405','#526675',19)
+    case 'oven':return rect('#424b54')+L('M60 45H540',paper,18)
+    case 'radiator':return rect('#edd4af',7)+seq(10,i=>L('M15 '+(i*98+48)+'h125','#a4835e',9))
+    case 'quilt':return rect('#fbf9f2',82,'#716c63')+R(16,5,w-32,105,'#efebe3',45)+L('M35 190L225 363L415 190M35 310L225 479L415 310','#ae9e8a',11)
+    case 'granite':return rect('#463f40',5,'#262328')
+    case 'cold':return rect('#455160',17)+R(0,12,68,h-24,'#2e3340',10)+L('M91 60v257',paper,16)
+    case 'coffee':return rect('#e8e7e1',25)+R(86,34,257,280,'#4d5357',15)+C(241,163,60,'#f9f2df')
+    case 'psofa':return rect('#736a69',44,'#504849')
+    case 'ptable':return rect('#f8f7f0',28,'#938479')
+    case 'kennel':return rect('#c88e55',72,'#784b30')+R(26,24,w-52,h-45,'#f8e2bc',60,'#975e38')+
+      R(58,60,w-116,h-140,'#df9970',116,'#9a5838')+R(82,h-63,w-164,65,'#fff2de',23,'#ac6f40')+
+      C(a,b+26,51,'#fff2de','none')+seq(4,i=>C(a+(i-1.5)*47,b-42-(i===1||i===2?36:0),20,'#fff2de','none'))
+    case 'backrest':return rect('#729f94',28,'#3d7267')
+    case 'endSeat':return rect('#a9c7bf',46,'#41766c')+R(14,14,649,665,'#d5e6de',49,'#60887f')+R(22,h-192,650,184,'#82aba0',45,'#52746b')
+    case 'pairSeat':return rect(green,46,'#41766c')+seq(2,i=>R(14+i*700,14,672,688,'#d5e6de',50,'#60887f')+R(16+i*700,694,668,194,'#82aba0',54,'#52746b')+R(241+i*700,468,240,224,i?'#f2eee2':'#e8ae82',56,'#846857'))
+    case 'double':return rect(green,42,'#436b62')+seq(2,i=>R(14+i*700,16,672,h-32,'#dcebe6',42,'#658579')+R(73+i*700,h-437,554,339,i?'#f4dfbc':'#f5f0e4',82,'#9e8260')+L('M'+(28+i*700)+' 1080h644','#729c8c',12,'none','40 23'))
+    case 'router':return rect('#486790',35,'#304568')+seq(3,i=>C(72+i*41,h-22,8,'#d7ffb5','none'))+L('M40 23H260M40 45H260','#bbe0f4',10)
+    case 'loft':return rect('#d8ba91',5,'#765331')+seq(Math.round(w/485),i=>{const step=w/Math.round(w/485);return R(step*i+5,6,step-10,h-12,'#f5dfbe',4,'#af8960')+L('M'+(step*i+step/2)+' 30v60m-29-29 29 29 29-29','#a88456',11)})
+    case 'vent':return rect('#e2e7eb')+seq(5,i=>L('M80 '+(140+72*i)+'h475','#8c9fad',18))
+    case 'pocket':return rect('#d1b184',9,'#86673f')+R(19,18,w-38,h-36,'#fff2d2',19,'#a16d39')+L('M72 32h80','#916435',10)
+    case 'leaf':return rect('#d7a46f',Math.min(w,h)*.32,'#935836')+R(30,27,w-60,h-54,'#abd0bf',Math.min(w,h)*.28,'#678a79')+
+      L('M'+w*.22+' '+h*.73+'Q'+a+' '+h*.36+' '+w*.78+' '+h*.28,'#678a79',13)
+    case 'catwalk':return rect('#ebc391',15,'#95613a')+L('M15 '+b+' Q'+w*.25+' '+(-h*.17)+' '+a+' '+b+' T'+(w-15)+' '+b,'#70a691',94)
+    case 'nest':return rect('#dfac78',162,'#8b512e')+R(35,35,w-70,h-70,'#fcdfb6',148,'#a45e32')+R(72,72,w-144,h-144,'#8eb5a4',130,'#537762')
+    case 'portholes':return rect('#99542a',7)
+    case 'portal':return rect('#bd9160',3,'#83522d',6)
+    case 'catchall':return rect('#e8b372',8,'#754423')+R(27,37,w-54,h-76,'#57867b',48,'#876236')+seq(3,i=>C(62+111*i,307,18,'#f8d48c','#83522d',7))
+    case 'built':return rect('#c7d9cc',6,'#547968')+R(10,9,w-20,42,'#edf6eb',4,'#547968',8)+
+      L(`M0 50L${w} ${h}M${w} 50L0 ${h}`,'#7c9b8b',9)
+    case 'coupe':return rect('#c7d9cc',4,'#547968')+
+      L(`M${w-98} 0V${h}M0 ${b}H${w-98}`,'#739485',10)+
+      R(w-83,10,26,b+27,paper,3,'#416352')+R(w-40,b-36,26,b+26,paper,3,'#416352')+
+      L('M282 140V460m-57-57 57 57 57-57M282 1140V820m-57 57 57-57 57 57','#517763',17)
+    case 'doormat':return rect('#8fa9aa',32,'#536f74')+R(30,30,w-60,h-60,'none',22,'#e0e9e3',13)+
+      seq(12,i=>L('M'+(76+68*i)+' 58v982','#6e9190',14))
+    case 'vanity':return w<100?rect(wood):rect('#f2dbbc',18,'#896c4b')+
+      R(130,h-56,w-260,40,'#cae0ea',7)+seq(3,i=>C(60+i*76,120,29,['#ce9973',paper,green][i]))
+    case 'pouf':return C(a,b,178,'#d99270')+C(a,b,145,'#ebbc97','#975e46')
+    case 'strip':return rect('#ffe69d',8,'#b69049')
+    case 'pc':return rect('#46576b',14,'#283749')+seq(2,i=>C(106+i*168,b,74,'#304154','#b5cdd3',9)+C(106+i*168,b,25,'#92b3bc'))+L('M377 35v176','#cfdde5',14)
+    case 'leftCab':return rect('#c7d9cc',6,'#547968')+R(4,8,30,h-16,'#edf6eb',4,'#416352',7)+L('M34 0L'+w+' '+h+'M34 '+h+'L'+w+' 0','#7c9b8b',7)
+    case 'basinLeft':return rect('#d5e7ed',21)+R(26,30,w-115,h-60,paper,65,'#648591')+C(216,b,23,'#779ca8')+L('M362 66V554','#729bac',12)
+    case 'screen':return rect('#956537',4,'#71451d',9)
+    case 'bridge':return rect('#f1b98d',4,'#9e522e',10)+seq(Math.floor(Math.max(w,h)/92),i=>L(w>h?'M'+(i*92+44)+' 15v'+(h-30):'M15 '+(i*92+44)+'h'+(w-30),'#bd794b',10))
+    case 'feeding':return rect('#ffc58f',18,'#955537')+R(294,19,161,362,'#ca8359',22,'#9a4f30',8)
+    case 'catBowl':return C(a,b,61,'#fff5df','#7b4931',8)+C(a,b,41,n.endsWith('1')?'#a2d3ef':'#c9945c','#724e34',6)
+    case 'sphereFront':return '<g transform="rotate(180 300 300)">'+drawPart('sphere',w,h,n)+'</g>'
+    case 'sphere':return C(a,b,296,'#fff6e8','#a45834',16)+C(a,b,232,'#ebbf9f','#b57550')+
+      R(149,52,302,156,'#805341',78,'#9c5c3a')+C(a,b+32,23,'white','#995f42')
+    case 'reserve':return L(`M0 0H${w}V${h}H0Z`,'#397d70',12,'#dcefe7','35 18')
+    case 'vacuum':return rect('#c2d0ea',20)+C(a,b,76,'#52677d')+R(6,26,44,195,paper,6)
+    case 'chase':return rect('#8cabae',0,'#50777c',7)+
+      seq(Math.floor((w>h?w:h)/300),i=>L(w>h?'M'+(i+1)*300+' 0V'+h:'M0 '+(i+1)*300+'H'+w,'#c8dbd9',7))
+    case 'hatch':return rect('#d58d50',2,'#ac6328')
+    case 'recess':return rect('#dbf0e7',6,'#346d62')+L(w<h?`M${w-22} 20V${h-20}`:`M20 ${h-22}H${w-20}`,'#488676',15)
+    case 'valve':return rect('#fbdaa6',5,'#b87933')
+    case 'corner':return rect('#b7d7df',0,'#376878',8)
+    case 'wall':case 'sill':case 'lintel':return rect('#343f4e',0,'#343f4e',2)
+    case 'rail':return rect('#b7c0c9',0)
+    case 'glass':return rect('#a8d1e6',0,'#517386',8)
+    case 'window':{
+      const H=w>h, l=H?w:h,d=H?h:w
+      return rect('#e6f4fc',0,'#657d91')+`<g transform="${H?'':'translate('+w+' 0) rotate(90)'}">`+
+        R(0,d*.37,l,d*.26,'white',0,'#627889',14)+L(`M${l/2} 0V${d}`,'#647788',20)+'</g>'
+    }
+    case 'door':{
+      const H=w>h, len=H?w:h
+      const flip=/Постирочная|балкон/.test(n)
+      const sign=/Санузел/.test(n)?-1:1
+      const g=n.endsWith('Кабинет')?'scale(1 -1)':H?`translate(${flip?0:w} ${flip?h:0}) scale(${flip?1:-1} ${flip?1:-1})`:
+        `translate(${sign===1?w:0} 0) rotate(90) scale(1 ${-sign})`
+      return rect(paper,0,'none')+`<g transform="${g}" pointer-events="none">`+
+        L(`M${len} 0A${len} ${len} 0 0 1 0 ${len}`,'#95a2b0',12,'none','36 25')+R(0,0,40,len,'#d9dfe4',2,'#657384',10)+'</g>'
+    }
+    case 'bed':return rect('#e5e8ef',34)+R(25,24,w-50,h-48,'#f2eee9',64)+
+      seq(2,i=>R(88,65+i*(b-10),446,b-113,paper,95))+
+      R(578,10,w-583,h-20,'#d6dfe9',39)+L(`M705 18V${h-18}`,'#96a4b5',13)+
+      R(w-494,3,330,h-6,'#abbcd0',20,'#798ca2',10)
+    case 'sofa':return rect(green,Math.min(48,S/4),'#4a6962',12)
+    case 'cushion':case 'seat':return rect('#e6aa81',68,'#9e6f50')+R(39,39,w-78,h-78,'#fae3c7',57,'#b98967')
+    case 'arm':return rect(green,82)+R(92,85,w-117,h-170,'#d8e6dd',54)+R(0,19,145,h-38,green,51)
+    case 'chair':return rect('#cad2dc',100)+R(59,53,w-86,h-106,'#e7ecf2',75)+R(3,26,85,h-52,'#94a4b4',37)+
+      seq(2,i=>R(142,i*(h-46),260,46,'#748396',18))
+    case 'desk':case 'table':return rect(wood,22,'#917659')+(k==='table'?seq(2,i=>C(w/4+i*w/2,b,156,'#fffaf3','#b6a28e')+C(w/4+i*w/2,b,117,'none','#d3c2b0')+C(449+i*(w-508),b+113,46,'#d6916a','#9f6849')):'')
+    case 'keyboard':return rect('#eef1f5',14)+seq(4,i=>L(`M${28+i*32} 32v${h-64}`,muted,10,'none','16 11'))
+    case 'tv':case 'monitor':return rect('#46546b',6,'#2c394d')
+    case 'plant':return C(a,b,S*.49,'#f3ddbd','#977b58')+seq(7,i=>`<ellipse cx="${a}" cy="${b-S*.26}" rx="${S*.135}" ry="${S*.32}" fill="${i%2?'#80a489':'#a1bd94'}" stroke="#588163" stroke-width="6" transform="rotate(${51*i} ${a} ${b})"/>`)
+    case 'lamp':return C(a,b,S*.49,'#ffe8ab','#af8831')+C(a,b,S*.29,'#fffbdf','#d9ae4c')
+    case 'bowl':case 'round':case 'robot':case 'sniff':
+      return C(a,b,S*.49,k==='robot'?'#d3dce2':k==='sniff'?'#dfae85':wood)+C(a,b,S*.36,paper)+
+        (k==='sniff'?seq(8,i=>C(a+95*Math.sin(i*.7854),b+95*Math.cos(i*.7854),29,green)):'')
+    case 'cab':case 'book':case 'night':case 'shelf':{
+      const m=k==='cab'?Math.max(1,Math.round(w/490)):1
+      return rect('#f3e5cf',4,'#8a7860')+seq(m,i=>L(`M${i*w/m} 0l${w/m} ${h}v-${h}l-${w/m} ${h}`,'#b8a68f',8))
+    }
+    case 'slats':return rect('#b28251',0,'#956a45')
+    case 'rug':return rect('url(#hatch)',26,'#c9c0b0')+R(46,46,w-92,h-92,'none',15,'#cabfaf')
+    case 'pipe':return rect('#fad9c3',7,'#b7623e')+C(a,b,S*.31,'#fffaf3','#b7623e')
+    case 'counter':return rect('#efe9df',5,'#8a7860')
+    case 'hob':return rect('#53606f',24)+seq(4,i=>C(152+276*(i%2),134+240*Math.floor(i/2),90,'none','#e1e6ec',13))
+    case 'sink':return rect('#d5e7ed',22)+R(55,59,w-110,h-118,'#f6fbff',61,'#6d91a2')+C(a,b,24,'#a9c4d3','#6d91a2')
+    case 'shower':return rect('#e3f2f6',26)+L(`M26 26L${w-26} ${h-26}M26 ${h-26}L${w-26} 26`,'#a3c1cd')+C(a,b,54,paper)
+    case 'wc':return rect('#f6fbff',159)+R(44,45,w-88,h-187,'#daebf2',152,'#7f96a2')+R(1,h-129,w-2,129,paper,18)
+    case 'tray':return rect('#eab28c',49,'#976342')+R(38,38,w-76,h-76,'#fff2dc',26,'#b47849')
+    case 'deck':case 'mat':return rect('#f3bf98',19,'#a9653b')+R(27,27,w-54,h-54,'#f7d3b1',19,'#bd8159')
+    case 'washer':return rect('#dbe3ec',26)+C(a,b,190,'#f7fbff')+C(a,b,143,'#aac3d5')+L(`M75 54H${w-75}`,muted,26)
+    case 'fridge':return rect('#e2e6ec')+L(`M17 63H${w-17}M142 32H${w-142}`,ink,15)
+    case 'custom':return rect('#cfbdf3',5,'#8453c0')+T(a,b+35,n,Math.min(158,h*.6,w/(n.length*.64)),'#523684',600)
+    default:return rect(k==='house'?'#ecc5a1':'#dce4eb',10)
+  }
+}
+function symbol(o,parts){
+  if(o.kind.startsWith('turin')||o.kind==='cube')return turin(o,parts)
+  const whole=parts.length===o.parts.length
+  if(o.kind==='psofa'&&whole){
+    return L('M1150 1320H2280V3930H520V2960H1150Z','#443b3a',14,'#8f8380')+
+    R(1190,1340,825,808,'#ad9e99',66)+R(1190,2155,825,798,'#ad9e99',66)+
+    R(555,2970,1460,925,'#ad9e99',65)+seq(3,i=>R(1970,1340+i*860,285,845,'#736767',54))+
+    R(1165,1335,784,177,'#837572',51)
+  }
+  if(o.kind==='sofa' && whole){
+    const detail=parts.slice(7,10).map(([x,y,,X,Y])=>R(x,y,X-x,Y-y,'#d0e3d9',54,'#55736c',12)).join('')
+    return L('M900 1010H1660V1550H3000V2450H900Z','#425d58',15,green)+detail+
+      R(923,2240,2054,188,green,49,'#425d58')+R(911,1020,95,1215,green,39,'#425d58')+
+      R(2900,1561,92,675,green,39,'#425d58')+seq(2,i=>`<g transform="translate(${1570+i*740} 2080) rotate(${i?-12:13})">`+R(-154,-133,308,266,i?'#f2eee2':'#e8ae82',59,'#766e58')+'</g>')
+  }
+  return parts.map(([x,y,z,X,Y,Z],i)=>{
+    const w=X-x,h=Y-y
+    let k=o.kind
+    if((k==='dining'||k==='rollout')&&whole&&i)return ''; if(k==='ptable'&&w<100)k='box'
+    if(k==='bed' && w<500)k='box'
+    if(k==='table' && w<1000 || k==='lamp' && w<30)k='box'
+    if((k==='desk'||k==='chair') && w<100)k='box'
+    if(k==='washer' && w<500)k='box'
+    if(whole && (k==='desk'||k==='table'||k==='lamp'||k==='chair') && i)return ''
+    return `<g transform="translate(${x} ${y})">${drawPart(k,w,h,o.name)}</g>`
+  }).join('')
+}
+
+function gaps(){
+ const span=(x,y,X,value)=>L('M'+x+' '+y+'H'+X+'M'+x+' '+(y-55)+'v110M'+X+' '+(y-55)+'v110','#af4b25',22)+R((x+X)/2-184,y-105,368,210,'#a14728',52,'none')+T((x+X)/2,y+54,value,142,'white',600)
+ return span(3450,1815,4230,'780')+span(9300,-2040,9770,'470')+span(155,3250,520,'365')+span(3040,2160,4230,'1190')
+}
+
+</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const svg=$('plan'), stage=$('stage'), pane=$('pane'), main=document.querySelector('main')
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+const paths={
+ logo:'M3 21V3h18v18h-6M10 21H3M3 12h5m5 0h8M13 3v9m-3 9v-5',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ list:'M3 5h3v3H3zM3 15h3v3H3zM10 6.5h11M10 16.5h11',
+ pick:'M4 3l16 10-7 1-4 7z',hand:'M7 12V6a1.7 1.7 0 0 1 3.4 0v5-7a1.7 1.7 0 0 1 3.4 0v7-5a1.7 1.7 0 0 1 3.4 0v6-3a1.7 1.7 0 0 1 3.4 0v6c0 9-11 9-14 4l-4-6c-1-2 1-4 3-2l1.4 1.5',
+ measure:'M2 16L16 2l6 6L8 22zM13 5l3 3M10 8l2 2M7 11l3 3M4 14l2 2',
+ add:'M3 9V3h6M15 3h6v6m0 6v6h-6m-6 0H3v-6M8 12h8m-4-4v8',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.2c-1 .8-2 1-2 3M12 17h.01',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+ fit:'M3 9V3h6M15 3h6v6m0 6v6h-6m-6 0H3v-6',close:'M6 6l12 12M18 6L6 18',
+ search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+ eye:'M2 12Q12-3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ off:'M3 3l18 18M9 5.7Q16 3 22 12l-3 3.5M15 18Q8 21 2 12l3.5-4',
+ walls:'M3 5h18v14H3zM3 12h18M12 5v7M7 12v7m10-7v7',
+ open:'M3 21h18M6 21V3h12v18M14 12h1',
+ furn:'M5 11V6q0-2 3-2h8q3 0 3 2v5M6 15h12v-3a2 2 0 0 1 4 0v6H2v-6a2 2 0 0 1 4 0zM5 18v2m14-2v2',
+ tech:'M3 4h18v13H3zM12 17v4m-5 0h10',
+ water:'M12 2Q5 11 5 14a7 7 0 1 0 14 0Q19 11 12 2M8 14q0 3 3 3',
+ pets:'M9 13q3-5 6 0l3 4q1 5-5 3h-2q-6 2-5-3zM5 9a1.6 2.2 0 1 1-3 0 1.6 2.2 0 1 1 3 0M10 5a1.6 2.3 0 1 1-3 0 1.6 2.3 0 1 1 3 0M17 5a1.6 2.3 0 1 1-3 0 1.6 2.3 0 1 1 3 0M22 9a1.6 2.2 0 1 1-3 0 1.6 2.2 0 1 1 3 0',
+ light:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4',
+ decor:'M4 4h16v16H4zM4 17l6-6 4 4 3-3 3 3M15 8h.1',
+ custom:'M12 22c-9-11-9-18 0-20 9 2 9 9 0 20M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7h.01'
+}
+const icon=n=>`<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${paths[n]}"/></svg>`
+document.querySelectorAll('[data-icon]').forEach(b=>{
+  if(b.title&&!b.ariaLabel)b.ariaLabel=b.textContent||b.title
+  b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon))
+})
+const layers={
+ walls:['Стены','#e9edf3','#46536c'],open:['Окна и двери','#e1f1fc','#337aaf'],furn:['Мебель','#f8ecdd','#90602f'],
+ tech:['Техника','#e5ebf7','#496396'],water:['Сантехника','#dcf2f5','#247881'],pets:['Питомцы','#ffe8dc','#b65629'],
+ light:['Освещение','#fff1cc','#a87216'],decor:['Декор','#e1f2eb','#368067'],custom:['Мои объекты','#eee6ff','#8155bd']
+}
+const badge=k=>`<span class="badge" style="--tint:${layers[k][1]};--ink:${layers[k][2]}">${icon(k)}</span>`
+let state="day",doors=false,revision=6,ceiling=2550,service=true
+let lo=0,hi=1350,visible=[],hidden=new Set(),showNames=true,showDims=true
+let tool='pick',page='layers',first,second,over,anchor,end,preview,query='',timer
+let center=[5100,260],zoom=1,scale=1, space=false
+const storage='p5e04.notes.v1'
+const levelStore='p5e04.levels.v1'
+let levels=[]
+try{
+  levels=JSON.parse(localStorage.getItem(levelStore)||'[]').filter(l=>typeof l.name==='string' &&
+    Number.isInteger(l.lo)&&Number.isInteger(l.hi)&&l.lo>=0&&l.hi>=l.lo&&l.hi<=2700)
+}catch{}
+try{
+  for(const item of JSON.parse(localStorage.getItem(storage)||'[]')){
+    if(typeof item.name!=='string'||!Array.isArray(item.box)||item.box.length!==6||!item.box.every(Number.isFinite))continue
+    objects.push({name:item.name,room:0,kind:'custom',layer:'custom',parts:[item.box]})
+  }
+}catch{}
+function init(o){o.box=bounds(o.parts)}
+objects.forEach(init)
+const legend={
+ old:'Э03 · Диван 1 470 мм, до радиатора 805 мм. Стол и табуреты убраны.',
+ day:'Турин 160 · До радиатора 535 мм, до реек 30 мм. Пуфы под столом.',
+ corner:'Два пуфа у окна дают опору для ног одному. Общая глубина угла 1 820 мм.',
+ meal:'Оба пуфа у стола. Между краем стола и диваном 100 мм.',
+ movie:'До ТВ-тумбы 1 230 мм при расчётной глубине 2 160 мм. Штриховка — запас.'
+}
+$('scenario').textContent=legend.day
+function change(next){
+  const custom=objects.filter(o=>o.kind==='custom')
+  state=next
+  revision=6
+  objects.splice(0,objects.length,...design(state),...custom)
+  objects.forEach(init)
+  for(const el of document.querySelectorAll('[data-state]'))el.setAttribute('aria-pressed',el.dataset.state===state)
+  $('new').setAttribute('aria-pressed',state!=='old')
+  $('status').textContent=(state==='old'?'Э03':'Э04')+' · потолок 2,55 м'
+  $('scenario').textContent=legend[state]
+  $('access').disabled=state==='old'
+  $('access').setAttribute('aria-pressed',doors&&state!=='old')
+  mode('pick');select(null);range(0,1350)
+}
+for(const el of document.querySelectorAll('[data-state]'))el.onclick=()=>change(el.dataset.state)
+$('new').onclick=()=>change('day')
+$('zone').onclick=()=>{
+  mode('pick');select(null);range(0,1350);center=[2540,1990];zoom=mobile()?2.12:1.84;view()
+}
+$('check').onclick=()=>{
+  service=!service;$('check').setAttribute('aria-pressed',service)
+  if(service&&(lo>455||hi<925))range(0,1350)
+  main.classList.remove('show');paint()
+}
+$('access').onclick=()=>{
+  doors=!doors;$('access').setAttribute('aria-pressed',doors)
+  if(doors)range(0,1350)
+  main.classList.remove('show');paint()
+}
+$('whole').onclick=()=>{mode('pick');select(null);fit()}
+for(const b of document.querySelectorAll('[data-find]'))b.onclick=()=>{
+  if(state==='old')change('day')
+  const o=objects.find(o=>o.kind===b.dataset.find)
+  hidden.delete('tech');$('zone').click();select(o)
+  if(mobile())main.classList.remove('show')
+}
+function turin(o,parts){
+  const linen='#8b94a6',seam='#576278',piping='#707d93'
+  const cushion=(x,y,w,h)=>R(x,y,w,h,linen,36,seam,12)
+  if(o.kind==='cube'){
+    const [x,y]=o.box
+    return R(x,y,400,400,'#cfaa84',46,'#846241')+R(x+23,y+23,354,354,'#e5c5a3',36,'#b68c63',8)+C(x+200,y+200,13,'#a87d53','none')
+  }
+  if(o.kind==='turinReserve')return R(760,3720,1600,160,'url(#hatch)',4,'#987550')+T(1560,3838,'запас 160',110,'#73532f',600)
+  if(o.kind==='turinBed')return cushion(760,1720,1600,2000)+
+    seq(2,i=>L('M785 '+(2340+i*680)+'h1550',seam,9,'none','36 22'))+
+    seq(2,i=>R(870+i*800,3290,580,350,'#f2e7d7',55,'#76675c'))+
+    L('M1560 1770V3670','#c7cfdb',9,'none','34 26')+
+    R(1000,2600,1120,230,'#424f65',46,'none')+T(1560,2764,'1 600 × 2 000',143,'white',600)
+  let out=''
+  for(const [x,y,,X,Y] of parts){
+    out+=cushion(x,y,X-x,Y-y)
+    if(X-x>100)out+=seq(10,i=>L('M'+(x+65+i*60)+' '+(y+22)+'v'+(Y-y-44)+'M'+(X-65-i*60)+' '+(y+22)+'v'+(Y-y-44),piping,7))
+  }
+  if(parts.length===4)out+=seq(2,i=>R(793+i*1190,3230,344,345,'#a7b0c2',58,seam))
+  return out
+}
+$('detailsSofa').onclick=()=>dialog('Турин 160 · модель 053',`<div class="sofaGallery">
+<figure><img src="07bff59f6d52.webp" alt="Диван в сборе"><figcaption>Корпус 174 × 102 × 94 см</figcaption></figure>
+<figure><img src="4360e44aec6d.webp" alt="Аккордеон после раскладывания"><figcaption>Ложе 160 × 200 см</figcaption></figure></div>
+<p><a href="https://nadivan.ru/product/divan-pryamoy-turin-160-model-053-velutto-32-temno-seryy/" target="_blank" rel="noopener">НаДиван · 21169 · фото и характеристики</a>　<a href="https://www.ozon.ru/product/1873572476/" target="_blank" rel="noopener">Турин NEW на Ozon</a></p>
+<p>За основу взята версия НаДиван в тёмно-сером велюре Velutto 32. У продавца на Ozon совпадают габариты. Состав комплекта уточнить отдельно.</p>
+<p><b>Для примерки.</b> От задней стены оставлено 8 см. В «Кино» заложено 216 см со спинкой, из них 16 см заштрихованы как запас. Положение швов и высота сиденья условные. Проверить реальный вылет, движение механизма и допустимую дистанцию до радиатора.</p>
+<p><b>Для отдыха вдвоём.</b> Заявлены ППУ, латы и пружины «змейка». Плотность и жёсткость не подтверждены. В салоне разложите диван вдвоём и проверьте стыки, поддержку таза и положение головы при взгляде на ТВ.</p>
+<p><b>Угол у окна.</b> Два <a href="https://www.ozon.ru/product/3855069794/" target="_blank" rel="noopener">пуфа ФОКУС</a> по 40 × 40 × 43 см служат опорой для ног. Для ужина их переставляют к столу, для кино убирают под него. До покупки сравнить высоту пуфов с сиденьем под нагрузкой.</p>`)
+
+function passages(){
+  const color='#166857'
+  function label(x,y,X,Y){
+    const mid=(x+X)/2,v=(y+Y)/2
+    return L('M'+x+' '+y+'L'+X+' '+Y,color,18)+C(x,y,20,color,'none')+C(X,Y,20,color,'none')+
+      R(mid-218,v-100,436,200,color,50,'none')+T(mid,v+46,mm(Math.hypot(x-X,y-Y)),136,'white',600)
+  }
+  const old=state==='old',x=old?557:422
+  let out=L('M5150 588H3300V1270H'+x+'V3460m-90-110 90 110 90-110','#65a998',23,'none','70 43')
+  out+=label(155,3130,old?960:690,3130)+label(9290,-1935,10120,-1935)
+  out+=label(3170,2000,doors?3930:4360,2000)+label(4670,2310,4670,3320)+L('M4560 3320H4960','#589787',11,'none','32 17')
+  if(state==='meal')out+=L('M2170 2760v100m-55 0h110m0-100h-110',color,14)+R(1940,2910,460,177,color,35,'none')+T(2170,3039,'100',125,'white',600)
+  if(state==='movie')out+=label(1560,490,1560,1720)+seq(2,i=>L('M'+(1160+800*i)+' 2570V804m-78 104 78-104 78 104',color,18,'none','74 23'))
+  return out
+}
+function opening(){
+  const copper='#aa5928'
+  function front(x,y,w,h,name){
+    return '<g fill-opacity=".12">'+R(x,y,w,h,copper,10,'none')+'</g>'+
+      L('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',copper,15,'none','50 27')+T(x+w/2,y+h/2+36,name,98,copper,600)
+  }
+  return L('M4310 1610A600 600 0 0 1 3710 1010',copper,15,'none','50 28')+
+    L('M4310 1010H3710',copper,32)+T(4090,1260,'90°',112,copper,600)+
+    front(3840,2750,450,600,'ПММ')+front(3240,2800,600,550,'ДУХОВКА')+
+    front(3930,1620,450,680,'ЯЩИК')+front(8390,-780,950,300,'ЯЩИКИ')
+}
+// Развёртки в мм. На стене напитков ось Y плана идёт слева направо.
+function elevation(side){
+  const items=design().filter(o=>o.room===4)
+  const left=side?1010:2520,axis=side?1:0,width=side?1300:2430
+  const ink='#3a504b',oak='#dfc49f',white='#f3f2ed',metal='#404f56',sage='#c1d7c9'
+  const box=(x,z,w,h,f)=>R(x,2550-z-h,w,h,f,5,ink,6)
+  function face(kind,fill,detail=()=>'',index=0){
+    const p=items.find(o=>o.kind===kind||o.name===kind).parts[index]
+    const x=p[axis]-left,z=p[2],w=p[axis+3]-p[axis],h=p[5]-z
+    return '<g transform="translate('+x+' '+(2550-p[5])+')">'+R(0,0,w,h,fill,6,ink,6)+detail(w,h)+'</g>'
+  }
+  const fronts=(w,h)=>seq(2,i=>L('M0 '+(i+1)*h/3+'h'+w,ink,5))
+  const glass=(w,h)=>R(30,48,w-145,h-96,'#263639',14,ink,4)+C(w-60,h*.65,31,'#deded8',ink,4)+L('M60 86H'+(w-158),'#bdc9ce',12)
+  const name=(x,y,t,size=84)=>T(x,y,t,size,ink,600)
+  let body=L('M0 0H'+width+'V2550H0Z','#afbab4',6,'#fffcf6')
+  if(side){
+    body+=face('cold',white,(w,h)=>L('M0 1380H600M520 1000v245M520 1460v180',ink,16))+
+      face('Антресоль над холодильником',sage)+face('Ящики чая и кофе',oak,fronts)+face('brew',oak)+
+      face('espresso',metal,()=>R(52,98,251,252,'#212d32',8)+R(112,222,136,102,'white',12)+L('M176 102v57','#b0c0c5',35))+
+      face('kettle','#ebd7b9',()=>L('M22 210H198M54 36H166',ink,11))+
+      name(300,1420,'Холодильник',70)+name(950,868,'Открытый верх',75)+name(800,1180,'Кофе',73)+name(1150,1300,'Чай',73)+
+      name(300,2684,'600')+name(950,2684,'700')
+  }else{
+    body+=box(0,0,720,865,white)+face('oven',metal,glass)+face('dish',sage,(w,h)=>L('M48 86H402',ink,14))+
+      face('Тумба под мойкой',oak,(w,h)=>L('M330 0V865',ink,6))+
+      face('counter',oak)+face('hob',metal)+face('sink',white)+L('M2105 1640v-239q0-92-82-92h-40v41',ink,21)+
+      face('Вытяжка',sage)+face('microwave',metal,glass)+
+      seq(3,i=>face('Шкафы над кухней',white,undefined,i))+seq(2,i=>face('Антресоли кухни',oak,undefined,i))+
+      face('Ревизия вытяжки',oak)+name(1010,676,'Вытяжка',78)+name(1545,2170,'ПММ')+name(1620,690,'СВЧ')+
+      name(1635,1345,'+1 320',72)+L('M25 1650H294M160 1638V1450',ink,8)+name(255,1410,'+900',82)+name(355,2684,'720')+name(1020,2684,'600')+name(1545,2684,'450')+name(2100,2684,'660')
+  }
+  return '<svg role="img" aria-label="'+(side?'Тумба у холодильника':'Плита, СВЧ и мойка')+'" viewBox="-45 -65 '+(width+90)+' 2810" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">'+body+'</svg>'
+}
+$('about').onclick=()=>dialog('Э04 · кухня в фас',`<div class="elevation">
+<div><h3>Рабочая стена · 2 430 мм</h3>${elevation(false)}
+<p>Под СВЧ оставлен модуль 600 × 390 × 420 мм. Низ на высоте 1 320 мм. Перед заказом проверить вентиляцию, открывание и высоту тарелки. Под СВЧ можно поставить разогретую посуду.</p></div>
+<div><h3>У холодильника · 1 300 мм</h3>${elevation(true)}
+<p>Кофемашина шириной 355 мм, чайник 220 мм с ручкой. Между ними 50 мм. Для заправки и выхода пара верх открыт. Проверить реальные габариты и расположение розеток.</p></div></div>
+<p>Ширины внизу даны по модулям. Дверцы открываются по очереди. При выдвинутом ящике под кофемашиной проход сужается с 1 190 до 760 мм. Стол для ужина нужно задвинуть до раскладывания дивана. Все размеры предварительные.</p>`)
+
+function msg(t){
+  clearTimeout(timer);$('info').hidden=false;$('info').textContent=t
+  timer=setTimeout(()=>$('info').hidden=true,2900)
+}
+const mobile=()=>matchMedia('(max-width:740px)').matches
+function view(){
+  const w=svg.clientWidth,h=svg.clientHeight
+  if(!w||!h)return
+  scale=Math.min((w-32)/12300,(h-104)/9320)*zoom
+  scale=Math.max(scale,.003)
+  svg.setAttribute('viewBox',[center[0]-w/2/scale,center[1]-(h/2-8)/scale,w/scale,h/scale].join(' '))
+  $('percent').textContent=Math.round(zoom*100)+'%'
+  const u=[2000,1000,500,200,100,50,20].find(n=>n*scale<114)||20
+  $('scale').style.width=u*scale+'px'
+  $('scale').textContent=u>=1000?u/1000+' м':u+' мм'
+  marks()
+}
+function fit(){center=[5100,260];zoom=1;view()}
+function at(x,y){
+  const r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal
+  return [v.x+(x-r.left)/scale,v.y+(y-r.top)/scale]
+}
+function magnify(value,xy=center){
+  const next=clamp(value,.55,18)
+  center=center.map((c,i)=>xy[i]+(c-xy[i])*zoom/next)
+  zoom=next;view()
+}
+const inRange=o=>slice(o.parts,lo,hi).length>0
+const pos=o=>o.box[2]+'–'+o.box[5]+' мм'
+function depth(o){
+  if(o.layer==='walls')return -3000
+  if(o.layer==='open')return -2000
+  if(o.kind==='catchall'||o.kind==='kennel')return 1340
+  if(o.kind==='washer'&&revision===6&&hi<=1350)return 1345
+  if(o.kind==='robot'&&revision===6)return 1390
+  if(o.kind==='rug'||o.kind==='doormat')return -1000
+  if(o.kind==='chase'||o.kind==='reserve')return -500
+  if(['sphere','sphereFront','tray','vacuum','pouf'].includes(o.kind))return 1330
+  if(o.kind==='valve'||o.kind==='recess'||o.kind==='hatch')return 2050
+  if(o.kind==='rollout'&&hi>720)return 720; if(o.kind==='microwave'&&lo>=1320)return 2300; if(o.kind==='dining'&&hi>=860)return 860; if(o.kind==='custom')return 5000
+  return o.box[2]+(o.kind==='robot'?50:0)
+}
+function paint(){
+  visible=objects.filter(o=>inRange(o)&&!hidden.has(o.layer)).sort((a,b)=>depth(a)-depth(b))
+  $('drawing').innerHTML=visible.map(o=>{
+    const i=objects.indexOf(o)
+    return `<g id="o${i}" data-id="${i}" data-layer="${o.layer}" data-name="${esc(o.name)}" data-z-min="${o.box[2]}" data-z-max="${o.box[5]}" color="${ink}">${symbol(o,slice(o.parts,lo,hi))}</g>`
+  }).join('')
+  $('labels').innerHTML=showNames?names(revision,lo,hi):''
+  $('dims').innerHTML=showDims?dimensions():''
+  if(service && hi>=925 && lo<=455 && !hidden.has('furn') && !hidden.has('tech') && !hidden.has('water'))
+    $('dims').innerHTML+=passages()
+  if(doors && state!=='old' && lo<700 && hi>0 && !hidden.has('tech') && !hidden.has('furn'))
+    $('dims').innerHTML+=opening()
+  clearHover();marks()
+}
+function renderLevels(){
+  $('levels').innerHTML=levels.map((l,i)=>`<div class="row">
+    <button data-level="${i}" aria-pressed="${l.lo===lo&&l.hi===hi}">${esc(l.name)}<small>${l.lo}–${l.hi}</small></button>
+    <button data-delete="${i}" aria-label="Удалить диапазон ${esc(l.name)}">${icon('close')}</button></div>`).join('')
+}
+function saveLevels(){
+  renderLevels()
+  try{localStorage.setItem(levelStore,JSON.stringify(levels))}catch{msg('Не удалось сохранить диапазон в браузере')}
+}
+$('saveLevel').onclick=()=>{
+  dialog('Слой высоты',`<form><label>Название<input name="label" placeholder="Например, кошачья галерея" required maxlength="32"></label>
+    <div class="row">От ${lo} до ${hi} мм</div><button class="primary">Сохранить диапазон</button></form>`)
+  const form=$('content').querySelector('form')
+  form.onsubmit=e=>{
+    e.preventDefault()
+    levels.push({name:form.elements.label.value.trim()||'Слой',lo,hi})
+    modal.close();saveLevels()
+  }
+}
+$('levels').onclick=e=>{
+  const button=e.target.closest('button')
+  if(!button)return
+  if(button.dataset.level!==undefined){
+    const l=levels[+button.dataset.level];range(l.lo,l.hi)
+  }else{levels.splice(+button.dataset.delete,1);saveLevels()}
+}
+function range(a,b){
+  lo=clamp(Math.round(a),0,ceiling);hi=clamp(Math.round(b),lo,ceiling)
+  $('lo').value=$('from').value=lo;$('hi').value=$('to').value=hi
+  $('band').style.left='calc(7px + (100% - 14px) * '+lo/ceiling+')'
+  $('band').style.right='calc(7px + (100% - 14px) * '+(1-hi/ceiling)+')'
+  $('from').style.zIndex=hi===ceiling&&lo===hi?1:0
+  document.querySelectorAll('[data-range]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.range===lo+','+hi))
+  renderLevels();paint();panel()
+}
+$('ranges').onclick=e=>{if(e.target.dataset.range)range(...e.target.dataset.range.split(',').map(Number))}
+$('from').oninput=()=>range(Math.min(hi,+$('from').value),hi)
+$('to').oninput=()=>range(lo,Math.max(lo,+$('to').value))
+$('lo').onchange=()=>range(+$('lo').value,hi)
+$('hi').onchange=()=>range(Math.min(lo,+$('hi').value),+$('hi').value)
+document.querySelector('.slider').onclick=e=>{
+  if(e.target.tagName==='INPUT')return
+  const r=e.currentTarget.getBoundingClientRect(),v=(e.clientX-r.left-7)*ceiling/(r.width-14)
+  if(v<(lo+hi)/2)range(v,hi);else range(lo,v)
+}
+function showPage(p){
+  page=p;panel();document.querySelector('aside').scrollTop=0
+  if(p==='list')$('search').focus()
+}
+function results(){
+  const q=query.toLowerCase().trim()
+  const rows=objects.filter(o=>(o.name+' '+roomName(o.room)+' '+layers[o.layer][0]).toLowerCase().includes(q))
+    .sort((a,b)=>Number(visible.includes(b))-Number(visible.includes(a))||a.name.localeCompare(b.name,'ru'))
+  $('results').innerHTML=rows.map(o=>`<button data-index="${objects.indexOf(o)}" title="${esc(o.name)} · ${pos(o)}">${badge(o.layer)}<span>${esc(o.name)}<small>${roomName(o.room)} · ${pos(o)}</small></span>${visible.includes(o)?'':icon('off')}</button>`).join('')||'<p>Ничего не найдено</p>'
+}
+const row=(label,val)=>`<div class="row"><small>${label}</small><b>${val}</b></div>`
+function spec(o){
+  const [x,y,z,X,Y,Z]=o.box
+  return `<section><div class="row">${badge(o.layer)} <small>${roomName(o.room)}</small><button data-action="clear" aria-label="Снять выбор">${icon('close')}</button></div>
+    <h3>${esc(o.name)}</h3><small>${layers[o.layer][0]} · ${visible.includes(o)?'габариты в мм':'вне видимых слоёв'}</small>
+    <div class="spec">${['По X','По Y','Высота'].map((s,i)=>'<div><small>'+s+'</small><b>'+mm([X-x,Y-y,Z-z][i])+'</b></div>').join('')}</div>
+    ${row('Низ / верх',mm(z)+' / '+mm(Z))}${row(Z>ceiling?'Выше потолка':'До потолка',mm(Math.abs(ceiling-Z)))}
+    ${o.note?'<p class="projectNote">'+esc(o.note)+'</p>':''}
+    <div class="row"><button class="link" data-action="focus">Приблизить</button><button class="link" data-action="level">По высоте</button></div>
+    ${o.kind==='custom'?'<div class="row"><button class="link" data-action="edit">Изменить</button><button class="danger" data-action="remove">Удалить</button></div>':''}</section>`
+}
+function panel(){
+  $('coach').innerHTML=tool==='add'?'Укажите место на плане':tool==='points'?'<kbd>Shift</kbd> ось　 <kbd>Alt</kbd> без привязки':
+    tool==='hand'?'Перетащите план':second?'<kbd>Esc</kbd> сбросить замер':
+    tool==='measure'?(first?'Выберите второй объект':'Выберите первый объект'):
+    first?'<kbd>Shift</kbd> + клик закрепит расстояние':'Клик по объекту · размеры и расстояния'
+  $('layersTab').setAttribute('aria-pressed',page==='layers')
+  $('listTab').setAttribute('aria-pressed',page==='list')
+  $('height').hidden=page==='list'
+  if(page==='list'){
+    pane.innerHTML=`<label class="search">${icon('search')}<input id="search" type="search" placeholder="Найти объект" aria-label="Поиск объекта"></label><div id="results" class="results"></div>`
+    $('search').value=query;$('search').oninput=e=>{query=e.target.value;results()}
+    results();return
+  }
+  if(page==='detail'&&first){
+    pane.innerHTML=spec(first)+'<div id="comparison"></div>'
+    compare();return
+  }
+  const all=hidden.size===0
+  pane.innerHTML=`<div class="group"><div class="row"><b>Видимость</b><button class="link" data-action="all">${all?'Скрыть все':'Показать все'}</button></div>`+
+    Object.entries(layers).map(([k,[label]])=>{
+      const count=objects.filter(o=>o.layer===k&&inRange(o)).length
+      if(!objects.some(o=>o.layer===k))return ''
+      return `<button class="layer ${hidden.has(k)?'off':''}" data-layer="${k}" aria-label="${label}" aria-pressed="${!hidden.has(k)}" title="Показать или скрыть · Alt + клик — изолировать">${badge(k)}${label}<small>${count}</small>${icon(hidden.has(k)?'off':'eye')}</button>`
+    }).join('')+'</div><div class="settings">'+[['names','Подписи комнат',showNames],['dims','Размерные линии',showDims]].map(([a,l,v])=>`<button data-action="${a}" aria-pressed="${v}">${l}<span class="switch"></span></button>`).join('')+
+    `</div><button class="foot" data-action="sources">${icon('info')} Обмеры 02 · эксперимент</button>`
+}
+function compare(){
+  if(!$('comparison')||!first)return
+  const other=second || (over!==first?over:null)
+  if(!other){
+    const rows=visible.includes(first)?Object.entries(neighbors(first,visible,lo,hi)):[]
+    $('comparison').innerHTML='<section><b>Расстояние до объекта</b><p>Наведите на предмет. Shift + клик закрепит замер.</p><div class="neighbors">'+
+      rows.map(([side,{o,distance}])=>`<button class="near" data-near="${objects.indexOf(o)}" title="${esc(o.name)}"><b>${side} · ${mm(distance)}</b><small>${esc(o.name)}</small></button>`).join('')+
+      '</div><button class="primary wide" data-action="compare">Выбрать второй объект</button></section>'
+    return
+  }
+  const g=gap(first.parts,other.parts)
+  $('comparison').innerHTML=`<section class="pair"><div class="row"><small>${second?'Замер закреплён':'Расстояние до'}</small>${second?'<button data-action="unpin" aria-label="Открепить">'+icon('close')+'</button>':''}</div>
+    <b>${esc(other.name)}</b><h2>${mm(g.flat)} мм на плане</h2>
+    ${row('По X / Y',mm(Math.abs(g.X-g.x))+' / '+mm(Math.abs(g.Y-g.y)))}
+    ${row('По высоте здесь',mm(g.rise)+' мм')}${row('Минимум в 3D',mm(g.spatial)+' мм')}
+    <p>${g.flat===0?'Проекции соприкасаются или перекрываются. ':''}По габаритам деталей.</p>
+    ${second?'<button class="link" data-action="swap">Поменять местами</button>':''}</section>`
+}
+function reveal(o){
+  hidden.delete(o.layer)
+  if(!inRange(o))range(o.box[2],o.box[5]);else paint()
+}
+function focus(o){
+  const [x,y,,X,Y]=o.box
+  center=[(x+X)/2,(y+Y)/2];zoom=clamp(4000/Math.max(X-x,Y-y),1,7);view()
+}
+function select(o,pin=false){
+  if(!o){first=second=null;showPage('layers')}
+  else if(first && first!==o && (pin||tool==='measure')){
+    second=o;showPage('detail')
+  }else{first=o;second=null;showPage('detail')}
+  clearHover();marks()
+  if(o&&mobile()&&(tool!=='measure'||second))main.classList.add('show')
+  if(o&&mobile()&&tool==='measure'&&!second)main.classList.remove('show')
+}
+pane.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  const {layer,index,action,near}=b.dataset
+  if(near!==undefined){select(objects[+near],true);return}
+  if(layer){
+    if(e.altKey)hidden=new Set(Object.keys(layers).filter(l=>l!==layer))
+    else if(hidden.has(layer))hidden.delete(layer);else hidden.add(layer)
+    paint();panel();return
+  }
+  if(index!==undefined){
+    const o=objects[+index]
+    reveal(o);select(o,e.shiftKey)
+    if(!second)focus(o)
+    else fit()
+    return
+  }
+  switch(action){
+    case 'all':hidden=hidden.size?new Set():new Set(Object.keys(layers));break
+    case 'names':showNames=!showNames;break
+    case 'dims':showDims=!showDims;break
+    case 'focus':reveal(first);focus(first);break
+    case 'level':hidden.delete(first.layer);range(first.box[2],first.box[5]);return
+    case 'compare':second=null;mode('measure');return
+    case 'clear':select(null);return
+    case 'swap':[first,second]=[second,first];break
+    case 'unpin':second=null;break
+    case 'sources':help();return
+    case 'edit':editor(first);return
+    case 'remove':objects.splice(objects.indexOf(first),1);persist();select(null);break
+  }
+  paint();panel()
+}
+$('layersTab').onclick=()=>showPage('layers')
+$('listTab').onclick=()=>showPage('list')
+$('sidebar').onclick=()=>main.classList.toggle('show')
+$('dismiss').onclick=()=>main.classList.remove('show')
+const blue='#2758ee',orange='#cf521a'
+function outline(o,color){
+  const a=visible.includes(o)?slice(o.parts,lo,hi):o.parts
+  return a.map(([x,y,,X,Y])=>R(x,y,X-x,Y-y,color+'16',0,color,1.8/scale)).join('')
+}
+function line(x,y,X,Y,label,color=blue,offset=0){
+  const s=1/scale, len=Math.hypot(X-x,Y-y)
+  const w=(label.length*7+15)*s
+  const cx=(x+X)/2,cy=(y+Y)/2
+  const tx=cx+(offset&&x===X?offset*s:0),ty=cy+(offset&&x!==X?offset*s:0)
+  return L(`M${x} ${y}L${X} ${Y}`,color,1.6*s)+C(x,y,3*s,'white',color,1.6*s)+C(X,Y,3*s,'white',color,1.6*s)+
+    R(tx-w/2,ty-10*s,w,20*s,color,5*s,'none')+T(tx,ty+4*s,label,12*s,'white',600)
+}
+function marks(){
+  let out=''
+  if(first){
+    out+=outline(first,blue)
+    const o=second || (over!==first?over:null)
+    if(o){
+      const g=gap(first.parts,o.parts)
+      out+=outline(o,orange)
+      out+=line(g.x,g.y,g.X,g.Y,g.flat?mm(g.flat)+' мм':g.rise?'↕ '+mm(g.rise)+' мм':'0 мм',blue,g.flat*scale<76?-19:0)
+    }else{
+      const [x,y,,X,Y]=first.box,m=22/scale
+      if(visible.includes(first))for(const {distance,coords} of Object.values(neighbors(first,visible,lo,hi))){
+        if(distance*scale>88)out+=line(...coords,mm(distance),'#58667e',18)
+      }
+      out+=line(x,y-m,X,y-m,mm(X-x))+line(X+m,y,X+m,Y,mm(Y-y))
+    }
+  }else if(over)out+=outline(over,blue)
+  if(anchor){
+    const [x,y]=anchor,[X,Y]=end||preview||anchor
+    if(tool==='add')out+=R(Math.min(x,X),Math.min(y,Y),Math.abs(x-X),Math.abs(y-Y),'#8055bd24',0,'#8055bd',2/scale)
+    else out+=line(x,y,X,Y,mm(Math.hypot(X-x,Y-y))+' мм',blue,-17)
+  }
+  if(tool==='points' && !end && preview)out+=C(...preview,5/scale,'white',blue,2/scale)
+  $('marks').innerHTML=out
+}
+function clearHover(){
+  $('tip').hidden=true;over=null;compare()
+}
+function mode(t){
+  tool=t;anchor=end=preview=null;space=false
+  if(t==='points'||t==='add')select(null)
+  if(t==='measure')second=null
+  svg.dataset.mode=t
+  for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',b.dataset.tool===t || t==='points'&&b.dataset.tool==='measure')
+  $('toolbox').hidden=['hand','pick'].includes(t)
+  $('toolbox').innerHTML=t==='add'?'<span>Кликните или растяните прямоугольник</span>':
+    `<button data-set="measure" aria-pressed="${t==='measure'}">Между объектами</button><button data-set="points" aria-pressed="${t==='points'}">По точкам</button>`
+  main.classList.remove('show')
+  clearHover();marks()
+  if(t==='measure'&&first)showPage('detail')
+  else panel()
+}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>mode(b.dataset.tool))
+$('toolbox').onclick=e=>{if(e.target.dataset.set)mode(e.target.dataset.set)}
+function snap(e){
+  let [x,y]=at(e.clientX,e.clientY).map(Math.round)
+  if(!e.altKey){
+    let best=10/scale,near,corner,cornerDistance=6/scale
+    for(const o of visible)for(const [a,b,,c,d] of slice(o.parts,lo,hi)){
+      for(const [u,v] of [[a,b],[a,d],[c,b],[c,d]]){
+        const len=Math.hypot(x-u,y-v)
+        if(len<cornerDistance){corner=[u,v];cornerDistance=len}
+      }
+      for(const [u,v] of [[clamp(x,a,c),b],[clamp(x,a,c),d],[a,clamp(y,b,d)],[c,clamp(y,b,d)]]){
+        const len=Math.hypot(x-u,y-v)
+        if(len<best){near=[u,v];best=len}
+      }
+    }
+    if(corner||near)[x,y]=corner||near
+  }
+  if(anchor&&e.shiftKey&&tool==='points'){
+    if(Math.abs(x-anchor[0])>Math.abs(y-anchor[1]))y=anchor[1];else x=anchor[0]
+  }
+  return [x,y]
+}
+function objectAt(e,cycle=false){
+  const choices=[]
+  for(const el of document.elementsFromPoint(e.clientX,e.clientY)){
+    const g=el.closest('[data-id]')
+    if(!g)continue
+    const o=objects[+g.dataset.id]
+    if(!choices.includes(o))choices.push(o)
+  }
+  if(!choices.length)return null
+  if(cycle)return choices[(choices.indexOf(first)+1)%choices.length]
+  if(tool==='measure'&&choices[0]===first&&choices[1])return choices[1]
+  return choices[0]
+}
+function tooltip(e,html){
+  const el=$('tip'),r=stage.getBoundingClientRect()
+  el.innerHTML=html;el.hidden=false
+  el.style.left=clamp(e.clientX-r.left+15,5,r.width-el.offsetWidth-6)+'px'
+  el.style.top=clamp(e.clientY-r.top+17,5,r.height-el.offsetHeight-8)+'px'
+}
+let drag,pinch
+const fingers=new Map()
+function gesture(){
+  const [[x,y],[X,Y]]=fingers.values()
+  return [(x+X)/2,(y+Y)/2,Math.hypot(x-X,y-Y)]
+}
+svg.onpointerdown=e=>{
+  if(e.button>1)return
+  if(mobile()&&main.classList.contains('show')){main.classList.remove('show');return}
+  svg.setPointerCapture(e.pointerId)
+  clearHover()
+  fingers.set(e.pointerId,[e.clientX,e.clientY])
+  if(fingers.size>1){cancelDrag();pinch=gesture();return}
+  const move=space||tool==='hand'||e.button===1
+  drag={x:e.clientX,y:e.clientY,c:center,move,id:e.pointerId}
+  const o=objectAt(e)
+  if(!move&&tool==='pick'&&o?.kind==='custom'&&!e.altKey&&!e.shiftKey){
+    drag.item=o;drag.box=o.box
+  }
+  if(!move&&tool==='add')anchor=snap(e)
+  marks()
+}
+svg.onpointermove=e=>{
+  const x=e.clientX,y=e.clientY
+  if(fingers.has(e.pointerId))fingers.set(e.pointerId,[x,y])
+  if(pinch&&fingers.size>=2){
+    const [a,b,d]=gesture(),[u,v,l]=pinch
+    const fixed=at(u,v)
+    magnify(zoom*d/Math.max(1,l),fixed)
+    center=[center[0]+(u-a)/scale,center[1]+(v-b)/scale];pinch=[a,b,d];view();return
+  }
+  if(drag){
+    if(e.pointerId!==drag.id)return
+    const dx=x-drag.x,dy=y-drag.y
+    if(drag.item && (drag.move||Math.hypot(dx,dy)>4)){
+      drag.move=true
+      const [x1,y1,z,x2,y2,Z]=drag.box
+      const u=Math.round(dx/scale),v=Math.round(dy/scale)
+      drag.item.parts=[[x1+u,y1+v,z,x2+u,y2+v,Z]]
+      init(drag.item)
+      first=drag.item;second=null
+      paint()
+      return
+    }
+    if(tool==='add'&&!drag.move){
+      preview=snap(e);marks()
+      tooltip(e,Math.abs(preview[0]-anchor[0])+' × '+Math.abs(preview[1]-anchor[1])+' мм');return
+    }
+    if(Math.hypot(dx,dy)>4)drag.move=true
+    if(drag.move){
+      svg.classList.add('panning')
+      center=[drag.c[0]-dx/scale,drag.c[1]-dy/scale];view()
+    }
+    return
+  }
+  if(tool==='points'&&!end){preview=snap(e);marks();return}
+  if(!['pick','measure'].includes(tool)||space)return
+  const o=objectAt(e)
+  if(over!==o){over=o;marks();compare()}
+  if(!o){$('tip').hidden=true;return}
+  const [a,b,z,A,B,Z]=o.box
+  let text=esc(o.name)+'<span>'+mm(A-a)+' × '+mm(B-b)+' мм</span>'
+  if(first&&o!==first&&!second){
+    const g=gap(first.parts,o.parts)
+    text+='<b>'+mm(g.flat)+' мм на плане · '+mm(g.rise)+' мм по высоте</b>'
+  }
+  tooltip(e,text)
+}
+svg.onpointerup=e=>{
+  fingers.delete(e.pointerId)
+  if(fingers.size<2)pinch=null
+  svg.classList.remove('panning')
+  if(!drag||e.pointerId!==drag.id)return
+  const old=drag;drag=null;clearHover()
+  if(old.move){
+    if(old.item){persist();showPage('detail')}
+    marks();return
+  }
+  if(tool==='points'){
+    if(end||!anchor){end=null;anchor=snap(e)}
+    else end=snap(e)
+    preview=null;marks();return
+  }
+  if(tool==='add'){editor(null,anchor,snap(e));return}
+  const o=objectAt(e,e.altKey)
+  if(tool==='measure'&&second){first=second=null}
+  select(o,e.shiftKey&&!e.altKey)
+}
+function cancelDrag(){
+  if(drag?.item && drag.move){
+    drag.item.parts=[drag.box];init(drag.item);paint()
+  }
+  drag=pinch=null;svg.classList.remove('panning')
+}
+svg.onpointercancel=e=>{fingers.delete(e.pointerId);cancelDrag()}
+svg.onpointerleave=()=>{clearHover();preview=null;marks()}
+svg.onwheel=e=>{e.preventDefault();magnify(zoom*Math.exp(-clamp(e.deltaY,-180,180)*.0025),at(e.clientX,e.clientY))}
+$('plus').onclick=()=>magnify(zoom*1.25)
+$('minus').onclick=()=>magnify(zoom/1.25)
+$('percent').onclick=()=>magnify(1)
+$('fit').onclick=fit
+const modal=$('modal')
+function dialog(title,html){
+  $('title').textContent=title;$('content').innerHTML=html;modal.showModal()
+}
+$('close').onclick=()=>modal.close()
+modal.onclose=()=>{if(tool==='add')mode('pick')}
+function help(){
+  dialog('Как пользоваться планом',`<p><b>V · Выбор.</b> Нажмите на предмет. Наведите на другой для замера, Shift + клик закрепит пару. Серые линии показывают соседей на той же высоте. Alt + клик перебирает предметы друг над другом. Клавиша / открывает поиск.</p>
+  <p><b>M · Измерить.</b> Нажмите на два объекта или выберите «По точкам». У линейки есть привязка к граням. Alt отключает привязку, Shift фиксирует ось.</p>
+  <p><b>Высота.</b> Задайте диапазон от чистого пола. Одинаковые границы показывают срез. Смените высоту между двумя выборами, чтобы сравнить ярусы. Alt + клик по слою оставляет только его.</p>
+  <p><b>R · Объект.</b> Кликните на план или растяните прямоугольник, укажите размеры и высоту. Свои объекты можно перетащить. Они и слои «+ Слой» хранятся в этом браузере.</p>
+  <p><b>Навигация.</b> Перетащите план или используйте H. Колесо и щипок меняют масштаб, 0 вписывает план. Esc сбрасывает выбор.</p>
+  <p><b>Точность.</b> Обмеры 02, Э04 на базе Э03. Расстояния между габаритными прямоугольниками деталей, включая круглые предметы. Дуги дверей условные. В кабинете принят полный размер 3 035 вместо суммы 2 995. Справа сохранена невязка 15 мм. Высоты проёмов эскизные. Площади по внутреннему контуру модели.</p>`)
+}
+$('help').onclick=help
+function persist(){
+  try{localStorage.setItem(storage,JSON.stringify(objects.filter(o=>o.kind==='custom').map(o=>({name:o.name,box:o.box}))))}
+  catch{msg('Браузер не разрешил сохранить изменения')}
+}
+function editor(o,a,b){
+  let x,y,w,h,z,d
+  if(o){[x,y,z,w,h,d]=o.box;w-=x;h-=y;d-=z}
+  else{
+    x=Math.min(a[0],b[0]);y=Math.min(a[1],b[1]);z=Math.min(ceiling-1,lo)
+    w=Math.abs(a[0]-b[0])||600;h=Math.abs(a[1]-b[1])||400
+    d= Math.max(1,Math.min(450,hi-z))
+  }
+  dialog(o?'Изменить объект':'Новый объект',`<form><label>Название<input name="label" required maxlength="54" value="${esc(o?.name||'Мой объект')}"></label>`+
+   [['x','X слева',x],['y','Y сверху',y],['w','Ширина по X',w],['h','Длина по Y',h],['z','Низ от пола',z],['d','Высота',d]].map(([n,t,v],i)=>`<label>${t}, мм<input type="number" step="1" name="${n}" value="${v}" min="${i<2?-12000:i===4?0:1}" max="${i<4?16000:ceiling}" required></label>`).join('')+
+   '<div class="row"><small>X вправо, Y вниз от осей модели. Верх до '+mm(ceiling)+' мм.</small></div><button class="primary">Сохранить</button></form>')
+  const f=$('content').querySelector('form')
+  f.elements.label.select()
+  f.oninput=()=>f.elements.d.setCustomValidity('')
+  f.onsubmit=e=>{
+    e.preventDefault()
+    const v=Object.fromEntries(new FormData(f))
+    if(+v.z + +v.d>ceiling){f.elements.d.setCustomValidity('Верх выше потолка');f.reportValidity();return}
+    const item=o||{room:0,layer:'custom',kind:'custom'}
+    item.name=v.label.trim()||'Мой объект'
+    item.parts=[[+v.x,+v.y,+v.z,+v.x + +v.w,+v.y + +v.h,+v.z + +v.d]]
+    init(item)
+    if(!o)objects.push(item)
+    modal.close();mode('pick');persist();reveal(item);select(item)
+  }
+}
+$('save').onclick=()=>{
+  clearHover();marks()
+  const clone=svg.cloneNode(true)
+  const ns='http://www.inkscape.org/namespaces/inkscape'
+  for(const [i,g] of Array.from(clone.children).entries()){
+    g.setAttributeNS(ns,'inkscape:groupmode','layer')
+    g.setAttributeNS(ns,'inkscape:label',['Основание','Объекты · '+lo+'–'+hi+' мм','Помещения','Размеры','Замер'][i])
+  }
+  clone.setAttribute('viewBox','-1190 -4530 12600 9520')
+  clone.setAttribute('width','1260');clone.setAttribute('height','952')
+  clone.setAttribute('font-family','Arial, sans-serif')
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}))
+  const a=document.createElement('a');a.href=url;a.download='4C-'+(state==='old'?'E03':'E04-'+state)+'-'+lo+'-'+hi+'.svg';a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+window.onkeydown=e=>{
+  if(modal.open||e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.code==='Escape'){
+    if(e.target.tagName==='INPUT')e.target.blur()
+    cancelDrag();mode('pick');select(null);return
+  }
+  if(e.target.tagName==='INPUT')return
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();space=true;svg.dataset.mode='hand';return}
+  const key={KeyV:'pick',KeyM:'measure',KeyH:'hand',KeyR:'add'}[e.code]
+  if(key)mode(key)
+  if(e.key==='?')help()
+  else if(e.code==='Slash'){e.preventDefault();main.classList.add('show');showPage('list')}
+  if(e.key==='0')fit()
+  if(e.key==='+'||e.key==='=')magnify(zoom*1.25)
+  if(e.key==='-')magnify(zoom/1.25)
+}
+window.onkeyup=e=>{if(e.code==='Space'){space=false;svg.dataset.mode=tool}}
+window.onblur=()=>{space=false;cancelDrag();fingers.clear();svg.dataset.mode=tool}
+$('floor').innerHTML=floors()
+svg.setAttribute('font-family','Arial, sans-serif')
+range(lo,hi);$('zone').click()
+new ResizeObserver(view).observe(stage)
+
+</script>
+<script src="../catalog.js"></script><script src="../viewer-nav.js"></script>
+</body></html>

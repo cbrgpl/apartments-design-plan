@@ -1,0 +1,145 @@
+.versioned #revision .row,.versioned #experiment .switch,.versioned #status{display:none}
+.versioned #book{margin:0}
+.to-library,#showLog{display:flex;align-items:center;gap:6px;color:var(--blue);background:#f0f4f5;font-size:13px;font-weight:600;border-radius:8px;padding:9px;text-decoration:none}
+.to-library:hover,#showLog:hover,#showLog[aria-expanded=true]{background:var(--pale)}
+.to-library:focus-visible,.commit:focus-visible{outline:2px solid var(--blue)}
+.current-plan{max-width:222px;min-width:0}
+.current-plan b{display:block;font-size:14px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.current-plan time{display:block;font-size:12px;color:#607372;white-space:nowrap}
+#versionLog{position:fixed;inset:0 0 0 auto;border:0;border-radius:0;margin:0;padding:0;width:min(100vw,360px);max-width:100vw;max-height:100dvh;height:100dvh;box-shadow:-6px 0 30px #142c3919;z-index:5;color:#19302c;background:#fff}
+#versionLog[open]{display:flex;flex-direction:column}
+.logHeader,.logLine,.logTools,.diffViews{display:flex;align-items:center;gap:8px}
+.logHeader{justify-content:space-between}
+#versionLog .logHeader{padding:13px 15px 0 20px}
+.logHeader button{color:#627773;padding:6px}
+.logHeader h2{font-size:18px}
+.logSummary{font-size:13px;color:#617570;margin:0 20px 14px}
+.logTools{padding:0 16px 12px;flex-wrap:wrap;gap:6px}
+.logTools a,.logTools button,.diffViews button{font-size:12px;background:#eaf4f0;color:#195d50;border-radius:7px;padding:8px 10px;text-decoration:none;line-height:1.2;font-weight:600;min-height:0}
+.logTools a{background:#175d51;color:white}
+.logTools:empty{display:none}
+.commits{position:relative;flex:1;min-height:0;overflow-y:auto;border-top:1px solid #e2e8e6;padding:10px 11px 20px;overscroll-behavior:contain}
+.commit{display:block;position:relative;padding:4px 0 4px 25px;text-decoration:none;color:inherit}
+.commit:before{content:"";position:absolute;width:2px;background:#d5e0dd;left:9px;top:0;bottom:0}
+.commit:first-child:before{top:24px}
+.commit:last-child:before{bottom:calc(100% - 24px)}
+.commit:after{content:"";position:absolute;top:20px;left:5px;width:6px;height:6px;border:2px solid #8ba6a0;border-radius:100%;background:white}
+.commitCard{padding:11px 12px;border-radius:10px;border:1px solid transparent}
+.commit:hover .commitCard{background:#f6f8f8}
+.logLine{font-weight:600;color:#1a6856;font-size:12px}
+.logLine span{background:#dceee6;padding:1px 6px;border-radius:5px;font-size:11px}
+.logLine code{margin-left:auto;color:#647875;font-family:ui-monospace,monospace;font-size:11px;font-weight:400}
+.commitCard>b,.pairViews b{display:block;font-size:14px;margin:5px 0 3px;line-height:1.3}
+.commitCard p{font-size:13px;line-height:1.4;color:#435c57;margin:0 0 6px}
+.commitCard time{font-size:12px;color:#5f736e}
+.commit[aria-current] .commitCard{background:#ecf6f2;border-color:#8fc1ad}
+.commit[aria-current]:after{background:#226456;border-color:#226456;box-shadow:0 0 0 3px #d4e9e0}
+.commit.fork{padding-left:42px}
+.commit.fork:after{left:23px;border-color:#af6d39}
+.commit.fork .commitCard:before{content:"";position:absolute;left:9px;width:18px;top:26px;height:calc(100% - 3px);border-right:2px solid #bf8755;border-radius:0 0 18px 0;border-bottom:2px solid #bf8755}
+.fork .logLine span{background:#f7e8d9;color:#804821}
+.fork[aria-current]:after{background:#af6d39}
+#versionDiff{width:min(1080px,96vw);max-height:94dvh;color:#19302c}
+.diffViews{margin:15px 0}
+.diffViews [aria-pressed=true]{background:#175d51;color:white}
+.pairViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pairViews img{display:block;width:100%;aspect-ratio:1.65;margin-top:10px;background:#f2f5f3;border-radius:10px}
+#versionDiff p{margin:14px 0 0}
+@media(min-width:1150px){
+  .log-open main{margin-right:350px}
+  #versionLog{inset:68px 0 0 auto;width:350px;height:calc(100dvh - 68px);border-left:1px solid #e2e9e6;box-shadow:none}
+}
+@media(max-width:1280px){.to-library span{display:none}}
+@media(max-width:1190px){nav button{font-size:0;gap:0}}
+@media(max-width:820px){
+  .brand{min-width:0;gap:6px}
+  .current-plan{max-width:160px}
+  .current-plan b{font-size:13px}
+  .current-plan time{font-size:11px}
+  .to-library,#showLog{padding:7px}
+  #showLog{font-size:0;gap:0}
+}
+@media(max-width:620px){
+  header{flex-wrap:wrap;height:auto;padding:7px 10px;gap:4px 0}
+  .brand{flex:auto}
+  .current-plan{max-width:calc(100vw - 253px)}
+  #showLog{font-size:12px;gap:4px;margin-left:auto}
+  nav{order:3;width:100%;justify-content:space-between}
+  nav button{flex:1}
+  .pairViews{grid-template-columns:1fr}
+}
+@media(max-width:450px){
+  #showLog svg{display:none}
+  .current-plan{max-width:calc(100vw - 211px)}
+}
+@media(max-width:365px){#showLog{font-size:0;gap:0}#showLog svg{display:block}.current-plan{max-width:calc(100vw - 180px)}}
+
+/* Раздел схем в боковой панели текущей планировки. */
+.tabs:has(#schemesTab){order:-1;position:sticky;top:0;z-index:3;background:white;justify-content:space-between;gap:3px;padding:0 12px;height:47px}
+.tabs:has(#schemesTab) button{font-size:13px;padding:0 3px;gap:4px}
+.tabs:has(#schemesTab) #dismiss{margin-left:0}
+.tabs:has(#schemesTab) svg{width:15px}
+#schemesTab::before{content:"";width:14px;height:14px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:2px;background:linear-gradient(currentColor,currentColor) 4px 0/1.5px 100% no-repeat,linear-gradient(currentColor,currentColor) right 5px/7px 1.5px no-repeat}
+aside:has(#schemesTab) #revision{display:none}
+aside:has(#schemesTab[aria-pressed=true])>:not(.tabs,#schemeList){display:none!important}
+#schemeList{display:none;padding:0 10px 16px}
+.tabs:has(#schemesTab[aria-pressed=true])+#schemeList{display:block}
+#schemeList h3{margin:18px 7px 6px;font-size:12px;font-weight:600;color:#61716e}
+#schemeList button{width:100%;padding:10px 7px;justify-content:flex-start;gap:9px;text-align:left;white-space:normal}
+#schemeList b{display:block;font-size:13px;font-weight:600}
+#schemeList small{display:block;margin-top:2px;font-size:12px;font-weight:400;line-height:1.35}
+#schemeList button:after{content:"›";margin-left:auto;color:#76868b;font-size:19px}
+#schemeList a{display:block;text-align:center;margin:12px 6px 0;padding:11px 2px;border-top:1px solid var(--line);color:var(--blue);font-weight:600;font-size:13px;text-decoration:none}
+#schemeList a:hover{text-decoration:underline}
+#modal:has(.drawingSheet){width:min(1180px,96vw);padding:16px}
+.drawingSheet{display:block;width:100%;height:min(76dvh,900px);border:0}
+@media(max-width:740px){
+  .tabs:has(#schemesTab){padding:0 7px}
+  .tabs:has(#schemesTab) button{font-size:12px}
+}
+@media(max-width:360px){
+  .tabs:has(#schemesTab) button:not(#dismiss) svg,#schemesTab::before{display:none}
+}
+
+/* Быстрый доступ на вкладке слоёв. */
+.quickSource,aside:has(#layersTab[aria-pressed=false]) #quickFilters{display:none}
+#quickFilters{flex:none}
+#quickFilters>section{padding:12px 15px 10px}
+#quickFilters>details{padding:0 15px;border-bottom:1px solid var(--line)}
+#quickFilters>details summary{min-height:50px;font-size:14px;font-weight:700;color:inherit}
+#quickFilters>details summary:hover{color:var(--blue)}
+#quickFilters>details .shortcuts{margin:0 0 15px}
+#quickFilters .sofaRow,#quickFilters .sofaRow~.overlayToggle{display:flex;align-items:center;justify-content:flex-start;gap:9px;color:#314254;font-size:13px;font-weight:550}
+#quickFilters .sofaRow .modes{flex:1;min-width:0;margin:6px 0 2px}
+#quickFilters .sofaRow~.overlayToggle .switch{margin-left:auto}
+.quickTitle,#quickFilters .overlayToggle,#quickFilters summary{display:flex;align-items:center;justify-content:space-between}
+.quickTitle b{font-size:14px}
+#quickFilters #whole{color:var(--blue);min-height:28px;gap:5px;font-size:12px;padding:0 5px;font-weight:600}
+#whole .ico{width:16px;height:16px}
+#quickFilters .modes,aside:has(#quickFilters) #ranges{display:flex;border-radius:9px;padding:3px;gap:2px;background:#eef2f5;margin:7px 0}
+#quickFilters .modes button,aside:has(#quickFilters) #ranges button{flex:1;min-height:30px;font-size:12px;min-width:0;font-weight:550;color:#526276;background:transparent;border:0;padding:0 2px;border-radius:7px}
+#quickFilters .modes button:hover,aside:has(#quickFilters) #ranges button:hover{background:#ffffffa6}
+#quickFilters .modes [aria-pressed=true],aside:has(#quickFilters) #ranges [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #172c431c;font-weight:650}
+#quickFilters #scenario{font-size:12px;line-height:1.5;color:#556774;margin:8px 0}
+#quickFilters .overlayToggle{width:100%;margin:0;min-height:35px;font-weight:500;color:#344657;font-size:13px;padding:0;background:transparent}
+#quickFilters .overlayToggle:hover{color:var(--blue)}
+#quickFilters .overlayToggle .switch{width:32px;height:18px}
+#quickFilters .overlayToggle .switch:after{width:12px;height:12px}
+#quickFilters .overlayToggle+details{margin-top:7px;border-top:1px solid var(--line);padding-top:5px}
+#quickFilters summary{cursor:pointer;justify-content:flex-start;gap:9px;font-weight:550;font-size:13px;color:#314254;min-height:37px;list-style:none}
+#quickFilters summary::-webkit-details-marker{display:none}
+#quickFilters :is(summary,.sofaRow,.overlayToggle) .ico{width:17px;color:#60758a}
+#quickFilters summary:after{content:'';width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;margin-left:auto;margin-right:5px;transform:rotate(45deg) translate(-1px,-1px)}
+#quickFilters [open] summary:after{transform:rotate(225deg) translate(-1px,-1px)}
+#quickFilters summary:hover,#quickFilters [open] summary,#quickFilters [open] summary .ico{color:var(--blue)}
+#quickFilters .shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:3px 0 9px}
+#quickFilters .shortcuts>div{display:contents}
+#quickFilters .shortcuts button,#quickFilters section>#zone{background:#f6f8fa;border:1px solid var(--line);border-radius:7px;padding:4px;font-size:12px;font-weight:500;color:#35485c;margin:0;min-height:32px;white-space:normal;line-height:1.25}
+#quickFilters .shortcuts button:hover,#quickFilters .shortcuts [aria-pressed=true],#quickFilters section>#zone:hover{background:var(--pale);border-color:var(--blue);color:var(--blue)}
+#quickFilters .shortcuts:has(#nodes) #zone,#quickFilters [data-range="2160,2510"],#quickFilters section>#zone{grid-column:1/-1;width:100%}
+aside:has(#quickFilters) #height{padding:12px 15px}
+aside:has(#quickFilters) .inputs{margin-top:11px}
+@media(max-width:740px){
+  #quickFilters summary,#quickFilters .overlayToggle{min-height:42px}
+  #quickFilters .shortcuts button,#quickFilters .modes button,aside:has(#quickFilters) #ranges button{min-height:36px}
+}

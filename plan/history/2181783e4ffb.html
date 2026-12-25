@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Квартира 4С · Планировка</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="55221272801f.css">
+<link rel="stylesheet" href="../viewer-nav.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span id="logo" data-icon="logo"></span><div><b>Квартира 4С</b><small id="status">SVG 06 · на согласовании</small></div></div>
+  <nav aria-label="Инструменты">
+    <button id="sidebar" data-icon="layers" aria-label="Панель слоёв"></button>
+    <button data-tool="pick" data-icon="pick" title="Выбор (V)">Выбор</button>
+    <button data-tool="hand" data-icon="hand" title="Перемещение (H или удерживайте пробел)">Рука</button>
+    <button data-tool="measure" data-icon="measure" title="Измерение (M)">Измерить</button>
+    <button data-tool="add" data-icon="add" title="Отметить предмет (R)">Объект</button>
+  </nav>
+  <div class="actions"><button id="help" data-icon="help" title="Как пользоваться (?)" aria-label="Помощь"></button><button id="save" data-icon="download" title="Скачать видимые слои в SVG">Скачать SVG</button></div>
+</header>
+<main>
+  <aside>
+    <div id="revision"><div class="row"><button id="old" title="Модель Blender 02">02</button><button id="prevPlan" title="Предыдущий вариант">03</button><button id="r04">04</button><button id="r05" title="Текущая модель Blender">05</button><button id="draft" aria-pressed="true">SVG 06</button></div>
+      <a id="book" href="storage06.html" target="_blank" rel="noopener">Решения и развёртки 06 ↗</a>
+    </div>
+    <section id="scenarios">
+      <div class="row"><b>Диван</b><button id="rails06">Рейки ↗</button><button id="service" title="Подсветить открывание и доступ" aria-pressed="false">Доступ</button></div>
+      <div class="row"><button id="daySofa" aria-pressed="true">Собран</button><button id="twoSofa" aria-pressed="false">Разложен</button></div>
+      <div id="details06"><button data-area="utility">Постирочная</button><button data-area="bath">Санузел</button><button data-area="kitchen">Кухня</button></div>
+      <div id="kitchen06"><button data-range="0,850">Нижние тумбы</button><button data-range="865,1290" title="Кофемашина и чайник на столешнице">Кофе и чай</button><button data-range="1290,1700">СВЧ</button><button data-range="1570,1870">Вытяжка</button><button data-range="2160,2510">Антресоли</button><button id="face06">Фасад ↗</button></div>
+    </section>
+    <div class="tabs"><button id="layersTab" data-icon="layers">Слои</button><button id="listTab" data-icon="list">Объекты</button><button id="dismiss" data-icon="close" aria-label="Закрыть панель"></button></div>
+    <section id="height">
+      <div class="row"><b>Высота от пола <small>мм</small></b><button class="link" id="saveLevel" title="Запомнить диапазон высот" aria-label="Создать слой высоты" data-icon="plus">Слой</button></div>
+      <div class="inputs"><label>от <input id="lo" type="number" min="0" max="2550" step="1" aria-label="Нижняя граница, мм"></label><span>—</span><label>до <input id="hi" type="number" min="0" max="2550" step="1" aria-label="Верхняя граница, мм"></label></div>
+      <div class="slider"><div id="band"></div>
+        <input type="range" id="from" min="0" max="2550" step="1" aria-label="От высоты">
+        <input type="range" id="to" min="0" max="2550" step="1" aria-label="До высоты">
+      </div>
+      <div class="ticks"><span>0</span><span>850</span><span>1 700</span><span>2 550</span></div>
+      <div id="ranges">
+        <button data-range="0,300">У пола</button><button data-range="0,1350">Мебель</button><button data-range="1350,2550">Верх</button><button data-range="0,2550">Всё</button>
+      </div>
+      <div id="petViews"><button data-range="1438,1520" title="Миски на высоте 1 470 мм">Миски кошки</button><button data-range="2132,2170" title="Мостики на высоте 2 170 мм">Мостики кошки</button></div>
+      <button id="nicheView" class="link wide">Шкаф С3 · у входа</button><div id="levels"></div>
+    </section>
+    <div id="pane"></div>
+  </aside>
+  <article id="stage">
+    <svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="План квартиры 4С. Объекты доступны также в списке.">
+      <g id="floor"></g><g id="drawing"></g><g id="labels" pointer-events="none"></g><g id="dims" pointer-events="none"></g><g id="marks" pointer-events="none"></g>
+    </svg>
+    <div id="toolbox" hidden></div>
+    <div id="north" title="Север · верх плана 11°"><b>С</b><svg viewBox="0 0 32 32"><g transform="rotate(-11 16 16)"><path d="M16 2 6 29 16 23Z" fill="currentColor"/><path d="M16 2 26 29 16 23Z" fill="#a4afbf"/></g></svg></div>
+    <div id="tip" hidden></div>
+    <div id="info" role="status" hidden></div>
+    <div id="coach"></div>
+    <div id="scale"></div>
+    <div id="zoom"><button id="minus" data-icon="minus" title="Уменьшить (−)" aria-label="Уменьшить"></button><button id="percent" title="Вернуть 100%"></button><button id="plus" data-icon="plus" title="Увеличить (+)" aria-label="Увеличить"></button><button id="fit" data-icon="fit" title="Вписать план (0)" aria-label="Вписать план"></button></div>
+  </article>
+</main>
+<dialog id="modal"><div class="row"><h2 id="title"></h2><button id="close" data-icon="close" aria-label="Закрыть"></button></div><div id="content"></div></dialog>
+<script src="7486ae5616eb.js"></script><script src="89d2ee638c19.js"></script><script src="b4093727bc4d.js"></script><script src="920d4571f640.js"></script><script src="1d8c8266438e.js"></script><script src="f0eb906ba2c2.js"></script>
+<script src="../catalog.js"></script><script src="../viewer-nav.js"></script>
+<script src="4e50de76f1ea.js"></script>
+<script src="e9fc70e4403b.js"></script>
+</body>
+</html>

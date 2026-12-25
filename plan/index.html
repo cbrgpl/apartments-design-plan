@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Библиотека планировок · Квартира 4С</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="library.css?v=20261225-history1">
+<script defer src="catalog.js?v=timeline2"></script>
+<script defer src="library.js?v=20261225-history1"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M3 21V3h18v18h-6M10 21H3M3 12h5m5 0h8M13 3v9m-3 9v-5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="date" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <div class="identity"><span class="logo"><svg><use href="#mark"/></svg></span>Квартира 4С</div>
+    <a id="resume" hidden><span></span><svg><use href="#arrow"/></svg></a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <h1>Библиотека планировок</h1>
+    <div class="switch" role="group" aria-label="Область миниатюры">
+      <button data-view="kitchen" aria-pressed="true">Кухня</button>
+      <button data-view="full" aria-pressed="false">Вся квартира</button>
+    </div>
+  </div>
+  <div id="cards"></div>
+  <footer>История хранит сохранённые версии схем. Время новосибирское. Личные пометки остаются в этом браузере.</footer>
+</main>
+<template id="card">
+  <article class="card">
+    <a class="open">
+      <div class="preview"><img alt=""></div>
+      <div class="copy">
+        <div class="line"><strong></strong><time><svg><use href="#date"/></svg><span></span></time></div>
+        <h2></h2>
+        <p></p>
+      </div>
+    </a>
+    <div class="actions">
+      <a class="log"><svg><use href="#clock"/></svg>История <span></span></a>
+      <a class="go">Открыть <svg><use href="#arrow"/></svg></a>
+    </div>
+  </article>
+</template>
+</body>
+</html>
