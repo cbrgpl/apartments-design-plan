@@ -37,6 +37,11 @@ body.sheet .pair svg,body.sheet .grid svg{max-height:340px}
 .angleGrid ol{margin:0;padding-left:1.6em}
 .angleGrid li::marker{font-weight:bold;color:#1a6255}
 @media screen and (max-width:800px){.angleGrid{grid-template-columns:1fr}.angleGrid svg{height:440px}}
+.entrySizes{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.entrySizes svg{background:#f6f5ef;border-radius:10px}
+#entryDimensions svg{height:690px}
+#entryPairs svg{height:315px;margin-bottom:18px}
+@media screen and (max-width:800px){.entrySizes{grid-template-columns:1fr}#entryDimensions svg,#entryPairs svg{height:auto}}
 </style>
 <main>
 <section id="lounge">
@@ -147,19 +152,32 @@ body.sheet .pair svg,body.sheet .grid svg{max-height:340px}
 </div>
 <div class="grid">
 <div><h3>01 · у входа</h3><p>Шкаф 990 мм. Для пальто секция 540 мм, для курток 450 мм. На полке над сушкой 2 пары, в трёх лотках над пуфом ещё 6. Пуф 370 × 370 × 440 полностью выдвигать перед посадкой.</p></div>
-<div><h3>02 · у стояка</h3><p>Полка для шапок на +1 660, ключи на +920. В антресоли над аркой два яруса по 2 пары. Ниша 490 × 580 × 730 под станцию 450 × 500 × 400. Для доступа к С3 выкатить станцию, снять экран и разделитель. </p></div>
-<div><h3>03 · отметки от пола</h3><p>1　Трубка домофона +1 440<br>2　Две розетки сушки +310<br>3　Ложка 700, верх +1 650<br>4　Розетка станции +555<br>5　Подсветка арки +1 890</p></div>
+<div><h3>02 · у стояка</h3><p>Полка для шапок на +1 660, ключи на +920. Над аркой один ящик для мелочей 700 × 396 × 580 мм. Ниша 490 × 580 × 730 под станцию 450 × 500 × 400. Для доступа к С3 выкатить станцию, снять экран и разделитель. </p></div>
+<div><h3>03 · отметки от пола</h3><p>1　Трубка домофона +1 440<br>2　Две розетки у двери +310<br>3　Ложка 700, верх +1 650<br>4　Розетка станции +555<br>5　Подсветка арки +1 890</p></div>
 </div>
-<div class="note">Вместимость 8 + 4 пары без коробок при габарите ботинка 320 × 115 мм. В лотках высота 150 мм, на полке 190, в антресоли 240. Проверить по зимней обуви. До стены постирочной от фасадов 1 160 мм. При выезде робота дверь постирочной закрыта. Маршрут условный. Проверить допуски станции, высоту крышки и ширину наличников. Согласовать защиту розеток, вводы и расположение рядом с обувью с электриком.</div>
+<div class="note">Вместимость 8 пар на хранении и 2 на сушке. Подошва до 320 × 115 мм. Высота лотков внутри 150 мм, полки 190 мм. Проверить по зимней обуви. До стены постирочной от фасадов 1 160 мм. При выезде робота дверь постирочной закрыта. Маршрут условный. Проверить допуски станции, высоту крышки и ширину наличников. Согласовать защиту розеток, вводы и расположение рядом с обувью с электриком.</div>
 </section>
 <section id="entry-views">
 <h1>Прихожая · три ракурса</h1>
 <div class="angleGrid"></div>
 <div class="note">Ближние стены условно сняты. На первом виде верхний лоток выдвинут на 540 мм, передний бортик показан в разрезе. В среднем ракурсе пуф выдвинут на 500 мм и сдвинут на 60 мм к двери. От пуфа до стены постирочной 670 мм. Размеры шкафа и расположение розеток показаны на листе 9.</div>
 </section>
+<section id="entry-heights">
+<h1>Прихожая · высоты и обувь</h1>
+<div class="entrySizes">
+<div><h2>Высоты секций · вход слева</h2><div id="entryDimensions"></div></div>
+<div><h2>Обувь · вид сверху, внутренние размеры</h2><div id="entryPairs"></div>
+<h3>Две пары на сушке</h3>
+<p>Ширина секции 540 мм. Две боковины по 20 мм оставляют 500 мм. Съёмный поддон 490 × 420 мм, полезное место 480 × 410 мм. Четыре ботинка по 115 мм занимают 460 мм. Запас на весь ряд 20 мм.</p>
+<p>Поддон на высоте 30 мм. На боковине у входной двери две розетки с центром на высоте 310 мм. От поддона до низа блока 240 мм. Проверить размеры зимних ботинок, вилок и проводов.</p>
+<h3>Мелочи над аркой</h3>
+<p>Один ящик без полок. Габарит 700 × 396 × 580 мм, внутри 640 × 340 × 500 мм. Низ на высоте 1 930 мм, верх на 2 510 мм. Для лёгких вещей.</p></div>
+</div>
+<div class="note">Высоты даны от чистого пола. На схеме слева показаны габариты секций. Ширина по стене 1 710 мм с учётом добора 20 мм. Суммарно 8 пар в шкафу и ещё 2 на сушке.</div>
+</section>
 </main>
-<script src="model.js"></script><script src="proposal.js?v=20261225-06y"></script><script src="geometry.js"></script><script src="drawing.js?v=20261225-06y"></script><script src="partition.js?v=20261225-06s"></script>
-<script src="kitchen.js?v=2"></script><script src="entry.js?v=5"></script>
+<script src="model.js"></script><script src="proposal.js?v=20261225-06z"></script><script src="geometry.js"></script><script src="drawing.js?v=20261225-06z"></script><script src="partition.js?v=20261225-06s"></script>
+<script src="kitchen.js?v=2"></script><script src="entry.js?v=6"></script>
 <script>
 document.querySelectorAll('section').forEach((s,i,all)=>{
   s.insertAdjacentHTML('afterbegin','<header><span>4С　 /　 SVG 06　·　НА СОГЛАСОВАНИИ</span><a href="./viewer.html?v=6">Открыть план</a></header>')
@@ -244,6 +262,8 @@ document.getElementById('hallRobot').innerHTML=entryMap(dayPlan)
 document.querySelector('.angleGrid').innerHTML=hallViews.map(([name,,labels],i)=>
   '<div><h2>'+name+'</h2>'+entryAngle(dayPlan,i,i===1,i===0?1:0)+'<ol>'+
   labels.map(label=>'<li>'+(i===1?label.replace('под обувницей','на коврике'):label)+'</li>').join('')+'</ol></div>').join('')
+document.getElementById('entryDimensions').innerHTML=entryHeights(dayPlan)
+document.getElementById('entryPairs').innerHTML=shoeLayout()
 const sheet=document.getElementById(new URLSearchParams(location.search).get('sheet'))
 if(sheet?.matches('main > section')){
   sheet.classList.add('selected')

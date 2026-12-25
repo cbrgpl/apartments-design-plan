@@ -57,7 +57,7 @@ function shoeBay(place,projection,uid,slide=0,drying=false){
     }
     return '<g data-shoe="'+i+'">'+body+'</g>'
   }
-  const positions=drying?[[w/2-139,38],[w/2+24,38]]:shoePositions(place)
+  const positions=shoePositions(place)
   const order=positions.map((_,i)=>i)
   if(tray||dx<0)order.reverse()
   if(!projection.empty)for(const i of order)out+=shoe(positions[i][0],positions[i][1],i)
@@ -85,14 +85,18 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
   const projection={dx:scene?.dx ?? -.23,dy:scene?.dy ?? -.34,empty}
   const bay=(x,y,place,n,slide=0,drying=false)=>
     `<g transform="translate(${x} ${y})">${shoeBay(place,projection,uid+n,slide,drying)}</g>`
-  const [tray,shelf,season]=shoePlaces06
+  const [tray,shelf,drying]=shoePlaces06
   let extended=''
-  // 540 мм для пальто и 450 мм для курток. Справа над аркой два яруса обуви.
+  // 540 мм для пальто и 450 мм для курток. Над аркой один отсек без перегородок.
   for(const [x,w,h] of [[20,540,400],[560,450,400],[1010,700,580]]){
     out+=panel(x,40,w,h,open?'#f2dcc0':cream)
-    if(open)out+=w===700?bay(x+30,65,season,'upper')+ledge(x,322,w)+bay(x+30,355,season,'lower'):bin(x+32,h-205,w-64)
+    if(open&&w===700){
+      out+=panel(x+30,80,640,500,'#ba9167')+
+        L('M1040 580l52-74h536l52 74Z',outline,4,'#e1bb8f')+
+        panel(x+59,305,582,222,'#dfb37a',14)+panel(x+279,345,142,48,cream,12)+
+        label(x+w/2,220,'Мелочи')
+    }else if(open)out+=bin(x+32,h-205,w-64)
     else{
-      if(w===700)out+=line('M1360 40V620')
       out+=grip(x+w/2-48,h-6,96)
     }
   }
@@ -123,8 +127,8 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
     }else if(open)out+=bay(615,y+20,tray,'drawer'+i)
     else out+=grip(725,y+55,120)
   }
-  out+=panel(20,2100,540,450,oak)+bay(40,2100,{clear:[500,420,420]},'drying',0,true)+sockets(365,2200,2)
-  if(!empty)out+=line('M405 2240q-10 100 -165 97t-100 85M485 2240q38 98 -68 160','#756754',6)
+  out+=panel(20,2100,540,450,oak)+panel(45,2520,490,30,'#456461')+bay(50,2100,drying,'drying',0,true)+sockets(48,2200,2)
+  if(!empty)out+=line('M88 2240q-30 42 32 85l44 42M168 2240q8 49 125 49t102 85','#756754',6)
   // Пуф задвигается под обувницу. Ложка на стойке арки.
   out+=panel(560,2070,450,480,'#b08c66')
   if(scene?.pulled){
@@ -167,10 +171,11 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
   else out+=seq(6,i=>line('M'+(1555+i*28)+' 1845v678','#b4875d',8))
   out+=extended
   if(scene)return out.replaceAll('hallOak',uid+'Oak')
+  out+=line('M-25 0h-86v2550h86')+'<g transform="translate(-151 1275) rotate(-90)">'+label(0,0,'2 550 мм')+'</g>'
   out+=width(20,540)+width(560,450)+width(1010,700)+label(855,2870,'1 710 мм с добором 20 мм')
   for(const [y,t] of [[40,'2 510'],[620,'1 930'],[890,'1 660'],[1630,'920'],[1820,'730'],[2150,'400'],[2550,'0']])
     out+=line('M1710 '+y+'h60','#8b9690',4)+T(1880,y+19,t,60,'#50655e',500)
-  return kitchenSvg('-65 -54 2080 2990','Прихожая со стороны постирочной · размеры в мм',out.replaceAll('hallOak',uid+'Oak'))
+  return kitchenSvg('-240 -54 2280 2990','Прихожая со стороны постирочной · размеры в мм',out.replaceAll('hallOak',uid+'Oak'))
 }
 
 function entryMap(plan,points=false){
@@ -188,7 +193,7 @@ function entryMap(plan,points=false){
     T(6970,2880,'Вход',83,ink,700)+L('M7170 2990H6750m70-60 -70 60 70 60',ink,16)
   if(points){
     const marks=['Трубка домофона','Розетки для сушилок · 2 шт.','Длинная ложка для обуви','Розетка станции','С3 · подсветка']
-    const labels=[[6600,2460],[6590,3260],[6060,3150],[5790,3835],[5190,3210]]
+    const labels=[[6600,2460],[6660,3210],[6060,3150],[5790,3835],[5190,3210]]
     marks.forEach((name,i)=>{
       const o=visible.find(o=>o.name===name)
       const [x,y,,X,Y]=bounds(o.parts),[a,b]=labels[i]
@@ -219,7 +224,7 @@ function shoeLayout(){
       shoePositions(place).map(([u,v],i)=>shoe(x+u,y+v,across,i)).join('')+
       txt(cx,784,levels+' × 2 = '+(levels*2)+' '+(levels===3?'пар':'пары'),42)
   }).join('')
-  return kitchenSvg('0 0 1790 870','Обувь сверху. Две пары на каждом из шести уровней',slots)
+  return kitchenSvg('0 0 1790 870','Обувь сверху. Восемь пар для хранения и две на поддоне',slots)
 }
 
 // Координаты фасада: u от входа к кухне, v от шкафа к постирочной, z от пола.
@@ -325,16 +330,55 @@ function entryGuide(i,pulled=false){
     C(0,0,6,'#166453','white',2)+'</g>')
 }
 
+// Отметки взяты из тех же габаритов, что и срезы плана.
+function entryHeights(plan){
+  const box=name=>bounds(plan.find(o=>o.name===name).parts)
+  const coat=box('Встроенный шкаф · верхняя одежда')
+  const jacket=box('Шкаф · короткие куртки')
+  const bin=box('С3 · большой ящик для мелочей')
+  const tray=n=>box('Обувница · лоток '+n)
+  const top=bin[5],ceiling=2550
+  const green='#cae0d6',woodTone='#f0d7b0',cream='#fbf7ed',blue='#d9e7f1'
+  const text=(x,y,t,n=68,c=ink)=>T(x,y,t,n,c,600)
+  const rule=d=>L(d,'#576c71',5)
+  const span=(x,a,b)=>rule(`M${x-22} ${a}h44m-22 0V${b}m-22 0h44`)+
+    text(x+122,(a+b)/2+23,mm(b-a),65,'#16594d')
+  function column(x,w,rows){
+    let z=0,s=''
+    for(const [Z,name,fill] of rows){
+      const h=Z-z,y=ceiling-Z
+      s+=R(x,y,w,h,fill,3,'#687973',5)+text(x+w/2,y+h/2+20,name,Math.min(68,w/(name.length*.71)))+span(x+w+54,y,y+h)
+      z=Z
+    }
+    return s+text(x+w/2,2690,mm(w))
+  }
+  let out=rule('M0 0H2640M0 2550H2640')+R(0,4,2640,32,'#e0e5e7',0,'none')+
+    text(1320,-55,'До потолка 40 мм',68)+
+    column(0,coat[3]-coat[0],[
+      [box('Ниша сушки · боковины')[5],'Сушка',blue],[coat[2],'Обувь',woodTone],
+      [coat[5],'Пальто',green],[top,'Антресоль',cream]])+
+    column(880,jacket[3]-jacket[0],[
+      [tray(1)[2],'Пуф',blue],...[1,2,3].map(n=>[tray(n)[5],'Лоток '+n,woodTone]),
+      [jacket[5],'Куртки',green],[top,'Антресоль',cream]])+
+    column(1680,bin[3]-bin[0],[
+      [box('С3 · ящик для мелочей')[2],'Станция',blue],[box('С3 · полка для ключей')[5],'Ящик и полка',woodTone],
+      [box('Полка для шапок и мелочей')[5],'Крючки',green],[bin[2],'Шапки',woodTone],[top,'Мелочи',cream]])+
+    rule('M-40 0h-85v2550h85')+
+    '<g transform="translate(-175 1275) rotate(-90)">'+text(0,0,'2 550 мм от пола до потолка',72)+'</g>'+
+    text(1180,2830,'Ширина секций · мм',60)
+  return kitchenSvg('-315 -165 3070 3090','Высоты секций в мм, от пола до потолка 2 550 мм',out)
+}
+
 function openEntry(start=5){
   let angle=0,pulled=false,drawer=1,empty=false
   const views=[
     ['Фасад',()=>entryFace(),[
-      ['Шкаф · 990 мм + добор 20 мм','У двери 540 мм для пальто. Рядом 450 мм для коротких курток. Внизу открытая сушка с поддоном.'],
+      ['Шкаф · 990 мм + добор 20 мм','У двери 540 мм для пальто. Рядом 450 мм для коротких курток. Внизу открытая сушка для двух пар.'],
       ['Пуф под обувницей','Пуф 370 × 370 × 440 мм. Перед посадкой выдвинуть на коврик, затем убрать в нишу. Ложка на стойке арки.'],
       ['У кухни · 700 мм','Дубовая арка с тёплой подсветкой. Крючки для поводка и шлейки, лоток для ключей и закрытый ящик.']]],
     ['Хранение',()=>entryFace(true,null,drawer,empty),[
-      ['Одежда и обувь','Штанги на высоте 1 980 мм. Под ними 1 300 мм для пальто и 930 мм для курток. Под одеждой 8 пар, над аркой ещё 4.'],
-      ['Шапки и мелочи','В арке открытая полка 640 × 260 мм на высоте 1 660 мм. Внизу лоток для ключей и выдвижной ящик. За панно две съёмные кассеты.'],
+      ['Одежда и обувь','Штанги на высоте 1 980 мм. Под ними 1 300 мм для пальто и 930 мм для курток. Под одеждой 8 пар, на поддоне ещё 2.'],
+      ['Шапки и мелочи','В арке открытая полка 640 × 260 мм на высоте 1 660 мм. Над ней один большой ящик для мелочей 700 × 396 × 580 мм. Внизу полка для ключей и ящик.'],
       ['Доступ к С3','Выдвинуть станцию, снять узкий экран и разделитель. Выше снимаются ящик и задник арки. Размер ревизии уточнить по месту.']]],
     ['Робот',()=>entryMap(objects),[
       ['Станция · Ш × Г × В','450 × 500 × 400 мм. Открытая ниша 490 × 580 × 730 мм. По 20 мм по бокам, 330 мм сверху.'],
@@ -342,18 +386,23 @@ function openEntry(start=5){
       ['Перед заказом','Сверить боковые зазоры, выезд и подъём крышки с паспортом станции. При необходимости выдвигать базу для обслуживания.']]],
     ['Точки',()=>entryMap(objects,true),[
       ['1 · Домофон','На стене справа при входе, центр трубки +1 440 мм.'],
-      ['2 · Сушилки','Две розетки на боковине, центр +310 мм. Шнуры над поддоном внутри ниши.'],
+      ['2 · Сушилки','Блок из двух розеток на боковине у входной двери, центр +310 мм. Шнуры над поддоном внутри ниши.'],
       ['3 · Ложка','Длина 700 мм. Верх +1 650 мм, на стойке у пуфа.'],
       ['4 · Станция','Отдельная розетка над базой, центр +555 мм.'],
       ['5 · Подсветка','Тёплый профиль 400 мм в арке, низ +1 890 мм.']]],
     ['Обувь',shoeLayout,[
       ['8 повседневных пар','По две пары в трёх лотках полного выдвижения над пуфом. Ещё две на полке над сушкой.'],
-      ['4 сезонные пары','Два яруса над аркой, по две пары без коробок. Поддон сушки в расчёт не входит.'],
-      ['Проверить по обуви','Расчёт на один ботинок до 320 × 115 мм. В лотке высота 150 мм, на полке 190 мм, в антресоли 240 мм. Сапоги и объёмные зимние пары займут больше места.']]]
+      ['2 пары на сушке','Из 540 мм после двух боковин по 20 мм остаётся 500 мм. Поддон 490 мм, внутри 480 мм. Четыре ботинка по 115 мм занимают 460 мм.'],
+      ['Запас 20 мм на весь ряд','Расчёт для подошвы 320 × 115 мм. От поддона до полки 420 мм, до низа розеток сбоку 240 мм. Для широкой обуви сверить размеры и место под вилки.']]],
+    ['Ракурсы'],
+    ['Высоты',()=>entryHeights(objects),[
+      ['Высоты секций','Вертикальные размеры рядом с каждой секцией. Внизу указана ширина без добора 20 мм. Высота шкафа 2 510 мм, до потолка 40 мм.'],
+      ['От чистого пола','Поддон +30 мм, розетки +310 мм, полка для ключей +920 мм, полка для шапок +1 660 мм, штанги +1 980 мм.'],
+      ['Ящик над аркой','Низ +1 930 мм, верх +2 510 мм. Внутри 640 × 340 × 500 мм без полок. Для лёгких вещей.']]]
   ]
   const options=hallViews.map(([title],i)=>'<button data-angle="'+i+'">'+title+'</button>').join('')
   dialog('Прихожая',`<div class="kitchenStudy entryStudy">
-    <div class="kTabs" role="group" aria-label="Вид прихожей"><button data-entry="5">Ракурсы</button>${views.map(([name],i)=>'<button data-entry="'+i+'">'+name+'</button>').join('')}</div>
+    <div class="kTabs" role="group" aria-label="Вид прихожей">${[5,0,1,6,2,3,4].map(i=>'<button data-entry="'+i+'">'+views[i][0]+'</button>').join('')}</div>
     <div class="kBody"><div class="kBoard"><div class="kTools"><span></span><div class="hallActions"><button data-empty aria-pressed="false">Без обуви</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
     <div class="hallAngles" role="group" aria-label="Сторона обзора">${options}</div>
     <div class="hallDrawer" role="group" aria-label="Лотки над пуфом"><span>Лоток</span>${['Убрать','Верхний','Средний','Нижний'].map((label,i)=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
@@ -403,8 +452,8 @@ function openEntry(start=5){
       return
     }
     const [,draw,notes]=views[i]
-    find('.kTools span').textContent=i===4?'Сверху · полезные размеры':i<2?'От постирочной · вход слева':'План сверху · вход справа'
-    find('.kHint').textContent=i===4?'Ширина × глубина × высота в мм. Указано место внутри одного уровня.':i===3?'Точки предварительные. Сверить размещение, защиту и выводы с электриком.':i===2?'Штриховая линия — маршрут при закрытой двери.':'Размеры в мм. Высоты указаны от пола.'
+    find('.kTools span').textContent=i===6?'Вход слева · размеры в мм':i===4?'Сверху · полезные размеры':i<2?'От постирочной · вход слева':'План сверху · вход справа'
+    find('.kHint').textContent=i===6?'Высоты даны по внешним габаритам. Секции разнесены для читаемости.':i===4?'Ширина × глубина × высота в мм. Указано место внутри одного уровня.':i===3?'Точки предварительные. Сверить размещение, защиту и выводы с электриком.':i===2?'Штриховая линия — маршрут при закрытой двери.':'Размеры в мм. Высоты указаны от пола.'
     if(i===1&&drawer)find('.kHint').textContent=detail
     find('.kCanvas').innerHTML=draw()
     find('.kStack').innerHTML=notes.map(([label,t])=>'<div><dt>'+label+'</dt><dd>'+t+'</dd></div>').join('')
@@ -416,7 +465,7 @@ function openEntry(start=5){
       focusEntry(4)
       const z=objects.filter(o=>o.kind==='shoeDrawer').sort((a,b)=>b.box[2]-a.box[2])[drawer-1].box[2]
       range(z+20,z+150)
-    }else focusEntry(current===5?2:current)
+    }else focusEntry(current===6?1:current===5?2:current)
   }
   find('[data-enlarge]').onclick=()=>scale(!find('.kViewport').classList.contains('enlarged'))
   for(const b of root.querySelectorAll('[data-entry]'))b.onclick=()=>render(+b.dataset.entry)

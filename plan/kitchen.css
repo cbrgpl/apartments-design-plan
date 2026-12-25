@@ -102,7 +102,7 @@
 .isSpatial .kStack span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#155c52;color:white;font-size:12px}
 @media(max-width:760px){
   .entryStudy.isSpatial .kViewport{height:min(51vh,470px)}
-  .entryStudy .kTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+  .entryStudy .kTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
   .entryStudy .kTabs button:nth-child(n){grid-column:auto}
   .hallAngles button{padding:0 6px;font-size:12px}
   .hallLocator{display:grid;grid-template-columns:minmax(0,1fr) 40%;align-items:center;gap:8px}

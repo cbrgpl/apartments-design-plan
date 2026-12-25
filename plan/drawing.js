@@ -116,7 +116,7 @@ function drawPart(k,w,h,n){
     case 'shoeHorn':return rect('#c9965e',9,'#72462c',4)
     case 'entryPhone':return rect('#566575',10,ink,4)+R(13,11,w-26,h-22,paper,13,'#80939a',5)
     case 'entrySocket':return rect(paper,4,'#a56122',4)+seq(h/80,i=>C(a,40+80*i,10,'#f2af58','#99562c',4))
-    case 'shoeTray':return rect('#637778',14,'#354b49',6)+seq(2,i=>R(47+202*i,53,156,310,'#dde1ce',65,ink,6)+R(68+202*i,76,114,119,'#987560',49,ink,6))
+    case 'shoeTray':return rect('#637778',14,'#354b49',6)
     case 'portal':return rect('#bd9160',3,'#83522d',6)
     case 'catchall':return rect('#e8b372',8,'#754423')+R(27,37,w-54,h-76,'#57867b',48,'#876236')+seq(3,i=>C(62+111*i,307,18,'#f8d48c','#83522d',7))
     case 'built':return rect('#c7d9cc',6,'#547968')+R(10,9,w-20,42,'#edf6eb',4,'#547968',8)+
