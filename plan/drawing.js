@@ -216,6 +216,7 @@ function symbol(o,parts){
   return parts.map(([x,y,z,X,Y,Z],i)=>{
     const w=X-x,h=Y-y
     let k=o.kind
+    if(o.room===9&&o.parts.length>1&&(k==='robotKit'||k==='built'))k='panelEntry'
     if(k==='bed' && w<500)k='box'
     if(k==='table' && w<1000 || k==='lamp' && w<30)k='box'
     if((k==='desk'||k==='chair') && w<100)k='box'
@@ -246,8 +247,8 @@ function clearance(lo,hi){
   if(hi>=990&&lo<=1210)s+=move(9650,1740,9650,1490)
   if(lo<1120&&hi>730)s+=access(5080,3010,700,350)
   if(lo<680&&hi>20) s+=access(5780,2820,450,540)
-  if(lo<2110&&hi>680)for(const [x,d] of [[5780,1],[6770,-1]])
-    s+=L('M'+x+' 3360h'+(495*d)+'a495 495 0 0 '+(d>0?0:1)+' '+(-495*d)+' -495Z','#795e41',8,'#c9a27420','24 16')
+  if(lo<2110&&hi>680)for(const [x,d] of [[5796,1],[6754,-1]])
+    s+=L('M'+x+' 3360h'+(479*d)+'a479 479 0 0 '+(d>0?0:1)+' '+(-479*d)+' -479Z','#795e41',8,'#c9a27420','24 16')
   if(lo<730)s+=move(5160,3800,5160,3130)
   return s
 }

@@ -5,6 +5,18 @@ const planCatalog = [
     "group": "straight",
     "branch": "main",
     "label": "SVG 06",
+    "title": "Шкаф из ЛДСП 16 мм",
+    "note": "Корпус и ящики из плит 16 мм. Обновлены разрезы, просветы и полезные размеры секций.",
+    "updated": "2026-12-25T21:03+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "bf11c7f77520",
+    "commit": "4ddff55fc0df"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
     "title": "Боковая ось высот",
     "note": "Высоты штанги и полок вынесены на отключаемую шкалу справа от чертежа.",
     "updated": "2026-12-25T20:56+07:00",
