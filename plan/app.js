@@ -705,7 +705,8 @@ new ResizeObserver(view).observe(stage)
 
 if(new URLSearchParams(location.search).get('v')==='6'){
   function openDrawing(){
-    if(location.hash==='#entry'||location.hash==='#entry-shoes')openEntry(location.hash==='#entry-shoes'?4:0)
+    if(location.hash==='#entry')openEntry()
+    if(location.hash==='#entry-shoes')openEntry(4)
     if(location.hash==='#rails')$('rails06').click()
     const kitchen=location.hash.match(/^#kitchen(?:-(storage|section|plan|lighting))?$/)
     if(kitchen)openKitchen(kitchen[1])

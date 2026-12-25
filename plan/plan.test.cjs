@@ -359,6 +359,15 @@ for(const o of layout06(ceilingPlan)){
     assert.doesNotMatch(kitchen.entryFace(state),/NaN|undefined/)
     assert.doesNotMatch(kitchen.entryMap(kitchen.objects,state),/NaN|undefined/)
   }
+  for(const angle of [0,1,2]){
+    const parked=kitchen.entryAngle(kitchen.objects,angle)
+    const pulled=kitchen.entryAngle(kitchen.objects,angle,true)
+    assert.notEqual(parked,pulled)
+    for(const svg of [parked,pulled,kitchen.entryGuide(angle)]){
+      assert.match(svg,/^<svg .*role="img"/)
+      assert.doesNotMatch(svg,/NaN|undefined|Infinity/)
+    }
+  }
   const places=require('node:vm').runInNewContext('shoePlaces06',kitchen)
   let pairs=0
   for(const {levels,clear:[w,d,h],across} of places){

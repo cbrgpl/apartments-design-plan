@@ -32,6 +32,11 @@ body.sheet .pair svg,body.sheet .grid svg{max-height:340px}
 .entryGrid svg{height:482px;background:#f8f6f0}
 #hallPoints svg,#hallRobot svg{height:214px;margin-bottom:8px}
 @media screen and (max-width:800px){.entryGrid{grid-template-columns:1fr}}
+.angleGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.angleGrid svg{height:560px;margin:12px 0;background:#f8f6f0;border-radius:10px;overflow:hidden}
+.angleGrid ol{margin:0;padding-left:1.6em}
+.angleGrid li::marker{font-weight:bold;color:#1a6255}
+@media screen and (max-width:800px){.angleGrid{grid-template-columns:1fr}.angleGrid svg{height:440px}}
 </style>
 <main>
 <section id="lounge">
@@ -147,13 +152,18 @@ body.sheet .pair svg,body.sheet .grid svg{max-height:340px}
 </div>
 <div class="note">Вместимость 8 + 4 пары без коробок при габарите ботинка 320 × 115 мм. В лотках высота 150 мм, на полке 190, в антресоли 240. Проверить по зимней обуви. До стены постирочной от фасадов 1 160 мм. При выезде робота дверь постирочной закрыта. Маршрут условный. Проверить допуски станции, высоту крышки и ширину наличников. Согласовать защиту розеток, вводы и расположение рядом с обувью с электриком.</div>
 </section>
+<section id="entry-views">
+<h1>Прихожая · три ракурса</h1>
+<div class="angleGrid"></div>
+<div class="note">Ближние стены условно сняты. Стрелка на коврике показывает вход из общего коридора. В среднем ракурсе пуф выдвинут на 500 мм и сдвинут на 60 мм к двери. От пуфа до стены постирочной 670 мм. Размеры шкафа и расположение розеток показаны на листе 9.</div>
+</section>
 </main>
 <script src="model.js"></script><script src="proposal.js?v=20261225-06w"></script><script src="geometry.js"></script><script src="drawing.js?v=20261225-06w"></script><script src="partition.js?v=20261225-06s"></script>
-<script src="kitchen.js?v=2"></script><script src="entry.js?v=2"></script>
+<script src="kitchen.js?v=2"></script><script src="entry.js?v=3"></script>
 <script>
-document.querySelectorAll('section').forEach((s,i)=>{
+document.querySelectorAll('section').forEach((s,i,all)=>{
   s.insertAdjacentHTML('afterbegin','<header><span>4С　 /　 SVG 06　·　НА СОГЛАСОВАНИИ</span><a href="./viewer.html?v=6">Открыть план</a></header>')
-  s.insertAdjacentHTML('beforeend','<footer><span>25.12.2026　·　РАЗМЕРЫ В ММ　 /　ПОТОЛОК 2 550</span><span>0'+(i+1)+'　 /　09</span></footer>')
+  s.insertAdjacentHTML('beforeend','<footer><span>25.12.2026　·　РАЗМЕРЫ В ММ　 /　ПОТОЛОК 2 550</span><span>'+String(i+1).padStart(2,'0')+'　 /　'+all.length+'</span></footer>')
 })
 const base=layout05(layout04(storagePlan(objects)))
 const dayPlan=layout06(base), openPlan=layout06(base,true)
@@ -231,6 +241,9 @@ document.getElementById('hallFace').innerHTML=entryFace()
 document.getElementById('hallInside').innerHTML=entryFace(true)
 document.getElementById('hallPoints').innerHTML=entryMap(dayPlan,true)
 document.getElementById('hallRobot').innerHTML=entryMap(dayPlan)
+document.querySelector('.angleGrid').innerHTML=hallViews.map(([name,,labels],i)=>
+  '<div><h2>'+name+'</h2>'+entryAngle(dayPlan,i,i===1)+'<ol>'+
+  labels.map(label=>'<li>'+(i===1?label.replace('под обувницей','на коврике'):label)+'</li>').join('')+'</ol></div>').join('')
 const sheet=document.getElementById(new URLSearchParams(location.search).get('sheet'))
 if(sheet?.matches('main > section')){
   sheet.classList.add('selected')
