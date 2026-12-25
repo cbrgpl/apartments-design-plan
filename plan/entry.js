@@ -196,7 +196,7 @@ function entryFace(open=false,scene=null,drawer=open?1:0,empty=false){
   return kitchenSvg('-240 -54 2280 '+(2990+below),'Прихожая со стороны постирочной · размеры в мм',out.replaceAll('hallOak',uid+'Oak'))
 }
 
-function entryMap(plan,points=false,active=[0,1,2,3,4],footprints=[]){
+function entryMap(plan,points=false,active=null,footprints=[]){
   const visible=plan.filter(o=>o.room===9||o.room===0&&o.parts.some(([x,y,z,X,Y])=>X>=4960&&x<=7040&&y<=3960&&Y>=2080))
   const clip=points?'hallPointsClip':'hallRouteClip'
   let out='<defs><clipPath id="'+clip+'"><rect x="4690" y="2010" width="2610" height="2140"/></clipPath></defs><g clip-path="url(#'+clip+')">'+R(4900,1940,2470,2200,'#fffef8',0,'none')
@@ -213,12 +213,10 @@ function entryMap(plan,points=false,active=[0,1,2,3,4],footprints=[]){
     for(const {box:[x,y,z,X,Y]} of footprints){
       if(z>430)out+=R(x,y,X-x,Y-y,'#77b7a10a',0,'#256e62',6)
     }
-    const marks=entryPoints.map(p=>p[0])
-    const labels=[[6600,2460],[6660,3210],[6060,3150],[5790,3835],[5190,3210]]
-    marks.forEach((name,i)=>{
-      if(!active.includes(i))return
+    entryPoints.forEach(([name,,a,b],i)=>{
+      if(active&&!active.includes(i))return
       const o=visible.find(o=>o.name===name)
-      const [x,y,,X,Y]=bounds(o.parts),[a,b]=labels[i]
+      const [x,y,,X,Y]=bounds(o.parts)
       out+=symbol(o,o.parts)+L(`M${(x+X)/2} ${(y+Y)/2}L${a} ${b}`,'#954824',10)+
         C(a,b,82,'#954824',paper,7)+T(a,b+29,i+1,85,paper,700)
     })
@@ -255,7 +253,7 @@ function shoeLayout(){
 const hallViews=[
   ['От входа',38,['Шкаф и сушка','Два лотка и ящик для ухода','Станция у кухни']],
   ['Из кухни',-38,['Входная дверь','Два лотка и ящик для ухода','Полка для шапок']],
-  ['От шкафа',-146,['Входная дверь','Трубка домофона','Постирочная и лаз']]
+  ['От шкафа',-146,['Входная дверь','Постирочная и лаз']]
 ]
 
 function entryAngle(plan,index,drawer=0,empty=false){
@@ -296,13 +294,12 @@ function entryAngle(plan,index,drawer=0,empty=false){
   }
   if(rear){
     const x=left-laundry[3],w=laundry[3]-laundry[0],t=2550-laundry[5]
-    const phone=find('Трубка домофона'), cat=find('Лаз в двери постирочной')
+    const cat=find('Лаз в двери постирочной')
     out+=wall(passage,box(0,0,span,2550,'#eee6d8')+box(0,2475,span,75,'#dbcfbb')+
       box(x,t,w,laundry[5],'#99836a')+box(x+32,t+34,w-64,laundry[5]-34,'#fffaf0')+
       box(left-cat[3],2550-cat[5],cat[3]-cat[0],cat[5]-cat[2],'#ac8967',26)+
       box(left-cat[3]+22,2572-cat[5],cat[3]-cat[0]-44,cat[5]-cat[2]-44,'#648782',22)+
-      handle(x+125,1510)+box(left-phone[3],2550-phone[5],phone[3]-phone[0],phone[5]-phone[2],'#516263',12)+
-      box(left-phone[3]+14,2568-phone[5],58,220,paper,14))
+      handle(x+125,1510))
   }else{
     out+=side(u0,box(-600,0,600,2550,'#caac86')+box(-566,40,526,2470,'#dfc6a5'))+
       floor(0,-600,2550,box(0,0,span,600,'#f4e6d3')+L('M1010 0V600','#bfa98b',5))+
@@ -313,7 +310,7 @@ function entryAngle(plan,index,drawer=0,empty=false){
   const pins=[
     [[[266,0,1320]],[rackPin,-212,175],[[1275,0,290],230,-90]],
     [[[0,510,1620]],[rackPin,192,170],[[1300,-116,1800],170,-144]],
-    [[[0,494,1390]],[[225,passage,1440],-200,-150],[[1180,passage,1320]]]
+    [[[0,494,1390]],[[1180,passage,1320]]]
   ]
   pins[index].forEach(([p,dx=0,dy=0],i)=>{
     const [x,y]=pt(...p)
@@ -358,12 +355,14 @@ function entryBlocks(plan){
   ]
 }
 const entryPoints=[
-  ['Трубка домофона','Домофон напротив'],
-  ['Розетки для сушилок · 2 шт.','Розетки сушки'],
-  ['Длинная ложка для обуви','Ложка · верх'],
-  ['Розетка станции','Розетка станции'],
-  ['С3 · подсветка','Свет ниши · низ']
+  ['Розетки для сушилок · 2 шт.','Розетки сушки',6660,3210],
+  ['Длинная ложка для обуви','Ложка · верх',6060,3150,'top'],
+  ['Розетка станции','Розетка станции',5790,3835],
+  ['С3 · подсветка','Свет ниши · низ',5190,3210,'bottom']
 ]
+function pointHeight([,,z,,,Z],edge){
+  return edge==='top'?Z:edge==='bottom'?z:(z+Z)/2
+}
 function pointNumber(x,y,i){
   return C(x,y,55,'#a74e26',paper,7)+T(x,y+21,i+1,63,paper,700)
 }
@@ -479,17 +478,15 @@ function entryDrawing(plan,side=false,visible=null,dimensions=true,points=[]){
   }
   if(!side&&dimensions&&shown.length===blocks.length)out+=txt(800,2950,'Цоколь 20 · до потолка 40',53)
   for(const i of points){
-    const [x,y,z,X,Y,Z]=bounds(plan.find(o=>o.name===entryPoints[i][0]).parts)
-    const center=(x+X)/2,t=2550-(i===2?Z:i===4?z:(z+Z)/2)
-    if(i===0){
-      out+=pointNumber(total+394,t,0)+txt(total+394,t+136,'Напротив',49)
-      continue
-    }
+    const [name,,,,edge]=entryPoints[i]
+    const box=bounds(plan.find(o=>o.name===name).parts)
+    const [x,y,,X,Y]=box
+    const center=(x+X)/2,t=2550-pointHeight(box,edge)
     const col=center>=6230?cuts[0]:cuts[2]
     out+=pointNumber(side?col[1]+(y+Y)/2-3360:6790-center,t,i)
   }
-  const a=side?-230:-550,extra=points.includes(0)?620:310
-  return kitchenSvg((frame||[a,-218,total-a+extra,3240]).join(' '),side?'Боковые разрезы прихожей':'Фасад прихожей в миллиметрах',out)
+  const a=side?-230:-550
+  return kitchenSvg((frame||[a,-218,total-a+310,3240]).join(' '),side?'Боковые разрезы прихожей':'Фасад прихожей в миллиметрах',out)
 }
 
 function openEntry(start=0,drawer=1){
@@ -527,9 +524,9 @@ function openEntry(start=0,drawer=1){
     <div class="kSide">
       <div class="eSettings">
         <div class="eSwitches"><button data-dims>Размеры</button><button data-marks>Точки</button></div>
-        <div class="ePoints">${entryPoints.map(([name,label],i)=>{
+        <div class="ePoints">${entryPoints.map(([name,label,,,edge],i)=>{
           const b=bounds(objects.find(o=>o.name===name).parts)
-          const height=i===2?b[5]:i===4?b[2]:(b[2]+b[5])/2
+          const height=pointHeight(b,edge)
           return `<label><input type="checkbox" checked data-point="${i}"><b>${i+1}</b>${label}<small>+${mm(height)}</small></label>`
         }).join('')}</div>
         <div class="eHead"><b>Блоки</b><small>Ш × Г × В, мм</small><button class="link" data-all>Показать все</button></div>
@@ -564,7 +561,7 @@ function openEntry(start=0,drawer=1){
     find('[data-marks]').setAttribute('aria-pressed',marks)
     find('.ePoints').hidden=!marks
     find('.kTools span').textContent=top?'План · вход справа':side?'Разрезы · стена справа':'Фасад · вход слева'
-    find('.kHint').textContent=top?'Видны проекции выбранных блоков. Домофон на стене напротив шкафа.':
+    find('.kHint').textContent=top?'Видны проекции выбранных блоков.':
       side?'Разрезы от двери к кухне. Справа от секций высота, снизу глубина в мм.':
       'Нажмите на блок для отдельного вида. Галочками можно собрать несколько блоков.'
     const canvas=find('.kCanvas')

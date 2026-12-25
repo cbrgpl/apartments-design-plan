@@ -417,12 +417,16 @@ for(const o of layout06(ceilingPlan)){
   kitchen.objects.forEach(o=>o.box=bounds(o.parts))
   for(const file of ['geometry.js','proposal.js','drawing.js','kitchen.js','entry.js'])
     require('node:vm').runInNewContext(readFileSync(__dirname+'/'+file,'utf8'),kitchen,{filename:file})
+  const cabinet=kitchen.objects.filter(o=>o.kind!=='entryPhone')
+  const heightsByPoint=require('node:vm').runInNewContext('entryPoints.map(([name,,,,edge])=>pointHeight(objects.find(o=>o.name===name).box,edge))',kitchen)
+  assert.deepEqual([...heightsByPoint],[310,1880,555,2070])
+  assert.equal(kitchen.entryMap(cabinet,true).match(/fill="#954824"/g).length,4)
   for(const state of [true,false]){
     assert.doesNotMatch(kitchen.entryFace(state),/NaN|undefined/)
     assert.doesNotMatch(kitchen.entryMap(kitchen.objects,state),/NaN|undefined/)
   }
   for(const angle of [0,1,2]){
-    const parked=kitchen.entryAngle(kitchen.objects,angle)
+    const parked=kitchen.entryAngle(cabinet,angle)
     for(const svg of [parked,kitchen.entryGuide(angle)]){
       assert.match(svg,/^<svg .*role="img"/)
       assert.doesNotMatch(svg,/NaN|undefined|Infinity/)
@@ -467,7 +471,9 @@ for(const o of layout06(ceilingPlan)){
     const solo=kitchen.entryDrawing(kitchen.objects,side,new Set(['coats']),false)
     assert.match(solo,/data-block="coats"/)
     assert.doesNotMatch(solo,/Лоток|Мелочи|2 550/)
-    assert.notEqual(heights,kitchen.entryDrawing(kitchen.objects,side,null,true,[0,1,2,3,4]))
+    const marked=kitchen.entryDrawing(cabinet,side,null,true,[0,1,2,3])
+    assert.equal(marked.match(/fill="#a74e26"/g).length,4)
+    assert.doesNotMatch(marked,/Напротив|Домофон/i)
   }
   assert.doesNotMatch(kitchen.shoeLayout(),/undefined|NaN/)
   const units=kitchen.kitchenModules()

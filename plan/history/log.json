@@ -453,5 +453,18 @@
     "parent": "88c9b60777c5",
     "source": "2c200e097223",
     "commit": "114a6caed297"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Четыре точки шкафа",
+    "note": "На чертеже шкафа остались розетки сушилок и станции, ложка для обуви и подсветка ниши.",
+    "updated": "2026-12-25T20:40+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "114a6caed297",
+    "source": "2c200e097223",
+    "commit": "2e8c9edd30ba"
   }
 ]
