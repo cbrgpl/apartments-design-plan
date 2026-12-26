@@ -188,13 +188,11 @@ function lockFailed(){
   notice('Захват мыши недоступен. Поворачивайте камеру перетаскиванием.',4000)
 }
 let lockOptions={unadjustedMovement:true}
-async function startFlight(touch=false,resume){
+async function startFlight(touch=false){
   if(!active||flight||overhead||simulation)return
   resetInput()
   canvas.focus()
-  const origin=cameraPose()
-  if(resume)restorePose(resume)
-  const session={...origin,control:touch?'touch':'request',frameYaw:yaw,framePitch:pitch}
+  const session={...cameraPose(),control:touch?'touch':'request',frameYaw:yaw,framePitch:pitch}
   flight=session
   document.body.classList.add('flying')
   speedLabel()
@@ -338,6 +336,7 @@ function bindFlightPad(){
 }
 function bindMouseLock(){
   const resume=$('resumeFlight')
+  resume.onclick=()=>startFlight()
   document.addEventListener('pointerdown',e=>{
     if(!resume.hidden && !resume.contains(e.target))resume.hidden=true
   },true)
@@ -348,10 +347,8 @@ function bindMouseLock(){
       if(!flight || flight.control==='touch' || !document.hasFocus())document.exitPointerLock()
       else flight.control='locked'
     }else if(flight?.control==='locked'){
-      // Firefox одинаково сообщает об Esc и о потере захвата из-за панели браузера.
-      const last=cameraPose()
-      finishFlight(true)
-      resume.onclick=()=>startFlight(false,last)
+      // Браузер может забрать Esc и прислать только событие потери захвата.
+      finishFlight()
       resume.hidden=false
     }
   }
@@ -456,7 +453,7 @@ function keyDown(e){
   if(e.code==='Escape'&&!e.repeat){
     if(simulation)return resetScenario()
     if(overhead)return mode(false)
-    if(flight)finishFlight(true)
+    if(flight)finishFlight()
     return
   }
   if(e.code==='KeyM'&&!e.repeat)return mode(!overhead)
