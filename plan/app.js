@@ -183,6 +183,7 @@ function depth(o){
   if(['entryPhone','entrySocket','shoeHorn'].includes(o.kind))return 2520
   if(o.kind==='rug'||o.kind==='doormat')return -1000
   if(o.kind==='chase'||o.kind==='reserve')return -500
+  if(o.name==='Платформа лотка')return 1329
   if(['sphere','sphereFront','tray','vacuum','stickVac','pouf'].includes(o.kind))return 1330
   if(o.kind==='valve'||o.kind==='recess'||o.kind==='hatch')return 2050
   if(o.kind==='custom')return 5000

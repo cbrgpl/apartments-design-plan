@@ -39,7 +39,7 @@ function roomModel(id,items=objects){
     }else if(obj.parts.some(([a,c,,A,C])=>strips.some(([u,v,U,V])=>a<U&&A>u&&c<V&&C>v)))pieces.push(obj)
   }
   // Первый ракурс смотрит со стороны, где высокая мебель меньше закрывает центр.
-  const corner=({1:2,2:3,3:2,4:3,6:1,7:2,8:1,9:2,10:3,11:2})[id]??0
+  const corner=({1:2,2:3,3:2,4:3,6:1,7:2,8:2,9:2,10:3,11:2})[id]??0
   return {id:+id,name,x,y,X,Y,area,polygon,walls,corner,items:pieces.map(o=>o.box?o:{...o,box:bounds(o.parts)})}
 }
 
@@ -123,7 +123,9 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0}={})
     if(plan){
       const [a,b,,A,B]=clipped(bounds(parts))
       if(i===selected)highlight+=R(a-x,b-y,A-a,B-b,'#ed75401f',8,accent,pen*3)
-      const order=['rug','doormat'].includes(o.kind)?-1:['sphereFront','washerLeft','vacuum','stickVac','pouf'].includes(o.kind)&&level===0?1350:Math.min(...parts.map(p=>p[2]))
+      const order=['rug','doormat'].includes(o.kind)?-1:
+        level===0&&o.name==='Платформа лотка'?1349:
+        level===0&&['sphere','sphereFront','washerLeft','vacuum','stickVac','pouf'].includes(o.kind)?1350:Math.min(...parts.map(p=>p[2]))
       solids.push({order,svg:group(i,symbol(o,parts).replaceAll('url(#hatch)','url(#'+uid+'H)'))})
       continue
     }
@@ -142,8 +144,11 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0}={})
         const [cx,cy]=pt((u+U)/2,(v+V)/2,top),bottom=pt(0,0,z)[1]-pt(0,0,top)[1]
         const rx=axon?Math.hypot(.79*(U-u),.79*(V-v))/2:(U-u)/2,ry=axon?rx*.39/.79:0
         if(o.kind==='sphere'||o.kind==='sphereFront'){
-          body=C(cx,cy+bottom/2,rx,fill,border,pen)
-          if(!angle||axon&&angle===1)body+=C(cx,cy+bottom*.57,rx*.56,'#9e6147',border,pen)
+          const front=o.kind==='sphere'?2:0
+          const radius=Math.hypot(ry,bottom/2)
+          body=`<ellipse cx="${cx}" cy="${cy+bottom/2}" rx="${rx}" ry="${radius}" fill="${fill}" stroke="${border}" stroke-width="${pen}"/>`
+          if(angle===front||axon&&angle===front+1)
+            body+=C(cx+(axon?(angle===front?-1:1)*rx*.28:0),cy+bottom*.57,rx*.5,'#9e6147',border,pen)
         }else if(axon){
           body=L(`M${cx-rx} ${cy}v${bottom}a${rx} ${ry} 0 0 0 ${2*rx} 0V${cy}Z`,border,pen,fill)+
             `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${border}" stroke-width="${pen}"/>`
@@ -205,7 +210,7 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0}={})
       }else{
         // Основной ряд мебели по полу, без опор и накладок.
         for(const o of items){
-          if(!visible(o).length||o.layer==='open'||o.name==='Пенал · нижние ящики')continue
+          if(!visible(o).length||o.layer==='open'||o.name==='Пенал · нижние ящики'||o.kind==='sphere')continue
           const [a,b,z,A,B,top]=clipped(o.box)
           const [u,v]=xy(a,b),[U,V]=xy(A,B)
           if(z<100&&top>460&&Math.abs(U-u)>260&&Math.min(v,V)<Math.min(720,D*.48))labels.push(u,U)

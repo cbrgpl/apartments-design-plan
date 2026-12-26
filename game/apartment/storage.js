@@ -1,6 +1,6 @@
 'use strict'
 
-// Фасады 06bw. Высоты рядов отсчитываются от пола, направления — по осям плана.
+// Высоты рядов отсчитываются от пола, направления — по осям плана.
 function storageUnits(parts){
   const units=[],skip=new Set()
   const take=(room,kind,test)=>parts.filter(p=>p.room===room && p.kind===kind && (!test || test(p.box)))
@@ -57,10 +57,7 @@ function storageUnits(parts){
   unit(take(9,'coatBay'),'entry-coats','Верхняя одежда','-z',[{count:2}],sea)
   unit(take(9,'built',b=>b[2]>=2110),'entry-loft','Антресоль прихожей')
 
-  // В игре у двух нижних ящиков ниши отдельные фасады, в альбоме они за створками.
-  unit(take(8,'built',b=>b[0]===6910 && !b[2]),'corridor-linen','Бельё в коридоре','-z',[
-    drawer('Нижний ящик',450,240),drawer('Верхний ящик',450,460),{count:2}
-  ],sea)
+  unit(take(8,'built',b=>b[0]===6910 && b[5]===2110),'corridor-linen','Бельё в коридоре','-z',[{count:2}],sea)
   unit(take(8,'built',b=>b[0]===7600),'corridor-clothes','Одежда в коридоре','-z',[{count:2}],sea)
   unit(take(8,'built',b=>b[2]===2110),'corridor-loft','Антресоль в коридоре','-z',[{count:4}])
 

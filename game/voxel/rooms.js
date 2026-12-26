@@ -139,7 +139,7 @@ function furnishRoom({id,kind,bounds,color,add,light}){
         if(w>5 && d===1){doors('front',1,pale);return true}
         return false
       }
-      doors(id===7 && z===0?'back':'front',w>24?4:2,id===8 && y===0?sea:pale)
+      doors(id===7 && z===0?'back':'front',w>24?4:2,id===8 && w<=24?sea:pale)
       return true
     case 'coatBay':
       if(d===1 && h>5){doors('front',1,sea);return true}
@@ -254,7 +254,10 @@ function furnishRoom({id,kind,bounds,color,add,light}){
       part(1,1,h-1,w-1,d-1,h,kind==='tray'?pale:mint,'fabric')
       return true
     case 'rail':
-      if(id===7 && h>2){
+      if(id===8 && x===X){
+        // Правая стенка ниши тоньше ячейки и заканчивается у соседнего шкафа.
+        part(-1,0,0,0,d,h,wood)
+      }else if(id===7 && h>2){
         for(const a of [0,w-1]){
           part(a,0,0,a+1,d,h,steel,'metal')
           for(const i of [1,h-2])part(a,-1,i,a+1,0,i+1,slate,'metal')
@@ -284,13 +287,15 @@ function furnishRoom({id,kind,bounds,color,add,light}){
       part(1,1,h-10,w-1,d-1,h-4,sea,'metal')
       part(u,v,h-2,u+1,d,h-1,slate,'metal')
       return true
+    case 'sphere':
     case 'sphereFront':
       for(let i=0;i<h;i++){
         const insetX=i===0||i>=h-1?3:i===1||i===h-2?2:i<4||i>=h-4?1:0
         inset(insetX,insetX,i,w-insetX,d-insetX,i+1,porcelain,'stone')
         if(i>=3&&i<=9){
           const r=i===3||i===9?2:3
-          part(u-r,d-insetX-1,i,u+r,d-insetX,i+1,ink,'metal')
+          const entry=kind==='sphere'?insetX:d-insetX-1
+          part(u-r,entry,i,u+r,entry+1,i+1,ink,'metal')
         }
       }
       return true

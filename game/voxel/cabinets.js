@@ -91,14 +91,12 @@ function furnishCabinet({id,span:w,depth:d,box,rows},add){
     return
   }
 
-  const base=id==='corridor-linen'?rows[1].to:bottom
-  if(base!==bottom)shelf(base)
-  const levels=id==='corridor-linen'?6:Math.max(1,Math.round((top-base)/350))
+  const levels=id==='corridor-linen'?5:Math.max(1,Math.round((top-bottom)/350))
   const columns=id==='linen'?2:id.endsWith('-loft')?rows[0].count:1
   const edge=i=>Math.round(i*w/columns/50)*50
-  for(let i=1;i<columns;i++)add([edge(i),base+50,50,edge(i)+50,top-50,back],oak)
+  for(let i=1;i<columns;i++)add([edge(i),bottom+50,50,edge(i)+50,top-50,back],oak)
   for(let level=0;level<levels;level++){
-    const y=base+50+Math.round((top-base-50)*level/levels/50)*50
+    const y=bottom+50+Math.round((top-bottom-50)*level/levels/50)*50
     if(level)shelf(y-50)
     if(id==='cups'){
       for(const x of [100,350]){

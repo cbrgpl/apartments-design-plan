@@ -248,11 +248,16 @@ function sofaLines(){
   return [1000,1700].map(x=>L('M'+x+' 1820V302m-55 78 55-78 55 78','#176b5f',15,'none','48 28')+
     T(x,1320,'700',113,'#143f3b',700)).join('')
 }
+function litterAccess(){
+  const [x,y,,X,Y]=litterPlatform06,w=X-x,d=Y-y,cx=(x+X)/2,front=1250
+  return R(x,front-d,w,d,'#5fbbaf30',0,'#1d887d',12).replace('/>',' stroke-dasharray="38 25"/>')+
+    L(`M${cx} ${y}V${front-d/2}m-70 90 70-90 70 90`,'#157766',16,'none','32 12')
+}
 function clearance(lo,hi,laundryOnly=false){
   const access=(x,y,w,d)=>R(x,y,w,d,'#5fbbaf30',0,'#1d887d',12).replace('/>',' stroke-dasharray="38 25"/>')
   const move=(x,y,X,Y)=>L('M'+x+' '+y+'L'+X+' '+Y,'#157766',16,'none','36 19')+C(X,Y,29,'#157766','none')
   let s=''
-  if(lo<680)s+=access(5300,2220,620,620)+L('M5400 1440h210V2530','#157766',18,'none','37 19')+C(5610,2530,34,'#157766')
+  if(!laundryOnly&&lo<680)s+=litterAccess()
   if(lo<1740){
     s+=R(5670,1770,300,300,'#9a5f271a',12,'#9a5f27',9).replace('/>',' stroke-dasharray="28 18"/>')+
       L('M6180 1920H5820l68-53m-68 53 68 53','#9a5f27',15)

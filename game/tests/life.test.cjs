@@ -118,7 +118,7 @@ test('Фасады, свет и приборы · все механизмы пе
     assert(game.use(id).ok)
     assert.deepEqual(game.state().fixtures,initial.fixtures)
   }
-  assert.deepEqual(counts,{drawer:22,door:38,slide:4,oven:1,dish:1,switch:9})
+  assert.deepEqual(counts,{drawer:20,door:38,slide:4,oven:1,dish:1,switch:9})
   assert(!game.use('unknown').ok)
   game.use('office-1-1')
   game.use('office-1-2')

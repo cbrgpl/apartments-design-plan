@@ -10,7 +10,7 @@ const scripts=['game/voxel/kitchen.js','game/voxel/rooms.js','game/voxel/world.j
   'walk/vendor/three.js','game/voxel/lighting.js','game/voxel/resident.js',
   'game/voxel/cabinets.js','game/voxel/fronts.js','walk/plan-scene.js']
 const world=compileFunction([planSource,...scripts.map(read)].join('\n;\n')+
-  '\n;return {T,rooms,apartmentBlocks,roomFloor,voxelize,litVoxels,sceneFromPlan,createResident,createFronts,ix,iy,iz,width,plane}',
+  '\n;return {T,rooms,apartmentBlocks,roomFloor,voxelize,litVoxels,sceneFromPlan,createResident,createFronts,ix,iy,iz,width,plane,finish}',
   ['fixturePoint','fixtureBox'])(fixturePoint,fixtureBox)
 const parts=world.apartmentBlocks()
 const fixtures=apartmentFixtures(parts)
@@ -54,6 +54,20 @@ test('Первое лицо · над комнатами есть потолок
     assert(Object.values(view).every(Number.isFinite))
     assert(!at(view.x,view.z,view.y),place)
   }
+})
+test('Лоток открыт в коридор, над ним пять полок и две створки',()=>{
+  const {ix,iy,iz,width,plane,finish}=world
+  const at=(x,z,y)=>inside.grid[ix(x)+iz(z)*width+iy(y)*plane]
+  const doors=fixtures.list.filter(f=>f.unit.id==='corridor-linen')
+  assert.deepEqual(doors.map(f=>[f.type,f.base]),[['door',950],['door',950]])
+  assert.equal(at(5400,1440,350),0)
+  assert.equal(at(7250,1250,350),0)
+  assert.equal(at(7250,1300,350)&0xffffff,finish.ink)
+  assert(at(7550,1250,350) && !at(7600,1250,350))
+  const shelves=[]
+  for(let y=700;y<2050;y+=50)if(at(7250,1700,y))shelves.push(y)
+  assert.equal(shelves[0],950)
+  assert.equal(shelves.length,5)
 })
 test('Каждый интерактивный фасад и выключатель можно выбрать с доступного пола',()=>{
   const {T}=world,scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,2.2,450)

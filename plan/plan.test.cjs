@@ -152,7 +152,9 @@ for(const open of [false,true]){
   assert.equal(plan.find(o=>o.name==='Проём · Постирочная').kind,'passage')
   assert(!plan.some(o=>o.room===6&&['hatch','reserve'].includes(o.kind)))
   assert.equal(distance('Шкаф над машиной','Рабочая поверхность').rise,455)
-  assert.equal(distance('Шкаф над лотком','Шаровой лоток кошки').rise,340)
+  assert.deepEqual(extent('Шкаф для ухода за кошкой'),[5090,1120,1020,5710,1460,2490])
+  assert.deepEqual(extent('Шпиц • лоток 1'),[1230,-2630,0,1630,-2030,43])
+  assert.deepEqual(extent('Шпиц • лоток 2'),[5135,-540,0,5735,-140,43])
   const trolley='Выкатная секция пылесоса',vac='Вертикальный пылесос'
   assert.equal(part(trolley)[2][2]-extent(vac)[5],50)
   // Отдельно проверяем выкат модуля влево, выезд наружу, подход к С1,
@@ -161,17 +163,33 @@ for(const open of [false,true]){
     [[5670,1770,0,6330,2070,1740],[trolley,vac]],
     [[5670,1770,0,5970,2540,1740],[trolley,vac,'Проём · Постирочная','Большой входной коврик']],
     [[6010,1760,0,6640,2080,2100],[trolley,vac]],
-    [[5800,1225,0,6230,1655,850],[]],
+    [[5080,1225,0,6230,1655,850],[]],
     [[9590,-945,0,9950,-150,440],['Пуф у зеркала']],
     [[7575,-3280,10,9580,-2690,2000],[]]
   ])for(const o of plan)if(!skip.includes(o.name))for(const b of o.parts)
     assert(![0,1,2].every(i=>area[i]<b[i+3]&&b[i]<area[i+3]),o.name+' / '+area)
-  assert.equal(distance('Платформа лотка','Стиральная машина').flat,520)
+  const platform='Платформа лотка',sphere='Шаровой лоток кошки',linenBay='Встроенный шкаф · бельё'
+  const [leftBay,rightBay,rearBay]=part('Ниша для лотка')
+  const [x,y,,X,Y]=extent(platform)
+  assert.deepEqual(extent(platform),[6945,1285,0,7565,1905,30])
+  assert.deepEqual(extent(sphere),[6955,1295,30,7555,1895,680])
+  assert.equal(plan.find(o=>o.name===sphere).kind,'sphere')
+  for(const name of [platform,sphere,'Ниша для лотка',linenBay])
+    assert.deepEqual(plan.filter(o=>o.name===name).map(o=>o.room),[8])
+  assert.deepEqual(extent(linenBay),[6910,1250,938,7600,1940,2110])
+  assert.equal(distance(sphere,linenBay).rise,258)
+  assert.deepEqual([x-leftBay[3],rightBay[0]-X,rearBay[1]-Y],[18,18,19])
+  const end=extent(linenBay)[1]-(Y-y)
+  assert.deepEqual([end,y-end],[630,655])
+  const [doorX,doorY,,,doorEnd]=extent('Проём · Санузел')
+  const toDoor=t=>Math.hypot(doorX-X,t-doorY)
+  assert(toDoor(y)>doorEnd-doorY && toDoor(end)<doorEnd-doorY)
+  for(const o of plan)if(o.name!==sphere&&o.name!==platform)
+    assert(gap([[x,end,0,X,Y,680]],o.parts).spatial>0,o.name)
   const dock=extent('Станция робота'),pipe='С3 • Прихожая у кухни'
   assert.deepEqual(dock.slice(3).map((v,i)=>v-dock[i]),[450,500,400])
   assert.equal(plan.filter(o=>o.kind==='dock').length,1)
   assert.equal(plan.filter(o=>o.kind==='robot').length,1)
-  assert.equal(extent('Встроенный шкаф · бельё')[2],0)
   assert.equal(distance('Станция робота',pipe).flat,60)
   const bot=extent('Робот-пылесос')
   assert.equal(bot[3]-bot[0],344)
@@ -551,13 +569,6 @@ for(const open of [false,true]){
   console.log('SVG 06 · '+plan.length+' элементов · диван '+(open?'на двоих':'собран'))
 }
 assert.equal(JSON.stringify(ceilingPlan),original)
-const litterPath=[[5300,1130,0,5920,2840,680]]
-assert.equal(5300-5210,90)
-assert.equal(6010-5920,90)
-for(const o of layout06(ceilingPlan)){
-  if(['Шаровой лоток кошки','Платформа лотка','Большой входной коврик','Проём · Постирочная'].includes(o.name))continue
-  assert(gap(litterPath,o.parts).spatial>0,o.name)
-}
 
 // Рисуем все проекции без браузера по тем же данным, что и рабочая SVG 06.
 {
@@ -594,7 +605,16 @@ for(const o of layout06(ceilingPlan)){
       assert(!kitchen.roomDrawing(room,{selected,dims:false}).includes('3 015'))
     }
     if(id===4)assert(!kitchen.roomDrawing(room,{view:'wall',level:2,turn:2}).includes('>564</text>'))
-    if(id===8)assert(room.items.some(o=>o.name==='Кошка · окно в полу'))
+    if(id===6||id===8){
+      const litter=room.items.filter(o=>['Шаровой лоток кошки','Платформа лотка'].includes(o.name))
+      assert.equal(litter.length,id===8?2:0)
+    }
+    if(id===8){
+      assert(room.items.some(o=>o.name==='Кошка · окно в полу'))
+      assert.match(kitchen.roomDrawing(room,{view:'wall',turn:2,level:2}),/#9e6147/)
+      const view=kitchen.roomDrawing(room)
+      assert(view.indexOf('Шаровой лоток кошки')>view.indexOf('Встроенный шкаф · бельё'))
+    }
   }
   assert.equal(defs.size,360)
   console.log('Комнаты · 10 помещений, 360 видов и срезов, координаты и ведомости')
@@ -631,6 +651,9 @@ for(const o of layout06(ceilingPlan)){
   const opening=kitchen.objects.find(o=>o.kind==='passage')
   assert.doesNotMatch(kitchen.symbol(opening,opening.parts),/<path|rotate/)
   assert.match(kitchen.clearance(0,1000,true),/M6180 1920H5820/)
+  assert.match(kitchen.clearance(0,680),/x="6945" y="630" width="620" height="620"/)
+  assert(!kitchen.clearance(0,680,true).includes(kitchen.litterAccess()))
+  assert(!kitchen.clearance(680,1000).includes(kitchen.litterAccess()))
   assert.doesNotMatch(kitchen.clearance(1741,2000),/M6180 1920H5820/)
   const catBlocks=kitchen.catBlocks(kitchen.objects)
   assert.equal(catBlocks.length,9)
