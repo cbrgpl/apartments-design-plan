@@ -135,7 +135,10 @@ function roomLighting(surfaces,bounds) {
   const {origin,cell,size,materials,skyField,lampField}=fields
   const skyTint=new Color(),lampTint=new Color()
   function shade(shader){
+    const wood=/Линолеум|Дуб/.test(this.name)
+    const cloth=/текстиль|Ткань|Рогожка|Хлопок|подушки/.test(this.name)
     Object.assign(shader.uniforms,{
+      finishType:{value:wood?1:cloth?2:0},
       skyField:{value:skyField},lampField:{value:lampField},skyTint:{value:skyTint},lampTint:{value:lampTint},
       gridStart:{value:origin},gridSize:{value:size},gridCell:{value:cell}
     })
@@ -145,7 +148,12 @@ function roomLighting(surfaces,bounds) {
       varying vec3 roomPoint;
       uniform sampler2D skyField,lampField;
       uniform vec3 gridStart,gridSize,skyTint,lampTint;
-      uniform float gridCell;
+      uniform float gridCell,finishType;
+      float grain(vec2 p){
+        vec3 q=fract(vec3(p.xyx)*.1031);
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z)-.5;
+      }
       vec4 probe(sampler2D field,vec3 p){
         vec2 uv=vec2(p.x,p.z+floor(p.y)*gridSize.z)/vec2(gridSize.x,gridSize.y*gridSize.z);
         return mix(texture2D(field,uv),texture2D(field,uv+vec2(0.,1./gridSize.y)),fract(p.y));
@@ -171,7 +179,27 @@ function roomLighting(surfaces,bounds) {
         reflectedLight.indirectDiffuse+=skyTint*areaLight(windowLight,n,v,material.diffuseColor,material.roughness)
           +indoor*areaLight(fixtureLight,n,v,material.diffuseColor,material.roughness);
         reflectedLight.indirectSpecular+=bounce*(.023*(1.-material.roughness)+.07*edge*edge);
+        if(finishType>0.){
+          vec2 uv=roomPoint.xz+roomPoint.y*vec2(.68,.73);
+          float footprint=length(fwidth(uv));
+          float fiber=grain(floor(uv*190.))*(1.-smoothstep(.003,.012,footprint));
+          if(finishType==1.){
+            uv.y+=.006*sin(uv.x*6.+uv.y*17.)+.003*sin(uv.x*18.+uv.y*14.);
+            fiber+=(grain(floor(uv*vec2(2.,85.)))*.65+.38*sin(uv.y*210.))*(1.-smoothstep(.005,.025,footprint));
+          }else{
+            reflectedLight.indirectSpecular+=.04*edge*edge*(skyTint*windowLight.a+indoor*fixtureLight.a);
+          }
+          float scatter=1.+fiber*.105;
+          reflectedLight.indirectDiffuse*=scatter;
+          reflectedLight.directDiffuse*=scatter;
+        }
       }
+    `)
+    // В восьмибитном буфере сохраняем оттенок ярких участков до обрезки каналов.
+    if(!post.bloom)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
+      outgoingLight/=max(1.,peak);
+      #include <opaque_fragment>
     `)
   }
   for(const m of materials)m.onBeforeCompile=shade
@@ -270,21 +298,65 @@ function makePass(renderer) {
     depthTexture:new T.DepthTexture(1,1),
     samples:hdr && !touchScreen.matches?2:0
   })
+  // Два маленьких буфера без глубины. Размываем только блики, сохраняя резкость мебели.
+  const peaks=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
+  const glow=peaks.clone()
+  const vertexShader=`
+    varying vec2 coord;
+    void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}
+  `
+  const filter=new T.ShaderMaterial({
+    vertexShader,depthTest:false,depthWrite:false,
+    uniforms:{source:{value:null},extract:{value:false}},
+    fragmentShader:`
+      varying vec2 coord;
+      uniform sampler2D source;
+      uniform bool extract;
+      void main(){
+        vec3 sum=vec3(0.);
+        float total=0.;
+        vec2 pixel=1./vec2(textureSize(source,0));
+        for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){
+          vec2 d=vec2(i,j);
+          vec3 c=texture2D(source,coord+d*pixel*1.6).rgb;
+          if(extract){
+            float peak=max(c.r,max(c.g,c.b));
+            c*=clamp((peak-.93)*.25,0.,1.)/max(peak,.001);
+          }
+          float w=extract?1.:exp(-dot(d,d)*.36);
+          sum+=c*w;
+          total+=w;
+        }
+        gl_FragColor=vec4(sum/total,1.);
+      }
+    `
+  })
+  function bloom(camera){
+    const w=Math.max(1,Math.round(target.width/8)),h=Math.max(1,Math.round(target.height/8))
+    peaks.setSize(w,h)
+    glow.setSize(w,h)
+    quad.material=filter
+    for(const buffer of [peaks,glow]){
+      filter.uniforms.source.value=buffer===peaks?uniforms.image.value:peaks.texture
+      filter.uniforms.extract.value=buffer===peaks
+      renderer.setRenderTarget(buffer)
+      renderer.render(quad,camera)
+    }
+    quad.material=mat
+  }
   const uniforms={
+    halo:{value:glow.texture},useHalo:{value:false},
     image:{value:target.texture}, depths:{value:target.depthTexture}, shadows:{value:null}, moving:{value:false},
     invP:{value:null}, eyeWorld:{value:null}, toShadow:{value:null},
     sunDir:{value:null}, direct:{value:new Color()}, regionMin:{value:new V()},regionMax:{value:new V()}
   }
   const mat=new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
-    vertexShader:`
-      varying vec2 coord;
-      void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}
-    `,
+    vertexShader,
     fragmentShader:`
       #include <packing>
-      uniform sampler2D image,depths,shadows;
-      uniform bool moving;
+      uniform sampler2D image,depths,shadows,halo;
+      uniform bool moving,useHalo;
       uniform mat4 invP,eyeWorld,toShadow;
       uniform vec3 sunDir,direct,regionMin,regionMax;
       varying vec2 coord;
@@ -327,6 +399,11 @@ function makePass(renderer) {
             col+=direct*max(span,0.)*(air/32.)*scatter;
           }
         }
+        if(useHalo){
+          col+=.5*texture2D(halo,coord).rgb;
+          vec2 q=coord-.5;
+          col*=1.06-.36*dot(q,q);
+        }
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -335,7 +412,7 @@ function makePass(renderer) {
   })
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat)
   quad.frustumCulled=false
-  return {target,motion,moving:false,preview:false,uniforms,quad,camera:new T.OrthographicCamera(-1,1,1,-1,0,1)}
+  return {target,motion,bloom:hdr?bloom:null,moving:false,preview:false,uniforms,quad,camera:new T.OrthographicCamera(-1,1,1,-1,0,1)}
 }
 
 function drawTour({cam,scene,nav,key,hemi,sky,fill,ceiling},camera=cam) {
@@ -363,6 +440,8 @@ function drawTour({cam,scene,nav,key,hemi,sky,fill,ceiling},camera=cam) {
   u.direct.value.copy(key.color).multiplyScalar(camera.isPerspectiveCamera && key.shadow.map ? key.intensity : 0)
   const {x,z,X,Z,y}=nav.bounds
   u.regionMin.value.set(x,y,z);u.regionMax.value.set(X,ceiling,Z)
+  u.useHalo.value=!!post.bloom && !!camera.isPerspectiveCamera
+  if(u.useHalo.value)post.bloom(post.camera)
   engine.setRenderTarget(null)
   engine.render(post.quad,post.camera)
 }
