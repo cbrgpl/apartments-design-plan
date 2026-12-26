@@ -3,6 +3,7 @@
 // Подвижные предметы отделены от запечённых граней, освещение квартиры не пересчитывается на каждом шаге.
 function createHousehold(scene){
   const resident=createResident()
+  const daily=createDailyProps(scene)
   const kitchen=new T.Object3D(),door=new T.Object3D(),meal=new T.Object3D(),pot=new T.Object3D()
   const crumb=new T.Object3D(),plate=new T.Object3D()
   const cube=new T.BoxGeometry()
@@ -27,6 +28,7 @@ function createHousehold(scene){
       result.setColorAt(i,new T.Color(color).convertLinearToSRGB())
     })
     group.add(result)
+    return result
   }
   function place(o,x,z,y){
     o.position.set((x+500)/cell,(y+250)/cell,(z+3800)/cell)
@@ -35,8 +37,20 @@ function createHousehold(scene){
     [0,5,.5,12,10,1,0x509389],[0,11,.5,12,2,1,0x9ca9ac],[0,10.5,-.45,8,1,1,0xf3b766]
   ])
   place(door,4050,3350,250)
-  blocks(meal,[
+  const dishes={}
+  dishes.omelet=blocks(meal,[
     [0,.55,0,4,1.1,4,0xd07529],[0,1.45,0,3,.8,3,0xf6bc4d],[-.7,2,.6,1,.5,1,0x87b552],[.6,2,-.5,1,.5,1,0xd13821]
+  ])
+  dishes.pasta=blocks(meal,[
+    [0,.48,0,4,.96,4,0xdc7a40],...[0,1,2,3].map(i=>[i-1.5,1.3,(i%2-.5)*.6,.8,.8,3.4,0xffcc60]),
+    [.6,1.97,0,2.6,.6,1.4,0xb6492d],[-1,1.9,1,.75,.6,.8,0x7dbc49]
+  ])
+  dishes.salad=blocks(meal,[
+    [0,.5,0,4.4,1,4.4,0x82bb45],[-1,1.3,.7,1.8,1.1,2,0xd5523b],[1.1,1.2,-1.1,1.6,.9,1.6,0x4a9f4a],
+    [1.2,1.35,1.1,1.5,1.1,1.4,0xe5cd6a],[-.9,1.5,-1.2,1.8,1,1.3,0xc1e26b],[.3,2,.2,1.2,.8,1.2,0xe66748]
+  ])
+  dishes.porridge=blocks(meal,[
+    [0,.7,0,4.2,1.4,4.2,0x4a9d99],[0,1.5,0,3.6,.3,3.6,0xf4dfb4],[.5,1.85,0,1.1,.45,1.1,0xffc95a]
   ])
   blocks(plate,[[0,-.5,0,6,1,4,0xffefc9],[0,-.5,0,4,1,6,0xffefc9]])
   blocks(crumb,[[.6,.12,-.7,1,.24,.8,0xa95829],[-1,.1,.4,.8,.2,.7,0x8e4228],[1.2,.1,1,.5,.2,.5,0x99794a]])
@@ -69,6 +83,7 @@ function createHousehold(scene){
   }
   scene.add(resident.root,kitchen,dots)
   function update(s,visible,room,inside,seconds,seat,walking){
+    daily.update(s,inside,seconds)
     const {person,action,phase,items}=s
     const doing=phase==='doing'
     if(seat)place(resident.root,...seat)
@@ -76,24 +91,29 @@ function createHousehold(scene){
     resident.root.visible=visible
     resident.root.rotation.y=person.angle
     const carrying=visible && person.carrying
-    if(visible)resident.update({phase:walking?'walking':phase,action:s.place==='fridge'?'fridge':action,
+    const pose=s.place==='fridge'?'fridge':s.place==='sofa'?'rest':s.place==='wc'?'work':
+      s.place==='table' && action==='coffee'?'eat':action==='project'?'work':
+      ['clean','laundry','hang','fold','litter','wipe','feed','plants'].includes(action)?'cook':
+      ['shower','drink','handwash'].includes(action)?'wash':action
+    if(visible)resident.update({phase:walking?'walking':phase,action:pose,
       distance:person.distance,elapsed:seconds,carrying,firstPerson:inside})
     kitchen.visible=inside || !room || room===4
     door.visible=!inside
     paint.uniforms.exposure.value=inside ? .69 : 1
     door.rotation.x=items.door?-Math.PI/2:0
     plate.visible=!items.cycle
-    if(carrying){
+    if(carrying==='dirty' || carrying==='meal'){
       plate.position.copy(resident.root.position)
       plate.position.y+=phase==='walking'?18.7:19.9
       plate.position.x+=Math.sin(person.angle)*5.8
       plate.position.z+=Math.cos(person.angle)*5.8
     }else place(plate,4500,1300,950)
     meal.visible=items.meal || carrying==='meal'
+    for(const [id,mesh] of Object.entries(dishes))mesh.visible=id===(s.house.meal||s.recipe)
     pot.visible=action==='cook' && doing && s.place==='stove'
     crumb.visible=items.dirty
     dots.visible=visible && !inside && phase==='walking'
     if(dots.visible)route(s)
   }
-  return {update}
+  return {update,targets:daily.targets}
 }

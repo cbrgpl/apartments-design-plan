@@ -10,6 +10,6 @@ const planSource=['../plan/model.js','../plan/rooms.js','../plan/proposal.js','a
   .map(file=>readFileSync(__dirname+'/'+file,'utf8')).join('\n;\n')
 const blocks=compileFunction(planSource+'\n;return apartmentBlocks()')()
 function apartment(){return createHome(blocks)}
-function newGame(){return createLife(apartment())}
+function newGame(saved){return createLife(apartment(),saved)}
 
 module.exports={newGame,apartment,planSource}

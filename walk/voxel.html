@@ -8,6 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../game/ui/viewer.css">
 <link rel="stylesheet" href="../game/ui/game.css">
+<link rel="stylesheet" href="../game/ui/kitchen.css">
 </head>
 <body class="inside">
 <canvas id="scene" tabindex="0" aria-label="Воксельная квартира. В игре нажмите на сцену для управления мышью. WASD для ходьбы, клик или E для действия по прицелу, Esc для освобождения курсора."></canvas>
@@ -51,19 +52,44 @@
     <label>Сытость <span id="foodValue"></span><progress id="food" max="100"></progress></label>
     <label>Энергия <span id="energyValue"></span><progress id="energy" max="100"></progress></label>
     <label>Гигиена <span id="hygieneValue"></span><progress id="hygiene" max="100"></progress></label>
+    <label>Вода <span id="waterValue"></span><progress id="water" max="100"></progress></label>
+    <label title="Потребность в туалете растёт, когда показатель падает">Комфорт <span id="comfortValue"></span><progress id="comfort" max="100"></progress></label>
+    <label>Настрой <span id="moodValue"></span><progress id="mood" max="100"></progress></label>
   </div>
+  <button id="parcel" hidden></button>
   <section id="agenda">
-    <div class="quest"><div><small>Цель вечера</small><b id="goal"></b></div><strong id="score"></strong></div>
-    <div class="row"><b>Занятия</b><label class="switch"><input id="auto" type="checkbox" checked>Автовыбор</label></div>
+    <div class="quest"><div><small id="challenge">Цель вечера</small><b id="goal"></b></div><strong id="score"></strong></div>
+    <div class="row shopRow">
+      <button id="recipes" title="Выбрать блюдо"><svg viewBox="0 0 24 24"><path d="M4 4h7v16H4zM11 4h9v16h-9M7 8h1m6 0h3m-3 4h3"/></svg>Рецепты</button>
+      <button id="shop" title="Доставка продуктов · B"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 9V6a4 4 0 0 1 8 0v3"/></svg>Доставка</button>
+    </div>
+    <div class="row"><b id="wallet"></b><label class="switch"><input id="auto" type="checkbox" checked>Автовыбор</label></div>
+    <div class="sections" role="group" aria-label="Занятия">
+      <button data-section="self" aria-pressed="true">Мира</button>
+      <button data-section="kitchen" aria-pressed="false">Кухня</button>
+      <button data-section="home" aria-pressed="false">Дом</button>
+    </div>
     <div id="orders"></div>
     <p id="kitchenState" role="status"></p>
-    <div class="row"><button id="door">Открыть ПММ</button><button id="journal">Журнал</button></div>
+    <div class="row"><button id="door">Открыть ПММ</button><button id="planDay">Сценарий</button><button id="journal">Журнал</button></div>
   </section>
 </aside>
+<dialog id="planner" aria-labelledby="planTitle">
+  <form method="dialog"><div class="row"><h2 id="planTitle">Мой маршрут</h2><button aria-label="Закрыть">×</button></div></form>
+  <p>Выберите распорядок или соберите свой. Длина пути зависит от начальной позиции Миры и открытых дверец.</p>
+  <div class="sections"><button data-routine="morning">Утро</button><button data-routine="chores">Уборка</button><button data-routine="evening">Вечер</button></div>
+  <ol id="itinerary"></ol>
+  <div class="row"><div class="stepSelect"><select id="stepChoice" aria-label="Добавить занятие"></select></div><button id="appendStep">Добавить</button></div>
+  <p id="estimate" role="status"></p>
+  <div class="row"><button id="clearSteps">Очистить</button><button id="startPlan">Пройти маршрут</button></div>
+</dialog>
 <dialog id="log">
   <form method="dialog"><div class="row"><h2>Журнал Миры</h2><button aria-label="Закрыть">×</button></div></form>
-  <p id="summary"></p><ol id="events"></ol>
-  <button id="restart">Начать заново</button>
+  <p id="summary"></p>
+  <div class="sections"><button id="story" aria-pressed="true">События</button><button id="paths" aria-pressed="false">Маршруты</button></div>
+  <ol id="events"></ol>
+  <div class="row saves"><button id="saveSlot">Сохранить</button><button id="loadSlot">Загрузить</button><button id="restart">Заново</button></div>
+  <p id="saveStatus" role="status"></p>
 </dialog>
 <div id="layers" class="plate" role="group" aria-label="Вид модели">
   <button data-layer="inside" aria-pressed="true">Внутри</button><button data-layer="cut" aria-pressed="false">Срез</button><button data-layer="full" aria-pressed="false">Все ярусы</button><button data-layer="open" aria-pressed="false">Без стен</button>
@@ -86,6 +112,9 @@
 <script src="../plan/rooms.js"></script>
 <script src="../plan/proposal.js"></script>
 <script src="../game/core/grid.js"></script>
+<script src="../game/core/routines.js"></script>
+<script src="../game/core/day.js"></script>
+<script src="../game/core/save.js"></script>
 <script src="../game/core/life.js"></script>
 <script src="../game/apartment/storage.js"></script>
 <script src="../game/apartment/switches.js"></script>
@@ -97,11 +126,14 @@
 <script src="../game/voxel/cabinets.js"></script>
 <script src="../game/voxel/world.js"></script>
 <script src="../game/voxel/resident.js"></script>
+<script src="../game/voxel/daily.js"></script>
 <script src="../game/voxel/household.js"></script>
 <script src="../game/voxel/fronts.js"></script>
 <script src="../game/voxel/lighting.js"></script>
 <script src="../game/ui/eyes.js"></script>
 <script src="../game/ui/mouse.js"></script>
+<script src="../game/ui/kitchen.js"></script>
+<script src="../game/ui/planner.js"></script>
 <script src="../game/ui/play.js"></script>
 <script src="../game/ui/viewer.js"></script>
 </body>

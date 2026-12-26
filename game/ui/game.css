@@ -53,7 +53,7 @@
 .small #collapse{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--honey)}
 .small #collapse::before{content:'Занятия'}
 .small #agenda{display:none}
-#progress{background:#48364e;height:4px;border-radius:8px;margin:14px 0;overflow:hidden;flex:none}
+#progress{background:#48364e;height:4px;border-radius:8px;margin:9px 0;overflow:hidden;flex:none}
 #done{height:100%;width:0;background:#ffb166}
 .needs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .needs label{font-weight:550;color:#f0deef;font-size:11px}
@@ -64,19 +64,18 @@ progress{appearance:none;width:100%;display:block;height:7px;margin-top:6px;bord
 progress::-webkit-progress-bar{background:#453950}
 progress::-webkit-progress-value{background:var(--bar)}
 progress::-moz-progress-bar{background:var(--bar)}
-.quest{background:linear-gradient(120deg,#543146,#3b2e4b);border-radius:12px;padding:12px 14px;margin:18px 0 10px}
+.quest{background:linear-gradient(120deg,#543146,#3b2e4b);border-radius:12px;padding:9px 12px;margin:12px 0 8px}
 .quest small{display:block;letter-spacing:1.1px;text-transform:uppercase;font-size:10px;font-weight:680;color:#ecb6a4;margin-bottom:3px}
 #score{color:var(--honey);font-size:16px;white-space:nowrap}
 .switch{display:flex;align-items:center;font-size:13px;gap:6px;min-height:40px;cursor:pointer}
 #auto{width:18px;height:18px;accent-color:#ffbb68;cursor:pointer}
 #orders{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #orders button,.row button,#restart{background:#392d46;font-size:13px;padding:0 8px;display:flex;align-items:center;justify-content:flex-start;gap:7px}
-#orders button:last-child{grid-column:span 2;justify-content:center}
 #orders button[aria-pressed=true]{background:#ffbe71;color:#342035}
-#orders button:disabled,.row button:disabled{opacity:.47;cursor:default}
+#orders button:disabled,.row button:disabled{opacity:.56;cursor:default}
 #orders button:not(:disabled):hover,.row button:not(:disabled):hover{background:#704e68;color:white}
-#orders svg{width:17px;height:17px}
-#kitchenState{font-size:12px;color:var(--soft);margin:14px 0 8px;text-align:center}
+
+#kitchenState{font-size:12px;color:var(--soft);margin:8px 0;text-align:center}
 #agenda .row:last-child{gap:6px}
 #agenda .row:last-child button{flex:1;justify-content:center}
 #journal{color:var(--honey)}
@@ -113,9 +112,6 @@ dialog button{padding:4px;justify-content:center!important;font-size:20px}
   #progress{margin:7px 0}
   .quest{margin:9px 0 2px;padding:8px 12px}
   .quest small{display:inline;margin-right:8px}
-  #orders{grid-template-columns:repeat(3,1fr)}
-  #orders button{flex-direction:column;justify-content:center;gap:3px;padding:4px 0;font-size:11px}
-  #orders button:last-child{grid-column:span 3;flex-direction:row}
   #kitchenState{margin:6px}
   .playing header #play,.playing header #home{min-height:44px}
 }
@@ -161,7 +157,7 @@ dialog button{padding:4px;justify-content:center!important;font-size:20px}
 }
 @media(orientation:portrait) and (max-width:800px){
   .playing #tools{right:var(--x)}
-  .playing #pad,.playing #tools{bottom:calc(var(--b) + 128px)}
+  .playing #pad,.playing #tools{bottom:calc(var(--b) + 132px)}
   .playing:has(#panel:not(.small)) #pad,.playing:has(#panel:not(.small)) #tools{display:none}
 }
 /* Луч камеры и метка остаются в середине экрана при любом размере панели. */
@@ -204,4 +200,80 @@ kbd,#interact::before{border:1px solid #ffc17570;padding:2px 6px;border-radius:5
   .playing:not(.looking) #interact,.playing:not(.looking) #help{
     left:50%;bottom:calc(50% + 24px);top:auto
   }
+}
+#water{--bar:#639fec}
+#comfort{--bar:#c39cdb}
+#mood{--bar:#ef8e97}
+.small .needs label:nth-child(n+4),.looking .needs label:nth-child(n+4){display:none}
+#panel .sections,dialog .sections{display:flex;gap:4px;background:#17131e99;border-radius:12px;padding:3px;margin-bottom:8px}
+.sections button{font-size:13px;min-height:36px;flex:1;padding:0 4px;color:var(--soft)}
+.sections button[aria-pressed=true]{background:#5a4055;color:#ffe2bc}
+.shopRow{gap:6px}
+.shopRow button{flex:1;justify-content:center;padding:0 4px;min-height:42px}
+.shopRow svg{width:17px;height:17px}
+#agenda #recipes{background:#ffbf70;color:#3c2331}
+#agenda #shop{color:#ffd297;border:1px solid #a7664599}
+#wallet{color:#ffca86;font-size:15px}
+#parcel{flex:none;margin-top:8px;background:#476047;color:#f1f7d9;font-size:13px}
+#orders button{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;font-size:12px;text-align:left;gap:2px;line-height:1.2;padding:6px 9px}
+#orders b{font-weight:650}
+#orders small{font-size:11px;color:var(--soft);font-weight:450}
+#orders [aria-pressed=true] small,#orders button:not(:disabled):hover small{color:inherit}
+#agenda .row:last-child button{min-width:0}
+#events{scrollbar-width:thin}
+#restart{width:100%}
+#log{width:min(480px,92vw)}
+@media(max-width:960px),(max-height:710px){
+  #panel{padding:11px}
+  #orders{gap:5px}
+  #orders button{padding:5px 7px}
+  .quest small{display:none}
+  .quest{margin:9px 0 6px}
+  .needs{gap:6px 9px}
+  .profile{gap:6px}
+}
+@media(max-width:800px) and (orientation:portrait){
+  #orders{grid-template-columns:1fr 1fr}
+  .small #parcel{min-height:34px;margin-top:6px}
+  .playing:has(.small #parcel:not([hidden])) :is(#pad,#tools){bottom:calc(var(--b) + 174px)}
+}
+@media(orientation:landscape) and (max-width:800px){
+  #orders button{font-size:11px;padding:4px}
+  #orders small{font-size:10px}
+  .sections button{font-size:11px}
+  .shopRow svg{display:none}
+}
+#agenda .row:last-child button{font-size:12px;padding:0 3px}
+#agenda #door{flex:1.35}
+#planDay{color:#b5e0e0}
+#planner{width:min(456px,94vw);font-size:14px;overscroll-behavior:contain}
+#planner p{line-height:1.4;color:var(--soft);margin:10px 0 14px}
+#planner .row{gap:8px}
+#planner #estimate{color:var(--honey);font-weight:650}
+#itinerary{padding:0;max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+#itinerary li{display:flex;align-items:center;border-bottom:1px solid #ffffff13;font-weight:550}
+#itinerary span{margin-left:auto;font-size:12px;color:var(--soft)}
+#itinerary button{color:var(--soft);background:transparent}
+#planner .stepSelect{flex:1;min-width:0;position:relative}
+#planner .stepSelect::after{content:'';position:absolute;right:12px;top:17px;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none}
+#planner #stepChoice{-webkit-appearance:none;appearance:none;max-width:none;width:100%;background:#392d46;color:#fff1df;font-size:16px;padding:0 28px 0 9px}
+#planner .sections button[aria-pressed=true]{background:#764c31;color:#ffdfad}
+#planner #startPlan{background:#ffbf70;color:#34202f;flex:1}
+#planner button:disabled{opacity:.4}
+@media(max-width:800px) and (orientation:landscape){
+  #agenda .row:last-child button{font-size:11px}
+}
+#planner[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 2 * var(--y));background:#211a2c}
+#planner[open] #itinerary{flex:1 1 auto;min-height:52px;overflow-y:auto}
+#planner #estimate{margin:9px 0}
+.saves{gap:6px}
+.saves button,#restart{flex:1;width:auto;font-size:13px;padding:0 6px}
+#saveSlot{color:#ffca86}
+#saveStatus{font-size:12px;margin:8px 0 0;color:var(--soft)}
+#log button:disabled{opacity:.5}
+@media(max-height:590px){
+  #planner[open]{padding:10px}
+  #planner p:not(#estimate){display:none}
+  #planner #itinerary{margin:3px 0}
+  #planner #estimate{margin:4px 0;font-size:12px}
 }

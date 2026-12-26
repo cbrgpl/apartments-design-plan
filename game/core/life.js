@@ -1,31 +1,24 @@
 'use strict'
 
-// Длительности в игровых секундах. Последствия наступают только после последнего этапа.
-const activities={
-  cook:{label:'Приготовить',steps:[['fridge',30,'Берёт продукты'],['stove',600,'Готовит на плите'],['table',30,'Накрывает на стол']]},
-  eat:{label:'Поесть',steps:[['table',900,'Ест за столом']]},
-  dishes:{label:'Мыть посуду',steps:[['table',30,'Собирает посуду'],['machine',90,'Загружает посуду']]},
-  wash:{label:'Умыться',steps:[['basin',300,'Умывается']]},
-  work:{label:'Поработать',steps:[['desk',3600,'Работает за компьютером']]},
-  rest:{label:'Отдохнуть',steps:[['sofa',1200,'Отдыхает на диване']]},
-  sleep:{label:'Лечь спать',steps:[['bed',28800,'Спит']]}
-}
-
-function createLife(home){
+function createLife(home,saved){
+  const {activities,stepsFor}=typeof module!=='undefined'?require('./routines.js'):routineBook
+  const {createDay}=typeof module!=='undefined'?require('./day.js'):globalThis
   const speed=1100
   const start=18*3600
   const fridge='fridge-2-1'
-  const clampStat=n=>Math.min(100,Math.max(0,n))
+  let day,routes,today,plan
   let time,person,needs,items,stats,history,auto,task,reason,fixtures,nav
   function reset(){
     time=0
     const {x,z,angle}=home.targets.home
     person={x,z,angle,distance:0}
-    needs={food:35,energy:68,hygiene:49}
-    items={meal:false,dirty:false,door:false,cycle:0}
+    day=createDay(log)
+    ;({needs,items,stats}=day)
+    routes=[]
+    plan=null
+    today={meals:0,hours:0,chores:0}
     nav=home
     fixtures=Object.fromEntries(home.fixtures.list.map(f=>[f.id,f.type==='switch']))
-    stats={cooked:0,eaten:0,washed:0,hours:0}
     history=[]
     auto=true
     task=null
@@ -41,30 +34,8 @@ function createLife(home){
     history.push({at:start+time,text})
     if(history.length>32)history.shift()
   }
-  function unavailable(id){
-    if(typeof id!=='string' || !Object.hasOwn(activities,id))return 'Неизвестное действие'
-    if(id==='cook' && items.meal)return 'Еда уже на столе'
-    if(id==='eat' && !items.meal)return 'Сначала приготовьте еду'
-    if(id==='dishes' && !items.dirty)return 'Грязной посуды нет'
-    if(id==='cook' || id==='eat' || id==='dishes'){
-      if(items.cycle>0)return 'Идёт мойка посуды'
-      if(items.dirty && id!=='dishes')return 'Сначала загрузите посудомойку'
-    }
-    if(id==='work' && needs.energy<15)return 'Нужно отдохнуть'
-    return ''
-  }
-  function choose(){
-    const hour=(time+start)%86400/3600
-    if(needs.energy<18 || hour>=22 || hour<5)return 'sleep'
-    if(items.dirty)return 'dishes'
-    if(items.meal)return 'eat'
-    if(needs.food<45 && !items.cycle)return 'cook'
-    if(needs.hygiene<46)return 'wash'
-    if(needs.energy<40 || hour<9 || hour>=18)return 'rest'
-    return 'work'
-  }
-  function planLeg(id,index,door,paths=nav){
-    const [place,duration,label]=activities[id].steps[index]
+  function planLeg(id,index,door,recipe,paths=nav){
+    const [place,duration,label]=stepsFor(id,recipe)[index]
     const target=home.targets[place]
     const path=paths.route(person,target,door)
     if(!path)return null
@@ -73,11 +44,16 @@ function createLife(home){
       const a=path[j-1],b=path[j]
       length+=Math.hypot(b.x-a.x,b.z-a.z)
     }
-    return {id,index,place,duration,label,path,length,cursor:1,remaining:length/speed,phase:'walking'}
+    return {id,index,place,recipe,duration,label,path,length,cursor:1,remaining:length/speed,phase:'walking',origin:person.distance}
   }
   function arrival(){
     const {x,z,angle}=home.targets[task.place]
     Object.assign(person,{x,z,angle})
+    if(person.distance>task.origin){
+      const d=Number((person.distance-task.origin).toFixed(2))
+      routes.push({place:task.place,label:home.targets[task.place].label,action:task.id,metres:d,at:start+time})
+      if(routes.length>40)routes.shift()
+    }
     task.phase='doing'
     task.remaining=task.duration
     if(task.place==='machine')items.door=true
@@ -92,28 +68,69 @@ function createLife(home){
     task=leg
     if(task.length<1e-6)arrival()
   }
-  function act(id,fromAuto=false){
-    const error=unavailable(id)
+  function act(id,recipe,fromAuto=false){
+    if(id==='cook')recipe=recipe??day.bestRecipe()
+    else recipe=null
+    const error=day.unavailable(id,recipe)
     if(error)return {ok:false,reason:error}
-    if(task?.id!==id){
+    if(task?.id!==id || task.recipe!==recipe){
       const door=task?.place==='machine' && task.phase==='doing'?false:items.door
-      const leg=planLeg(id,0,door)
+      const leg=planLeg(id,0,door,recipe)
       if(!leg)return {ok:false,reason:blocked()}
       if(task)log('Прервано · '+task.label)
       items.door=door
       startLeg(leg)
     }
-    if(!fromAuto)auto=false
+    if(!fromAuto){auto=false;plan=null}
     reason=''
     return {ok:true}
+  }
+  // Предварительный промер по текущему состоянию дверец без изменения мира.
+  function preview(ids){
+    if(!Array.isArray(ids) || !ids.length || ids.length>12 ||
+      Array.from(ids).some(id=>typeof id!=='string'||!Object.hasOwn(activities,id)))return {ok:false,reason:'Выберите от 1 до 12 дел'}
+    let from=person,total=0,seconds=0
+    const legs=[]
+    for(const id of ids){
+      let metres=0
+      for(const [place,duration] of stepsFor(id,day.bestRecipe()||'omelet')){
+        const to=home.targets[place]
+        const path=nav.route(from,to,items.door)
+        if(!path)return {ok:false,reason:to.label+' · '+blocked()}
+        for(let i=1;i<path.length;i++)metres+=Math.hypot(path[i].x-path[i-1].x,path[i].z-path[i-1].z)/1000
+        seconds+=duration
+        from=to
+      }
+      total+=metres
+      legs.push({id,metres})
+    }
+    return {ok:true,metres:total,seconds:seconds+total*1000/speed,legs}
+  }
+  function schedule(ids){
+    const result=preview(ids)
+    if(!result.ok)return result
+    const first=act(ids[0])
+    if(!first.ok)return first
+    plan={ids:ids.slice(),index:0,origin:person.distance,start:time,status:'running'}
+    return result
+  }
+  function endPlan(status){
+    plan.status=status
+    plan.metres=person.distance-plan.origin
+    plan.seconds=time-plan.start
+    if(status==='done'){
+      reason='Маршрут пройден · '+plan.metres.toFixed(1).replace('.',',')+' м'
+      log(reason)
+    }
   }
   function setDoor(open){
     if(typeof open!=='boolean')throw TypeError('Нужно логическое значение')
     if(items.cycle>0 || task?.place==='machine' && task.phase==='doing')return {ok:false,reason:'Посудомойка занята'}
     if(!nav.can(person,open))return {ok:false,reason:'Отойдите от дверцы на шаг'}
     if(task?.phase==='walking'){
-      const leg=planLeg(task.id,task.index,open)
+      const leg=planLeg(task.id,task.index,open,task.recipe)
       if(!leg)return {ok:false,reason:'Дверца перекроет путь'}
+      leg.origin=task.origin
       startLeg(leg)
     }
     items.door=open
@@ -124,6 +141,8 @@ function createLife(home){
     if(!target)return {ok:false,reason:'Нет такого предмета'}
     if(id==='dish')return setDoor(!items.door)
     if(id===fridge && reachIn())return {ok:false,reason:'Мира берёт продукты'}
+    if(task?.phase==='doing' && (id==='vacuum-1-1' && task.place==='vacuum' ||
+      id==='sink-1-1' && task.id==='trash' && task.place==='sink'))return {ok:false,reason:'Секция сейчас занята'}
     const next={...fixtures,[id]:!fixtures[id]}
     if(target.type==='slide' && next[id]){
       for(const f of home.fixtures.list)if(f!==target && f.unit===target.unit)next[f.id]=false
@@ -133,8 +152,9 @@ function createLife(home){
       const paths=home.navigation(obstacles)
       if(!paths.can(person,items.door))return {ok:false,reason:'Отойдите на шаг для открытия'}
       if(task?.phase==='walking'){
-        const leg=planLeg(task.id,task.index,items.door,paths)
+        const leg=planLeg(task.id,task.index,items.door,task.recipe,paths)
         if(!leg)return {ok:false,reason:'Открытый фасад перекроет путь'}
+        leg.origin=task.origin
         startLeg(leg)
       }
       nav=paths
@@ -144,7 +164,10 @@ function createLife(home){
     return {ok:true}
   }
   function positions(){
-    return {...fixtures,[fridge]:fixtures[fridge]||reachIn(),dish:items.door}
+    const visible={...fixtures,[fridge]:fixtures[fridge]||reachIn(),dish:items.door}
+    if(task?.phase==='doing' && task.place==='vacuum')visible['vacuum-1-1']=true
+    if(task?.phase==='doing' && task.place==='sink' && task.id==='trash')visible['sink-1-1']=true
+    return visible
   }
   function objects(){
     const states=positions()
@@ -169,38 +192,39 @@ function createLife(home){
     }
   }
   function complete(){
-    const {id,index}=task
-    if(index+1<activities[id].steps.length){
-      const next=planLeg(id,index+1,items.door)
+    const {id,index,recipe}=task
+    if(index+1<stepsFor(id,recipe).length){
+      const next=planLeg(id,index+1,items.door,recipe)
       if(next){startLeg(next);return}
       reason=blocked()
+      stats.blocked++
       log(reason)
       auto=false
     }else{
-      switch(id){
-        case 'cook':items.meal=true;stats.cooked++;log('Еда на столе');break
-        case 'eat':items.meal=false;items.dirty=true;needs.food=clampStat(needs.food+65);stats.eaten++;log('Обеденная посуда ждёт мойки');break
-        case 'dishes':items.door=false;items.dirty=false;items.cycle=1800;log('Посудомойка запущена на 30 мин');break
-        case 'wash':needs.hygiene=100;log('Умывание завершено');break
-        case 'work':stats.hours++;log('Час работы завершён');break
-        case 'rest':log('Отдых завершён');break
-        case 'sleep':log('Доброе утро');break
-      }
+      day.finish(id,recipe)
+      if(id==='eat')today.meals++
+      if(id==='work'||id==='project')today.hours+=id==='work'?1:2
+      if(['clean','wipe','trash','litter','fold'].includes(id))today.chores++
     }
     task=null
+    if(plan?.status==='running'){
+      if(reason)endPlan('blocked')
+      else if(++plan.index===plan.ids.length)endPlan('done')
+      else{
+        const result=act(plan.ids[plan.index],null,true)
+        if(!result.ok){
+          reason=result.reason
+          log(reason)
+          endPlan('blocked')
+        }
+      }
+    }
   }
   function tick(seconds){
-    const doing=task?.phase==='doing'?task.id:null
-    const hours=seconds/3600
-    needs.food=clampStat(needs.food-hours*(doing==='sleep'?2:6))
-    needs.hygiene=clampStat(needs.hygiene-hours*3)
-    const rate=doing==='sleep'?13:doing==='rest'?72:doing==='work'?-11:-5
-    needs.energy=clampStat(needs.energy+hours*rate)
+    const before=Math.floor((start+time)/86400)
     time+=seconds
-    if(items.cycle>0){
-      items.cycle=Math.max(0,items.cycle-seconds)
-      if(!items.cycle){stats.washed++;log('Посуда чистая')}
-    }
+    if(Math.floor((start+time)/86400)!==before)today={meals:0,hours:0,chores:0}
+    day.tick(seconds,task?.phase==='doing'?task.id:null)
     if(!task)return
     if(task.phase==='walking')walk(seconds*speed)
     task.remaining-=seconds
@@ -211,8 +235,8 @@ function createLife(home){
   }
   function decide(){
     if(!task && auto){
-      const result=act(choose(),true)
-      if(!result.ok){reason=result.reason;auto=false;log(reason)}
+      const result=act(day.choose((start+time)%86400),null,true)
+      if(!result.ok){reason=result.reason;stats.blocked++;auto=false;log(reason)}
     }
   }
   // Интерфейс ускоряет занятия отдельно от ходьбы. Для агента step всегда идёт по часам мира.
@@ -221,18 +245,22 @@ function createLife(home){
     while(seconds>1e-9){
       decide()
       const rate=interactive && task?.phase!=='walking'?60:1
-      const dt=Math.min(seconds*rate,task?.remaining??Infinity,items.cycle||Infinity)
+      const dt=Math.min(seconds*rate,task?.remaining??Infinity,day.timer())
+      const scheduled=plan?.status==='running'
       tick(dt)
+      if(interactive && scheduled && plan.status!=='running')return true
       seconds-=dt/rate
     }
   }
   function next(){
     decide()
-    advance(task?.remaining??(items.cycle||60))
+    const wait=day.timer()
+    advance(task?.remaining??(Number.isFinite(wait)?wait:60))
   }
   function cancel(){
     if(task?.place==='machine' && task.phase==='doing')items.door=false
     task=null
+    plan=null
     auto=false
     reason=''
   }
@@ -241,7 +269,7 @@ function createLife(home){
     const length=Math.hypot(dx,dz)
     if(![dx,dz,angle].every(Number.isFinite) || length>1000)throw RangeError('Недопустимый шаг')
     if(!length)return
-    if(task || auto)cancel()
+    if(task || auto || plan)cancel()
     person.angle=angle
     const steps=Math.ceil(length/10)
     for(let i=0;i<steps;i++){
@@ -256,19 +284,62 @@ function createLife(home){
     const phase=task?.phase??'idle'
     const destination=task && home.targets[task.place]
     const carrying=task?.id==='cook' && task.place==='table'?'meal':
-      task?.id==='dishes' && task.place==='machine'?'dirty':null
-    const actions=Object.fromEntries(Object.keys(activities).map(id=>[id,unavailable(id)]))
+      task?.id==='collect' && task.place==='fridge'?'groceries':
+      task?.id==='trash' && task.place==='entry'?'trash':
+      task?.id==='handwash' && task.place==='sink' || task?.id==='dishes' && task.place==='machine'?'dirty':null
+    const recipe=day.bestRecipe()
+    const actions=Object.fromEntries(Object.keys(activities).map(id=>[id,day.unavailable(id,recipe)]))
+    const {delivery,groceries}=day.house
+    const house={...day.house,groceries:{...groceries},delivery:delivery && {...delivery,cart:{...delivery.cart}}}
     return {elapsed:time,day:1+Math.floor((start+time)/86400),clock:(start+time)%86400,
       person:{...person,carrying},needs:{...needs},items:{...items},stats:{...stats},auto,phase,
+      house,today:{...today},plan:plan && {...plan,ids:plan.ids.slice()},recipe:task?.recipe??null,routes:routes.map(r=>({...r})),
       action:task?.id??null,place:task?.place??null,label:task?(phase==='walking'?'Идёт · '+destination.label:task.label):reason||'Свободна',
       remaining:task?.remaining??0,progress:task?1-task.remaining/(phase==='walking'?task.length/speed:task.duration):0,
       path:phase==='walking'?task.path.slice(task.cursor).map(p=>({...p})):[],
       fixtures:positions(),actions,history:history.map(entry=>({...entry}))}
   }
+  function save(){
+    return structuredClone({version:1,time,person,needs,items,stats,history,auto,reason,fixtures,
+      house:day.house,routes,today,plan,task:task && {id:task.id,index:task.index,recipe:task.recipe,
+        phase:task.phase,remaining:task.remaining,origin:task.origin}})
+  }
   reset()
-  return {act:id=>act(id),step:seconds=>advance(seconds),playFor:seconds=>advance(seconds,true),
-    setAuto(value){if(typeof value!=='boolean')throw TypeError('Нужно логическое значение');auto=value},
-    next,state,reset,cancel,setDoor,move,objects,use}
+  if(saved!==undefined){
+    const {readSave}=typeof module!=='undefined'?require('./save.js'):globalThis
+    const slot=readSave(saved,save(),home)
+    time=slot.time
+    person=slot.person
+    auto=slot.auto
+    reason=slot.reason
+    history=slot.history
+    routes=slot.routes
+    today=slot.today
+    plan=slot.plan
+    fixtures=slot.fixtures
+    Object.assign(stats,slot.stats)
+    Object.assign(needs,slot.needs)
+    Object.assign(items,slot.items)
+    const {groceries,...house}=slot.house
+    Object.assign(day.house,house)
+    Object.assign(day.house.groceries,groceries)
+    nav=home.navigation(home.fixtures.list.filter(f=>fixtures[f.id] && f.obstacle).map(f=>f.obstacle))
+    if(!nav.can(person,items.door))throw Error('Положение Миры недоступно в этой планировке')
+    if(slot.task){
+      const t=slot.task
+      task=planLeg(t.id,t.index,items.door,t.recipe)
+      if(!task)throw Error('Сохранённый маршрут недоступен')
+      task.origin=t.origin
+      if(t.phase==='doing'){
+        if(task.length>1e-6 || t.remaining>task.duration)throw Error('Положение занятия изменилось')
+        task.phase='doing'
+        task.remaining=t.remaining
+      }else if(task.length<1e-6)arrival()
+    }
+  }
+  return {act:(id,recipe)=>act(id,recipe),buy:cart=>day.buy(cart),step:seconds=>advance(seconds),playFor:seconds=>advance(seconds,true),
+    setAuto(value){if(typeof value!=='boolean')throw TypeError('Нужно логическое значение');auto=value;if(value)plan=null},
+    next,state,reset,cancel,setDoor,move,objects,use,schedule,preview,save}
 }
 
-if(typeof module!=='undefined')module.exports={createLife,activities}
+if(typeof module!=='undefined')module.exports={createLife,...require('./routines.js')}

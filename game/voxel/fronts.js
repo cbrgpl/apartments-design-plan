@@ -1,7 +1,7 @@
 'use strict'
 
 // Все подвижные детали собраны в одну сетку. Петля, короб и ручка движутся вместе.
-function createFronts(scene,fixtures){
+function createFronts(scene,fixtures,props=[]){
   const pieces=[],panels=[],byPiece=[]
   const brass=0xdba75d,iron=0x444450,ink=0x202333,wood=0xd7ad78
   const axes={'-z':[0,1],'+z':[Math.PI,-1],'-x':[Math.PI/2,-1],'+x':[-Math.PI/2,1]}
@@ -184,7 +184,7 @@ function createFronts(scene,fixtures){
   ray.far=3100/cell
   function pick(eye,grid,x,y,targets=[]){
     ray.setFromCamera({x,y},eye)
-    const hit=ray.intersectObject(mesh,false)[0]
+    const hit=ray.intersectObjects([mesh,...props.filter(p=>p.visible && p.count)],false)[0]
     // Останавливаем луч на первом непрозрачном вокселе, в том числе на стенах.
     const {origin:a,direction:b}=ray.ray
     const end=hit?hit.distance-.05:ray.far
@@ -194,7 +194,7 @@ function createFronts(scene,fixtures){
         return targets.find(({box:[x,z,y,X,Z,Y]})=>i>=x && i<X && k>=z && k<Z && j>=y && j<Y)
       }
     }
-    return hit && byPiece[hit.instanceId]
+    return hit && (hit.object===mesh?byPiece[hit.instanceId]:hit.object.userData)
   }
   function highlight(f){
     const p=panels.find(p=>p.f===f)

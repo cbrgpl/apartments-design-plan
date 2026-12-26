@@ -1,0 +1,68 @@
+#kitchenMenu{
+  --pad:18px;width:min(684px,96vw);max-width:calc(100vw - var(--x) * 2);
+  max-height:calc(100dvh - var(--y) - var(--b));padding:0;
+  background:#21192c;color:#fff1df;font-size:14px;font-variant-numeric:tabular-nums;
+  border:1px solid #58455b;box-shadow:0 18px 80px #15091999;overflow:hidden
+}
+#kitchenMenu[open]{display:flex;flex-direction:column}
+#kitchenMenu::backdrop{background:#150c20a8}
+#kitchenMenu button{font-size:14px;background:#45344e;padding:6px 10px}
+#kitchenMenu button:enabled:hover{background:#73506a}
+#kitchenMenu button:disabled{opacity:.5;cursor:default}
+#kitchenMenu button:focus-visible{outline-color:#ffc67e}
+#kitchenMenu button.k-primary{background:#ffbf70;color:#34202f;font-weight:720}
+#kitchenMenu button.k-primary:not(:disabled):hover{background:#ffd499}
+#kitchenMenu svg{flex:none;width:38px;height:38px;stroke:none}
+#kitchenMenu .k-title,#kitchenMenu .k-tabs,#kitchenMenu .k-checkout{
+  display:flex;align-items:center;gap:10px;padding:12px var(--pad);flex:none
+}
+#kitchenMenu h2{margin:0;letter-spacing:-.5px}
+#kitchenMenu .k-title strong{margin-left:auto;color:#ffcf83;white-space:nowrap}
+#kitchenMenu .k-title button{background:transparent;font-size:24px;color:#efdded}
+#kitchenMenu .k-tabs{padding-block:0;gap:5px}
+#kitchenMenu .k-tabs button{flex:1;background:#31263e;color:#dfcee3}
+#kitchenMenu .k-tabs button[aria-pressed=true]{background:#674331;color:#ffd098;box-shadow:inset 0 -2px #ffbf70}
+#kitchenMenu .k-body{padding:0 var(--pad) var(--pad);overflow:auto;overscroll-behavior:contain}
+#kitchenMenu p,#kitchenMenu small,#kitchenMenu .k-checkout span{color:#d7c6df;font-size:13px}
+#kitchenMenu p{margin:14px 0}
+#kitchenMenu small{display:block;margin-top:3px}
+#kitchenMenu .k-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#kitchenMenu .k-dish,#kitchenMenu .k-item{background:#33283f;border:1px solid #ffffff0d;border-radius:14px}
+#kitchenMenu .k-dish{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:15px;gap:10px}
+#kitchenMenu .k-dish b{font-size:17px}
+#kitchenMenu .k-dish svg{width:50px;height:50px}
+#kitchenMenu .k-dish button,#kitchenMenu .k-ingredients{grid-column:1/-1}
+#kitchenMenu .k-dish button{align-self:end}
+#kitchenMenu .k-ingredients{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;font-size:12px}
+#kitchenMenu .k-ingredients span{padding:4px 8px;border-radius:7px;background:#35423d;color:#c6e4a0}
+#kitchenMenu .k-ingredients .k-missing{background:#573243;color:#ffb7a0}
+#kitchenMenu .k-item{display:flex;align-items:center;padding:10px;gap:5px}
+#kitchenMenu .k-item.k-selected{border-color:#b08055;background:#43303f}
+#kitchenMenu .k-item div{flex:1;overflow-wrap:anywhere;margin-inline:4px}
+#kitchenMenu .k-item button{font-size:22px;padding:0}
+#kitchenMenu .k-item>b{width:22px;flex:none;text-align:center}
+#kitchenMenu .k-item strong{white-space:nowrap;padding-right:8px;color:#ffcf83}
+#kitchenMenu .k-checkout{border-top:1px solid #524158;justify-content:space-between}
+#kitchenMenu .k-checkout button{min-width:184px;white-space:nowrap}
+#kitchenMenu .k-status:not(:empty){padding:6px var(--pad);background:#523040;color:#ffc2b8}
+@media(max-width:635px){
+  #kitchenMenu{--pad:12px}
+  #kitchenMenu .k-grid{grid-template-columns:1fr;gap:7px}
+  #kitchenMenu .k-dish{padding:10px;gap:6px}
+  #kitchenMenu .k-item{padding:7px;gap:2px}
+  #kitchenMenu .k-item svg{width:32px;height:32px}
+  #kitchenMenu .k-title{padding-block:5px}
+  #kitchenMenu .k-checkout button{min-width:auto}
+  #kitchenMenu small,#kitchenMenu .k-checkout span{font-size:12px}
+}
+@media(max-width:395px){
+  #kitchenMenu .k-checkout{display:grid;grid-template-columns:1fr;gap:6px;text-align:center;padding-block:8px}
+}
+@media(max-height:480px){
+  #kitchenMenu{--pad:10px}
+  #kitchenMenu .k-title{justify-content:end;padding:6px 8px}
+  #kitchenMenu h2{position:absolute;clip-path:inset(50%)}
+  #kitchenMenu .k-tabs{position:absolute;top:6px;left:0;width:min(53%,320px)}
+  #kitchenMenu .k-checkout{padding-block:6px}
+  #kitchenMenu p{margin:5px 0 10px}
+}

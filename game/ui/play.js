@@ -1,9 +1,9 @@
 'use strict'
 
-function createGame(parts,scene,refresh,switchView,resetView){
+function createGame(parts,scene,refresh,switchView,resetView,releaseInput){
   const $=id=>document.getElementById(id)
   const home=createHome(parts)
-  const life=createLife(home)
+  let life=createLife(home)
   const models=createHousehold(scene)
   let active=false,started=false,running=false,rate=1,last=0,animation=0,doorOpen=false
   const setText=(id,text)=>{
@@ -11,51 +11,84 @@ function createGame(parts,scene,refresh,switchView,resetView){
     if(element.textContent!==text)element.textContent=text
   }
   const clock=value=>[Math.floor(value/3600)%24,Math.floor(value/60)%60].map(n=>String(n).padStart(2,'0')).join(':')
-  const icons={
-    cook:'M3 9h18M6 9l1 10h10l1-10M6 6h12M11 3h2',
-    eat:'M4 3v5q0 3 3 3t3-3V3M7 3v18M19 3q-5 3-5 10h5M19 3v18',
-    dishes:'M4 3h16v18H4zM4 8h16M8 5.5h.1m3 0h.1M7 13q5 9 10 0',
-    wash:'M12 2C8 8 5 10 5 14a7 7 0 0 0 14 0c0-4-3-6-7-12zM9 14q0 2 2 3',
-    work:'M4 4h16v12H4zM12 16v4M8 20h8',
-    rest:'M5 11V8q0-3 3-3h8q3 0 3 3v3M5 18v2m14-2v2M3 17v-5q2-3 4 0v2h10v-2q2-3 4 0v5z',
-    sleep:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z'
+  const minutes=n=>Math.ceil(n/60)+' мин'
+  const cash=n=>n.toLocaleString('ru-RU')+' ₽'
+  const sections={
+    self:['work','project','rest','sleep','tv','read','wash','shower','toilet','air'],
+    kitchen:['cook','eat','drink','coffee','dishes','handwash','wipe','trash'],
+    home:['clean','laundry','hang','fold','feed','litter','plants','trash']
   }
-  for(const [id,{label}] of Object.entries(activities)){
-    const button=document.createElement('button')
-    button.dataset.order=id
-    button.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[id]+'"/></svg>'+label
-    $('orders').append(button)
+  const details={
+    work:'+350 ₽',project:'+850 ₽',sleep:'8 часов',shower:'Гигиена +',tv:'Настрой +',read:'Настрой +',air:'Настрой +',
+    rest:'Энергия +',drink:'Вода +',toilet:'Комфорт +',wash:'Гигиена +',coffee:'Энергия +18',dishes:'Цикл 30 мин',
+    handwash:'5 мин',cook:'Выбор блюда',wipe:'Чистота +18',clean:'7 зон',laundry:'Цикл 45 мин',hang:'Сушка 2 ч'
   }
-  const orders=[...$('orders').children]
+  let orders=[],section='self'
+  function chooseSection(name){
+    section=name
+    for(const b of document.querySelectorAll('[data-section]'))b.setAttribute('aria-pressed',String(b.dataset.section===name))
+    orders=sections[name].map(id=>{
+      const b=document.createElement('button')
+      b.dataset.order=id
+      const label=document.createElement('b')
+      label.textContent=activities[id].label
+      b.append(label,document.createElement('small'))
+      return b
+    })
+    $('orders').replaceChildren(...orders)
+  }
+  for(const b of document.querySelectorAll('[data-section]'))b.onclick=()=>{chooseSection(b.dataset.section);refresh()}
   let warning=0
   function show(s){
+    const h=s.house
     setText('day','День '+s.day)
     setText('clock',clock(s.clock))
     if(performance.now()>warning)setText('doing',s.label)
     $('done').style.width=s.progress*100+'%'
     $('auto').checked=s.auto
-    for(const key of Object.keys(s.needs)){
-      const value=Math.round(s.needs[key])
+    for(const [key,stat] of Object.entries(s.needs)){
+      const value=Math.round(stat)
       if($(key).value!==value)$(key).value=value
       setText(key+'Value',String(value))
     }
     const {meal,dirty,door,cycle}=s.items
-    const status=cycle?'Мойка · ещё '+Math.ceil(cycle/60)+' мин':s.person.carrying==='dirty'?'Посуда у Миры':s.person.carrying==='meal'?'Еда готова':
-      dirty?'На столе грязная посуда':meal?'Еда на столе':'Посуда чистая'
-    if(performance.now()>warning)setText('kitchenState',status)
+    const status=cycle?'Посуда · ещё '+minutes(cycle):s.person.carrying==='dirty'?'Посуда у Миры':s.person.carrying==='meal'?'Еда готова':
+      dirty?'На столе грязная посуда':meal?'На столе · '+recipes[h.meal].label:'Посуда чистая'
+    const wash=h.washer?'Стирка · '+minutes(h.washer):h.washed?'Пора развесить бельё':h.drying?'Бельё сохнет · '+minutes(h.drying):h.dry?'Бельё высохло':'Стирка не запущена'
+    if(performance.now()>warning)setText('kitchenState',section==='home'?wash:status)
     setText('door',door?'Закрыть ПММ':'Открыть ПММ')
     $('door').disabled=cycle>0 || s.phase==='doing' && s.place==='machine'
     $('cancelTask').hidden=!s.action
+    setText('wallet',cash(h.balance))
+    $('parcel').hidden=!h.delivery
+    if(h.delivery)setText('parcel',h.delivery.remaining?'Заказ в пути · '+minutes(h.delivery.remaining):
+      s.action==='collect'?'Мира забирает заказ':'Пакет у двери · Забрать')
+    const fill=n=>Math.round(n)+'%'
+    const extra={clean:'Чистота '+fill(h.cleanliness),trash:'Ведро '+fill(h.trash),laundry:h.washer?minutes(h.washer):'Корзина '+fill(h.laundry),
+      feed:'Корм '+fill(h.petFood),litter:'Чистота '+fill(h.litter),plants:'Влага '+fill(h.plants),eat:meal?recipes[h.meal].label:'Нет еды',
+      hang:h.washed?'Можно забрать':'Сушка 2 ч',fold:h.dry?'Бельё сухое':h.drying?minutes(h.drying):'Нет белья'}
     for(const button of orders){
       const id=button.dataset.order
-      const reason=s.actions[id]
-      button.disabled=!!reason
+      const reason=s.actions[id],pressed=id===s.action
+      button.disabled=!!reason && id!=='cook'
       button.title=reason || activities[id].label
-      if(button.getAttribute('aria-pressed')!==String(id===s.action))button.setAttribute('aria-pressed',String(id===s.action))
+      const sub=reason && !['hang','fold','eat','laundry'].includes(id)?reason:extra[id] || details[id]
+      if(button.lastChild.textContent!==sub)button.lastChild.textContent=sub
+      if(button.getAttribute('aria-pressed')!==String(pressed))button.setAttribute('aria-pressed',String(pressed))
     }
-    const score=Number(s.stats.cooked>0)+Number(s.stats.eaten>0)+Number(s.stats.washed>0)
-    setText('score',score+' / 3')
-    setText('goal', ['Приготовить ужин','Поесть','Вымыть посуду','Вечер удался'][score])
+    const evening=s.day===1
+    const goals=evening?['Приготовить ужин','Поесть','Вымыть посуду']:['Поесть','Поработать','Убраться дома']
+    const done=evening?[s.stats.cooked,s.stats.eaten,s.stats.washed]:[s.today.meals,s.today.hours,s.today.chores]
+    const score=done.filter(Boolean).length
+    if(s.plan?.status==='running'){
+      setText('challenge','Маршрут · '+(s.person.distance-s.plan.origin).toFixed(1).replace('.',',')+' м')
+      setText('score',(s.plan.index+1)+' / '+s.plan.ids.length)
+      setText('goal',activities[s.action].label)
+    }else{
+      setText('challenge',evening?'Цель вечера':'План на день')
+      setText('score',score+' / 3')
+      setText('goal',goals.find((_,i)=>!done[i]) || (evening?'Вечер удался':'Всё сделано'))
+    }
     setText('run',running?'Пауза':'Пуск')
     $('timeControls').classList.toggle('running',running)
   }
@@ -63,16 +96,18 @@ function createGame(parts,scene,refresh,switchView,resetView){
     if(running){
       const dt=Math.max(0,(now-last)/1000)
       last=now
-      life.playFor(Math.min(dt*rate,86400))
+      if(life.playFor(Math.min(dt*rate,86400)))running=false
       animation+=Math.min(dt,.12)
     }
     const s=life.state()
     doorOpen=s.items.door
     if(active)show(s)
-    const seat=s.phase==='doing' && ['eat','sleep','rest','work'].includes(s.action) && home.targets[s.place].pose
+    const seat=s.phase==='doing' && (s.place!=='table'||s.action==='eat'||s.action==='coffee') && home.targets[s.place].pose
     models.update(s,active || started && !inside && !room,room,inside,animation,seat,walking)
     return {hour:s.clock/3600,stage:s.phase+'/'+s.place,view:active?eyePose(s,seat):null,fixtures:s.fixtures,
-      table:s.items.dirty?'dishes':s.items.meal?'eat':'cook',action:s.action}
+      contextual:{table:s.items.dirty?'dishes':s.items.meal?'eat':'cook',sink:s.items.dirty?'handwash':'drink',
+        entry:s.house.delivery?.remaining===0?'collect':'trash',washer:s.house.washed?'hang':'laundry',
+        line:s.house.dry?'fold':s.house.washed?'hang':'air'},action:s.action}
   }
   function setRun(on){
     last=performance.now()
@@ -88,8 +123,8 @@ function createGame(parts,scene,refresh,switchView,resetView){
     switchView(active)
     setRun(false)
   }
-  function order(id){
-    const result=life.act(id)
+  function order(id,recipe){
+    const result=life.act(id,recipe)
     if(result.ok){
       warning=0
       $('panel').scrollTop=0
@@ -110,6 +145,33 @@ function createGame(parts,scene,refresh,switchView,resetView){
   }
   const setDoor=open=>feedback(life.setDoor(open))
   const use=id=>feedback(life.use(id))
+  const openPlan=routePlanner({preview:ids=>life.preview(ids),schedule:ids=>life.schedule(ids)},()=>{
+    warning=0
+    if(phone.matches)collapse(true)
+    setRun(true)
+  })
+  const openKitchen=kitchenMenu({products,recipes,fee:deliveryFee,state:()=>life.state(),cook:recipe=>order('cook',recipe),
+    collect:()=>order('collect'),order:cart=>{
+      const result=life.buy(cart)
+      if(result.ok)setRun(true)
+      return result
+    }})
+  function menu(tab){
+    const resume=running
+    releaseInput()
+    setRun(false)
+    if(tab==='planner')openPlan()
+    else openKitchen(tab)
+    const dialog=document.querySelector('dialog[open]')
+    dialog.onclose=()=>{
+      // При быстром повторном открытии прошлое событие close приходит уже в новое окно.
+      if(resume && !document.querySelector('dialog[open]'))setRun(true)
+    }
+  }
+  $('recipes').onclick=()=>menu('recipes')
+  $('shop').onclick=()=>menu('shop')
+  $('planDay').onclick=()=>menu('planner')
+  $('parcel').onclick=()=>life.state().house.delivery?.remaining===0?order('collect'):menu('shop')
   $('play').onclick=()=>enter(!active)
   $('run').onclick=()=>setRun(!running)
   $('nextStep').onclick=()=>{life.next();setRun(false)}
@@ -123,34 +185,67 @@ function createGame(parts,scene,refresh,switchView,resetView){
   $('door').onclick=()=>setDoor(!life.state().items.door)
   $('orders').onclick=e=>{
     const id=e.target.closest('button')?.dataset.order
-    if(id)order(id)
+    if(id==='cook')menu('recipes')
+    else if(id)order(id)
   }
   for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>{
     rate=Number(b.dataset.rate)
     for(const option of document.querySelectorAll('[data-rate]'))option.setAttribute('aria-pressed',String(option===b))
     setRun(true)
   }
-  $('journal').onclick=()=>{
-    setRun(false)
+  function journal(paths){
     const s=life.state()
+    $('story').setAttribute('aria-pressed',String(!paths))
+    $('paths').setAttribute('aria-pressed',String(paths))
     $('events').replaceChildren()
-    for(const entry of s.history.slice().reverse()){
+    for(const entry of (paths?s.routes:s.history).slice().reverse()){
       const li=document.createElement('li')
-      li.textContent='День '+(1+Math.floor(entry.at/86400))+' · '+clock(entry.at)+' · '+entry.text+(entry.count?' × '+entry.count:'')
+      const text=paths?entry.label+' · '+entry.metres.toFixed(2).replace('.',',')+' м · '+activities[entry.action].label:entry.text+(entry.count?' × '+entry.count:'')
+      li.textContent='День '+(1+Math.floor(entry.at/86400))+' · '+clock(entry.at)+' · '+text
       $('events').append(li)
     }
-    setText('summary','Пройдено '+s.person.distance.toFixed(1).replace('.',',')+' м · Работа '+s.stats.hours+' ч')
-    if(!s.history.length)setText('events','Здесь появятся завершённые дела.')
+    $('events').scrollTop=0
+    const stats=s.stats
+    setText('summary',paths?'Пройдено '+s.person.distance.toFixed(1).replace('.',',')+' м · Прервано из-за препятствий '+stats.blocked:
+      'Работа '+stats.hours+' ч · Доход '+cash(stats.earned)+' · Расход '+cash(stats.spent))
+    if(!$('events').children.length)setText('events',paths?'Здесь появятся пройденные маршруты.':'Здесь появятся завершённые дела.')
+  }
+  $('story').onclick=()=>journal(false)
+  $('paths').onclick=()=>journal(true)
+  const slot='4c.life.v1'
+  function slotStatus(){
+    $('loadSlot').disabled=true
+    try{
+      const data=JSON.parse(localStorage.getItem(slot))
+      $('loadSlot').disabled=!data
+      setText('saveStatus',data?'Сохранено на этом устройстве · День '+(1+Math.floor((data.time+64800)/86400))+' · '+clock(data.time+64800):'Сохранений на этом устройстве нет')
+    }catch{setText('saveStatus','Сохранение недоступно')}
+  }
+  $('saveSlot').onclick=()=>{
+    try{localStorage.setItem(slot,JSON.stringify(life.save()));slotStatus()}
+    catch{setText('saveStatus','Браузер не разрешил сохранить игру')}
+  }
+  $('loadSlot').onclick=()=>{
+    try{life=createLife(home,JSON.parse(localStorage.getItem(slot)))}
+    catch{setText('saveStatus','Не удалось загрузить игру. Текущий день сохранён в памяти.');return}
+    $('log').close()
+    resumeView()
+  }
+  $('journal').onclick=()=>{
+    releaseInput()
+    setRun(false)
+    journal(false)
+    slotStatus()
     $('log').showModal()
   }
-  function restart(){
-    life.reset()
+  function resumeView(){
     animation=0
     warning=0
     $('panel').scrollTop=0
     if(active)resetView()
     setRun(false)
   }
+  function restart(){life.reset();resumeView()}
   $('restart').onclick=()=>{restart();$('log').close()}
   function collapse(small){
     $('panel').classList.toggle('small',small)
@@ -163,15 +258,20 @@ function createGame(parts,scene,refresh,switchView,resetView){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)setRun(false)})
   window.apartmentLife={
     state:()=>({...life.state(),running,rate}),
-    act(id){enter(true);setRun(false);const result=life.act(id);refresh();return result},
+    act(id,recipe){enter(true);setRun(false);const result=life.act(id,recipe);refresh();return result},
     step(seconds){enter(true);life.step(seconds);setRun(false);return life.state()},
     next() {enter(true);life.next();setRun(false);return life.state()},
     play(){enter(true);setRun(true)},pause(){setRun(false)},
     reset(){restart();return life.state()},
     cancel,
-    setAuto(on){life.setAuto(on);refresh()},setDoor,use,objects:life.objects
+    setAuto(on){life.setAuto(on);refresh()},setDoor,use,objects:()=>life.objects(),
+    buy(cart){const result=life.buy(cart);refresh();return result},
+    preview:ids=>life.preview(ids),save:()=>life.save(),
+    load(saved){life=createLife(home,saved);resumeView();return life.state()},
+    schedule(ids){enter(true);setRun(false);const result=life.schedule(ids);refresh();return result}
   }
-  return {update,enter,move:life.move,order,use,fixtures:home.fixtures,
+  chooseSection('self')
+  return {update,enter,move:(dx,dz,angle)=>life.move(dx,dz,angle),order,use,menu,fixtures:home.fixtures,props:models.targets,
     get doorOpen(){return doorOpen},
     get active(){return active},get running(){return running},
     blur(){setRun(false)},

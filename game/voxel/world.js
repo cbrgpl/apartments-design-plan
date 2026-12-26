@@ -8,7 +8,10 @@ const kindId={floor:1,wood:2,sky:3,light:4,stone:5,screen:6,fabric:7,metal:8,wal
 function voxelize(parts,room,layer,fixtures){
   const inside=layer==='inside',cut=layer==='cut'
   const grid=new Uint32Array(plane*height),lights=[],targets=[]
-  const actions={hob:'cook',table:'table',pairSeat:'rest',endSeat:'rest',bed:'sleep',basinLeft:'wash'}
+  const actions={hob:'cook',table:'table',pairSeat:'rest',endSeat:'rest',bed:'sleep',basinLeft:'wash',
+    sink:'sink',coffee06:'coffee',kettle06:'drink',tv:'tv',book:'read',wc:'toilet',corner:'shower',shower:'shower',
+    entryDoor:'entry',handle:'entry',washerLeft:'washer',sphere:'litter',sphereFront:'litter',
+    catBowl:'feed',bowl:'feed',plant:'plants',rug:'clean',seat:'read'}
   const floors=parts.filter(p=>p.room===room && p.kind==='floor').map(p=>p.box)
   const nearby=(x,z)=>floors.some(([a,b,,A,B])=>x>=a-310&&x<A+310&&z>=b-310&&z<B+310)
   const box=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]

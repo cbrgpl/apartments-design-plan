@@ -8,13 +8,14 @@ function startVoxels(){
   const map=new T.OrthographicCamera(-1,1,1,-1,.1,950)
   const eye=new T.PerspectiveCamera(70,1,.24,450)
   const parts=apartmentBlocks(),center=new T.Vector3(),offset=new T.Vector3()
-  const game=createGame(parts,scene,change,switchView,reset)
-  const fronts=createFronts(scene,game.fixtures)
+  const game=createGame(parts,scene,change,switchView,reset,stop)
+  const fronts=createFronts(scene,game.fixtures,game.props)
   const pass=eveningPass()
   let model,box,grid,targets,layer='inside',yaw,tilt,zoom,scheduled=false
   const keys=new Map(),pointers=new Map()
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
-  const mouse=gameMouse(canvas,()=>game.active && !$('log').open,look,mouseChanged,change)
+  const dialogOpen=()=>!!document.querySelector('dialog[open]')
+  const mouse=gameMouse(canvas,()=>game.active && !dialogOpen(),look,mouseChanged,change)
   const spots={
     0:[4560,510,-2.62,-.085,1260],1:[9510,-710,-1.02,-.29],2:[5300,-840,.8,-.16],
     3:[1720,-820,1.02,-.17],4:[3120,810,2.52,-.14],6:[5420,2610,.29,-.44],
@@ -233,7 +234,7 @@ function startVoxels(){
   $('plus').onclick=()=>magnify(1.25)
   $('reset').onclick=()=>{reset();change()}
   const hint=$('interact'),help=$('help'),reticle=$('reticle')
-  let tap,hinted,table,activity,helpTimer
+  let tap,hinted,contextual={},activity,helpTimer
   function mouseHint(failed=false){
     clearTimeout(helpTimer)
     help.textContent=failed?'Тяните мышью для обзора · Esc для повтора захвата':
@@ -256,10 +257,10 @@ function startVoxels(){
     if(hit?.order && orderId(hit)===activity)return
     return hit
   }
-  const orderId=target=>target.order==='table'?table:target.order
+  const orderId=target=>contextual[target.order]||target.order
   function targetHint(frame){
     if(!game.active)return
-    table=frame.table;activity=frame.action
+    contextual=frame.contextual;activity=frame.action
     const target=pick()
     if(target || game.running || pointers.size || keys.size)help.style.opacity=0
     if(hinted!==target){
@@ -275,7 +276,7 @@ function startVoxels(){
     if(hint.textContent!==label)hint.textContent=label
   }
   function interact(){
-    if(!game.active || $('log').open)return
+    if(!game.active || dialogOpen())return
     // Между последним движением и кликом кадр мог ещё не отрисоваться.
     mouse.flush()
     eye.rotation.set(tilt,-yaw,0,'YXZ')
@@ -348,7 +349,7 @@ function startVoxels(){
     button.onpointercancel=button.onlostpointercapture=e=>release(e.pointerId,true)
   }
   window.onkeydown=e=>{
-    if($('log').open)return
+    if(dialogOpen())return
     if(game.active && e.code==='Escape'){
       stop()
       if(!mouse.locked())mouseHint()
@@ -360,6 +361,10 @@ function startVoxels(){
       return
     }
     if(e.target===$('room')||e.ctrlKey||e.metaKey||e.altKey)return
+    if(game.active && ['KeyB','KeyR','KeyP'].includes(e.code)){
+      if(!e.repeat)game.menu(e.code==='KeyB'?'shop':e.code==='KeyP'?'planner':'recipes')
+      return
+    }
     if(game.active && e.code==='KeyE'){
       if(!e.repeat)interact()
       return
