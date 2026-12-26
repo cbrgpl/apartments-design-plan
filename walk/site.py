@@ -26,11 +26,13 @@ for variant in plan.glob('e[0-9][0-9]'):
 app = site/'walk'
 copy(walk, app, ['*.js', '*.html', '*.css'])
 copy(walk/'vendor', app/'vendor', ['three.js', 'three.LICENSE'])
+for folder in ('apartment', 'core', 'voxel', 'ui'):
+    copy(walk.parent/'game'/folder, site/'game'/folder, ['*.js','*.css'])
 # В Pages корень plan/ совпадает с корнем сайта.
 voxel = app/'voxel.html'
 voxel.write_text(voxel.read_text().replace('src="../plan/', 'src="../'))
 page = app/'index.html'
-sources = ['../model.js', '../proposal.js', '../rooms.js', 'blocks.js', 'plan-scene.js']
+sources = ['../model.js', '../proposal.js', '../rooms.js', '../game/apartment/blocks.js', 'plan-scene.js']
 scripts = ''.join(f'<script src="{name}"></script>\n' for name in sources)
 page.write_text(page.read_text().replace('<script src="app.js">', scripts+'<script src="app.js">'))
 assert 'plan-scene.js' in page.read_text() and not (app/'model.js').exists()

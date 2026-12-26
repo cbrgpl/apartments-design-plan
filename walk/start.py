@@ -94,13 +94,16 @@ class Local(BaseHTTPRequestHandler):
                 self.send_header('Location','/walk/')
                 self.end_headers()
                 return
-            if path.startswith('/walk/'):
+            if path.startswith('/game/'):
+                root, name = ROOT.parent/'game', path[6:]
+                if '/' not in name or name.split('/')[0] not in {'apartment','core','voxel','ui'}:
+                    return self.send_error(404)
+            elif path.startswith('/walk/'):
                 root, name = ROOT, path[6:] or 'index.html'
                 if name not in {'index.html','style.css','model.js','vendor/three.js','app.js',
                                 'controls.js','navigation.js','simulation.js','solar.js','light.js',
                                 'windows.js','outside.js','overhead.js','home-link.js',
-                                'voxel.html','voxel.css','voxel.js','blocks.js',
-                                'voxel-light.js','voxel-world.js'}:
+                                'voxel.html'}:
                     return self.send_error(404)
             else:
                 root, name = PLAN, path[1:] or 'index.html'

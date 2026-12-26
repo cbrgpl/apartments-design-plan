@@ -6,6 +6,7 @@ on:
     paths:
       - 'plan/**'
       - 'walk/**'
+      - 'game/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -27,7 +28,7 @@ jobs:
         run: node plan/plan.test.cjs
       - name: Check the three sections and collect the site
         run: |
-          node --test walk/voxel.test.cjs walk/simulation.test.cjs walk/solar.test.cjs
+          node --test game/tests/*.test.cjs walk/simulation.test.cjs walk/solar.test.cjs
           python3 walk/site.py _site
           test -s _site/index.html
           test -s _site/library.html

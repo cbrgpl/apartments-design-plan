@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const {test}=require('node:test')
-const {floorGrid,findPath,planScenario,sampleScenario}=require('./navigation.js')
+const {floorGrid,findPath}=require('../game/core/grid.js')
+const {planScenario,sampleScenario}=require('./navigation.js')
 
 test('Запас по радиусу совпадает с проверкой каждого пикселя круга',()=>{
   const w=47,h=35,mask=Uint8Array.from({length:w*h},(_,i)=>i%127 && i%93 ? 1 : 3)

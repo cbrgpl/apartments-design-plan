@@ -1,5 +1,7 @@
 'use strict'
 
+const routing=typeof module!=='undefined'?require('../game/core/grid.js'):{floorGrid,findPath}
+
 // Самая большая горизонтальная поверхность вблизи нуля задаёт этаж.
 function buildPlan(meshes) {
   const levels = new Map(), surfaces = []
@@ -82,7 +84,7 @@ function buildPlan(meshes) {
   const rgba=new Uint32Array(pixels.data.buffer)
   for(let i=0;i<mask.length;i++)rgba[i]=colors[mask[i]]
   ctx.putImageData(pixels,0,0)
-  const grid=floorGrid(mask,w,h,Math.max(1,Math.round(.145*scale)))
+  const grid=routing.floorGrid(mask,w,h,Math.max(1,Math.round(.145*scale)))
   const can = (xx,zz) => {
     const i=Math.floor(px(xx)),j=Math.floor(pz(zz))
     if(i<0 || i>=w || j<0 || j>=h)return false
@@ -103,76 +105,10 @@ function buildPlan(meshes) {
   return {plan,can,near,px,pz,center,y,bounds:floor,mask,scale}
 }
 
-// Сколько подряд свободных пикселей доступно в обе стороны от центра строки.
-function floorGrid(mask,w,h,radius) {
-  const span=new Uint16Array(mask.length), grid=new Uint8Array(mask.length)
-  for(let row=0;row<mask.length;row+=w){
-    let n=0
-    for(let k=row;k<row+w;k++)span[k]=mask[k]===1?++n:(n=0)
-    n=0
-    for(let k=row+w-1;k>=row;k--)span[k]=Math.min(span[k],mask[k]===1?++n:(n=0))
-  }
-  const widths=Array.from({length:radius+1},(_,j)=>Math.floor(Math.sqrt(radius*radius-j*j)))
-  for(let k=radius*w;k<grid.length-radius*w;k++){
-    if(span[k]<=radius)continue
-    let j=1
-    while(j<=radius && span[k-j*w]>widths[j] && span[k+j*w]>widths[j])j++
-    if(j>radius)grid[k]=1
-  }
-  return grid
-}
-
-// Проверяем все пересекаемые клетки, у вершины — обе соседние стороны.
-function clearLine(grid,w,a,b) {
-  const x=b%w-a%w,z=Math.floor(b/w)-Math.floor(a/w)
-  const dx=Math.sign(x),dz=Math.sign(z)*w
-  let i=1,j=1
-  while(a!==b){
-    const d=i*Math.abs(z)-j*Math.abs(x)
-    if(!d && (!grid[a+dx] || !grid[a+dz]))return false
-    if(d<=0){a+=dx;i+=2}
-    if(d>=0){a+=dz;j+=2}
-    if(!grid[a])return false
-  }
-  return true
-}
-
-function findPath(grid,w,start,end) {
-  if(!grid[start] || !grid[end])return null
-  if(start===end)return [start]
-  if(clearLine(grid,w,start,end))return [start,end]
-  const parent=new Int32Array(grid.length).fill(-1),queue=new Int32Array(grid.length)
-  parent[start]=start
-  queue[0]=start
-  const offsets=[-w,1,w,-1]
-  for(let head=0,tail=1;head<tail && parent[end]===-1;head++){
-    const k=queue[head]
-    for(const d of offsets){
-      const next=k+d
-      if(grid[next] && parent[next]===-1){
-        parent[next]=k
-        queue[tail++]=next
-      }
-    }
-  }
-  if(parent[end]===-1)return null
-  const cells=[]
-  for(let k=end;k!==start;k=parent[k])cells.push(k)
-  // Срезаем ступени сетки только в пределах видимости по свободному полу.
-  const path=[start]
-  for(let i=cells.length-1;i>=0;){
-    let j=0
-    while(j<i && !clearLine(grid,w,path.at(-1),cells[j]))j++
-    path.push(cells[j])
-    i=j-1
-  }
-  return path
-}
-
 function residentMap({nav,spots},radius=.25) {
   if(!Number.isFinite(radius) || radius<.1 || radius>.6)throw RangeError('Радиус от 0,1 до 0,6 м')
   const {mask,scale,plan:{width:w,height:h},px,pz,bounds}=nav
-  const grid=floorGrid(mask,w,h,Math.ceil(radius*scale))
+  const grid=routing.floorGrid(mask,w,h,Math.ceil(radius*scale))
   function cell({x,z}){
     const i=Math.floor(px(x)),j=Math.floor(pz(z))
     return i>=0 && j>=0 && i<w && j<h ? j*w+i : -1
@@ -195,7 +131,7 @@ function residentMap({nav,spots},radius=.25) {
     return {name:place.x.toFixed(2)+' / '+place.z.toFixed(2),...position(k)}
   }
   function route(a,b){
-    return findPath(grid,w,cell(a),cell(b))?.map(position)
+    return routing.findPath(grid,w,cell(a),cell(b))?.map(position)
   }
   return {resolve,route}
 }
@@ -250,4 +186,4 @@ function sampleScenario(plan,elapsed) {
     distance:walking?before+(elapsed-start)*plan.speed:distance,arrival,end,path}
 }
 
-if(typeof module!=='undefined')module.exports={floorGrid,findPath,planScenario,sampleScenario}
+if(typeof module!=='undefined')module.exports={planScenario,sampleScenario}

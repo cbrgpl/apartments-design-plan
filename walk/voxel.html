@@ -4,18 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
-<title>Воксельная квартира · 4С</title>
+<title>Жизнь в квартире · 4С</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="voxel.css">
+<link rel="stylesheet" href="../game/ui/viewer.css">
+<link rel="stylesheet" href="../game/ui/game.css">
 </head>
 <body class="inside">
-<canvas id="scene" tabindex="0" aria-label="Воксельная квартира. WASD для ходьбы, перетаскивание для поворота, Home возвращает начальный вид."></canvas>
+<canvas id="scene" tabindex="0" aria-label="Воксельная квартира. В игре нажмите на сцену для управления мышью. WASD для ходьбы, клик или E для действия по прицелу, Esc для освобождения курсора."></canvas>
+<svg id="reticle" viewBox="0 0 28 28" aria-hidden="true">
+  <path d="M14 3v5m0 12v5M3 14h5m12 0h5"/>
+  <circle cx="14" cy="14" r="1.6"/>
+</svg>
+<button id="interact" hidden></button>
 <header>
   <a class="plate" href="../index.html" id="home" aria-label="На главную"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>4С</a>
   <div class="plate choose"><svg viewBox="0 0 24 24"><path d="M12 2 2 7.5v10L12 23l10-5.5v-10zM2 7.5l10 5.2 10-5.2M12 13v10"/></svg>
     <select id="room" aria-label="Помещение"><option value="0">Вся квартира</option></select>
   </div>
+  <button id="play" class="plate">Играть</button>
 </header>
+<div class="life" id="timeControls">
+  <div class="calendar"><span id="day">День 1</span><strong id="clock">18:00</strong></div>
+  <span id="releaseMouse"><kbd>Esc</kbd> Курсор</span>
+  <button id="run">Пуск</button>
+  <button data-rate="1" aria-pressed="true">1×</button>
+  <button data-rate="4" aria-pressed="false">4×</button>
+  <button data-rate="12" aria-pressed="false">12×</button>
+  <button id="nextStep" title="Завершить этап и приостановить" aria-label="Завершить этап и приостановить"><svg viewBox="0 0 24 24"><path d="M5 5v14l11-7-11-7zm14 0v14"/></svg></button>
+</div>
+<aside class="life" id="panel" aria-label="Управление жительницей">
+  <div class="profile">
+    <div class="portrait" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <path fill="#542e3e" d="M6 1h5v3h2v3h-1v4H4V8H3V5h2V3h1z"/>
+      <path fill="#f8bd8a" d="M5 6h3V5h2v1h2v4h-2v2H7v-1H5z"/>
+      <path fill="#402337" d="M6 7h1v1H6zm4 0h1v1h-1z"/>
+      <path fill="#c76552" d="M8 9h2v1H8z"/>
+      <path fill="#bd5136" d="M3 12h3v-1h2v1h2v-1h2v1h2v4H3z"/>
+      <path fill="#fff0c1" d="M7 12h3v4H7zM6 3h5v1H6z"/>
+    </svg></div>
+    <div class="person"><strong>Мира</strong><span id="doing" aria-live="polite"></span></div>
+    <button id="cancelTask" aria-label="Отменить занятие" title="Отменить занятие" hidden>×</button>
+    <button id="collapse" aria-label="Панель занятий" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+  </div>
+  <div id="progress"><div id="done"></div></div>
+  <div class="needs">
+    <label>Сытость <span id="foodValue"></span><progress id="food" max="100"></progress></label>
+    <label>Энергия <span id="energyValue"></span><progress id="energy" max="100"></progress></label>
+    <label>Гигиена <span id="hygieneValue"></span><progress id="hygiene" max="100"></progress></label>
+  </div>
+  <section id="agenda">
+    <div class="quest"><div><small>Цель вечера</small><b id="goal"></b></div><strong id="score"></strong></div>
+    <div class="row"><b>Занятия</b><label class="switch"><input id="auto" type="checkbox" checked>Автовыбор</label></div>
+    <div id="orders"></div>
+    <p id="kitchenState" role="status"></p>
+    <div class="row"><button id="door">Открыть ПММ</button><button id="journal">Журнал</button></div>
+  </section>
+</aside>
+<dialog id="log">
+  <form method="dialog"><div class="row"><h2>Журнал Миры</h2><button aria-label="Закрыть">×</button></div></form>
+  <p id="summary"></p><ol id="events"></ol>
+  <button id="restart">Начать заново</button>
+</dialog>
 <div id="layers" class="plate" role="group" aria-label="Вид модели">
   <button data-layer="inside" aria-pressed="true">Внутри</button><button data-layer="cut" aria-pressed="false">Срез</button><button data-layer="full" aria-pressed="false">Все ярусы</button><button data-layer="open" aria-pressed="false">Без стен</button>
 </div>
@@ -36,9 +85,24 @@
 <script src="../plan/model.js"></script>
 <script src="../plan/rooms.js"></script>
 <script src="../plan/proposal.js"></script>
-<script src="blocks.js"></script>
-<script src="voxel-world.js"></script>
-<script src="voxel-light.js"></script>
-<script src="voxel.js"></script>
+<script src="../game/core/grid.js"></script>
+<script src="../game/core/life.js"></script>
+<script src="../game/apartment/storage.js"></script>
+<script src="../game/apartment/switches.js"></script>
+<script src="../game/apartment/fixtures.js"></script>
+<script src="../game/apartment/map.js"></script>
+<script src="../game/apartment/blocks.js"></script>
+<script src="../game/voxel/kitchen.js"></script>
+<script src="../game/voxel/rooms.js"></script>
+<script src="../game/voxel/cabinets.js"></script>
+<script src="../game/voxel/world.js"></script>
+<script src="../game/voxel/resident.js"></script>
+<script src="../game/voxel/household.js"></script>
+<script src="../game/voxel/fronts.js"></script>
+<script src="../game/voxel/lighting.js"></script>
+<script src="../game/ui/eyes.js"></script>
+<script src="../game/ui/mouse.js"></script>
+<script src="../game/ui/play.js"></script>
+<script src="../game/ui/viewer.js"></script>
 </body>
 </html>

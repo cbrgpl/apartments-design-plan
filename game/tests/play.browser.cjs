@@ -1,0 +1,163 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const {chromium,firefox}=require('playwright')
+const url=pathToFileURL(__dirname+'/../../walk/voxel.html').href+'?play=1'
+
+// Полноцветный кадр отличает модель от пустой заливки при неверной матрице камеры.
+async function checkFrame(page){
+  const colors=await page.evaluate(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const sample=document.createElement('canvas').getContext('2d')
+    sample.drawImage(document.getElementById('scene'),0,0,64,32)
+    return new Set(new Uint32Array(sample.getImageData(0,0,64,32).data.buffer)).size
+  })
+  assert(colors>100,'Кадр не заполнен деталями квартиры')
+}
+async function checkReticle(p){
+  const box=await p.locator('#reticle').boundingBox()
+  const {width,height}=p.viewportSize()
+  assert(box && box.x+box.width/2===width/2 && box.y+box.height/2===height/2)
+  assert.equal(await p.evaluate(()=>document.elementFromPoint(innerWidth/2,innerHeight/2).id),'scene')
+}
+for(const engine of [chromium,firefox]){
+  test(engine.name()+' · запуск игры, камера обзора и возврат к занятию',async()=>{
+    const browser=await engine.launch(engine===chromium?{channel:'chrome',args:['--enable-unsafe-swiftshader']}:{})
+    try{
+      const p=await browser.newPage({viewport:{width:320,height:568}})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      await p.goto(url)
+      await p.waitForSelector('#scene[data-faces]',{timeout:10000})
+      assert(await p.locator('body.inside.playing').count())
+      await checkFrame(p)
+      await checkReticle(p)
+      await p.click('#nextStep')
+      const state=()=>p.evaluate(()=>apartmentLife.state())
+      const before=await state()
+      assert.equal(before.place,'fridge')
+      assert(before.fixtures['fridge-2-1'])
+      await p.click('#play')
+      await p.waitForSelector('#room')
+      assert(await p.locator('#reticle').isHidden())
+      await checkFrame(p)
+      assert(await p.locator('#play').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth))
+      await p.selectOption('#room','4')
+      await p.click('[data-layer=cut]')
+      await p.setViewportSize({width:844,height:390})
+      await p.click('#play')
+      await checkFrame(p)
+      await checkReticle(p)
+      assert(await p.locator('body.inside.playing').count())
+      assert.deepEqual(await state(),before)
+      await p.click('#cancelTask')
+      await p.click('[data-order=work]')
+      await p.waitForFunction(()=>apartmentLife.state().person.distance>0 && apartmentLife.state().action==='work')
+      await p.click('#run')
+      assert(!(await state()).running)
+      await p.evaluate(()=>{apartmentLife.reset();apartmentLife.step(3600)})
+      await p.waitForFunction(()=>document.getElementById('score').textContent==='3 / 3')
+      assert.equal((await state()).stats.washed,1)
+      await p.setViewportSize({width:1070,height:680})
+      await p.evaluate(()=>apartmentLife.reset())
+      await checkFrame(p)
+      const initial=await state()
+      // Первый клик над выключателем лишь захватывает мышь. Координаты курсора больше не важны.
+      await p.mouse.click(444,340)
+      await p.waitForSelector('body.looking',{timeout:4000})
+      await checkReticle(p)
+      assert.deepEqual(await state(),initial)
+      await p.evaluate(()=>{
+        const raw=(movementX,movementY)=>document.dispatchEvent(new PointerEvent('pointerrawupdate',{pointerType:'mouse',movementX,movementY}))
+        const copy=(movementX,movementY)=>document.dispatchEvent(new MouseEvent('mousemove',{movementX,movementY}))
+        raw(45,24);raw(-45,-24)
+        copy(45,24);copy(-45,-24)
+        raw(-26,98);copy(-26,98)
+      })
+      await p.waitForSelector('#reticle.ready')
+      assert.match(await p.locator('#interact').textContent(),/Приборы/)
+      await p.mouse.down()
+      await p.mouse.up()
+      assert((await state()).fixtures['cookware-3-1'])
+      assert((await state()).fixtures['light-4'])
+      // Смена цели и E до следующего кадра не должны повторно закрыть ящик.
+      await p.evaluate(()=>{
+        document.dispatchEvent(new PointerEvent('pointerrawupdate',{pointerType:'mouse',movementX:-31,movementY:-100}))
+        window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}))
+      })
+      assert(!(await state()).fixtures['light-4'])
+      assert((await state()).fixtures['cookware-3-1'])
+      await checkFrame(p)
+      await p.keyboard.press('Escape')
+      await p.waitForSelector('body.looking',{state:'detached'})
+      assert(await p.locator('body.playing #run').isVisible())
+      await checkReticle(p)
+      await p.keyboard.press('w')
+      assert((await state()).person.distance>0)
+      await p.evaluate(()=>apartmentLife.reset())
+      await checkFrame(p)
+      await p.mouse.click(258,284)
+      await p.waitForSelector('body.looking',{timeout:4000})
+      await p.evaluate(()=>document.dispatchEvent(new MouseEvent('mousemove',{movementX:-153,movementY:50})))
+      await p.keyboard.press('e')
+      assert.equal((await state()).action,'cook')
+      assert.deepEqual(errors,[])
+    }finally{await browser.close()}
+  })
+}
+
+test('При отказе захвата можно навести прицел перетаскиванием и повторить вход',async()=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    const p=await browser.newPage({viewport:{width:1070,height:680}})
+    p.setDefaultTimeout(6000)
+    await p.goto(url)
+    await p.waitForSelector('#scene[data-faces]')
+    await p.evaluate(()=>{
+      const canvas=document.getElementById('scene')
+      canvas.requestPointerLock=()=>{
+        delete canvas.requestPointerLock
+        return Promise.reject(new DOMException('Захват запрещён','NotAllowedError'))
+      }
+    })
+    await p.mouse.click(440,340)
+    await p.waitForFunction(()=>document.getElementById('help').textContent.includes('повтора'))
+    await p.mouse.move(300,260)
+    await p.mouse.down()
+    await p.mouse.move(282,334,{steps:4})
+    await p.mouse.up()
+    await p.waitForSelector('#reticle.ready')
+    const drawer=()=>p.evaluate(()=>apartmentLife.state().fixtures['cookware-3-1'])
+    assert(!await drawer())
+    await p.mouse.click(110,251)
+    assert(await drawer())
+    await p.keyboard.press('Escape')
+    await p.mouse.click(110,251)
+    await p.waitForSelector('body.looking')
+    assert(await drawer())
+  }finally{await browser.close()}
+})
+
+test('Телефон · свайп для поворота, касание для действия строго по центру',async()=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844}})
+    p.setDefaultTimeout(6000)
+    await p.goto(url)
+    await p.waitForSelector('#scene[data-faces]')
+    await checkReticle(p)
+    const client=await p.context().newCDPSession(p)
+    const touch=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+    await touch('touchStart',[{x:192,y:290}])
+    await touch('touchMove',[{x:174,y:364}])
+    await touch('touchEnd',[])
+    await p.waitForSelector('#reticle.ready')
+    assert.match(await p.locator('#interact').textContent(),/Приборы/)
+    await checkReticle(p)
+    await p.touchscreen.tap(48,260)
+    assert(await p.evaluate(()=>apartmentLife.state().fixtures['cookware-3-1'] && !document.pointerLockElement))
+    await p.setViewportSize({width:568,height:320})
+    await checkFrame(p)
+    await checkReticle(p)
+  }finally{await browser.close()}
+})
