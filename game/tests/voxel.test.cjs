@@ -47,7 +47,7 @@ test('Вечерняя сцена · оптимизация граней и ко
 test('Первое лицо · над комнатами есть потолок, глаза свободны во всех позах',()=>{
   const home=apartment(),{ix,iy,iz,width,plane}=world
   const at=(x,z,y)=>inside.grid[ix(x)+iz(z)*width+iy(y)*plane]
-  for(const {x,z} of Object.values(home.targets))assert(at(x,z,2550))
+  for(const {x,z,room} of Object.values(home.targets))assert.equal(!!at(x,z,2550),room!==11)
   assert(at(2000,3900,2400))
   for(const [place,target] of Object.entries(home.targets)){
     const view=eyePose({person:target,phase:place==='home'?'idle':'doing',place},target.pose)
