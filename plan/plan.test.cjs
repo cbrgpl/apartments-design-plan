@@ -120,8 +120,8 @@ assert.equal(bounds(zone('Плафон 1'))[2],2474)
 assert.equal(2550-bounds(zone('Мост · над входом в кабинет'))[5],380)
 console.log('SVG 05 · ниша, потолок и габариты проверены')
 
-// SVG 06. Прорезь в двери, робот на базе и съёмные панели занимают место в своих корпусах.
-embedded.push(['Робот-пылесос','Станция робота'],['Лаз в двери постирочной','Проём · Постирочная'],
+// SVG 06. Робот на базе и съёмные панели занимают место в своих корпусах.
+embedded.push(['Робот-пылесос','Станция робота'],
   ['Короб · за душем','Скрытый блок душа'],['Короб · боковые ниши','Ревизия под раковиной'])
 const {layout06,layout06Base,kitchen06}=require('./proposal.js')
 const original=JSON.stringify(ceilingPlan)
@@ -138,6 +138,34 @@ for(const open of [false,true]){
   assert.equal(extent('Шкаф · Кабинет')[4],-120)
   assert.equal(distance('Шкаф · Кабинет','Проём · Кабинет').flat,220)
   assert.equal(distance('Кровать 160 × 200','Телевизор 65″ · спальня').flat,830)
+  const bed='Кровать 160 × 200',linen='Шкаф для белья · спальня'
+  assert.equal(distance(bed,linen).flat,650)
+  assert.equal(distance(bed,'Окно спальни').flat,590)
+  assert.deepEqual(extent('Туалетный столик'),[9360,-535,0,10180,-130,760])
+  assert.equal(distance('Антресоль · спальня','Зеркало столика').rise,120)
+  // Сектор внутреннего открывания с петлёй на правом косяке.
+  const [jamb,hingeY,,hingeX]=extent('Проём · Спальня')
+  for(const o of plan.filter(o=>o.room===1))for(const [x,y,z,X,Y] of o.parts){
+    if(x>=hingeX||z>=2100)continue
+    assert(Math.hypot(Math.max(0,hingeX-X),hingeY-Y)>=hingeX-jamb,o.name)
+  }
+  assert.equal(plan.find(o=>o.name==='Проём · Постирочная').kind,'passage')
+  assert(!plan.some(o=>o.room===6&&['hatch','reserve'].includes(o.kind)))
+  assert.equal(distance('Шкаф над машиной','Рабочая поверхность').rise,455)
+  assert.equal(distance('Шкаф над лотком','Шаровой лоток кошки').rise,340)
+  const trolley='Выкатная секция пылесоса',vac='Вертикальный пылесос'
+  assert.equal(part(trolley)[2][2]-extent(vac)[5],50)
+  // Отдельно проверяем выкат модуля влево, выезд наружу, подход к С1,
+  // сектор люка, выдвинутый пуф и подход к окну.
+  for(const [area,skip] of [
+    [[5670,1770,0,6330,2070,1740],[trolley,vac]],
+    [[5670,1770,0,5970,2540,1740],[trolley,vac,'Проём · Постирочная','Большой входной коврик']],
+    [[6010,1760,0,6640,2080,2100],[trolley,vac]],
+    [[5800,1225,0,6230,1655,850],[]],
+    [[9590,-945,0,9950,-150,440],['Пуф у зеркала']],
+    [[7575,-3280,10,9580,-2690,2000],[]]
+  ])for(const o of plan)if(!skip.includes(o.name))for(const b of o.parts)
+    assert(![0,1,2].every(i=>area[i]<b[i+3]&&b[i]<area[i+3]),o.name+' / '+area)
   assert.equal(distance('Платформа лотка','Стиральная машина').flat,520)
   const dock=extent('Станция робота'),pipe='С3 • Прихожая у кухни'
   assert.deepEqual(dock.slice(3).map((v,i)=>v-dock[i]),[450,500,400])
@@ -527,7 +555,7 @@ const litterPath=[[5300,1130,0,5920,2840,680]]
 assert.equal(5300-5210,90)
 assert.equal(6010-5920,90)
 for(const o of layout06(ceilingPlan)){
-  if(['Шаровой лоток кошки','Платформа лотка','Большой входной коврик','Проём · Постирочная','Лаз в двери постирочной'].includes(o.name))continue
+  if(['Шаровой лоток кошки','Платформа лотка','Большой входной коврик','Проём · Постирочная'].includes(o.name))continue
   assert(gap(litterPath,o.parts).spatial>0,o.name)
 }
 

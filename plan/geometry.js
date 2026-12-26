@@ -30,7 +30,7 @@ function neighbors(selected,visible,lo,hi){
   const result={}
   const active=slice(selected.parts,lo,hi)
   for(const o of visible){
-    if(o===selected||o.kind==='door'||o.kind==='rug')continue
+    if(o===selected||o.kind==='door'||o.kind==='passage'||o.kind==='rug')continue
     for(const a of active)for(const b of slice(o.parts,lo,hi)){
       if(a[2]>=b[5]||a[5]<=b[2])continue
       for(const i of [0,1]){

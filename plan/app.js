@@ -112,10 +112,11 @@ $('service').onclick=()=>{
   main.classList.remove('show')
 }
 $('details06').onclick=e=>{
-  const areas={utility:[5935,1610,4,0,1000],bath:[9300,950,3.2,0,1350],kitchen:[2490,3020,mobile()?2.08:2.27,0,1350]}
+  const areas={bedroom:[8700,-1700,2.25,0,1350],utility:[5935,1840,4,0,1000],bath:[9300,950,3.2,0,1350],kitchen:[2490,3020,mobile()?2.08:2.27,0,1350]}
   const a=areas[e.target.dataset.area]
   if(!a)return
-  if(e.target.dataset.area==='kitchen')for(const l of ['furn','water','tech','pets'])hidden.delete(l)
+  if(['kitchen','utility','bedroom'].includes(e.target.dataset.area))
+    for(const l of ['furn','water','tech','pets','open','walls'])hidden.delete(l)
   select(null);mode('pick')
   range(a[3],a[4]);center=a.slice(0,2);zoom=a[2];view()
 }
@@ -176,13 +177,13 @@ function depth(o){
   if(o.kind==='catchall'||o.kind==='kennel')return 1340
   if(o.kind==='kettle06'&&hi<=1350)return 2210
   if(o.kind==='micro06'&&hi<=2160)return 2200
-  if(o.kind==='washer'&&revision===6&&hi<=1350)return 1345
+  if(o.kind==='washerLeft'&&hi<=1350)return 1345
   if(hi<=1350&&o.kind==='dock')return 1380
   if(o.kind==='robot'&&revision===6)return 1390
   if(['entryPhone','entrySocket','shoeHorn'].includes(o.kind))return 2520
   if(o.kind==='rug'||o.kind==='doormat')return -1000
   if(o.kind==='chase'||o.kind==='reserve')return -500
-  if(['sphere','sphereFront','tray','vacuum','pouf'].includes(o.kind))return 1330
+  if(['sphere','sphereFront','tray','vacuum','stickVac','pouf'].includes(o.kind))return 1330
   if(o.kind==='valve'||o.kind==='recess'||o.kind==='hatch')return 2050
   if(o.kind==='custom')return 5000
   return o.box[2]+(o.kind==='robot'?50:0)
@@ -193,7 +194,7 @@ function paint(){
     const i=objects.indexOf(o)
     return `<g id="o${i}" data-id="${i}" data-layer="${o.layer}" data-name="${esc(o.name)}" data-z-min="${o.box[2]}" data-z-max="${o.box[5]}" color="${ink}">${symbol(o,slice(o.parts,lo,hi))}</g>`
   }).join('')
-  $('labels').innerHTML=showNames?names(revision,lo,hi):''
+  $('labels').innerHTML=showNames?names(revision,lo,hi,service):''
   if(showNames && revision>=4 && !hidden.has('pets')){
     if(lo===1438 && hi===1520){
       $('labels').innerHTML+=revision===6?catMealLabels(objects):[['Вода',553],['Корм',728]].map(([name,y])=>
@@ -758,6 +759,8 @@ new ResizeObserver(view).observe(stage)
 
 if(new URLSearchParams(location.search).get('v')==='6'){
   function openDrawing(){
+    if(location.hash==='#bedroom'||location.hash==='#laundry')
+      document.querySelector('[data-area="'+(location.hash==='#bedroom'?'bedroom':'utility')+'"]').click()
     if(location.hash==='#cats')openCats()
     if(location.hash==='#cats-views')openCats(4)
     if(location.hash==='#cats-levels')openCats(5)

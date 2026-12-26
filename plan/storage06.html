@@ -12,13 +12,14 @@ h1,h2,h3,p{margin:0 0 10px}h1{font-size:34px;line-height:1.2;letter-spacing:-.04
 @media print{section{margin:0;width:420mm;height:297mm;padding:13mm 18mm;position:relative}main{max-width:none}body{print-color-adjust:exact;font-size:17px}.detail p,.grid p{font-size:16px}footer{position:absolute;bottom:10mm;left:18mm;right:18mm}header a{display:none}h1{font-size:40px}.grid{gap:34px}}
 .compact svg{height:213px!important}.pair{display:grid;grid-template-columns:1fr 1fr;gap:25px}
 .pair svg,.grid svg{background:#f6f5ef;border-radius:12px;height:360px;margin:0 0 15px;overflow:hidden}
+#bedroom .pair svg,#laundry-room .pair svg{height:440px}
 #route svg{height:190px;background:#f6f5ef;margin:10px 0 20px}
 #ant svg{height:255px;margin:0 auto 12px}
 #lane svg{height:205px}
 #catAngle svg,#cat svg,#bowl svg{height:252px}
 .pair h2,.grid h2{margin-top:9px}
 @media print{.pair svg{height:356px}.grid svg{height:352px}#route svg{height:180px}#ant svg{height:250px}#lane svg{height:245px}.pair p{font-size:16px}}
-@media screen and (max-width:800px){.pair{grid-template-columns:1fr}svg,.pair svg,.grid svg,#route svg,#ant svg,#lane svg,#catAngle svg,#cat svg,#bowl svg{height:auto}}
+@media screen and (max-width:800px){#bedroom .pair svg,#laundry-room .pair svg{height:auto}.pair{grid-template-columns:1fr}svg,.pair svg,.grid svg,#route svg,#ant svg,#lane svg,#catAngle svg,#cat svg,#bowl svg{height:auto}}
 body.sheet{background:#fffefb}
 body.sheet section{padding:6px 16px;margin:0}
 body.sheet section:not(.selected),body.sheet header,body.sheet footer,body.sheet h1{display:none}
@@ -69,16 +70,16 @@ body.sheet .pair svg,body.sheet .grid svg{max-height:340px}
 <div class="note warm">До потолка над маршрутом 380 мм. Проверить по размеру кошки. Опоры, вставки и защиту от падения рассчитать до изготовления. Не опирать на ТВ и натяжное полотно.</div>
 </section>
 <section id="laundry-room">
-<h1>Постирочная и хранение</h1>
-<div class="pair"><div><h2>Сервисный сценарий · вид сверху</h2><div id="utility"></div>
-<p>Помещение 1 710 × 960. Слева шаровой лоток Ø600 на платформе 620 × 620. Справа стиральная машина с полным установочным габаритом до 540 × 600. Рядом с дверью — вертикальный пылесос. Его можно убрать для доступа к С1.</p>
-<p>В дверном полотне предлагается лаз с идентификацией кошки. Проверить вырез с изготовителем двери, возможность проветривания и проход животного. Основание с лотком выкатывается вручную.</p></div>
-<div><h2>Шкафы над техникой и лотком</h2><div id="laundry"></div>
-<p>На полу между площадкой и машиной остаётся 520 мм. Третий прибор на этой линии перекроет доступ к люку. Станция находится в прихожей у С3. Под бельевым шкафом в коридоре снова есть место для полок.</p>
-<p>Подъём на 1 020 мм даёт 340 мм над сферой. Над машиной рабочая поверхность и закрытый шкаф для бытовой химии. Примерочная глубина верхних модулей 340 и 370 мм.</p></div></div>
-<div class="grid"><div><h3>01　Выкатить лоток</h3><p>Убрать коврик и открыть дверь наружу. При закрытом люке сдвинуть платформу на 210 мм вправо и выкатить по центру. Для проёма 800 мм запас по 90 мм до установки коробки.</p></div>
-<div><h3>02　Открыть машину</h3><p>На схеме люк радиусом 430 мм. До платформы в раскрытом виде 90 мм. Для загрузки объёмных вещей и доступа к фильтру сначала выкатить лоток.</p></div>
-<div><h3>03　Освободить путь</h3><p>Закрыть дверь после обслуживания. Она открывается в прихожую и пересекает путь робота. Выезд и габариты станции показаны на листе 8.</p></div></div>
+<h1>Постирочная · открытый вход 800 мм</h1>
+<div class="pair"><div><h2>Вид сверху · выкат по очереди</h2><div id="utility"></div>
+<p>Помещение 1 710 × 960 мм. <b>Справа за простенком</b> стоит узкая секция с вертикальным пылесосом. Рыжая стрелка показывает выкат в проём. Зелёный пунктир — путь лотка.</p>
+<p>Проём без двери и порога. К лотку смогут подойти и кошка, и шпиц. Вентиляцию и защиту от запахов нужно проверить.</p></div>
+<div><h2>От входа · справа отдельно показан модуль пылесоса</h2><div id="laundry"></div>
+<p>Слева закрытый шкаф для ухода за кошкой, снизу 340 мм над шаром. Справа над машиной столешница 580 × 620 мм на высоте 955 мм. До шкафа с бытовой химией 455 мм.</p>
+<p>Модуль 300 × 300 × 1 740 мм. Пылесос 250 × 250 × 1 450 мм, запас сверху 50 мм. Над ним 148 мм для насадок. Аккумулятор снимается для зарядки.</p></div></div>
+<div class="grid"><div><h3>01　Уборка и доступ к С1</h3><p>Снять пылесос влево. Для ревизии отодвинуть коврик, снять фиксатор, выкатить секцию на 360 мм влево и вывести в прихожую. Проверить устойчивость и доступ к арматуре по месту.</p></div>
+<div><h3>02　Выкатить лоток</h3><p>Вернуть секцию на место, убрать коврик. При закрытом люке сдвинуть платформу 620 × 620 мм вправо на 210 мм, затем на себя. По 90 мм до краёв проёма.</p></div>
+<div><h3>03　Загрузить машину</h3><p>От машины до платформы 520 мм. При радиусе люка 430 мм остаётся 90 мм. Для большой загрузки освободить центр. Глубину 540 мм с подводами проверить по модели.</p></div></div>
 </section>
 <section id="bathroom">
 <h1>Санузел · душ сзади, полки справа</h1>
@@ -132,14 +133,14 @@ body.sheet .pair svg,body.sheet .grid svg{max-height:340px}
 <div class="entryGrid">
 <div><h2>Фасад · вход слева</h2><div id="hallFace"></div></div>
 <div><h2>Хранение и ревизия</h2><div id="hallInside"></div></div>
-<div><h2>Точки · вход справа</h2><div id="hallPoints"></div><h2>Робот · дверь закрыта</h2><div id="hallRobot"></div></div>
+<div><h2>Точки · вход справа</h2><div id="hallPoints"></div><h2>Робот · выезд к кухне</h2><div id="hallRobot"></div></div>
 </div>
 <div class="grid">
 <div><h3>01 · у входа</h3><p>Над отсеком для одежды одна антресоль 990 × 580 × 400 мм. Штанга для плечиков 974 мм, под ней 1 284 мм. На полке над сушкой 2 пары, на двух открытых полках ещё 4. Ящик ухода с фасадом 111 мм. Дно и четыре стенки по 16 мм.</p></div>
 <div><h3>02 · у стояка</h3><p>Над полкой для шапок 250 мм. На столешнице слева свободны 548 мм, справа две открытые полки 120 × 380 мм. В секции 700 мм два ящика. Фасады 668 × 190 мм для робота и 668 × 200 мм для мелочей. Ниша 498 × 580 × 730 под станцию 450 × 500 × 400. Для доступа к стояку выкатить станцию, снять экран и разделитель. </p></div>
 <div><h3>03 · отметки от пола</h3><p>1　Две розетки у двери 310 мм<br>2　Ложка 700, верх 1 880 мм<br>3　Розетка станции 555 мм<br>4　Подсветка ниши 2 070 мм</p></div>
 </div>
-<div class="note">ЛДСП 16 мм. Вместимость 6 пар на хранении и 2 на сушке. Подошва до 320 × 115 мм. Открытые полки справа 450 × 500 мм, просветы 304 и 244 мм. Над сушкой 508 × 350 × 304 мм. Ящик ухода внутри 392 × 500 × 79 мм. Проверить по зимней обуви. До стены постирочной от фасадов 1 160 мм. При выезде робота дверь постирочной закрыта. Маршрут условный. Проверить допуски станции, высоту крышки и ширину наличников. Согласовать защиту розеток, вводы и расположение рядом с обувью с электриком.</div>
+<div class="note">ЛДСП 16 мм. Вместимость 6 пар на хранении и 2 на сушке. Подошва до 320 × 115 мм. Открытые полки справа 450 × 500 мм, просветы 304 и 244 мм. Над сушкой 508 × 350 × 304 мм. Ящик ухода внутри 392 × 500 × 79 мм. Проверить по зимней обуви. До стены постирочной от фасадов 1 160 мм. При выезде робота лоток и секция пылесоса на своих местах. Маршрут условный. Проверить допуски станции, высоту крышки и ширину наличников. Согласовать защиту розеток, вводы и расположение рядом с обувью с электриком.</div>
 </section>
 <section id="entry-views">
 <h1>Прихожая · три ракурса</h1>
@@ -159,9 +160,19 @@ body.sheet .pair svg,body.sheet .grid svg{max-height:340px}
 </div>
 <div class="note">Внутри — чистые Ш × В, мм. Зелёным показано полезное место в ящиках. Разрез В проходит через правые полки и станцию. Внутренняя размерная линия справа от полок показывает просветы. Ширина по стене 1 710 мм с учётом добора 20 мм. Суммарно 6 пар в шкафу и ещё 2 на сушке.</div>
 </section>
+<section id="bedroom">
+<h1>Спальня · хранение и проходы</h1>
+<div class="pair"><div><h2>Вид сверху · окно вверху</h2><div id="bedPlan"></div>
+<p>Кровать 1 600 × 2 000 мм. У ног до ТВ 65″ остаётся 830 мм при вылете кронштейна с экраном 90 мм. По другую сторону кровати, у окна, 590 мм до стены без штор и радиатора.</p></div>
+<div><h2>От кровати к двери · за фасадами</h2><div id="bedStorage"></div>
+<p>Вместо комода шкаф 1 040 × 320 мм с раздвижными фасадами. Две колонки по шесть ячеек для сложенных вещей. Слева столик 820 × 405 мм и пуф Ø360. Общая антресоль 1 860 × 320 × 510 мм.</p></div></div>
+<div class="grid"><div><h3>У изголовья</h3><p>Две подвесные тумбы 340 × 240 мм. До низа 350 мм. Вместо настольных ламп два бра с раздельным включением. Проверить положение света лёжа.</p></div>
+<div><h3>Свободный проход</h3><p>Между кроватью и шкафом 650 мм. Ближняя тумба вне дуги двери. Пунктир у столика показывает выдвинутый пуф. После использования он полностью убирается под столешницу.</p></div>
+<div><h3>Вместимость</h3><p>При плите 16 мм ширина ячейки 496 мм. Глубина зависит от направляющих. Сверху три отсека под лёгкие вещи. Проверить крепление над зеркалом и зазор до потолка 60 мм.</p></div></div>
+</section>
 </main>
-<script src="model.js"></script><script src="proposal.js?v=06bt"></script><script src="geometry.js"></script><script src="drawing.js?v=06bt"></script>
-<script src="kitchen.js?v=06bt"></script><script src="cats.js?v=06bs"></script><script src="entry.js?v=25"></script>
+<script src="model.js"></script><script src="proposal.js?v=06bu"></script><script src="geometry.js?v=06bu"></script><script src="drawing.js?v=06bu"></script>
+<script src="kitchen.js?v=06bt"></script><script src="cats.js?v=06bs"></script><script src="entry.js?v=06bu"></script>
 <script>
 document.querySelectorAll('section').forEach((s,i,all)=>{
   s.insertAdjacentHTML('afterbegin','<header><span>4С　 /　 SVG 06　·　НА СОГЛАСОВАНИИ</span><a href="./viewer.html?v=6">Открыть план</a></header>')
@@ -175,7 +186,7 @@ const box=(x,y,w,h,c=sand)=>R(x,y,w,h,c,4,dark,7)
 const tx=(x,y,msg,size=63)=>T(x,y,msg,size,'#183e32',600)
 const dim=(d,c=dark)=>L(d,c,9)
 function plot(id,v,lo,hi,extra='',items=dayPlan){
- const order=o=>o.layer==='walls'?-100:o.kind==='rug'?-10:['sphereFront','kennel','robot','valve','hatch','recess'].includes(o.kind)?5000:bounds(o.parts)[2]
+ const order=o=>o.layer==='walls'?-100:o.kind==='rug'?-10:['sphereFront','kennel','robot','valve','hatch','recess','stickVac'].includes(o.kind)?5000:bounds(o.parts)[2]
  const data=items.filter(o=>slice(o.parts,lo,hi).length).sort((a,b)=>order(a)-order(b))
  show(id,v,(floors()+data.map(o=>symbol(o,slice(o.parts,lo,hi))).join('')+extra).replaceAll('tile',id+'-tile').replaceAll('hatch',id+'-hatch'))
 }
@@ -186,19 +197,56 @@ document.getElementById('route').innerHTML=catMap(dayPlan)
 document.getElementById('catAngle').innerHTML=catAngle(dayPlan)
 document.getElementById('cat').innerHTML=catDrawing(catBlocks(dayPlan),{proj:'side',axis:true})
 document.getElementById('bowl').innerHTML=catLevel(dayPlan,3)
-plot('utility','4870 940 2140 2010',0,910,clearance(0,910))
+plot('utility','4870 940 2140 2010',0,910,clearance(0,910,true)+tx(6700,1880,'С1',68),
+  dayPlan.filter(o=>o.room===0||o.room===6))
 plot('bath','8040 -90 2370 2240',0,1320,clearance(0,1320))
 plot('pipe','4900 3200 1120 880',1136,2110,'')
 plot('office','865 -1240 2450 1530',0,810,tx(1970,-752,'1 525 × 460',115))
 plot('bed','7080 -3350 3360 3350',0,1470,L('M7370 -1890H10060m-100-75 100 75-100 75','#b56236',20)+tx(9690,-1650,'830',125))
 // Разрезы в координатах обмерного плана
 const view=(w,h)=>'0 0 '+w+' '+h
-show('laundry',view(2230,2910),box(250,130,1710,2550,'#faf7ed')+
- box(270,190,610,1470,sage)+dim('M575 190V1660M270 770H880M270 1220H880')+
- box(1340,190,600,1330,sage)+dim('M1640 190V1520M1340 985H1940')+
- box(1330,1725,620,35,wood)+box(1340,1830,600,850,paper)+tx(1630,2260,'СМ',98)+
- box(260,2650,620,30,wood)+C(570,2300,300,paper)+C(570,2300,151,'#a55d42')+
- tx(570,1850,'340')+tx(1640,1660,'+920')+tx(1080,2800,'Лоток и стиральная машина',78))
+// Развёртки без фасадов. Для спальни смотрим в сторону увеличения Y, ось X развёрнута.
+const partBox=name=>bounds(dayPlan.find(o=>o.name===name).parts)
+function elevation(name,origin,color,reverse=false){
+  const [x,,z,X,,Z]=partBox(name)
+  return box(reverse?origin-X:x-origin,2550-Z,X-x,Z-z,color)
+}
+const sizeLine=(x,y,X,Y,value)=>L(`M${x} ${y}L${X} ${Y}`,dark,8)+
+  [0,1].map(i=>L(x===X?`M${x-22} ${i?Y:y}h44`:`M${i?X:x} ${y-22}v44`,dark,8)).join('')+
+  R((x+X)/2-115,(y+Y)/2-56,230,112,'#fffaf2',16,'none')+tx((x+X)/2,(y+Y)/2+25,value,75)
+plot('bedPlan','6980 -3460 3440 3460',0,1350,clearance(0,1350)+
+  sizeLine(8840,-1090,8840,-440,'650')+sizeLine(9290,-1890,10120,-1890,'830')+sizeLine(8420,-3280,8420,-2690,'590'),dayPlan.filter(o=>o.room===1||o.room===0&&bounds(o.parts)[3]>=7195))
+const bedroom=(name,color)=>elevation(name,10180,color,true)
+const linen=partBox('Шкаф для белья · спальня')
+const col=(linen[3]-linen[0])/2,row=linen[5]/6
+show('bedStorage','-120 -90 2350 2910',
+  bedroom('Антресоль · спальня',sage)+seq(3,i=>R(26+i*620,160,568,370,'#f7eddb',16,dark,7)+
+  R(231+i*620,262,158,50,'#c89a6b',12,'none'))+tx(930,127,'1 860',64)+
+  bedroom('Шкаф для белья · спальня','#95bbaa')+
+  seq(12,i=>{
+    const x=820+i%2*col,y=570+Math.floor(i/2)*row
+    return box(x+9,y+9,col-18,row-18,'#fff8ea')+(i<4||i>=10?
+      R(x+50,y+96,col-100,208,i<4?'#dda978':'#c8b393',18,dark,6)+R(x+196,y+139,128,34,paper,10,'none'):
+      seq(3,j=>R(x+56+j*13,y+239-j*72,col-112-j*26,65,['#d5b2a0','#b7cbc9','#dfd8c4'][j],25,dark,5)))
+  })+bedroom('Туалетный столик',wood)+box(20,1890,780,660,'#fffaf2')+
+  bedroom('Зеркало столика','#c9e0e1')+dim('M240 1220l230-230M260 1290l220-220')+
+  bedroom('Свет у зеркала слева','#ffdc86')+bedroom('Свет у зеркала справа','#ffdc86')+
+  R(230,2110,360,440,'#dfaa83',64,'#936440',8)+sizeLine(0,2680,820,2680,'820')+
+  sizeLine(820,2680,1860,2680,'1 040')+sizeLine(2040,60,2040,570,'510')+sizeLine(2040,570,2040,2550,'1 980'))
+const utility=(name,color)=>elevation(name,5080,color)
+show('laundry','-140 -90 3130 2940',box(0,0,1710,2550,'#fffaf2')+
+  utility('Шкаф над лотком',sage)+dim('M315 60V1530M10 550H620M10 1040H620')+
+  utility('Шкаф над машиной',sage)+dim('M1330 420H1710M1330 780H1710')+
+  utility('Рабочая поверхность',wood)+utility('Стиральная машина','#dce6ef')+
+  R(1120,1910,30,430,'#7895a5',10,dark,7)+tx(1420,2190,'СМ',102)+
+  utility('Платформа лотка',wood)+C(320,2200,300,'#f4d2b4','#925736',9)+C(320,2200,148,'#965f46','#734625',8)+
+  sizeLine(320,1530,320,1870,'340')+sizeLine(1485,1140,1485,1595,'455')+sizeLine(630,2430,1150,2430,'520')+
+  tx(855,2710,'Постирочная',85)+
+  '<g transform="translate(2160 0)">'+
+  dayPlan.find(o=>o.kind==='vacBay').parts.map(([x,,z,X,,Z])=>box(x-6030,2550-Z,X-x,Z-z,wood)).join('')+
+  box(113,1260,42,1140,dark)+R(25,2360,250,130,'#728894',23,dark,8)+
+  R(42,1040,224,380,'#7296a7',58,dark,9)+C(155,1170,65,paper,dark,8)+
+  sizeLine(0,670,300,670,'300')+sizeLine(500,810,500,2550,'1 740')+tx(150,2710,'Пылесос',85)+'</g>')
 show('rear',view(1990,2900),box(150,100,1660,2550,'#e6dfd5')+dim('M960 100V2650')+
  box(205,140,670,1010,sage)+R(160,1220,600,650,'#f2c489',5,dark,9)+tx(460,1500,'Люк',80)+tx(460,1640,'600 × 650',66)+
  R(345,2091,398,559,paper,103)+R(285,2190,518,84,paper,45)+

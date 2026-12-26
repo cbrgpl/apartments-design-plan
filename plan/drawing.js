@@ -26,7 +26,7 @@ function floors(){
   return `<defs><pattern id="tile" width="300" height="300" patternUnits="userSpaceOnUse"><rect width="300" height="300" fill="#f2f6f7" stroke="#dfe6ea" stroke-width="7"/></pattern><pattern id="hatch" width="58" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="58" height="58" fill="#ebe4d8"/><path d="M0 0V58" stroke="#dad1c1" stroke-width="14"/></pattern></defs>`+
     rooms.map(([id,,,,points])=>`<polygon points="${points}" fill="${[6,7,10,11].includes(id)?'url(#tile)':paper}" />`).join('')
 }
-function names(revision,lo,hi){
+function names(revision,lo,hi,service=false){
   const draft=revision!==2
   return rooms.map(([id,n,x,y,points])=>{
     if(revision===6&&lo===2132&&hi===2170&&(id===4||id===8))return ''
@@ -36,7 +36,7 @@ function names(revision,lo,hi){
     }
     if(draft&&id===9)x=revision===6?6300:5415
     if(draft&&id===6)x=5610
-    if(revision===6&&id===6){x=5575;y=1890}
+    if(revision===6&&id===6){if(service&&lo<1740)return '';x=5575;y=1890}
     if(revision===6&&id===8){x=5840;y=506}
     if(draft&&id===7){x=8840;y=665}
     const v=points.split(' ').map(s=>s.split(',').map(Number))
@@ -135,6 +135,15 @@ function drawPart(k,w,h,n){
     case 'shoeTray':return rect('#637778',14,'#354b49',6)
     case 'portal':return rect('#bd9160',3,'#83522d',6)
     case 'catchall':return rect('#e8b372',8,'#754423')+R(27,37,w-54,h-76,'#57867b',48,'#876236')+seq(3,i=>C(62+111*i,307,18,'#f8d48c','#83522d',7))
+    case 'linen':return rect('#b7d5c8',6,'#426b60')+L(`M${a} 68V${h}`,'#749c8e',8)+
+      R(10,8,a+20,24,paper,5,'#416352',7)+R(a-30,38,a+20,24,paper,5,'#416352',7)+
+      L(`M130 185H390l-55-48m55 48-55 48M910 185H650l55-48m-55 48 55 48`,'#416352',13)
+    case 'petCab':return rect('#c7d9cc',5,'#547968')+L(`M${a} 0V${h}M12 ${h-30}H${w-12}`,'#547968',9)
+    case 'stickVac':return R(27,102,196,46,'#485d68',16,ink,6)+R(8,17,58,216,'#5e7787',16,ink,6)+
+      C(158,125,79,'#9ebccc',ink,8)+C(158,125,45,'#4e6576',ink,5)+R(15,38,12,173,paper,4,'none')
+    case 'vacBay':return w<30?rect('#567e71',0,'#426555',4):rect('#a8cbbd',14,'#426555',9)+R(12,18,20,h-36,paper,6,'#426555',5)
+    case 'passage':return rect(paper,0,'none')
+    case 'washerLeft':return `<g transform="translate(0 ${h}) rotate(-90)">${drawPart('washer',h,w,n)}</g>`
     case 'built':return rect('#c7d9cc',6,'#547968')+R(10,9,w-20,42,'#edf6eb',4,'#547968',8)+
       L(`M0 50L${w} ${h}M${w} 50L0 ${h}`,'#7c9b8b',9)
     case 'coupe':return rect('#c7d9cc',4,'#547968')+
@@ -249,15 +258,20 @@ function sofaLines(){
   return [1000,1700].map(x=>L('M'+x+' 1820V302m-55 78 55-78 55 78','#176b5f',15,'none','48 28')+
     T(x,1320,'700',113,'#143f3b',700)).join('')
 }
-function clearance(lo,hi){
+function clearance(lo,hi,laundryOnly=false){
   const access=(x,y,w,d)=>R(x,y,w,d,'#5fbbaf30',0,'#1d887d',12).replace('/>',' stroke-dasharray="38 25"/>')
   const move=(x,y,X,Y)=>L('M'+x+' '+y+'L'+X+' '+Y,'#157766',16,'none','36 19')+C(X,Y,29,'#157766','none')
   let s=''
-  if(lo<690){
-    s+=access(5290,2700,450,660)+L('M5515 3470V2820Q5515 2710 5405 2710H4690m90 -70 -90 70 90 70','#14786a',17,'none','40 19')
-    s+=access(5300,2220,620,620)+L('M5400 1440h210V2530','#157766',18,'none','37 19')+C(5610,2530,34,'#157766')
+  if(lo<680)s+=access(5300,2220,620,620)+L('M5400 1440h210V2530','#157766',18,'none','37 19')+C(5610,2530,34,'#157766')
+  if(lo<1740){
+    s+=R(5670,1770,300,300,'#9a5f271a',12,'#9a5f27',9).replace('/>',' stroke-dasharray="28 18"/>')+
+      L('M6180 1920H5820l68-53m-68 53 68 53','#9a5f27',15)
+    s+=access(6350,1770,290,310)
   }
   if(lo<850)s+=L('M6230 1225 A430 430 0 0 0 5800 1655H6230Z','#19736a',10,'#5fbbaf38','32 15')
+  if(laundryOnly)return s
+  if(lo<690)s+=access(5290,2700,450,660)+L('M5515 3470V2820Q5515 2710 5405 2710H4690m90 -70 -90 70 90 70','#14786a',17,'none','40 19')
+  if(lo<440)s+=access(9590,-945,360,360)+move(9770,-330,9770,-765)
   if(hi>=2110)for(let i=0;i<4;i++){
     const x=6910+346*i
     s+=L('M'+x+' 1250v-346a346 346 0 0 1 346 346Z','#117568',9,'#5fbbaf35','32 18')
