@@ -35,11 +35,11 @@
     1:[['bedroom','Спальное место и шкаф','Проходы и туалетный столик']],
     2:[['office','Рабочая зона','Стол и шкаф-купе']],3:[['study','Рабочая зона','Мебель и выход на лоджию']],
     6:[['laundry-room','Техника и хранение','Лоток и секция пылесоса']],
-    7:[['bathroom','Душ и сантехника','Полки, короба и ревизия']],
+    7:[['plumbing','Трубы и доступ','Канализация, ХВС и ГВС, уклон, сифон и ревизии'],['bathroom','Душ и сантехника','Полки, короба и ревизия'],['water-lines','Схемы труб','План разводки и панели · А3'],['pipe-check','Высоты и пересечения','Два разреза · А3']],
     8:[['corridor','Ниша и хранение','Двери и подходы']],
     10:[['loggia','Лоджия и балкон','Выходы и скамья']],11:[['loggia','Лоджия и балкон','Выходы и скамья']]
   }
-  const specials=['kitchen','entry','cats']
+  const specials=['kitchen','entry','cats','plumbing']
   const one=id=>index.find(r=>r.id===Number(id))
   const area=r=>r.area.toFixed(2).replace('.',',')+' м²'
   const label=id=>String(id).padStart(2,'0')
@@ -152,6 +152,7 @@
     if(key.startsWith('room-')&&one(key.slice(5)))return openRoom(+key.slice(5))
     const data=Object.values(entries).flat().find(row=>row[0]===key)
     if(!data)return
+    if(key==='plumbing')return openPlumbing()
     if(key==='kitchen')return openKitchen()
     if(key==='entry')return openEntry()
     if(key==='cats')return openCats()
@@ -272,6 +273,8 @@
   }
   function route(){
     const hash=location.hash.slice(1)
+    const serviceViews=['plumbing','plumbing-water','plumbing-height','plumbing-access','plumbing-cut']
+    if(serviceViews.includes(hash))return openPlumbing(serviceViews.indexOf(hash))
     if(hash==='rooms'||hash==='schemes'){
       showPage(hash);if(mobile())main.classList.add('show')
       if(!mobile())main.classList.remove('show')

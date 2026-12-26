@@ -281,3 +281,12 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
  #modal .kBoard .hallDrawer button{padding-inline:7px}
  #modal .kBoard .eProjections button{font-size:12px;padding-inline:5px}
 }
+.pipeAssumption{font-size:13px;line-height:1.5;color:#864822;background:#fcf1df;padding:12px;border-radius:9px}
+.pipeStudy .kCanvas{background:#fffdf8}
+.pipeStudy .kNotes p{margin-top:6px}
+.pipeInputs label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px;font-size:13px;margin-top:10px}
+.pipeInputs output{font-weight:650;color:var(--leaf);font-variant-numeric:tabular-nums}
+.pipeInputs input{width:100%;grid-column:1/-1;accent-color:var(--leaf);min-height:30px;padding:0;margin:0}
+.pipeStudy [data-locate],.pipePrompt{color:var(--leaf);font-size:13px;font-weight:600;background:var(--soft);min-height:40px}
+.pipePrompt{display:none}
+@media(max-width:960px) and (min-height:530px){.pipeStudy:not(.focusSheet) .pipePrompt{display:flex}}

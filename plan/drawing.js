@@ -59,7 +59,7 @@ function dimensions(){
     dimension(-3060,-120,-235,-720,true)+dimension(130,3960,-360,-720,true)+
     dimension(-3280,-120,10580,10940,true)+dimension(0,1940,10580,10940,true)
 }
-function drawPart(k,w,h,n){
+function drawPart(k,w,h,n,outlet){
   const a=w/2,b=h/2,S=Math.min(w,h),rect=(f,r=12,s=ink,sw=12)=>R(0,0,w,h,f,r,s,sw)
   switch(k){
     case 'workLight':return rect('#ffce61',2,'#a16d16',4)
@@ -220,7 +220,10 @@ function drawPart(k,w,h,n){
     case 'tap':if(n==='Смеситель кухни')return C(a,h-a,a-3,'#afc7cc',ink,6)+L(`M${a} ${h-a}V12`,ink,24)+L(`M${a} ${h-a}V12`,'#d9edf1',10)
       return rect('#dce4eb',10)
     case 'sink':return rect('#d5e7ed',22)+R(55,59,w-110,h-118,'#f6fbff',61,'#6d91a2')+C(a,b,24,'#a9c4d3','#6d91a2')
-    case 'shower':return rect('#e3f2f6',26)+L(`M26 26L${w-26} ${h-26}M26 ${h-26}L${w-26} 26`,'#a3c1cd')+C(a,b,54,paper)
+    case 'shower':{
+      const [u,v]=outlet||[a,b]
+      return rect('#e3f2f6',26)+L(`M26 26L${u} ${v}L${w-26} ${h-26}M26 ${h-26}L${u} ${v}L${w-26} 26`,'#a3c1cd')+C(u,v,54,paper)
+    }
     case 'wc':return rect('#f6fbff',159)+R(44,45,w-88,h-187,'#daebf2',152,'#7f96a2')+R(1,h-129,w-2,129,paper,18)
     case 'tray':return rect('#eab28c',49,'#976342')+R(38,38,w-76,h-76,'#fff2dc',26,'#b47849')
     case 'deck':case 'mat':return rect('#f3bf98',19,'#a9653b')+R(27,27,w-54,h-54,'#f7d3b1',19,'#bd8159')
@@ -251,7 +254,7 @@ function symbol(o,parts){
     if((k==='desk'||k==='chair') && w<100)k='box'
     if(k==='washer' && w<500)k='box'
     if(whole && (k==='desk'||k==='table'||k==='lamp'||k==='chair') && i)return ''
-    return `<g transform="translate(${x} ${y})">${drawPart(k,w,h,o.name)}</g>`
+    return `<g transform="translate(${x} ${y})">${drawPart(k,w,h,o.name,o.outlet)}</g>`
   }).join('')
 }
 function sofaLines(){

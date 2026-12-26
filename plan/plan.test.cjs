@@ -122,7 +122,7 @@ console.log('SVG 05 · ниша, потолок и габариты провер
 
 // SVG 06. Робот на базе и съёмные панели занимают место в своих корпусах.
 embedded.push(['Робот-пылесос','Станция робота'],
-  ['Короб · за душем','Скрытый блок душа'],['Короб · боковые ниши','Ревизия под раковиной'])
+  ['Короб · от С2 за унитазом','Панель за унитазом'],['Короб · за душем','Скрытый блок душа'],['Короб · боковые ниши','Ревизия под раковиной'])
 const {layout06,layout06Base,kitchen06}=require('./proposal.js')
 const original=JSON.stringify(ceilingPlan)
 for(const open of [false,true]){
@@ -563,7 +563,7 @@ for(const o of layout06(ceilingPlan)){
 {
   const kitchen={objects:layout06(ceilingPlan)}
   kitchen.objects.forEach(o=>o.box=bounds(o.parts))
-  for(const file of ['geometry.js','proposal.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js'])
+  for(const file of ['geometry.js','proposal.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js'])
     require('node:vm').runInNewContext(readFileSync(__dirname+'/'+file,'utf8'),kitchen,{filename:file})
   // Одна и та же ориентация и ведомость при обходе всех комнат и срезов.
   const roomItems=[...kitchen.objects,{name:'Личная отметка',kind:'custom',layer:'custom',room:1}]
@@ -598,6 +598,36 @@ for(const o of layout06(ceilingPlan)){
   }
   assert.equal(defs.size,360)
   console.log('Комнаты · 10 помещений, 360 видов и срезов, координаты и ведомости')
+  const wet=kitchen.bathStudy(kitchen.objects)
+  assert.deepEqual([wet.width,wet.depth,wet.tray[3],wet.tray[4]],[1810,1940,1660,1740])
+  assert.deepEqual([...wet.drain],[960,1040])
+  assert.equal(wet.cabinet[2]-wet.upper[5],70)
+  assert.equal(wet.upper[2]-wet.wc[5],221)
+  assert.equal(wet.tray[4]-wet.wc[4],7)
+  assert.equal(wet.tray[0]-wet.wc[3],217)
+  assert.deepEqual([...wet.low],[10,1740,20,750,1760,740])
+  assert(wet.low[5]<wet.upper[2]&&wet.low[3]<wet.tray[0])
+  assert.deepEqual(Array.from(wet.pipes,p=>Math.round(p.run)),[1663,3176,404])
+  assert.deepEqual(Array.from(wet.pipes,p=>Math.ceil(p.fall)),[50,96,9])
+  assert.equal(wet.top,200)
+  assert.equal(Math.floor(wet.gapWC),38)
+  assert.equal(Math.floor(wet.gapSink),96)
+  for(const [position,height] of [[0,200],[1,184],[2,200]]){
+    const b=kitchen.bathStudy(kitchen.objects,{position})
+    assert.equal(b.top,height)
+    assert(b.drain[0]>b.tray[0]&&b.drain[0]<b.tray[3]&&b.drain[1]>b.tray[1]&&b.drain[1]<b.tray[4])
+    for(const p of b.pipes)assert.deepEqual([...p.points.at(-1)],[75,1865])
+    for(let tab=0;tab<5;tab++){
+      assert.doesNotMatch(kitchen.bathDrawing(b,tab)+kitchen.bathNotes(b,tab),/NaN|undefined|Infinity/)
+    }
+  }
+  for(const params of [{inlet:120},{toilet:320}]){
+    const clash=kitchen.bathStudy(kitchen.objects,params)
+    assert.match(kitchen.bathDrawing(clash,4),/Конфликт/)
+    assert.match(kitchen.bathDrawing(clash,2),/Конфликт/)
+  }
+  assert.equal(kitchen.bathStudy(kitchen.objects,{inlet:85,offset:100}).top,235)
+  assert.match(kitchen.symbol(kitchen.objects.find(o=>o.kind==='shower'),zone('Душевой поддон')),/cx="150" cy="150"/)
   const opening=kitchen.objects.find(o=>o.kind==='passage')
   assert.doesNotMatch(kitchen.symbol(opening,opening.parts),/<path|rotate/)
   assert.match(kitchen.clearance(0,1000,true),/M6180 1920H5820/)
