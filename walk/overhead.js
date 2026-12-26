@@ -11,12 +11,11 @@ function mode(enabled) {
   overhead=enabled
   document.body.classList.toggle('overhead',enabled)
   $('overview').setAttribute('aria-pressed',String(enabled))
-  $('overview').querySelector('span').textContent=enabled?(simulation?'От первого лица':'Модель'):'Карта'
-  document.querySelector('.brand b').textContent=enabled?'Вид сверху':'Модель'
-  $('overview').setAttribute('aria-label',enabled?(simulation?'От первого лица':'Вернуться к модели'):'Карта сверху')
+  $('overview').querySelector('span').textContent=enabled?'В 3D':'План'
+  $('overview').setAttribute('aria-label',enabled?'Вернуться в 3D':'План сверху')
   $('labels').hidden=$('mapTools').hidden=$('scale').hidden=!enabled
   $('yard').hidden=!active.sky.labels
-  if(enabled && !metres)frameMap(!!active.sky.labels && !compact.matches)
+  if(enabled && !metres)frameMap(false)
   engine.shadowMap.needsUpdate=true
   redraw=true
   canvas.focus()
@@ -106,7 +105,7 @@ function renderMap() {
 }
 
 function showMap() {
-  if($('mapBox').classList.contains('mini') || document.body.classList.contains('touchFlight'))return
+  if($('mapBox').classList.contains('mini') || !$('roomPanel').matches(':popover-open'))return
   const {plan,px,pz}=active.nav, p=active.cam.position
   const ctx = map.getContext('2d')
   ctx.clearRect(0,0,map.width,map.height)
@@ -126,10 +125,19 @@ function showMap() {
 
 function collapsePlan(collapsed){
   $('mapBox').classList.toggle('mini',collapsed)
+  $('roomList').hidden=!collapsed
   $('mapToggle').setAttribute('aria-expanded',String(!collapsed))
   if(!collapsed && active)showMap()
 }
 
+function placeCamera(pos){
+  radius=0
+  active.cam.position.copy(pos)
+  pitch=-.07
+  viewLabel(true)
+  orient()
+  canvas.focus()
+}
 function bindMap(){
   $('overview').onclick=()=>mode(!overhead)
   $('back').onclick=()=>mode(false)
@@ -141,9 +149,9 @@ function bindMap(){
     if(!active || simulation)return
     const r=map.getBoundingClientRect(),{plan,near}=active.nav
     const pos=near((e.clientX-r.left)*plan.width/r.width,(e.clientY-r.top)*plan.height/r.height)
-    radius=0
-    active.cam.position.copy(pos);pitch=-.07;orient()
-    if(compact.matches)collapsePlan(true)
+    if(!pos)return
+    $('roomPanel').hidePopover()
+    placeCamera(pos)
   }
   $('mapToggle').onclick=()=>collapsePlan(!$('mapBox').classList.contains('mini'))
 }

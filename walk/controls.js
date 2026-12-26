@@ -149,8 +149,7 @@ function go(index) {
   restorePose(active.spots[point])
   active.cam.fov=fieldOfView()
   active.cam.updateProjectionMatrix()
-  places.selectedIndex=point
-  $('counter').textContent='ВИД  '+(point+1)+'  /  '+active.spots.length
+  viewLabel()
 }
 function resetInput(){
   $('resumeFlight').hidden=true
@@ -169,7 +168,10 @@ function finishFlight(cancel=false){
   resetInput()
   if(!flight)return
   if(cancel)restorePose(flight)
-  else if(flight.lookPending)orient()
+  else {
+    if(flight.lookPending)orient()
+    viewLabel(true)
+  }
   flight=null
   movingUntil=0
   redraw=true

@@ -2,7 +2,6 @@
 const $ = id => document.getElementById(id)
 const { Vector3: V, Color } = T
 const canvas = $('view'), map = $('map'), places = $('places')
-const compact=matchMedia('(max-width:760px), (max-height:550px)')
 const touchScreen=matchMedia('(pointer:coarse)')
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
 const fieldOfView = () => clamp(88*innerHeight/innerWidth,59,84)
@@ -62,7 +61,11 @@ function illuminate() {
   for(const [i,button] of Array.from($('seasons').children).entries()) {
     const selected=Math.floor(((month+10)%12)/3)===i
     button.setAttribute('aria-pressed',String(selected))
-    if(selected)$('seasonName').textContent=button.textContent
+    if(selected){
+      const title='Освещение · '+button.textContent+' · '+clock
+      $('lighting').title=title
+      $('lighting').setAttribute('aria-label',title)
+    }
   }
   const {altitude,azimuth,direction}=sunPosition(date.valueAsDate,t,angle)
   const up=altitude>0
@@ -97,6 +100,7 @@ minutes.oninput=date.oninput=bearing.oninput=illuminate
 $('extras').onbeforetoggle=e=>{if(e.newState==='open')resetInput()}
 $('timePanel').ontoggle=()=>{
   $('timePanel').scrollTop=0
+  if(!$('timePanel').matches(':popover-open'))$('sunDetails').open=false
 }
 $('timePanel').onbeforetoggle=e=>{
   if(e.newState==='open')resetInput()
@@ -201,7 +205,6 @@ async function load(bytes,name,ticket,preserve=false) {
         p:o.getWorldPosition(new V()),yaw:Math.atan2(v.x,-v.z),pitch
       })
     })
-    spots.sort((a,b)=>a.name.localeCompare(b.name,'ru'))
     if(apartment)fitWindows(gltf.scene,meshes)
     const nav=buildPlan(meshes)
     // В r05 камера офиса внутри купе, кухню от исходной камеры закрывают рейки.
@@ -234,7 +237,8 @@ async function load(bytes,name,ticket,preserve=false) {
     const prev=active
     resetScenario()
     finishFlight()
-    active={scene,cam,spots,nav,meshes,mirrors,...lights}
+    const groups=groupViews(spots,apartment)
+    active={scene,cam,spots,groups,nav,meshes,mirrors,...lights}
     $('fly').disabled=false
     $('overview').disabled=false
     $('simulate').disabled=false
@@ -242,13 +246,13 @@ async function load(bytes,name,ticket,preserve=false) {
     if(!preserve || !!prev?.sky.labels!==apartment){
       fittedMap=null
       metres=0
-      if(overhead)frameMap(apartment && !compact.matches)
+      if(overhead)frameMap(false)
     }
     $('orientation').hidden=!apartment
     for(const button of $('examples').querySelectorAll('button'))button.hidden=!spots.some(s=>s.name===button.dataset.view)
     if(!preserve) bearing.value=apartment ? bearing.defaultValue : 0
     map.height=Math.max(80,Math.round(map.width*nav.plan.height/nav.plan.width))
-    places.replaceChildren(...spots.map((s,i)=>new Option(s.name,i)))
+    buildViewMenu()
     $('name').textContent=name
     $('name').title=name
     let initial=spots.findIndex(s=>/^(старт|start)$/i.test(s.name))
@@ -303,20 +307,92 @@ function step(dt){
     redraw=false
   }
 }
-function layoutControls(){
-  $('extras').toggleAttribute('popover',compact.matches)
-  collapsePlan(compact.matches)
+// Имена камер остаются неизменными для расчёта солнца и маршрутов.
+function groupViews(spots,apartment){
+  const groups=apartment?[
+    ['Кухня-гостиная',['Старт','Кухня','Гостиная','Стол у постирочной','Диван','Взгляд лёжа','ТВ 75','Окна'],'M3 14V8q0-3 3-3h12q3 0 3 3v6M6 15V12a2 2 0 0 0-4 0v6h20v-6a2 2 0 0 0-4 0v3H6M5 18v2m14-2v2M12 5v7'],
+    ['Прихожая',['Прихожая','Шкаф у входа','Выезд робота'],'M4 21h16M6 21V3h12v18M14 12h1'],
+    ['Спальня',['Спальня','Хранение спальни','Туалетный столик','Столик'],'M3 20V5h18v15M3 17h18M3 12h18M6 12V9h4v3m4 0V9h4v3'],
+    ['Санузел',['Санузел','Раковина','Душ и ниши','Тумба и сифон'],'M3 12h18v2q0 5-5 5H8q-5 0-5-5zM5 12V6a3 3 0 0 1 6 0M9 6h4M7 19v2m10-2v2'],
+    ['Кабинет',['Кабинет','Стол с ПК','Лоток в кабинете','Игры шпица'],'M3 4h18v11H3zM12 15v4m-5 0h10'],
+    ['Офис',['Офис','Купе в офисе','Лоток в офисе'],'M3 11h18M5 11v10m14-10v10M8 6h8v5M5 15h14'],
+    ['Постирочная',['Постирочная'],'M5 2h14v20H5zM5 7h14M8 4.5h1m2 0h1M16 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
+    ['Коридор',['Коридор','Коридор и вход','Ниша','Бельевой шкаф','Зеркало'],'M3 3h18v18H3zM9 7h6v10H9zM3 3l6 4m6 0 6-4M3 21l6-4m6 0 6 4'],
+    ['Лоджия и балкон',['Лоджия','Балкон'],'M12 2v3m7 0-2 2M5 5l2 2m-5 6h20M6 17h12M9 21h6M7 13a5 5 0 0 1 10 0'],
+    ['Кошкин порт',['Кошкин порт','Кошачья галерея','Миски кошки','Гамак','Окно над зеркалом'],'M12 11c-3 0-8 5-7 8s5 1 7 1 6 2 7-1-4-8-7-8ZM5 10a1.5 2 0 1 1-3 0 1.5 2 0 0 1 3 0m17 0a1.5 2 0 1 1-3 0 1.5 2 0 0 1 3 0M10 6a1.6 2.4 0 1 1-3 0 1.6 2.4 0 0 1 3 0m7 0a1.6 2.4 0 1 1-3 0 1.6 2.4 0 0 1 3 0']
+  ]:[]
+  const remaining=new Set(spots)
+  const result=[]
+  for(const [name,names,icon] of groups){
+    const views=names.flatMap(n=>spots.filter(s=>s.name===n))
+    if(!views.length)continue
+    for(const s of views)remaining.delete(s)
+    result.push({name,views,icon})
+  }
+  if(remaining.size)result.push({name:result.length?'Другие виды':'Ракурсы',views:[...remaining]})
+  spots.splice(0,spots.length,...result.flatMap(g=>g.views))
+  return result
+}
+function buildViewMenu(){
+  const {spots,groups}=active
+  const menu=$('roomList')
+  const multiple=groups.length>1
+  menu.replaceChildren()
+  $('roomHeading').textContent=multiple?'Комнаты':'Ракурсы'
+  $('roomToggle').querySelector('span').textContent=$('roomHeading').textContent
+  for(const g of groups){
+    for(const spot of multiple?[g.views[0]]:g.views){
+      const btn=document.createElement('button')
+      if(g.icon)btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+g.icon+'"/></svg>'
+      btn.append(multiple?g.name:spot.name)
+      btn.dataset.spot=spots.indexOf(spot)
+      menu.append(btn)
+    }
+  }
+  for(const id of ['prev','next','restoreView','roomToggle'])$(id).disabled=false
+  $('prev').hidden=$('next').hidden=spots.length===1
+}
+function viewLabel(free=false){
+  const {groups,spots}=active
+  const selected=spots[point],group=groups.find(g=>g.views.includes(selected))
+  const options=group.views.map(s=>new Option(s.name==='Старт'?'Общий вид':s.name,spots.indexOf(s)))
+  places.replaceChildren(...options)
+  if(free)places.add(new Option('Выбрать ракурс','',true,true),0)
+  places.value=free?'':String(point)
+  places.disabled=!free&&options.length===1
+  const counter=options.length===1?'Комната':'Ракурс '+(group.views.indexOf(selected)+1)+' из '+options.length
+  $('counter').textContent=free?'Свободный вид':group.name===selected.name?counter:group.name
+  for(const b of $('roomList').children){
+    const spot=spots[b.dataset.spot]
+    b.setAttribute('aria-pressed',!free&&(groups.length===1?spot===selected:group.views.includes(spot)))
+  }
+  $('restoreView').title='Вернуть ракурс «'+selected.name+'» (Home)'
+  $('restoreView').setAttribute('aria-label',$('restoreView').title)
 }
 bindControls()
 bindMap()
 bindSimulation()
-layoutControls()
-compact.addEventListener('change',layoutControls)
-$('extras').onclick=()=>{if(compact.matches)$('extras').hidePopover()}
+$('extras').onclick=e=>{if(e.target.closest('button'))$('extras').hidePopover()}
+$('roomPanel').onbeforetoggle=e=>{
+  if(e.newState==='open'){
+    resetInput()
+    collapsePlan(true)
+    $('roomPanel').scrollTop=0
+  }
+}
+$('roomList').onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  $('roomPanel').hidePopover()
+  go(+b.dataset.spot)
+  canvas.focus()
+}
+$('restoreView').onclick=()=>{go(point);canvas.focus()}
+$('zoomHint').textContent=touchScreen.matches?'Щипок — масштаб':'Колесо — масштаб'
 $('full').hidden=!document.fullscreenEnabled
 $('prev').onclick=()=>go(point-1)
 $('next').onclick=()=>go(point+1)
-places.onchange=()=>{go(places.selectedIndex);canvas.focus()}
+places.onchange=()=>{if(places.value!=='')go(+places.value);canvas.focus()}
 $('help').onclick=()=>{
   resetInput()
   $('guide').showModal()
@@ -342,7 +418,7 @@ async function openFile(f) {
   fetching=true
   try {
     const bytes=new Uint8Array(await f.arrayBuffer())
-    if(ticket===pending && await load(bytes,f.name,ticket))local=true
+    if(ticket===pending && await load(bytes,f.name,ticket)){local=true;$('reset').hidden=false}
   } catch {
     if(ticket===pending)notice('Не удалось прочитать файл.',4500)
   } finally {
@@ -357,7 +433,7 @@ function project(preserve=false) {
   if(planOnly){
     load(null,'Эскиз по плану 06bw',ticket).then(ok=>{
       if(ticket!==pending)return
-      if(ok)local=false
+      if(ok){local=false;$('reset').hidden=true}
       fetching=false
     })
     return
@@ -381,6 +457,7 @@ function project(preserve=false) {
       if(await load(bytes,data.name,ticket,preserve)){
         version=data.version
         local=false
+        $('reset').hidden=true
       }
     } catch {
       notice('Снимок проекта повреждён. Проверьте model.js или откройте GLB.',active?6500:0)
@@ -395,7 +472,7 @@ function project(preserve=false) {
   if(embedded)el.onload()
   else document.head.append(el)
 }
-$('reset').onclick=()=>{$('guide').close();project()}
+$('reset').onclick=()=>project()
 try {
   engine=new T.WebGLRenderer({canvas,preserveDrawingBuffer:true,alpha:false})
   engine.shadowMap.enabled=true

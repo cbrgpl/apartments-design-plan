@@ -4,6 +4,11 @@ const { test } = require('node:test')
 const { chromium,firefox } = require('playwright')
 const url = require('node:url').pathToFileURL(__dirname + '/index.html').href
 
+async function openRoom(p,name){
+  await p.click('#roomToggle')
+  await p.locator('#roomList').getByRole('button',{name,exact:true}).click()
+}
+
 test('Полёт · группы быстрых поворотов и обратный ход у вертикального упора',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
@@ -136,6 +141,8 @@ test('Орбита, панорама, свободный полёт, карта 
     const pose=()=>p.evaluate(()=>[...active.cam.position.toArray(),yaw,pitch,active.cam.fov])
     const start=await pose()
     await p.click('#overview')
+    assert.equal(await p.evaluate(()=>fittedMap),false)
+    await p.click('#yard')
     const yardScale=await p.evaluate(()=>metres)
     await p.click('#flat')
     assert(await p.evaluate(yard=>overhead && metres<yard/2,yardScale))
@@ -163,7 +170,7 @@ test('Орбита, панорама, свободный полёт, карта 
     assert(await p.evaluate(()=>overhead && !flight))
     await p.click('#back')
     assert(await p.evaluate(()=>!active.scene.getObjectByName('Персонаж') && active.ceiling<2.56))
-    await p.selectOption('#places',{label:'Офис'})
+    await openRoom(p,'Офис')
     const original=await pose()
     await p.keyboard.press('w')
     assert.deepEqual(await pose(),original)
@@ -227,6 +234,7 @@ test('Орбита, панорама, свободный полёт, карта 
     await p.evaluate(()=>{delete canvas.requestPointerLock})
     for(const label of ['Окно на 9Б','Окно на 5Б']) {
       await p.click('#lighting')
+      await p.click('#sunDetails summary')
       await p.getByRole('button',{name:label}).click()
       await p.waitForFunction(()=>!redraw)
       const [x,z,angle,day] = await p.evaluate(()=>[active.cam.position.x,active.cam.position.z,yaw,date.value])
@@ -257,6 +265,7 @@ test('4С · июньский свет и полосы сентября в го�
       ['18:38 · Кабинет',floor,[true,false]],['18:38 · Гостиная',tv,[true,false]]
     ]){
       await p.click('#lighting')
+      if(label!=='День')await p.click('#sunDetails summary')
       await p.getByRole('button',{name:label,exact:true}).click()
       if(label==='День')await p.keyboard.press('Escape')
       if(points!==june)assert(await p.evaluate(()=>date.value==='2026-09-23' && minutes.value==='1118' && bearing.value==='11'))
@@ -292,7 +301,8 @@ test('Сценарий 4С · препятствия, ручные шаги, с�
     const pose=()=>p.evaluate(()=>[...active.cam.position.toArray(),yaw,pitch,minutes.value,date.value,overhead,metres])
     const before=await pose()
     const state=()=>p.evaluate(()=>apartmentSim.state())
-    assert(await p.evaluate(()=>$('mapBox').getBoundingClientRect().bottom<=$('spots').getBoundingClientRect().top))
+    assert(!await p.isVisible('#roomPanel'))
+    await p.click('#more')
     await p.click('#simulate')
     const first=await state()
     assert.equal(first.status,'paused')
@@ -345,12 +355,14 @@ test('Смена ориентации, ракурсы 4С и неверный а
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching)
     for(const label of ['Кухня','Офис','Кошачья галерея']){
-      await p.selectOption('#places',{label})
+      await openRoom(p,label==='Офис'?'Офис':label==='Кухня'?'Кухня-гостиная':'Кошкин порт')
+      if(label!=='Офис')await p.selectOption('#places',{label})
       assert(await p.evaluate(()=>active.nav.can(active.cam.position.x,active.cam.position.z) && target().distance>1))
     }
     await p.setViewportSize({width:390,height:844})
     await p.waitForFunction(()=>active.cam.fov===84)
     await p.click('#lighting')
+    await p.click('#sunDetails summary')
     await p.fill('#bearing','360')
     await p.click('#presets [data-hour="0"]')
     await p.keyboard.press('Escape')
@@ -420,6 +432,7 @@ test('Телефон · управление двумя пальцами, пре
     await p.tap('#help')
     assert(await p.isVisible('#guide'))
     await p.tap('#close')
+    await p.tap('#roomToggle')
     await p.tap('#mapToggle')
     await p.tap('#map')
     assert(!await p.isVisible('#map'))
@@ -476,6 +489,7 @@ test('Полёт · смена источника мыши, короткий ш�
     await p.keyboard.press('Enter')
     await p.waitForFunction(()=>!flight && !locked())
     assert.deepEqual(await pose(),before)
+    await p.click('#more')
     await p.click('#simulate')
     await p.click('#more')
     await p.keyboard.press('m')
