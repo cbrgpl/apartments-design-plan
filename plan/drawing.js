@@ -223,6 +223,7 @@ function drawPart(k,w,h,n){
 }
 function symbol(o,parts){
   const whole=parts.length===o.parts.length
+  if(whole&&o.kind==='table'&&parts[0][4]-parts[0][1]===1200)parts=parts.slice(0,1)
   if(o.kind==='mealDeck'&&parts.length)parts=[bounds(parts)]
   if(o.kind==='sofa' && whole){
     const detail=parts.slice(7,10).map(([x,y,,X,Y])=>R(x,y,X-x,Y-y,'#d0e3d9',54,'#55736c',12)).join('')
@@ -235,6 +236,8 @@ function symbol(o,parts){
     let k=o.kind
     if(o.room===9&&o.parts.length>1&&(k==='robotKit'||k==='built'))k='panelEntry'
     if(k==='bed' && w<500)k='box'
+    if(k==='table'&&h>=1000&&h>w)
+      return `<g transform="translate(${x} ${Y}) rotate(-90)">${drawPart(k,h,w,o.name)}</g>`
     if(k==='table' && w<1000 || k==='lamp' && w<30)k='box'
     if((k==='desk'||k==='chair') && w<100)k='box'
     if(k==='washer' && w<500)k='box'
@@ -270,6 +273,13 @@ function clearance(lo,hi){
   return s
 }
 
+// После разворота стола часть фасадов находится по диагонали от его торца.
+function tableClearance06(i){
+  const [x,w]=kitchen06[i],front=i===3?lowerFront06:front06
+  const travel={2:550,3:470,4:600}[i]
+  return gap(table06,[[x,front-travel,0,x+w,front,865]])
+}
+
 function kitchenAccess(lo,hi,only='all'){
   const show=key=>only==='all'||only===key
   const tone='#a4512d'
@@ -289,10 +299,13 @@ function kitchenAccess(lo,hi,only='all'){
   if(lo<660&&hi>120){
     const mark=(x,y,X,Y)=>L('M'+x+' '+y+'L'+X+' '+Y,tone,11)+C(x,y,17,tone,'none')+C(X,Y,17,tone,'none')+
       R((x+X)/2-142,(y+Y)/2-76,284,152,tone,29,'none')+T((x+X)/2,(y+Y)/2+37,mm(Math.hypot(x-X,y-Y)),101,paper,600)
-    if(only==='all')out+=mark(155,1620,650,1620)+mark(4050,tableY06,4960,tableY06)
-    if(show('oven'))out+=mark(3160,table06[0][4],3160,front06-550)
-    if(show('cargo'))out+=mark(3600,table06[0][4],3600,lowerFront06-470)
-    if(show('dish'))out+=mark(3940,table06[0][4],3940,front06-600)
+    if(only==='all')out+=mark(155,1620,650,1620)+mark(2750,1900,3860,1900)
+    if(show('oven'))out+=mark(2750,sofaBack06,2860,front06-550)
+    for(const [device,i] of [['oven',2],['cargo',3],['dish',4]]){
+      if(!show(device)||only==='all'&&device==='oven')continue
+      const {x,y,X,Y}=tableClearance06(i)
+      out+=mark(x,y,X,Y)
+    }
     if(only==='column'||only==='micro')out+=mark(1360,sofaBack06,1360,front06-(only==='micro'?480:450))
     if(only==='fridge')out+=mark(155,3100,460,3100)
   }

@@ -292,22 +292,21 @@ for(const open of [false,true]){
     if(exceptions.includes(o.name))continue
     for(const p of o.parts)assert(![0,1,2].every(i=>box[i]<p[i+3]&&p[i]<box[i+3]),o.name+' / '+box)
   }
-  const table=extent('Обеденный стол')
-  assert.deepEqual([table[3]-table[0],table[4]-table[1],table[5]],[1200,700,900])
-  assert.equal(distance('Обеденный стол','Стена · К гостиной').flat,910)
+  const table=extent('Обеденный стол'),laundryWall=extent('Стена · К гостиной')
+  assert.deepEqual(table,[4260,1000,0,4960,2200,900])
+  assert.deepEqual([table[3],table[1],table[4]],[laundryWall[0],laundryWall[1],laundryWall[4]])
   for(const n of [1,2]){
     const light=extent('Подвес '+n),stool=extent('Табурет '+n)
-    assert.equal((light[0]+light[3])/2,table[0]+300+600*(n-1))
-    assert.equal(light[0]+light[3],stool[0]+stool[3])
-    assert.equal(light[1]+light[4],table[1]+table[4])
-    assert.equal(table[1]-stool[4],20)
+    assert.equal((light[1]+light[4])/2,table[1]+300+600*(n-1))
+    assert.equal(light[1]+light[4],stool[1]+stool[4])
+    assert.equal(light[0]+light[3],table[0]+table[3])
+    assert.equal(table[0]-stool[3],20)
   }
-  assert.equal((table[1]+table[4])/2,1950)
-  assert.equal(extent(open?'Диван · задний борт':'Диван · правое место')[4]-table[4],150)
+  assert.equal(distance('Диван · правое место','Табурет 2').flat,1110)
   const back=extent(open?'Диван · задний борт':'Диван · правое место')[4]
   assert.equal(extent('Столешница кухни')[1]-back,910)
   assert.equal(extent('Холодильник')[1]-back,890)
-  assert.equal(distance('Диван · правое место','Обеденный стол').flat,100)
+  assert.equal(distance('Диван · правое место','Обеденный стол').flat,1510)
   for(const o of plan.filter(o=>o.room===4))
     assert.doesNotMatch(o.name+' '+o.note,/реечн|рейк|реек|обвязк|панели за диваном|панель со стороны стола|перемычка над просветом/i)
   const older=layout06Base(ceilingPlan,open)
@@ -338,7 +337,7 @@ for(const open of [false,true]){
   }
   assert.equal(distance('Посудомойка','Тумба под мойкой').flat,0)
   assert.equal(distance('Варочная панель','Кухонная мойка').flat,910)
-  assert.equal(distance('Обеденный стол','Столешница кухни').flat,1060)
+  assert.equal(distance('Обеденный стол','Столешница кухни').flat,1160)
   assert.equal(distance('Коврик под мисками','Холодильник').flat,10)
   const microwave='Микроволновая печь · СВЧ'
   const [body,face]=part(microwave)
@@ -406,11 +405,11 @@ for(const open of [false,true]){
   assert.equal(edge,wall)
   for(const n of ['Кухонная мойка','Столешница кухни','Верх · Сушка'])
     assert.equal(extent(n)[3],wall,n)
-  // Дверцы открываются, но прежние площадки для загрузки перед ними заняты столом.
+  // Расстояния до торца стола в плане, в том числе по диагонали.
   const cargo=extent('04 · Для ПММ')
   assert.equal(cargo[3]-cargo[0]-2*18,264)
   const basket=[cargo[0],cargo[1]-470,0,cargo[3],cargo[1],cargo[5]]
-  assert.equal(gap([basket],part('Обеденный стол')).flat,630)
+  assert.equal(Math.round(gap([basket],part('Обеденный стол')).flat),885)
   const strips=plan.filter(o=>o.kind==='workLight')
   assert.deepEqual(strips.map(o=>o.parts[0][3]-o.parts[0][0]),[1200,1500])
   for(const strip of strips){
@@ -422,12 +421,12 @@ for(const open of [false,true]){
   }
   assert.equal(distance('Кофемашина','Подсветка · Напитки').rise,163)
   const ovenDoor=[2860,2810,0,3460,3360,700],dishDoor=[3760,2760,0,4360,3360,750]
-  assert.equal(gap([ovenDoor],part('Обеденный стол')).flat,510)
-  assert.equal(gap([dishDoor],part('Обеденный стол')).flat,460)
+  assert.equal(Math.round(gap([ovenDoor],part('Обеденный стол')).flat),1006)
+  assert.equal(gap([dishDoor],part('Обеденный стол')).flat,560)
   assert.equal(Math.round(gap([ovenDoor],part(open?'Диван · задний борт':'Диван · правое место')).flat),376)
   for(const box of [[fridge[0],fridge[1],fridge[5],fridge[3],fridge[4],2550],
     [460,2740,0,1060,3340,1990],[drawers[0],drawers[1]-450,0,drawers[3],drawers[1],drawers[5]],[face[3]-480,face[1]-480,face[2],face[3],face[1],face[5]],
-    ovenDoor,dishDoor,basket,[4050,1000,0,4960,2450,1600],
+    ovenDoor,dishDoor,basket,[2750,1000,0,3860,2450,1900],[4260,2200,0,4960,3360,1900],
     [2860,table[4],0,3460,2810,1900],[3760,table[4],0,4360,2760,1900],
     [160,600,0,640,3340,1900],[155,3050,0,460,3540,480]]){
     for(const o of plan)for(const p of o.parts)
@@ -736,9 +735,9 @@ for(const o of layout06(ceilingPlan)){
     assert.equal(top.match(/<g transform="translate/g).length,4)
     assert(top.includes(place.name+' сверху'))
   }
-  for(const [device,gap] of Object.entries({dish:460,oven:510,cargo:630,column:460,micro:430,fridge:305})){
+  for(const [device,gap] of Object.entries({dish:560,oven:1006,cargo:885,column:460,micro:430,fridge:305})){
     const access=kitchen.kitchenAccess(0,1350,device)
-    assert(access.includes('>'+gap+'</text>'))
+    assert(access.includes('>'+gap.toLocaleString('ru-RU')+'</text>'))
     if(gap!==460)assert.doesNotMatch(access,/>460</)
   }
   const kitchens=kitchen.kitchenBlocks()

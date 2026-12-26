@@ -190,7 +190,7 @@ function kitchenInfo({index:i,x}){
     ['Для ПММ','Единая выдвижная корзина с защёлкой от питомцев. Сверху таблетки в закрытой упаковке, отдельно щётка для фильтра и воронка. Снизу соль и ополаскиватель в съёмном поддоне.','Специи под рукой.','Запас специй.',
       'Два яруса за одним фасадом. Для Hettich Cargo IQ plus 300 нужен проём от 262 × 495 × 590 мм. При боковинах 18 мм внутри 264 мм. Запас 2 мм. Проверить направляющие и отступы от духовки.'],
     ['Посудомойка','Ниша для ПММ шириной 600 мм.','Тарелки над посудомойкой.','Запасные чашки.',
-      'При вылете дверцы 600 мм до стола остаётся 460 мм. Проверьте возможность загрузки сбоку.'],
+      'При вылете дверцы 600 мм до торца стола остаётся 560 мм. Проверьте возможность загрузки сбоку.'],
     ['Мойка','Доступ к сифону, кранам и выводам С3.','Сушка для посуды.','Запасные принадлежности.',
       'Мойка шириной 600 мм примыкает к стене. Проверить вырез и петли у стены по шаблону модели.'],
     ['Пенал СВЧ','Три ящика до опорной полки.','СВЧ на высоте 1 200 мм. Выше закрытый шкаф.','Для редко используемой посуды.',
@@ -239,21 +239,22 @@ function kitchenBlocks(plan=objects){
 }
 
 const kitchenCameras=[
-  ['От окна',370,2780,1250],['От стола',3150,2550,3150],['От мойки',4650,2770,3690]
+  ['От окна',370,2780,1250],['От стола',4150,2430,3150],['От мойки',4650,2770,3690]
 ]
 function kitchenGuide(camera){
   const [name,x,y,target]=kitchenCameras[camera]
-  let body=R(0,1300,4960,2660,paper,0,ink,28)
+  let body=R(0,1000,4960,2960,paper,0,ink,28)
   for(const o of objects.filter(o=>o.room===4&&o.layer!=='custom'&&
     ['table','pairSeat','endSeat','double','backrest','radiator','kBase','dish','oven','kGap','fridge','mwBoard'].includes(o.kind))){
-    for(const [a,b,,A,B] of slice(o.parts,500,500))if(b>=1300)body+=R(a,b,A-a,B-b,b>=3300?green:wood,5,ink,13)
+    const z=o.kind==='table'?880:500
+    for(const [a,b,,A,B] of slice(o.parts,z,z))if(b>=1000)body+=R(a,b,A-a,B-b,b>=3300?green:wood,5,ink,13)
   }
   const angle=Math.atan2(3600-y,target-x)*180/Math.PI
-  body+=T(3450,2040,'Стол',210,ink)+T(1650,2080,'Диван',210,ink)+
+  body+=T(4610,1660,'Стол',185,ink)+T(1650,2080,'Диван',210,ink)+
     L('M0 1500V3100','#539cc2',60)+L(`M${x} ${y}L${target-780} 3600H${target+780}Z`,'none',0,'#197b6540')+
     `<g transform="translate(${x} ${y}) rotate(${angle})">`+C(0,0,95,'#186453',paper,16)+
     L('M0 0H510m-140 -105 140 105-140 105','#186453',42)+'</g>'
-  return kitchenSvg('-80 1200 5120 2850',name+' · направление взгляда',body)
+  return kitchenSvg('-80 900 5120 3150',name+' · направление взгляда',body)
 }
 
 // X идёт к мойке. Вправо из комнаты идём к холодильнику, в плане оставляем исходный X.
@@ -539,9 +540,9 @@ function openKitchen(start='drawing'){
   let access='all'
   const openings={
     all:['Все контуры','Открывайте технику по очереди. Показаны расчётные зазоры, мм.'],
-    oven:['Духовка','Вылет 550 мм. До стола 510 мм, до угла дивана по диагонали 376 мм.'],
-    dish:['ПММ','Вылет 600 мм. Для загрузки проверьте подход сбоку, перед дверцей остаётся 460 мм.'],
-    cargo:['Корзины','Вылет 470 мм. До стола 630 мм. Оба яруса выдвигаются вместе.'],
+    oven:['Духовка','Вылет 550 мм. Перед духовкой стол больше не стоит. До угла дивана по диагонали 376 мм.'],
+    dish:['ПММ','Вылет 600 мм. Для загрузки проверьте подход сбоку, до торца стола остаётся 560 мм.'],
+    cargo:['Корзины','Вылет 470 мм. Зазор до стола измерен по диагонали. Оба яруса выдвигаются вместе.'],
     column:['Пенал','Ход 450 мм. Между ящиком и диваном 460 мм.'],
     micro:['СВЧ','Дверца на высоте 1 200 мм. При вылете 480 мм до дивана в плане 430 мм.'],
     fridge:['Холодильник','Петля со стороны окна. Между корпусом и радиатором 305 мм. Проверьте вентили и угол открывания.']
@@ -710,8 +711,8 @@ function openKitchen(start='drawing'){
       notes.innerHTML='<h3>'+title+'</h3><dl class="kStats">'+rows.map(row=>stat(...row)).join('')+'</dl><p>'+description+'</p>'
     }else if(top){
       notes.innerHTML='<div class="kPlanes">'+bar(Object.entries(openings).map(([key,[name]])=>[key,name]),'access')+'</div><p>'+openings[access][1]+'</p><h3>Проходы</h3><dl class="kStats">'+stat('Стол → гарнитур',mm(front06-table06[0][4]))+
-        stat('Диван → столешница',front06-sofaBack06)+stat('Стол → стена',910)+'</dl><h3>С открытой дверцей</h3><dl class="kStats">'+
-        stat('Духовка → стол',front06-550-table06[0][4])+stat('ПММ → стол',front06-600-table06[0][4])+stat('Корзина → стол',lowerFront06-470-table06[0][4])+stat('СВЧ → диван в плане',front06-480-sofaBack06)+
+        stat('Диван → столешница',front06-sofaBack06)+stat('Диван → табуреты',mm(1110))+'</dl><h3>С открытой дверцей</h3><dl class="kStats">'+
+        stat('Духовка → угол стола',mm(tableClearance06(2).flat))+stat('ПММ → стол',mm(tableClearance06(4).flat))+stat('Корзина → угол стола',mm(tableClearance06(3).flat))+stat('СВЧ → диван в плане',front06-480-sofaBack06)+
         '</dl><p>Вылеты условные. Проверьте зазоры по выбранной технике.</p>'
       for(const b of root.querySelectorAll('[data-access]'))b.setAttribute('aria-pressed',b.dataset.access===access)
     }else{
@@ -726,7 +727,7 @@ function openKitchen(start='drawing'){
         const space=!opened?.cargo&&spaces[place]
         notes.innerHTML=(space?'<div class="kPlanes">'+bar(cards,'place')+'</div>'+
           (space.parts?drawerSection(space.parts,space.name):'')+kitchenSample(space,empty):'')+
-          (opened?'<p>Ход '+opened.travel+' мм. '+(opened.parts?'Под столешницей или пеналом остаётся '+Math.max(0,opened.box[4]-front06-opened.travel)+' мм полезной глубины. Короб 16 мм, направляющие по 13 мм.':'Обе корзины за одним фасадом. До стола '+(front06-opened.travel-table06[0][4])+' мм.')+'</p>':'')+stack+'<p>'+tip+'</p>'
+          (opened?'<p>Ход '+opened.travel+' мм. '+(opened.parts?'Под столешницей или пеналом остаётся '+Math.max(0,opened.box[4]-front06-opened.travel)+' мм полезной глубины. Короб 16 мм, направляющие по 13 мм.':'Обе корзины за одним фасадом. По диагонали до стола '+mm(tableClearance06(3).flat)+' мм.')+'</p>':'')+stack+'<p>'+tip+'</p>'
         for(const b of root.querySelectorAll('[data-place]'))b.setAttribute('aria-pressed',!!space&&+b.dataset.place===place)
       }
       if(tab==='front')notes.innerHTML+='<dl class="kStats kOverall">'+stat('Длина столешницы','3 300')+stat('Высота от пола',900)+'</dl>'
