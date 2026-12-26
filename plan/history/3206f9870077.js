@@ -1,0 +1,240 @@
+'use strict'
+
+// Одинаковая траектория на плане, в альбоме и в окне маршрута.
+function catPath(){
+  return L('M2600 750H3030V160H8020M5130 160V838H6390V160','#fff9e8',40)+
+    L('M2600 750H3030V160H8020M5130 160V838H6390V160','#a04e33',19,'none','50 32')
+}
+
+function catFig(x,y,scale=1,sleep=false){
+  const fur='#233f49',eye='#ffda83'
+  return `<g transform="translate(${x} ${y}) scale(${scale})" stroke-linecap="round">`+
+    L('M-90 24Q-118 8-100-26L-106-90Q-104-99-96-94L-43-61Q0-74 43-61L96-94Q104-99 106-90L100-26Q118 8 90 24C79 99-79 99-90 24',fur,4,fur)+
+    L('M-94-73L-57-50L-89-34ZM94-73L57-50L89-34Z','none',0,'#e2957c')+
+    (sleep?L('M-65 2q19 19 39 0M26 2q19 19 39 0',eye,6):
+      [-45,45].map(u=>C(u,1,17,eye,'none')+C(u,0,10,fur,'none')+C(u-4,-5,4,paper,'none')).join(''))+
+    L('M-10 19H10L0 29Z','#f1ab90',3,'#f1ab90')+L('M0 29q-7 16-19 6M0 29q7 16 19 6','#f7dbc1',3)+
+    L('M-63 24l-58-6m58 17-51 9M63 24l58-6m-58 17 51 9','#c2d9d9',3)+'</g>'
+}
+
+function catPost(x,y,w,h){
+  const rows=Math.floor(h/23)
+  return R(x,y,w,h,'#d19b5d',10,'#845134',5)+
+    seq(rows,i=>L(`M${x+4} ${y+7+23*i}l${w-8} 10`,'#ffe1ab',8))
+}
+
+// Вид от кабинета к ТВ. В глубину видны столбик у экрана и обе миски.
+function catSide(plan){
+  const box=n=>bounds(plan.find(o=>o.name===n).parts)
+  const floor=2680,wall=1670,dark='#1c4547',sea='#287c72',rust='#be542b'
+  const title=(x,y,t,size=71,c=dark)=>T(x,y,t,size,c,650)
+  const side=([,y,z,,Y,Z])=>[wall-Y,floor-Z,Y-y,Z-z]
+  const plate=(b,fill,stroke=dark)=>R(...side(b),fill,5,stroke,5)
+  const level=(h,text,edge=wall,c=dark)=>{
+    const v=floor-h
+    return L(`M${edge} ${v}H1830`,'#8b9e9a',4,'none','12 10')+
+      title(1990,v+24,mm(h),73,c)+title(2510,v+24,text,73,c)
+  }
+  const home=box('Домик шпица у ТВ')
+  const high=box('Когтеточка · высокая'),low=box('Когтеточка · вход 2')
+  const roof=box('Кошка · крыша домика'),meal=box('Кошка · кормовая площадка')
+  const top=box('Кошка · верхняя площадка')
+  let art=R(0,-105,2980,3045,'#fffaf1',42,'none')+
+    R(wall,130,30,2550,'#d3c6b1',0,'none')+L('M90 130H1700M90 2680H1700','#a5947b',7)+
+    title(415,95,'← В комнату')+title(1435,95,'Стена →')+title(2290,3,'Высота от пола, мм')+
+    level(2550,'Потолок')+level(0,'Пол')+
+    plate(home,'#b0d5c7')+plate(box('Кошка · нижняя когтеточка'),'#f6dfbd')+
+    title(1265,2315,'Домик')+title(1265,2410,'шпица')+
+    catPost(...side(low))+catPost(...side(high))+
+    title(398,2245,'2 × Ø90')+title(398,2335,'у входа',62)+L('M605 2270H820',dark,5)+
+    title(385,1480,'Ø100')+title(385,1564,'у ТВ',60)+L('M530 1490H1295',dark,5,'none','15 10')
+  const shelves=[[roof,'Старт'],[box('Кошка · ступень 1'),'Площадка'],[meal,'Миски'],
+    [box('Кошка · ступень 2'),'Площадка'],[top,'На мост']]
+  for(const [b,label] of shelves)art+=plate(b,sea)+level(b[5],label,wall-b[1],sea)
+  art+=plate(box('Маяк · борт'),sea)
+  for(const o of plan.filter(o=>o.kind==='catBowl'))art+=plate(bounds(o.parts),'#f9c584')
+  for(const o of plan.filter(o=>o.kind==='catRiser'))for(const b of o.parts)art+=plate(b,'#da8b52',rust)
+  for(const o of plan.filter(o=>o.kind==='catStep')){
+    const b=bounds(o.parts)
+    art+=plate(b,'#ffbb68',rust)+level(b[5],'Ступень',wall-b[1],rust)
+  }
+  const arrow=(d,x,y,angle,color)=>L(d,color,12,'none','23 12')+
+    `<g transform="translate(${x} ${y}) rotate(${angle})">`+L('M0 0L-48 -25V25Z',color,4,color)+'</g>'
+  art+=arrow('M830 1820L1430 1410',1430,1410,-33,rust)+
+    arrow('M1470 1505Q1440 1150 1095 1125',1095,1125,183,sea)+
+    arrow('M1095 1095Q1175 783 1490 785',1490,785,0,sea)+
+    arrow('M1420 698L999 392',999,392,-144,rust)+
+    catFig(886,386,1.12)+
+    title(380,532,'На мост',73)+title(380,620,'к рубке',62)+
+    title(380,887,'Лесенка',72,rust)+title(380,1155,'Прыжки',72,sea)+
+    title(380,1855,'Лесенка',72,rust)+title(378,1948,'от крыши',59)+
+    L('M750 2730v58m0-29h920m0-29v58',dark,5)+title(1210,2870,mm(roof[4])+' от стены',67)
+  return kitchenSvg('0 -105 2980 3045','Подъём сбоку. Стена справа, комната слева',art)
+}
+
+function catTower(plan){
+  const box=n=>bounds(plan.find(o=>o.name===n).parts)
+  const [x,,,X,,Z]=box('Домик шпица у ТВ'),floor=2710,sea='#266c68',dark='#23444b',coral='#d57250'
+  const label=(x,y,t,size=76,color=dark)=>T(x,y,t,size,color,650)
+  const dog=L('M448 2340L453 2200Q460 2184 541 2262Q590 2244 651 2262Q729 2184 736 2200L740 2338L779 2410L750 2414L777 2465L741 2464Q698 2557 600 2568Q461 2541 438 2462L415 2465L438 2414L408 2410Z','#9e6035',7,'#e9a458')+
+    L('M473 2240L523 2291L478 2325ZM712 2240L664 2291L710 2325Z','none',0,'#b66c43')+
+    L('M463 2385Q493 2331 594 2421Q695 2331 725 2385Q712 2530 594 2540Q476 2530 463 2385','none',0,'#fff0ce')+
+    [535,653].map(a=>C(a,2378,18,dark,'none')+C(a-5,2372,5,paper,'none')).join('')+
+    R(565,2422,58,34,dark,17,'none')+L('M594 2455q-24 39-52 4M594 2455q24 39 52 4',dark,7)
+  // Продольный вид на ту же стену, что и на плане. Край ТВ слева.
+  const sx=u=>335+u-x
+  const front=([a,,z,A,,h],fill)=>R(sx(a),floor-h,A-a,h-z,fill,4,dark,5)
+  let art=R(-550,0,7100,3040,'#fffaf1',40,'none')+
+    L('M-500 160H6440M-500 2710H6440','#a8957e',9)+
+    R(-530,810,sx(box('Телевизор 85″')[3])+530,1100,'#273d48',20,'none')+
+    label(-120,1400,'ТВ 85″',125,paper)+
+    R(335,floor-Z,X-x,Z,sea,54,dark,8)+R(405,2115,380,580,'#173c42',186,'none')+
+    R(405,2350,380,318,'#173c42',6,'none')+dog+R(379,2548,432,99,coral,45,dark,9)+
+    seq(3,i=>C(535+60*i,2053,14,wood,'none'))+
+    R(329,579,36,1381,sea,12,dark,5)
+  for(const room of ['Кабинет','Офис','Спальня']){
+    const b=box('Проём · '+room)
+    art+=front(b,'#eee8dd')+label(sx((b[0]+b[3])/2),1740,room,116)
+  }
+  for(const o of plan.filter(o=>o.kind==='scratchPost')){
+    const [a,,z,A,,h]=bounds(o.parts)
+    art+=catPost(sx(a),floor-h,A-a,h-z)
+  }
+  for(const o of plan.filter(o=>o.kind==='catRiser'||o.kind==='catStep'))for(const b of o.parts)
+    art+=front(b,o.kind==='catRiser'?'#da945e':wood)
+  for(const n of ['крыша домика','ступень 1','кормовая площадка','ступень 2'])
+    art+=front(box('Кошка · '+n),sea)
+  for(const o of catDecks(plan))art+=front(bounds(o.parts),wood)
+  const cabin=box('Рубка · иллюминаторы')
+  art+=front(cabin,sea)+front(box('Лежанка · борт'),sea)+front(box('Роутер · у коридора'),dark)+
+    [265,795].map(u=>C(sx(cabin[0]+u),395,110,'#bce4e3',wood,16)).join('')+
+    catFig(sx(cabin[0]+265),410,.75)+
+    L('M355 535V464Q477 395 602 464T855 464V535Z',dark,8,sea)+
+    R(685,1188,125,49,'#fff5db',18,dark,7)+
+    label(600,2900,'Маяк',133)+label(2420,2900,'Рубка',133)+label(6025,2900,'Лежанка',133)+
+    label(2375,1230,'Роутер',100)+label(3600,414,'2 170',116)+
+    L('M4650 160v380m-40-380h80m-80 380h80',dark,7)+label(4880,384,'380',120)
+  return kitchenSvg('-550 0 7100 3040','От ТВ до спальни. Вид вдоль стены',art)
+}
+
+function catCabin(plan){
+  const [,y,,,Y]=bounds(plan.find(o=>o.kind==='cabin').parts)
+  const [x,,,end,,top]=bounds(plan.find(o=>o.name==='Рубка · иллюминаторы').parts)
+  const w=end-x,dark='#21494c',sea='#397e78',rust='#d37550'
+  const label=(x,y,t,size=32,color=dark)=>T(x,y,t,size,color,650)
+  // Сверху открыто. За иллюминаторами глухая стенка квартиры.
+  let art=R(-110,-135,w+220,1045,'#fff9ed',26,'none')+label(w/2,-71,'Рубка   ·   '+mm(w)+' × '+(Y-y)+' мм',38)+
+    L('M-65 -20H1125','#b8ad9c',3)+R(-52,360,w+104,38,'#eab779',4,dark,4)+
+    R(0,360-(top-2170),w,top-2170,sea,18,dark,4)+
+    L('M0 295Q130 339 265 295T530 295T795 295T1060 295V358H0Z','none',0,dark)+
+    L('M8 286Q130 330 265 286T530 286T795 286T1052 286','#9bd5c5',4)
+  for(const x of [265,795]){
+    art+=C(x,205,127,'#f4cc91',dark,5)+C(x,205,110,'#bde0de',dark,4)+
+      seq(12,i=>C(x+119*Math.cos(i*Math.PI/6),205+119*Math.sin(i*Math.PI/6),3,dark,'none'))+
+      (x===265?catFig(x,222,.75):L('M756 280Q838 283 819 210T844 143', '#253e46',26))+
+      L('M'+(x-85)+' 197q3-58 63-74','#fffc',9)
+  }
+  art+=L('M50 200H-62l28-27m-28 27 28 27M1010 200h112l-28-27m28 27-28 27','#f59b66',10)+
+    label(530,156,'01',66,'#ffdfab')+label(530,211,'ПОРТ',26,paper)+
+    L('M525 265v-30m-19 12h38m-53 9q34 41 68 0','#ffe0b0',6)+
+    R(-25,472,420,420,'#ecc492',34,dark,5)+C(185,682,158,'#9fd1d2',sea,6)+C(185,682,130,'#d8eff0',dark,3)+
+    L('M87 663l72-72m-66 117 104-104','#fff',11)+
+    [145,233].map((x,i)=>`<g transform="translate(${x} ${i?650:717}) rotate(-17)">`+
+      C(0,0,22,rust,'none')+seq(4,k=>C(-28+19*k,k===0||k===3?-23:-36,8,rust,'none'))+'</g>').join('')+
+    label(523,633,'Ø260',36)+label(523,679,'Окно',26)+label(523,719,'в полу',26)+
+    R(675,474,402,408,'#e9bc86',100,dark,5)+R(692,491,368,374,'#8bb7a6',92,sea,5)+
+    C(876,676,137,'#385963','none')+L('M792 604q178-95 176 78q-7 105-148 67','#203d48',33)+
+    catFig(819,680,.78,true)+R(681,827,391,47,sea,19,dark,4)+label(875,861,'Лежанка   ·   525 × 480',27,paper)
+  return kitchenSvg('-110 -135 1280 1045','Съёмная стенка рубки и места отдыха',art)
+}
+
+function catDecks(plan){
+  return plan.filter(o=>o.layer==='pets'&&o.parts[0][2]===2132)
+}
+function catMap(plan,active){
+  const decks=catDecks(plan)
+  const sea='#215d59'
+  let art=R(2100,-760,6500,2440,'#fffaf0',60,'none')+
+    R(6910,1250,1385,310,'#ead5ba',16,'#92613b')+T(7600,1452,'Антресоль',135,ink,600)+
+    R(4960,1000,1830,120,'#d4cbbb',0,'none')+T(5875,1350,'Постирочная',120,ink,600)+
+    L('M2340 -52H8295','#a7b1b5',68)+clearance(2132,2170)
+  for(const o of plan.filter(o=>o.kind==='lamp'&&o.name.match(/^Плафон [89]$/))){
+    const [x,y,,X,Y]=bounds(o.parts)
+    art+=C((x+X)/2,(y+Y)/2,(X-x)/2,'#ffe69d','#bd8838',10)
+  }
+  art+=decks.map(o=>symbol(o,o.parts)).join('')+catPath()
+  for(const [x,y,label] of [[2620,610,'Маяк'],[4430,0,'Рубка'],[6010,580,'Окно в полу'],[8020,0,'Лежанка']]){
+    art+=L(`M${x} -374V${y+40}`,sea,9)+C(x,y+40,32,sea,paper,6)+T(x,-458,label,148,sea,700)
+  }
+  for(const [i,o] of decks.entries()){
+    const [x,y,,X,Y]=bounds(o.parts)
+    art+='<g data-deck="'+i+'" cursor="pointer"><title>'+esc(o.name)+'</title>'+
+      R(x,y,X-x,Y-y,'transparent',18,o===active?'#aa3819':'none',30)+'</g>'
+  }
+  return kitchenSvg('2050 -810 6600 2530','Маршрут от телевизора до спальни. Вид сверху',art)
+}
+
+function openCats(){
+  const decks=catDecks(objects)
+  const tabs=[
+    ['Вдоль стены',catTower,'От маяка до спальни','Домик шпица у ТВ',
+      'Шпиц отдыхает в нижней арке. На торце — сменный сизаль для кошки. От башни над дверями идёт ровный мост. Две миски стоят у края, сбоку остаётся место для приземления.',
+      'Первый прыжок 750 мм. Проверьте, легко ли кошке подняться и не достаёт ли шпиц до мисок с дивана.',[0,720]],
+    ['Рубка',catCabin,'Укрытие над роутером','Кошка · рубка',
+      'Два входа с торцов, внутри съёмный коврик. Через прозрачные иллюминаторы можно наблюдать за гостиной. Фасад снимается для уборки. До потолка над настилом 380 мм, отдельной крыши нет.',
+      'Окно в полу на петле можно накрыть войлоком. У спальни — тихая лежанка с мягким бортиком.',[2132,2470]],
+    ['Маршрут',catMap,'От ТВ до спальни','Кошка · окно в полу',
+      'По прямой дорожке можно сразу дойти до лежанки. На развилке — петля с обзорным окном и выходом обратно к рубке. Жёлтым показаны плафоны над проходом, зелёным — открывание шкафа.',
+      'Настил на высоте 2 170 мм. До открытых фасадов от лежанки в плане не менее 420 мм. Над проёмами запас 32 мм до низа моста. Проверить наличники.',[2132,2170]],
+    ['Сбоку',catSide,'Как подняться на мост','Когтеточка · высокая',
+      'Смотрите со стороны кабинета. От крыши по рыжей лесенке кошка идёт вправо, к стене. Затем прыгает влево к мискам и обратно к стене. Вторая лесенка ведёт влево на мост.',
+      'У входа два съёмных столбика Ø90, на крыше один Ø100 с сизалем. Между нижними столбиками 340 мм. Первый прыжок с пола на 750 мм проверьте по кошке.',[750,2170]]
+  ]
+  dialog('Кошкин порт',`<div class="kitchenStudy catStudy">
+    <div class="kTabs" role="group" aria-label="Зона кошки">${[3,0,1,2].map(i=>'<button data-cat="'+i+'">'+tabs[i][0]+'</button>').join('')}</div>
+    <div class="kBody"><div class="kBoard">
+      <div class="kTools"><span></span><div class="hallActions"><button data-export>SVG ↓</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
+      <div class="kViewport"><div class="kCanvas"></div></div>
+      <p class="kHint">Эскиз в мм. Форму бортов, опоры настила и защиту от падения уточнить до изготовления.</p>
+    </div><div class="kSide">
+      <div class="kPicker"><select aria-label="Участок маршрута"><option value="">Весь маршрут</option>
+        ${decks.map((o,i)=>'<option value="'+i+'">'+esc(o.name)+'</option>').join('')}</select></div>
+      <div class="kNotes" aria-live="polite"></div><button data-locate>Показать на плане ↗</button></div></div>
+  </div>`)
+  const root=modal.querySelector('.catStudy'),find=s=>root.querySelector(s),fitCat=drawingViewport(root)
+  const picker=find('select')
+  function show(i,reset=true){
+    const [,draw,title,name,note,check,levels]=tabs[i]
+    find('.kPicker').hidden=i!==2
+    const chosen=i===2?decks[picker.value]:null
+    const item=chosen||objects.find(o=>o.name===name)
+    const [x,y,,X,Y,Z]=item.box
+    for(const b of root.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',+b.dataset.cat===i)
+    find('.kTools>span').textContent=['Вид из комнаты','Вид из комнаты','Вид сверху','Подъём · мм'][i]
+    find('.kCanvas').innerHTML=draw(objects,chosen)
+    if(reset)fitCat()
+    const stats=i===3?[['Ступень','402 × 145 мм'],['Подъём за шаг','115–120 мм'],['Два прыжка','360 и 350 мм']]:[
+      [chosen?'Ш × Г':['Домик шпица','Настил рубки','Площадка с окном'][i],mm(X-x)+' × '+mm(Y-y)+' мм'],
+      [i?'Верх настила':'Крыша домика',mm(i?Z:bounds(objects.find(o=>o.name==='Кошка · крыша домика').parts)[5])+' мм']]
+    find('.kNotes').innerHTML='<h3>'+esc(chosen?item.name:title)+'</h3><p>'+esc(chosen?item.note:note)+'</p><dl class="kStats kOverall">'+
+      stats.map(([label,size])=>'<div><dt>'+label+'</dt><dd>'+size+'</dd></div>').join('')+'</dl><p>'+check+'</p>'
+    find('[data-export]').onclick=()=>downloadSVG(find('svg'),'4С-'+tabs[i][0]+'.svg')
+    find('[data-locate]').onclick=()=>{
+      modal.close()
+      hidden.delete('pets')
+      mode('pick');select(null);range(...levels)
+      if(i===2&&!chosen){center=[5330,450];zoom=1.78;view()}
+      else{focus(item);select(item)}
+      main.classList.remove('show')
+    }
+  }
+  picker.onchange=()=>show(2,false)
+  find('.kCanvas').onclick=e=>{
+    const deck=e.target.closest('[data-deck]')
+    if(!deck)return
+    picker.value=picker.value===deck.dataset.deck?'':deck.dataset.deck
+    show(2,false)
+  }
+  for(const b of root.querySelectorAll('[data-cat]'))b.onclick=()=>show(+b.dataset.cat)
+  show(3)
+}

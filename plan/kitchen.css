@@ -80,7 +80,7 @@
 .entryStudy .kStack dt{font-size:14px}
 .entryStudy .kStack dd{font-size:13px}
 .entryStudy [data-locate]{margin-top:9px}
-.entryStudy .kTabs{display:flex}
+.entryStudy .kTabs,.catStudy .kTabs{display:flex}
 @media(max-width:760px){
   .entryStudy .kViewport{height:min(47vh,440px)}
   .entryStudy .kTabs{gap:2px}
@@ -195,3 +195,29 @@
 @media(min-width:761px){
   .kitchenSet.isFacade .kBody{grid-template-columns:minmax(0,1fr) 338px}
 }
+.catStudy .kViewport{height:clamp(380px,calc(94dvh - 228px),630px);margin-top:12px}
+.catStudy .kTabs button{min-width:0;white-space:nowrap}
+.catStudy [data-locate]{margin-top:10px}
+@media(max-width:760px){.catStudy .kViewport{height:min(88vw,46vh)}}
+
+@media(max-width:490px){
+  .catStudy .kTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+  .catStudy .kTabs button:nth-child(n){grid-column:auto;font-size:12px}
+}
+.catStudy .kNotes svg{display:block;width:100%;max-height:100px;margin-bottom:12px}
+@media(max-width:760px){.catStudy .kNotes svg{max-height:68px}}
+
+.catStudy .catLevels{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.catStudy .catLevels[hidden]{display:none}
+.catStudy .catLevels button{padding:0 2px}
+.catStudy .catLevels button[aria-pressed=true]{background:#276456;color:white}
+@media(min-width:491px) and (max-width:620px){.catStudy .kTabs{gap:4px}.catStudy .kTabs button{padding:0 3px;font-size:12px}}
+@media(max-width:380px){.catStudy .catLevels{grid-template-columns:repeat(2,1fr)}}
+
+.catStudy [data-cut]{font:inherit;color:var(--leaf);border:1px solid #c7d9d3;background:white;border-radius:6px;padding:7px}
+.catStudy.isFacade .kSide{min-width:0}
+.catStudy.isFacade .eRow button[aria-pressed=true]{background:var(--soft)}
+.catStudy.isFacade .kViewport{height:clamp(350px,calc(94dvh - 312px),620px)}
+@media(min-width:761px){.catStudy.isFacade .kBody{grid-template-columns:minmax(0,1fr) 330px}.catStudy.isFacade .kSide{max-height:calc(94dvh - 126px);overflow:auto}}
+@media(max-width:760px){.catStudy .eProjections button[data-proj]{padding:0 4px;font-size:12px}.catStudy.isFacade .kViewport{height:clamp(260px,77vw,430px)}}
+.catStudy .catLegend button{display:block;color:var(--leaf);font-size:13px;text-align:left;padding:5px 0;white-space:normal}

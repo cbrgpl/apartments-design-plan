@@ -29,6 +29,7 @@ function floors(){
 function names(revision,lo,hi){
   const draft=revision!==2
   return rooms.map(([id,n,x,y,points])=>{
+    if(revision===6&&lo===2132&&hi===2170&&(id===4||id===8))return ''
     if(revision>=4&&id===4){
       if(lo===1438&&hi===1520)return ''
       x=revision===6?3630:3620;y=revision===6?620:980
@@ -98,11 +99,28 @@ function drawPart(k,w,h,n){
     case 'loft':return rect('#d8ba91',5,'#765331')+seq(Math.round(w/485),i=>{const step=w/Math.round(w/485);return R(step*i+5,6,step-10,h-12,'#f5dfbe',4,'#af8960')+L('M'+(step*i+step/2)+' 30v60m-29-29 29 29 29-29','#a88456',11)})
     case 'vent':return rect('#e2e7eb')+seq(5,i=>L('M80 '+(140+72*i)+'h475','#8c9fad',18))
     case 'pocket':return rect('#d1b184',9,'#86673f')+R(19,18,w-38,h-36,'#fff2d2',19,'#a16d39')+L('M72 32h80','#916435',10)
-    case 'leaf':return rect('#d7a46f',Math.min(w,h)*.32,'#935836')+R(30,27,w-60,h-54,'#abd0bf',Math.min(w,h)*.28,'#678a79')+
-      L('M'+w*.22+' '+h*.73+'Q'+a+' '+h*.36+' '+w*.78+' '+h*.28,'#678a79',13)
+    case 'hammock':return rect('#edbf8d',60,'#85542d',9)+R(22,22,w-44,h-44,'#cf714f',63,'#92452d',6)+
+      R(51,54,w-102,h-108,'#fba984',114,'#ab5234',5)+
+      L(`M80 92l-35-45m35 ${h-139}-35 45M${w-80} 92l35-45m-35 ${h-139} 35 45`,'#ffebce',10)
+    case 'scratchPost':return C(a,b,a-3,'#ce9653','#775034',6)+C(a,b,a-14,'#f8d598','#976232',4)+C(a,b,8,'#986836','none')
+    case 'mealSupport':return rect('#9b7055',4,'#614b40',5)
+    case 'catStep':return rect('#e6af76',12,'#76412a',6)+R(12,12,w-24,h-24,'#cf774f',15,'#99503b',4)+
+      seq(3,i=>L('M44 '+(b-33+i*33)+'H'+(w-44),'#f8d4a2',8))
+    case 'mealDeck':{
+      const {cut,post,inset,margin}=meal06,cx=w+margin-post-inset,cy=h-post-inset
+      return L(`M0 0H${w}V${cy-cut}H${cx}A${cut} ${cut} 0 0 0 ${cx-cut} ${cy}V${h}H0Z`,'#91532f',6,'#efc798')+
+        L(`M151 10H${w-10}V${cy-cut-10}H${cx}A${cut+10} ${cut+10} 0 0 0 ${cx-cut-10} ${cy}V${h-10}H151Z`,'#347366',4,'#acd0bd')+
+        R(6,6,140,330,'#cd734f',35,'#8f492e',4)
+    }
+    case 'sisal':return rect('#c68e59',5,'#80502e',4)+seq(Math.floor(h/30),i=>L('M3 '+(10+30*i)+'l'+(w-6)+' 10','#f6d8a2',7))
+    case 'wave':return rect('#227975',7,'#18474a',6)
+    case 'landing':return rect('#ebbd86',32,'#945932',9)+R(24,24,w-48,h-48,'#91bfb1',28,'#39786e',6)
+    case 'cabin':return rect('#ebbf92',14,'#955433',10)+R(24,24,w-48,h-68,'#4a8982',22,'#275957',6)+
+      R(0,h-30,w,28,'#e17a51',6,'#9b482e',5)+seq(2,i=>R(155+510*i,h-30,220,26,'#e2f3f0',6,'#194f56',4))
+    case 'spyglass':return rect('#eabb84',30,'#94603d',9)+C(a,b,148,'#a7dee2','#226369',20)+
+      C(a,b,130,'#dff5f3','#619d9e',6)+L('M118 227l98-98m-57 94 71-71','#fff',20)
     case 'catwalk':return rect('#ebc391',15,'#95613a')+L('M15 '+b+' Q'+w*.25+' '+(-h*.17)+' '+a+' '+b+' T'+(w-15)+' '+b,'#70a691',94)
     case 'nest':return rect('#dfac78',162,'#8b512e')+R(35,35,w-70,h-70,'#fcdfb6',148,'#a45e32')+R(72,72,w-144,h-144,'#8eb5a4',130,'#537762')
-    case 'portholes':return rect('#99542a',7)
     case 'robotKit':return rect('#b6d2c6',5,'#41695e',6)+R(28,30,w-56,h-60,'#f7edda',3,'#7c937c',4)+
       L('M28 185H672M350 185V366','#7c937c',6)+T(a,142,'Робот',65,ink,700)
     case 'dock':return rect('#e7edef',21,'#395967',7)+R(22,22,w-44,h-44,'#b7c9ce',15,ink,6)+R(40,26,w-80,179,ink,12,ink,4)
@@ -205,6 +223,7 @@ function drawPart(k,w,h,n){
 }
 function symbol(o,parts){
   const whole=parts.length===o.parts.length
+  if(o.kind==='mealDeck'&&parts.length)parts=[bounds(parts)]
   if(o.kind==='sofa' && whole){
     const detail=parts.slice(7,10).map(([x,y,,X,Y])=>R(x,y,X-x,Y-y,'#d0e3d9',54,'#55736c',12)).join('')
     return L('M900 1010H1660V1550H3000V2450H900Z','#425d58',15,green)+detail+

@@ -440,14 +440,86 @@ for(const open of [false,true]){
   // Весь сектор четырёх дверец в габаритном прямоугольнике, включая запас.
   const sweep=[[6910,900,2110,8295,1250,2550]]
   for(const o of plan.filter(o=>o.layer==='pets'))assert(gap(sweep,o.parts).spatial>0,o.name)
-  const path=['Кошка · верхняя площадка','Мост · разворот у ТВ','Мост · над кабинетом','Мост · над роутером','Галерея · северная ветка','Галерея · развилка','Галерея · тихая ветка','Кошка · лежанка у спальни']
-  for(let i=1;i<path.length;i++)assert.equal(distance(path[i-1],path[i]).spatial,0)
+  const path=['Мост · разворот у ТВ','Мост · над кабинетом','Кошка · рубка','Галерея · северная ветка','Галерея · развилка','Галерея · тихая ветка','Кошка · лежанка у спальни']
+  const loop=['Мост у гостиной','Галерея · над зеркалом','Кошка · окно в полу','Галерея · поворот','Мост над постирочной']
+  for(const run of [path,[path[3],...loop,path[4]]])for(let i=1;i<run.length;i++){
+    const a=extent(run[i-1]),b=extent(run[i])
+    assert.equal(distance(run[i-1],run[i]).spatial,0)
+    assert.equal(a[5],2170)
+    assert(Math.max(...[0,1].map(k=>Math.min(a[k+3],b[k+3])-Math.max(a[k],b[k])))>=320)
+  }
+  const home='Домик шпица у ТВ',bag='Кошка · гамак над домиком',feed='Кошка · кормовая площадка'
+  const boxSize=([x,y,z,X,Y,Z])=>[X-x,Y-y,Z-z]
+  assert.deepEqual(boxSize(extent(home)),[500,550,400])
+  assert.equal(extent(home)[5],extent('Кошка · крыша домика')[2])
+  assert.deepEqual(boxSize(extent(bag)),[500,440,130])
+  assert.equal(distance(bag,feed).rise,570)
+  assert(!plan.some(o=>o.name.startsWith('Когтеточка · вход')))
+  const post=extent('Когтеточка · высокая')
+  const meal=extent(feed),turn=extent('Мост · разворот у ТВ')
+  const footprint=([x,y,,X,Y])=>[x,y,X,Y]
+  const roof=extent('Кошка · крыша домика')
+  assert.deepEqual(footprint(meal),[roof[0],roof[1],roof[3]-100,roof[4]])
+  assert.deepEqual(boxSize(meal),[590,550,32])
+  assert.deepEqual(post,[roof[3]-190,roof[4]-190,430,roof[3]-30,roof[4]-30,2132])
+  assert(!plan.some(o=>o.name==='Мост · к гамаку'))
+  assert.equal(distance('Мост · разворот у ТВ',bag).flat,190)
+  assert.equal(turn[0]-post[3],30)
+  const sling=extent(bag)
+  assert.deepEqual(sling,[2230,220,2040,2730,660,2170])
+  assert.equal(sling[1]+sling[4],post[1]+post[4])
+  assert.equal(sling[3],post[0])
+  assert.equal(distance('Когтеточка · высокая',bag).spatial,0)
+  assert(!plan.some(o=>o.kind==='slingMount'||o.name==='Кошка · площадка у моста'))
+  assert.equal(distance('Когтеточка · высокая','Кошка · крыша домика').spatial,0)
+  assert.equal(meal[5]-post[2],1040)
+  const steps=plan.filter(o=>o.kind==='catStep').map(o=>bounds(o.parts))
+  assert.deepEqual(steps.map(boxSize),[[190,230,20]])
+  assert.deepEqual([meal,...steps,turn].map(b=>b[5]),[1470,1820,2170])
+  assert.equal(steps[0][0],extent(home)[3])
+  assert.equal(extent('Проём · Кабинет')[0]-steps[0][3],20)
+  assert.deepEqual(boxSize(extent('Кошка · крыша домика')),[690,550,30])
+  for(const o of plan)for(const [x,y,z,X,Y,Z] of o.parts)
+    assert(!(X>steps[0][0]&&x<steps[0][3]&&Y>0&&y<steps[0][4]&&Z>1820&&z<2550),o.name)
+  const panel=extent('Панель за ТВ'),tv=extent('Телевизор 75″')
+  assert.equal(panel[3]-panel[0],1740)
+  assert.deepEqual([tv[0]-panel[0],panel[3]-tv[3]],[31,31])
+  assert(!plan.some(o=>o.name==='Защита со стороны ТВ'))
+  assert.equal(distance('Панель за ТВ',home).flat,22)
+  assert.equal(distance('Телевизор 75″',feed).flat,53)
+  assert.equal(steps[0][3],turn[0])
+  for(const support of part('Кошка · опоры площадки')){
+    assert.equal(support[1],0)
+    assert.equal(support[5],meal[2])
+  }
+  // Диск для разворота не заходит на зону мисок, вырез или край.
+  const cx=2540,cy=160,radius=150
+  assert(cx-radius>=meal[0]+150&&cy-radius>=meal[1]&&cx+radius<=meal[3]-12&&cy+radius<=meal[4])
+  assert(Math.hypot(cx-post[0]-80,cy-post[1]-80)>=radius+120)
+  for(const [x,y,,X,Y] of part(feed))
+    assert(Math.hypot(Math.max(post[0]+80-X,0),Math.max(y-post[1]-80,post[1]+80-Y,0))>=120)
+  for(const i of [1,2]){
+    const bowl=extent('Миска кошки '+i)
+    assert.deepEqual(boxSize(bowl),[125,125,50])
+    assert(bowl[0]>=meal[0]&&bowl[3]<=meal[0]+150&&bowl[1]>=meal[1]&&bowl[4]<=meal[4])
+  }
+  assert.equal(distance('Рубка · иллюминаторы','Кошка · рубка').spatial,0)
+  assert.equal(distance('Кошка · рубка','Роутер · у коридора').rise,242)
+  assert.equal(distance('Кошка · окно в полу','Плафон 8').flat,95)
+  assert.equal(extent('Проём · Кабинет')[0]-extent('Кошка · нижняя когтеточка')[3],190)
+  assert.equal(distance('Мост · над кабинетом','Проём · Кабинет').rise,32)
+  assert.equal(distance('Кошка · лежанка у спальни','Антресоль · ниша').flat,770)
+  for(const n of [1,2])assert.equal(distance('Миска кошки '+n,'Кошка · кормовая площадка').spatial,0)
+  const screen=part('Телевизор 75″')[1]
+  assert.deepEqual(boxSize(screen),[1660,3,934])
+  assert.deepEqual([(screen[0]+screen[3])/2,(screen[2]+screen[5])/2],[1338,1350])
+  assert.equal(distance(open?'Диван · двое лёжа':'Диван · два выкатных модуля','Телевизор 75″').flat,open?81:1261)
+  for(const x of [1000,1700])assert(x>=screen[0]&&x<=screen[3])
+  assert.deepEqual(part('Телевизор 65″ · спальня'),[[10120,-2610,930,10210,-1170,1740]])
   if(open){
     const n='Диван · двое лёжа'
     assert.deepEqual(extent(n),[650,370,0,2050,2370,455])
-    assert.equal(distance(n,'Домик шпица у ТВ').flat,290)
-    assert.equal(distance(n,'Телевизор 85″').flat,81)
-    for(const x of [1000,1700])assert(x>=extent('Телевизор 85″')[0]&&x<=extent('Телевизор 85″')[3])
+    assert.equal(distance(n,'Домик шпица у ТВ').flat,180)
   }
   console.log('SVG 06 · '+plan.length+' элементов · диван '+(open?'на двоих':'собран'))
 }
@@ -464,8 +536,73 @@ for(const o of layout06(ceilingPlan)){
 {
   const kitchen={objects:layout06(ceilingPlan)}
   kitchen.objects.forEach(o=>o.box=bounds(o.parts))
-  for(const file of ['geometry.js','proposal.js','drawing.js','kitchen.js','entry.js'])
+  for(const file of ['geometry.js','proposal.js','drawing.js','kitchen.js','cats.js','entry.js'])
     require('node:vm').runInNewContext(readFileSync(__dirname+'/'+file,'utf8'),kitchen,{filename:file})
+  const catBlocks=kitchen.catBlocks(kitchen.objects)
+  assert.equal(catBlocks.length,9)
+  for(const [keys,expected] of [
+    [['kennel'],[500,550,400]],
+    [['kennel','hammock'],[500,660,2170]],
+    [catBlocks.map(b=>b.id),[1080,660,2170]]
+  ]){
+    const blocks=catBlocks.filter(b=>keys.includes(b.id))
+    const [x,y,z,X,Y,Z]=bounds(blocks.map(b=>b.box))
+    assert.deepEqual([X-x,Y-y,Z-z],expected)
+    for(const proj of ['axon','front','side','top']){
+      const drawing=kitchen.catDrawing(blocks,{proj,plane:200})
+      assert.doesNotMatch(drawing,/NaN|undefined|Infinity/)
+      assert.equal(drawing.includes('data-block="hammock"'),keys.includes('hammock')&&proj!=='top')
+      if(proj==='axon')for(const size of expected)assert(drawing.replace(/\s/g,'').includes('>'+size+'</text>'))
+      const clean=kitchen.catDrawing(blocks,{proj,dims:false,axis:true,plane:200})
+      assert(!clean.includes('data-dimensions'))
+      assert.equal(clean.includes('data-elevations'),['front','side'].includes(proj))
+    }
+  }
+  const trayView=kitchen.catDrawing(catBlocks,{proj:'top',plane:1470})
+  assert.equal(trayView.split('data-block="mealDeck"').length-1,3)
+  assert(!trayView.includes('data-block="kennel"'))
+  assert.equal(kitchen.catAngle(kitchen.objects,0,true).split('data-pin=').length-1,3)
+  assert(!kitchen.catAngle(kitchen.objects,0,false).includes('data-pin='))
+  const decks=kitchen.catDecks(kitchen.objects)
+  assert.equal(decks.length,13)
+  const map=kitchen.catMap(kitchen.objects,decks.find(o=>o.kind==='spyglass'))
+  assert.match(map,/Кошка · гамак над домиком/)
+  assert.equal(map.split('data-deck=').length-1,decks.length)
+  assert.equal(map.split('stroke="#aa3819"').length,2)
+  for(const angle of [0,1,2]){
+    const volume=kitchen.catAngle(kitchen.objects,angle)
+    assert.doesNotMatch(volume+kitchen.catGuide(kitchen.objects,angle),/NaN|undefined|Infinity/)
+    assert.equal(volume.includes('data-piece="Кошка · гамак над домиком"'),angle!==1)
+    assert.equal(volume.match(/data-piece="Миска кошки/g).length,2)
+    assert.equal(volume.split('data-piece="Кошка · ступень').length-1,angle===1?0:1)
+    assert.equal(volume.match(/data-piece="Кошка · кормовая площадка"/g).length,1)
+    assert.equal(volume.includes('Мост · разворот у ТВ'),angle!==1)
+    assert.equal(volume.includes('Кошка · лежанка у спальни'),angle===2)
+    assert.equal(volume.includes('Кошка · окно в полу'),angle===2)
+  }
+  for(let i=0;i<6;i++){
+    const tier=kitchen.catLevel(kitchen.objects,i)
+    assert.match(tier,/вид сверху/)
+    assert.doesNotMatch(tier,/NaN|undefined|Infinity/)
+    if(i===2)assert.equal(tier.split('>30</text>').length-1,2)
+  }
+  const upperPort=kitchen.catAngle(kitchen.objects,3)
+  const corridor=kitchen.catAngle(kitchen.objects,4)
+  assert.match(upperPort,/Гамак 500 × 440/)
+  assert.match(upperPort,/Мост · разворот у ТВ/)
+  assert.doesNotMatch(upperPort,/Мост · к гамаку|Миска кошки|NaN|undefined/)
+  assert.deepEqual([...corridor.matchAll(/data-light="(\d+)"/g)].map(m=>m[1]),['8','9'])
+  assert.doesNotMatch(corridor,/NaN|undefined/)
+  const sideView=kitchen.catDrawing(catBlocks,{proj:'side',axis:true})
+  const mealView=kitchen.catLevel(kitchen.objects,3)
+  assert.match(mealView,/A120 120/);assert.match(mealView,/R120/)
+  assert.match(mealView,/r="150"/)
+  for(const h of [430,1470,1820,2170])assert(sideView.replace(/\s/g,'').includes('>'+h+'</text>'))
+  for(const svg of [map,sideView,mealView,kitchen.catTower(kitchen.objects),kitchen.catCabin(kitchen.objects)]){
+    assert.match(svg,/^<svg .*viewBox=/)
+    assert.doesNotMatch(svg,/undefined|NaN|Infinity/)
+  }
+  assert.doesNotMatch(kitchen.names(6,2132,2170),/Кухня-гостиная|Коридор/)
   const cabinet=kitchen.objects.filter(o=>o.kind!=='entryPhone')
   const heightsByPoint=require('node:vm').runInNewContext('entryPoints.map(([name,,,,edge])=>pointHeight(objects.find(o=>o.name===name).box,edge))',kitchen)
   assert.deepEqual([...heightsByPoint],[310,1880,555,2070])

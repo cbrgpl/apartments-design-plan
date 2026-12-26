@@ -106,7 +106,7 @@ $('daySofa').onclick=()=>sofa(false)
 $('twoSofa').onclick=()=>sofa(true)
 $('service').onclick=()=>{
   service=!service
-  if(service)msg('Рыжий пунктир — открывание техники, зелёный — обслуживание.') 
+  if(service)msg('Рыжий пунктир — открывание техники, зелёный — обслуживание.')
   $('service').setAttribute('aria-pressed',service)
   paint()
   main.classList.remove('show')
@@ -133,6 +133,7 @@ function focusEntry(i){
   main.classList.remove('show')
 }
 $('entry06').onclick=()=>openEntry()
+$('cats06').onclick=()=>openCats()
 $('nicheView').onclick=()=>{
   if(revision===6)return focusEntry(2)
   hidden.delete('furn');hidden.delete('light')
@@ -195,12 +196,12 @@ function paint(){
   $('labels').innerHTML=showNames?names(revision,lo,hi):''
   if(showNames && revision>=4 && !hidden.has('pets')){
     if(lo===1438 && hi===1520){
-      $('labels').innerHTML+=[['Вода',553],['Корм',728]].map(([name,y])=>
+      $('labels').innerHTML+=revision===6?catMealLabels(objects):[['Вода',553],['Корм',728]].map(([name,y])=>
         L('M2835 '+y+'h127','#895334',4)+T(3060,y+17,name,53,'#703e22',600)
       ).join('')+T(2625,947,'+1 470 мм  ·  470 × 400',48,'#703e22',600)
     }
     if(lo===2132 && hi===2170){
-      $('labels').innerHTML+=L(revision===6?'M2500 625H3030V160H8040M5135 160V840H6390V160':'M2500 625H3030V160H8135V840H5135V160','#895334',17,'none','46 30')
+      $('labels').innerHTML+=revision===6?catPath():L('M2500 625H3030V160H8135V840H5135V160','#895334',17,'none','46 30')
     }
   }
   if(revision===6 && extended && showNames && !hidden.has('furn') && lo<=455)$('labels').innerHTML+=sofaLines()
@@ -253,7 +254,7 @@ $('petViews').onclick=e=>{
   if(!e.target.dataset.range)return
   hidden.delete('pets')
   range(...e.target.dataset.range.split(',').map(Number))
-  center=lo===1438?[2600,590]:[5330,450]
+  center=lo===1438?(revision===6?[2480,280]:[2600,590]):[5330,450]
   zoom=lo===1438?6:1.78
   view()
   main.classList.remove('show')
@@ -757,6 +758,12 @@ new ResizeObserver(view).observe(stage)
 
 if(new URLSearchParams(location.search).get('v')==='6'){
   function openDrawing(){
+    if(location.hash==='#cats')openCats()
+    if(location.hash==='#cats-views')openCats(4)
+    if(location.hash==='#cats-levels')openCats(5)
+    if(location.hash==='#cats-top')openCats(4,3)
+    if(location.hash==='#cats-hall')openCats(4,4)
+    if(location.hash==='#cats-meal')openCats(5,0,3)
     if(location.hash==='#entry')openEntry()
     if(['#entry-shoes','#entry-storage'].includes(location.hash))openEntry(1)
     if(location.hash==='#entry-care')openEntry(1,3)
