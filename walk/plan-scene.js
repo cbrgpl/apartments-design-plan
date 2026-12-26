@@ -12,12 +12,13 @@ function sceneFromPlan(){
   }
   for(const {box:[x,z,y,X,Z,Y],kind,color} of blocks){
     if(kind==='window')continue
-    const key=kind==='lamp'?'Опал':color
+    const diffuser=kind==='lamp' && Math.max(X-x,Z-z)>40
+    const key=diffuser?'Опал':kind==='strip' || kind==='workLight'?'Лента 3000 К':color
     if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({name:String(key),color,roughness:.9}))
     const mesh=new T.Mesh(cube,materials.get(key))
     mesh.scale.set((X-x)/1000,(Y-y)/1000,(Z-z)/1000)
     mesh.position.set((x+X)/2000,(y+Y)/2000,(z+Z)/2000)
-    mesh.name=kind==='lamp'?'Плафон':kind
+    mesh.name=kind==='lamp'?(diffuser?'Плафон':'Шнур'):kind
     scene.add(mesh)
   }
   // Камеры на свободных участках пола, X и Z в метрах.
