@@ -43,3 +43,16 @@
 /walk/vendor/*
 !/walk/vendor/three.js
 !/walk/vendor/three.LICENSE
+
+!/game/
+/game/*
+!/game/index.js
+!/game/core/
+!/game/apartment/
+!/game/voxel/
+!/game/ui/
+!/game/tests/
+/game/*/*
+!/game/*/*.js
+!/game/ui/*.css
+!/game/tests/*.cjs
