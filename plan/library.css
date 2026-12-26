@@ -107,3 +107,5 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin:24px auto}
   .directory nav a{font-size:14px}
 }
 @media(max-width:760px){.directory nav a{min-height:49px}}
+.identity:hover{color:var(--deep)}
+.identity .logo svg{transform:rotate(180deg)}

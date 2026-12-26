@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Воксельная квартира · 4С</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="voxel.css">
+</head>
+<body class="inside">
+<canvas id="scene" tabindex="0" aria-label="Воксельная квартира. WASD для ходьбы, перетаскивание для поворота, Home возвращает начальный вид."></canvas>
+<header>
+  <a class="plate" href="../index.html" id="home" aria-label="На главную"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>4С</a>
+  <div class="plate choose"><svg viewBox="0 0 24 24"><path d="M12 2 2 7.5v10L12 23l10-5.5v-10zM2 7.5l10 5.2 10-5.2M12 13v10"/></svg>
+    <select id="room" aria-label="Помещение"><option value="0">Вся квартира</option></select>
+  </div>
+</header>
+<div id="layers" class="plate" role="group" aria-label="Вид модели">
+  <button data-layer="inside" aria-pressed="true">Внутри</button><button data-layer="cut" aria-pressed="false">Срез</button><button data-layer="full" aria-pressed="false">Все ярусы</button><button data-layer="open" aria-pressed="false">Без стен</button>
+</div>
+<div id="pad" class="plate" role="group" aria-label="Ходьба"><button data-key="KeyW" aria-label="Вперёд">↑</button><button data-key="KeyA" aria-label="Влево">←</button><button data-key="KeyS" aria-label="Назад">↓</button><button data-key="KeyD" aria-label="Вправо">→</button></div>
+<div id="tools" class="plate" role="group" aria-label="Управление видом">
+  <button id="left" aria-label="Повернуть влево" title="Повернуть влево"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 2 7"/></svg></button>
+  <button id="right" aria-label="Повернуть вправо" title="Повернуть вправо"><svg viewBox="0 0 24 24"><path d="M20 5v6h-6m6 0a8.5 8.5 0 1 0-2 7"/></svg></button>
+  <i></i>
+  <button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button>
+  <i></i>
+  <button id="reset" aria-label="Вернуть исходный вид" title="Вернуть исходный вид"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M12 9v6m-3-3h6"/></svg></button>
+</div>
+<div id="loading" role="status">Собираю квартиру…</div>
+<div id="help">WASD — ходьба · Потяните мышью, чтобы осмотреться</div>
+<footer>Воксели · 4С</footer>
+<script src="home-link.js"></script>
+<script src="vendor/three.js"></script>
+<script src="../plan/model.js"></script>
+<script src="../plan/rooms.js"></script>
+<script src="../plan/proposal.js"></script>
+<script src="blocks.js"></script>
+<script src="voxel-world.js"></script>
+<script src="voxel-light.js"></script>
+<script src="voxel.js"></script>
+</body>
+</html>

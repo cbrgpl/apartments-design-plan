@@ -35,6 +35,7 @@
     <button id="lighting" title="Время суток и сезон" popovertarget="timePanel"><svg><use href="#sun"/></svg><b id="seasonName"></b><span>14:00</span></button>
     <button id="more" popovertarget="extras"><svg><use href="#dots"/></svg><span>Ещё</span></button>
     <div id="extras">
+      <a id="home" href="../index.html" title="На главную" aria-label="На главную"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>На главную</span></a>
       <button id="open" title="Открыть файл GLB" aria-label="Открыть файл GLB"><svg><use href="#file"/></svg><span>Открыть GLB</span></button>
       <button id="help" title="Управление" aria-label="Управление"><svg><use href="#question"/></svg><span>Управление</span></button>
       <button id="full" title="Во весь экран" aria-label="Во весь экран"><svg><use href="#expand"/></svg><span>Во весь экран</span></button>
@@ -145,6 +146,7 @@
   <button id="reset">Вернуться к модели проекта</button>
 </dialog>
 <script src="vendor/three.js"></script>
+<script src="home-link.js"></script>
 <script src="solar.js"></script>
 <script src="outside.js"></script>
 <script src="windows.js"></script>

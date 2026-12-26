@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'plan/**'
+      - 'walk/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -24,11 +25,14 @@ jobs:
           persist-credentials: false
       - name: Check layouts and history
         run: node plan/plan.test.cjs
-      - name: Collect static site
+      - name: Check the three sections and collect the site
         run: |
-          mkdir _site
-          git archive HEAD:plan -- '*.html' '*.css' '*.js' '*.svg' | tar -x -C _site
+          node --test walk/voxel.test.cjs walk/simulation.test.cjs walk/solar.test.cjs
+          python3 walk/site.py _site
           test -s _site/index.html
+          test -s _site/library.html
+          test -s _site/walk/index.html
+          test -s _site/walk/voxel.html
           test -s _site/viewer.html
           test -s _site/storage06.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

@@ -1,0 +1,76 @@
+*{box-sizing:border-box}
+:root{color:#182e2a;background:#f6f7f3;--ink:#155b4e;--border:#dce3da;font:16px/1.5 system-ui,sans-serif}
+body{margin:0;min-height:100vh}
+body>svg{display:none}
+header,main{width:min(1232px,91vw);margin:auto}
+a{color:inherit;text-decoration:none;touch-action:manipulation}
+svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+header,.brand,.history,.heading,#resume,.tag,.go,footer{display:flex;align-items:center}
+header,.heading,.go{justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid var(--border)}
+.brand{font-size:21px;letter-spacing:-.75px;font-weight:700;gap:12px}
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;color:white;background:var(--ink)}
+.logo svg{width:26px;height:26px}
+.history,#resume,footer a{gap:8px;font-size:14px;font-weight:610;min-height:44px;color:var(--ink)}
+#resume[hidden]{display:none}
+.history:hover,#resume:hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #c66532;outline-offset:5px}
+.heading{margin:clamp(32px,7vh,88px) 0 30px;flex-wrap:wrap;gap:8px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,4.35vw,62px);font-weight:640;letter-spacing:-.055em;line-height:1.09}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(15px,1.65vw,26px)}
+.card{display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid var(--border);background:white;box-shadow:0 4px 9px #24493f04;transition:border-color .2s,box-shadow .2s}
+.preview{aspect-ratio:1.43;display:grid;place-items:center;overflow:hidden}
+.preview img{width:100%;height:100%;object-fit:cover;min-height:0;min-width:0}
+.plans .preview{background-color:#e8f0ef;background-image:linear-gradient(90deg,#39696f0b 1px,transparent 1px),linear-gradient(#39696f0b 1px,transparent 1px);background-size:19px 19px}
+.plans img{object-fit:contain;padding:6%}
+.tour img{object-position:center;filter:brightness(1.1)}
+.voxel .preview{background:#392f43}
+.voxel img{object-fit:cover}
+.info{padding:clamp(19px,2vw,29px);display:flex;flex:1;flex-direction:column}
+.tag{gap:10px;font-weight:650;color:var(--ink);text-transform:uppercase;font-size:12px;letter-spacing:1.5px}
+.tag b{width:23px;height:1px;background:currentColor;opacity:.45}
+.voxel .tag{color:#95512d}
+.plans .tag{color:#426a82}
+h2{font-size:clamp(21px,2.05vw,29px);line-height:1.22;letter-spacing:-.04em;margin:14px 0 9px;font-weight:670}
+p{font-size:clamp(14px,1.23vw,16px);color:#586966;max-width:34ch;margin-bottom:26px;text-wrap:pretty}
+.go{font-size:15px;font-weight:630;color:var(--ink);margin-top:auto;padding-top:17px;border-top:1px solid #e5e9e5}
+.go svg{transition:transform .2s;width:23px;height:23px}
+.card:hover{border-color:#91ae9e;box-shadow:0 9px 28px #19463314}
+.card:hover .go svg{transform:translateX(4px)}
+footer{margin:23px 0;gap:24px;color:#586966;font-size:14px}
+footer a{display:flex;align-items:center}
+@media(max-width:850px){
+  nav{grid-template-columns:1fr}
+  .card{flex-direction:row;min-height:180px}
+  .preview{width:38%;aspect-ratio:auto;position:relative}
+  .preview img{object-fit:contain;position:absolute}
+  .tour img,.voxel img{object-fit:cover}
+  p{margin-bottom:14px}
+  .go{border:none;padding-top:0}
+  .heading{margin:30px 0 22px}
+  h2{margin:7px 0}
+}
+@media(max-width:560px){
+  header{padding:12px 0}
+  .brand{font-size:17px;gap:7px}
+  .logo{width:32px;height:32px}
+  .history{font-size:13px;gap:4px}
+  .history svg{width:16px}
+  .card{flex-direction:column;border-radius:17px}
+  .preview{width:100%;height:clamp(136px,43vw,216px)}
+  .preview img{position:static;object-fit:contain}
+  .tour img,.voxel img{object-fit:cover}
+  .plans img{padding:3%}
+  .info{padding:16px 18px;position:relative}
+  .tag{font-size:10px}
+  .tag svg{width:16px;height:16px}
+  .go{position:absolute;right:16px;top:16px;font-size:0}
+  .go svg{width:19px;height:19px}
+  p{margin-bottom:0;max-width:none}
+  .heading{margin:25px 0 18px}
+  footer{gap:16px}
+  footer span{display:none}
+}
+@media(max-width:365px){.history{font-size:12px}.history svg{display:none}.brand{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

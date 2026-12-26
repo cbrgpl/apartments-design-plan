@@ -1,6 +1,6 @@
 // Общая история для рабочих страниц и сохранённых копий. Ссылки считаются от корня plan/.
 ;(()=>{
-  const home=new URL('index.html',document.currentScript.src)
+  const home=new URL('library.html',document.currentScript.src)
   const folder=location.pathname.split('/').at(-2)
   const params=new URLSearchParams(location.search)
   const frozen=folder==='history'
@@ -36,7 +36,7 @@
   back.href=home.href
   if(document.referrer){
     const from=new URL(document.referrer)
-    if(from.origin===home.origin && [home.pathname,new URL('.',home).pathname].includes(from.pathname))back.href=from.href
+    if(from.origin===home.origin && from.pathname===home.pathname)back.href=from.href
   }
   back.title='Библиотека планировок'
   back.setAttribute('aria-label',back.title)

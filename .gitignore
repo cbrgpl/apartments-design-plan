@@ -14,6 +14,9 @@
 !/plan/*.css
 !/plan/*.js
 !/plan/plan.test.cjs
+!/plan/covers/
+/plan/covers/*
+!/plan/covers/*.webp
 !/plan/e[0-9][0-9]/
 /plan/e[0-9][0-9]/*
 !/plan/e[0-9][0-9]/index.html

@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+PLAN = ROOT.parent / 'plan'
 parser = argparse.ArgumentParser()
 parser.add_argument('source', nargs='?', type=Path, default=ROOT.parent / 'model')
 parser.add_argument('--scene', default='', help='Имя сцены Blender')
@@ -85,21 +86,38 @@ class Local(BaseHTTPRequestHandler):
         path = self.path.split('?',1)[0]
         if path=='/status':
             body,kind=json.dumps(status).encode(),'application/json'
-        elif args.snapshot and path=='/model.js':
+        elif args.snapshot and path=='/walk/model.js':
             body,kind=snapshot_bytes,'text/javascript'
         else:
-            name = 'index.html' if path=='/' else path[1:]
-            if name not in {'index.html','style.css','model.js','vendor/three.js','app.js',
-                            'controls.js','navigation.js','simulation.js','solar.js','light.js',
-                            'windows.js','outside.js','overhead.js'}:
+            if path=='/walk':
+                self.send_response(302)
+                self.send_header('Location','/walk/')
+                self.end_headers()
+                return
+            if path.startswith('/walk/'):
+                root, name = ROOT, path[6:] or 'index.html'
+                if name not in {'index.html','style.css','model.js','vendor/three.js','app.js',
+                                'controls.js','navigation.js','simulation.js','solar.js','light.js',
+                                'windows.js','outside.js','overhead.js','home-link.js',
+                                'voxel.html','voxel.css','voxel.js','blocks.js',
+                                'voxel-light.js','voxel-world.js'}:
+                    return self.send_error(404)
+            else:
+                root, name = PLAN, path[1:] or 'index.html'
+                if name in {'plan/model.js','plan/rooms.js','plan/proposal.js'}:
+                    name = name[5:]
+            file = (root / name).resolve()
+            types = {'.html':'text/html','.css':'text/css','.js':'text/javascript',
+                     '.svg':'image/svg+xml','.webp':'image/webp'}
+            if not file.is_relative_to(root) or file.suffix not in types or not file.is_file():
                 return self.send_error(404)
             try:
-                body = (ROOT/name).read_bytes()
+                body = file.read_bytes()
             except FileNotFoundError:
                 return self.send_error(404)
-            kind = {'html':'text/html','css':'text/css','js':'text/javascript'}[name.split('.')[-1]]
+            kind = types[file.suffix]
         self.send_response(200)
-        self.send_header('Content-Type',kind+'; charset=utf-8')
+        self.send_header('Content-Type',kind if kind=='image/webp' else kind+'; charset=utf-8')
         self.send_header('Content-Length',str(len(body)))
         self.send_header('Cache-Control','no-store')
         self.send_header('Cross-Origin-Resource-Policy','same-origin')

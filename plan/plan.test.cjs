@@ -563,7 +563,7 @@ for(const o of layout06(ceilingPlan)){
 {
   const kitchen={objects:layout06(ceilingPlan)}
   kitchen.objects.forEach(o=>o.box=bounds(o.parts))
-  for(const file of ['geometry.js','proposal.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js'])
+  for(const file of ['geometry.js','proposal.js','rooms.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js'])
     require('node:vm').runInNewContext(readFileSync(__dirname+'/'+file,'utf8'),kitchen,{filename:file})
   // Одна и та же ориентация и ведомость при обходе всех комнат и срезов.
   const roomItems=[...kitchen.objects,{name:'Личная отметка',kind:'custom',layer:'custom',room:1}]

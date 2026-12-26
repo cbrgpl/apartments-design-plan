@@ -165,24 +165,27 @@ function disposeScene(scene) {
   })
   for(const r of resources)r.dispose()
 }
+function parseGLB(bytes){
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  if (bytes.length<20 || dv.getUint32(0,true)!==0x46546c67 || dv.getUint32(4,true)!==2 || dv.getUint32(8,true)!==bytes.length) throw Error('Выберите двоичный файл GLB 2.0.')
+  const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+dv.getUint32(12,true))))
+  if([...(json.buffers||[]),...(json.images||[])].some(x=>x.uri && !x.uri.startsWith('data:'))) throw Error('Упакуйте текстуры и геометрию внутри GLB.')
+  if(json.extensionsUsed?.some(s=>/draco|meshopt|basisu/i.test(s))) throw Error('Нужен GLB без сжатия Draco, Meshopt и KTX2.')
+  const buffer=bytes.byteLength===bytes.buffer.byteLength?bytes.buffer:bytes.slice().buffer
+  return new T.GLTFLoader().parseAsync(buffer,'')
+}
 async function load(bytes,name,ticket,preserve=false) {
   let scene
   try {
     notice('Открываю '+name+'…')
     if(!engine) throw Error('Для просмотра нужен WebGL 2. Включите аппаратное ускорение браузера.')
-    const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
-    if (bytes.length<20 || dv.getUint32(0,true)!==0x46546c67 || dv.getUint32(4,true)!==2 || dv.getUint32(8,true)!==bytes.length) throw Error('Выберите двоичный файл GLB 2.0.')
-    const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+dv.getUint32(12,true))))
-    if([...(json.buffers||[]),...(json.images||[])].some(x=>x.uri && !x.uri.startsWith('data:'))) throw Error('Упакуйте текстуры и геометрию внутри GLB.')
-    if(json.extensionsUsed?.some(s=>/draco|meshopt|basisu/i.test(s))) throw Error('Нужен GLB без сжатия Draco, Meshopt и KTX2.')
-    const buffer=bytes.byteLength===bytes.buffer.byteLength?bytes.buffer:bytes.slice().buffer
-    const gltf=await new T.GLTFLoader().parseAsync(buffer,'')
+    const gltf=bytes ? await parseGLB(bytes) : {scene:sceneFromPlan()}
     scene=new T.Scene()
     scene.add(gltf.scene)
     if(ticket!==pending){disposeScene(scene);return false}
     scene.updateMatrixWorld(true)
     const meshes=[],spots=[]
-    let apartment=false
+    let apartment=!bytes
     gltf.scene.traverse(o=>{
       if(o.isLight)o.visible=false
       if(o.isMesh && o.material.name==='Свет за окном'){
@@ -347,9 +350,18 @@ async function openFile(f) {
   }
 }
 const embedded=$('snapshot')
+const planOnly=typeof sceneFromPlan==='function'
 function project(preserve=false) {
   const ticket=++pending
   fetching=true
+  if(planOnly){
+    load(null,'Эскиз по плану 06bw',ticket).then(ok=>{
+      if(ticket!==pending)return
+      if(ok)local=false
+      fetching=false
+    })
+    return
+  }
   const el=document.createElement('script')
   el.src='model.js?v='+Date.now()
   el.onload=async()=>{
@@ -405,7 +417,7 @@ try {
   let last=performance.now()
   engine.setAnimationLoop(now=>{step(clamp((now-last)/1000,0,.16));last=now})
   project()
-  if(!embedded && location.protocol.startsWith('http'))setInterval(async()=>{
+  if(!embedded && !planOnly && location.protocol.startsWith('http'))setInterval(async()=>{
     if(local || fetching || document.hidden)return
     try{
       const res=await fetch('/status',{cache:'no-store'})
