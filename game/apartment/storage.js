@@ -64,7 +64,7 @@ function storageUnits(parts){
   unit(take(1,'linen'),'linen','Бельевой шкаф','-z',[{type:'slide',count:2}])
   unit(take(1,'loft'),'bedroom-loft','Антресоль спальни','-z',[{count:3}],pale)
   unit(take(1,'vanity',b=>b[2]>0),'vanity','Туалетный столик','-z',[drawer('Косметика',290)])
-  // В открытые ниши прикроватных тумб добавлены игровые выдвижные лотки.
+  // В открытые ниши прикроватных тумб добавлены условные выдвижные лотки.
   for(const p of take(1,'night')){
     const n=p.box[1]<-2000?1:2
     unit([p],'night-'+n,'Тумба у кровати '+n,'+x',[drawer('Прикроватный лоток '+n,180)])

@@ -8,15 +8,11 @@ const kindId={floor:1,wood:2,sky:3,light:4,stone:5,screen:6,fabric:7,metal:8,wal
 function voxelize(parts,room,layer,fixtures){
   const inside=layer==='inside',cut=layer==='cut'
   const grid=new Uint32Array(plane*height),lights=[],targets=[]
-  const actions={hob:'cook',table:'table',pairSeat:'rest',endSeat:'rest',bed:'sleep',basinLeft:'wash',
-    sink:'sink',coffee06:'coffee',kettle06:'drink',tv:'tv',book:'read',wc:'toilet',corner:'shower',shower:'shower',
-    entryDoor:'entry',handle:'entry',washerLeft:'washer',sphere:'litter',sphereFront:'litter',
-    catBowl:'feed',bowl:'feed',plant:'plants',rug:'clean',seat:'read'}
   const floors=parts.filter(p=>p.room===room && p.kind==='floor').map(p=>p.box)
   const nearby=(x,z)=>floors.some(([a,b,,A,B])=>x>=a-310&&x<A+310&&z>=b-310&&z<B+310)
   const box=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]
   const light=(x,z,y,power,r=1,g=.55,b=.24)=>lights.push([ix(x),iy(y),iz(z),power,r,g,b])
-  function fill(id,[x,z,y,X,Z,Y],color,type='wood',order){
+  function fill(id,[x,z,y,X,Z,Y],color,type='wood',object){
     if(!inside && room && id && room!==id)return
     const top=cut?Math.min(Y,id?1280:700):Y
     if(top<=y)return
@@ -24,7 +20,7 @@ function voxelize(parts,room,layer,fixtures){
     const A=Math.max(a+1,ix(X)),B=Math.max(b+1,iz(Z)),C=Math.max(c+1,iy(top))
     if(a<1||b<1||c<1||A>=width||B>=depth||C>=height)throw RangeError('Габарит вне сетки вокселей')
     const paint=color+(kindId[type]<<24)
-    if(inside && order)targets.push({order,box:[a,b,c,A,B,C]})
+    if(inside && object)targets.push({id:object,box:[a,b,c,A,B,C]})
     for(let j=b;j<B;j++)for(let i=a;i<A;i++){
       if(!inside && room && !id && !nearby((i+.5)*cell-500,(j+.5)*cell-3800))continue
       for(let k=c;k<C;k++)grid[k*plane+j*width+i]=paint
@@ -32,18 +28,19 @@ function voxelize(parts,room,layer,fixtures){
       box[3]=Math.max(box[3],i+1);box[4]=Math.max(box[4],C);box[5]=Math.max(box[5],j+1)
     }
   }
-  if(inside && fixtures){
+  if(fixtures){
     for(const unit of fixtures.units){
+      if(cut && unit.id==='pets')continue
       furnishCabinet(unit,(local,tint,style)=>fill(unit.room,fixtureBox(unit,local),tint,style))
     }
   }
   for(const part of parts){
-    if(inside && fixtures?.skip.has(part))continue
+    if(fixtures?.skip.has(part))continue
     const {box:bounds,color,room:id,kind}=part
     const [x,z,y,X,Z,Y]=bounds
     const cx=(x+X)/2,cz=(z+Z)/2
-    const order=id===3 && ['monitor','desk','keyboard'].includes(kind)?'work':actions[kind]
-    const add=(b,tint,style)=>fill(id,b,tint,style,order)
+    const object=fixtures?.partIds.get(part)
+    const add=(b,tint,style)=>fill(id,b,tint,style,object)
     if(kind==='lamp' && X-x>100){
       if(y>2400)light(cx,cz,2200,id===4 ? .75 : 1.4,1,.66,.45)
       else if(id===4)light(cx,cz,y-100,1.35)

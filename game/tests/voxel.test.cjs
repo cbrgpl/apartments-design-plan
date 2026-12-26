@@ -2,15 +2,14 @@ const assert=require('node:assert/strict')
 const {test}=require('node:test')
 const {readFileSync}=require('node:fs')
 const {compileFunction}=require('node:vm')
-const {planSource,apartment,newGame}=require('..')
+const {planSource,apartment,newDemo}=require('..')
 const {apartmentFixtures,fixturePoint,fixtureBox}=require('../apartment/fixtures.js')
-const {eyePose}=require('../ui/eyes.js')
 const read=file=>readFileSync(__dirname+'/../../'+file,'utf8')
 const scripts=['game/voxel/kitchen.js','game/voxel/rooms.js','game/voxel/world.js',
-  'walk/vendor/three.js','game/voxel/lighting.js','game/voxel/resident.js',
+  'walk/vendor/three.js','game/voxel/lighting.js','game/voxel/devices.js','game/ui/catalog.js',
   'game/voxel/cabinets.js','game/voxel/fronts.js','walk/plan-scene.js']
 const world=compileFunction([planSource,...scripts.map(read)].join('\n;\n')+
-  '\n;return {T,rooms,apartmentBlocks,roomFloor,voxelize,litVoxels,sceneFromPlan,createResident,createFronts,ix,iy,iz,width,plane,finish}',
+  '\n;return {T,rooms,apartmentBlocks,roomFloor,voxelize,litVoxels,sceneFromPlan,createDevices,objectView,createFronts,ix,iy,iz,width,plane,finish}',
   ['fixturePoint','fixtureBox'])(fixturePoint,fixtureBox)
 const parts=world.apartmentBlocks()
 const fixtures=apartmentFixtures(parts)
@@ -28,7 +27,7 @@ test('Воксели · десять комнат, непрерывные пол
     },0)
     assert.equal(area,Math.abs(twice)/2)
     for(const mode of ['full','cut','open']){
-      const {box,grid}=world.voxelize(parts,room,mode)
+      const {box,grid}=world.voxelize(parts,room,mode,fixtures)
       assert(box.every(Number.isFinite))
       assert(grid.some(Boolean))
     }
@@ -49,62 +48,66 @@ test('Первое лицо · над комнатами есть потолок
   const at=(x,z,y)=>inside.grid[ix(x)+iz(z)*width+iy(y)*plane]
   for(const {x,z,room} of Object.values(home.targets))assert.equal(!!at(x,z,2550),room!==11)
   assert(at(2000,3900,2400))
-  for(const [place,target] of Object.entries(home.targets)){
-    const view=eyePose({person:target,phase:place==='home'?'idle':'doing',place},target.pose)
-    assert(Object.values(view).every(Number.isFinite))
-    assert(!at(view.x,view.z,view.y),place)
+  for(const {pose} of fixtures.surfaces){
+    if(!pose)continue
+    assert(pose.every(Number.isFinite))
+    assert(!at(...pose))
   }
 })
 test('Лоток открыт в коридор, над ним пять полок и две створки',()=>{
-  const {ix,iy,iz,width,plane,finish}=world
+  const {ix,iy,iz,width,plane}=world
   const at=(x,z,y)=>inside.grid[ix(x)+iz(z)*width+iy(y)*plane]
   const doors=fixtures.list.filter(f=>f.unit.id==='corridor-linen')
   assert.deepEqual(doors.map(f=>[f.type,f.base]),[['door',950],['door',950]])
   assert.equal(at(5400,1440,350),0)
   assert.equal(at(7250,1250,350),0)
-  assert.equal(at(7250,1300,350)&0xffffff,finish.ink)
+  const tray=fixtures.list.find(f=>f.id==='litter')
+  assert.equal(tray.travel,655)
+  assert.equal(tray.obstacle[1],630)
+  assert.equal(at(7250,1300,350),0)
   assert(at(7550,1250,350) && !at(7600,1250,350))
   const shelves=[]
   for(let y=700;y<2050;y+=50)if(at(7250,1700,y))shelves.push(y)
   assert.equal(shelves[0],950)
   assert.equal(shelves.length,5)
 })
-test('Каждый интерактивный фасад и выключатель можно выбрать с доступного пола',()=>{
-  const {T}=world,scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,2.2,450)
-  const fronts=world.createFronts(scene,fixtures),home=apartment()
-  const model=world.litVoxels(inside,true)
-  fronts.update(0,newGame().state().fixtures,model)
-  scene.updateMatrixWorld()
-  for(const f of fixtures.list){
-    const {unit,box}=f
-    const axis=unit.face.endsWith('x')?0:1,sign=unit.face.startsWith('-')?-1:1
-    const goal=box.slice(0,3).map((n,i)=>(n+box[i+3])/2)
-    goal[axis]=box[axis+(sign>0?3:0)]
-    const open=f.obstacle?home.navigation([f.obstacle]):home
-    function reachable(distance,shift){
-      const origin=goal.slice()
-      origin[axis]+=distance*sign
-      origin[1-axis]+=shift
-      const p={x:origin[0],z:origin[1]}
-      if(!open.can(p,f.id==='dish') || !home.can(p))return false
-      camera.position.set((p.x+500)/50,34,(p.z+3800)/50)
-      camera.lookAt((goal[0]+500)/50,(goal[2]+250)/50,(goal[1]+3800)/50)
+test('Прицел достаёт до каждого предмета до и после взаимодействия',()=>{
+  const {T}=world,scene=new T.Scene(),demo=newDemo()
+  const fronts=world.createFronts(scene,fixtures),model=world.litVoxels(inside,true)
+  let time=0
+  function show(){
+    fronts.update(time+=300,demo.values,model)
+    fronts.update(time+=300,demo.values,model)
+    scene.updateMatrixWorld()
+  }
+  for(const item of demo.catalog.values()){
+    demo.reset()
+    if(item.id==='shower')demo.use('showerDoor')
+    show()
+    const view=world.objectView(item,demo,fronts,inside.grid,inside.targets)
+    assert(view,item.id)
+    assert(demo.locate(view.x,view.z))
+    assert(demo.use(item.id).ok,item.id)
+    show()
+    assert(world.objectView(item,demo,fronts,inside.grid,inside.targets),item.id)
+    if(item.type==='drawer'){
+      const camera=new T.PerspectiveCamera(70,1,1,450)
+      camera.position.set((view.x+500)/50,34,(view.z+3800)/50)
+      camera.rotation.set(view.tilt,-view.yaw,0,'YXZ')
       camera.updateMatrixWorld()
-      return fronts.pick(camera,inside.grid,0,0)===f && !!home.route(home.targets.home,p)
+      assert.equal(fronts.pick(camera,inside.grid,0,0,inside.targets)?.id,item.id)
     }
-    assert([1050,810,1450,630,450,340,1700,2130].some(d=>
-      [0,200,-200,400,-400,650,-650,860,-860,1120,-1120].some(s=>reachable(d,s))),f.id)
   }
 })
 test('Сборка по SVG · ракурсы и переходы главной страницы',()=>{
   const scene=world.sceneFromPlan()
   assert(scene.getObjectByName('Старт').isPerspectiveCamera)
   for(const [id,name] of world.rooms)assert(scene.getObjectByName(id===4?'Кухня':name)?.isPerspectiveCamera,name)
-  for(const file of ['library.html','walk/index.html','walk/voxel.html?play=1']){
+  for(const file of ['library.html','walk/index.html','walk/voxel.html']){
     assert(read('plan/index.html').includes('href="'+file+'"'))
   }
 })
-test('Срез и полный макет · опоры мебели и место для дверцы, еды и кастрюли',()=>{
+test('Срез и полный макет · опоры мебели, место для дверцы и варочной панели',()=>{
   const {ix,iy,iz,width,plane}=world
   const at=(x,z,y)=>ix(x)+iz(z)*width+iy(y)*plane
   for(const layer of ['cut','full']){
@@ -112,7 +115,7 @@ test('Срез и полный макет · опоры мебели и мест
     for(let x=3750;x<4350;x+=50)for(let z=2750;z<3400;z+=50)for(let y=250;y<850;y+=50){
       assert.equal(grid[at(x,z,y)],0)
     }
-    for(const [x,z,h] of [[4500,1300,900],[4500,1900,950],[3300,3550,1000]]){
+    for(const [x,z,h] of [[4500,1300,950],[4500,1900,950],[3300,3550,1000]]){
       assert(grid[at(x,z,h-50)])
       assert.equal(grid[at(x,z,h)],0)
     }
@@ -129,13 +132,18 @@ test('Срез и полный макет · опоры мебели и мест
     assert.equal(grid.findIndex(Boolean),-1,layer)
   }
 })
-test('Поза Миры · все части видимы при ходьбе и бытовых действиях',()=>{
-  const resident=world.createResident()
-  const mesh=resident.root.children.find(c=>c.isInstancedMesh)
-  for(const action of ['fridge','cook','eat','dishes','rest','work','sleep','wash']){
-    for(const phase of ['walking','doing']){
-      resident.update({action,phase,distance:.26,elapsed:2})
+test('Вода и техника · анимация только в режиме осмотра и пока прибор работает',()=>{
+  const scene=new world.T.Scene(),devices=world.createDevices(scene)
+  const on={hob:true,washer:true,shower:true,kitchenTap:true,bathTap:true,coffee:true,kettle:true}
+  assert(!devices.update({hob:true},true,0))
+  for(let n=0;n<10;n++){
+    assert(devices.update(on,true,n*.17))
+    for(const mesh of scene.children){
+      assert(mesh.count<=mesh.instanceMatrix.count)
       assert(mesh.instanceMatrix.array.every(Number.isFinite))
     }
   }
+  assert(!devices.update(on,false,3))
+  assert(!devices.update({},true,3))
+  assert(scene.children.every(mesh=>!mesh.visible))
 })

@@ -300,13 +300,11 @@ function furnishRoom({id,kind,bounds,color,add,light}){
       }
       return true
     case 'corner':
-      // Стекло оставляем просматриваемым между профилями раздвижных створок.
       for(const a of [0,h-1])part(0,0,a,w,d,a+1,steel,'metal')
-      for(const a of [0,1,2]){
+      for(const a of [1,2]){
         const i=Math.floor((w-1)*a/2),j=Math.floor((d-1)*a/2)
         part(i,j,0,i+1,j+1,h,0x658892,'metal')
       }
-      part(0,0,16,1,1,23,brass,'metal')
       return true
     case 'shower':
       body(porcelain,'stone')

@@ -11,8 +11,19 @@ function createHome(parts,radius=225){
     const left=Math.floor((x-ox)/size),right=Math.ceil((X-ox)/size)
     for(let j=Math.floor((z-oz)/size);j<Math.ceil((Z-oz)/size);j++)grid.fill(value,j*w+left,j*w+right)
   }
-  for(const p of parts)if(p.kind==='floor')mark(mask,p.box,1)
-  for(const p of parts)if(p.box[2]<1700 && p.box[5]>100)mark(mask,p.box,2)
+  const zones=new Uint8Array(w*h)
+  for(const p of parts)if(p.kind==='floor'){
+    mark(mask,p.box,1)
+    mark(zones,p.box,p.room)
+  }
+  for(const p of parts)if(p.kind!=='corner' && p.box[2]<1700 && p.box[5]>100)mark(mask,p.box,2)
+  // Угловой вход в душевую. Неподвижные половины и сдвижные полотна.
+  mark(mask,[9250,1300,50,9300,1750],2)
+  mark(mask,[9650,900,50,10100,950],2)
+  function showerPanels(opened){
+    const d=opened?400:0
+    return [[9225,900+d,100,9250,1300+d],[9250+d,875,100,9650+d,900]]
+  }
   const open=mask.slice()
   mark(open,[3750,2750,250,4350,3350,300],2)
   const grid=m=>floorGrid(m,w,h,Math.ceil(radius/size))
@@ -76,14 +87,16 @@ function createHome(parts,radius=225){
     if(result[0].x!==from.x || result[0].z!==from.z)result.unshift({x:from.x,z:from.z})
     return result
   }
-  function navigation(obstacles){
-    const floors=obstacles.length?[mask,open].map(base=>{
+  function navigation(obstacles,showerOpen=false){
+    const panels=showerPanels(showerOpen)
+    const shapes=obstacles.concat(panels)
+    const floors=[mask,open].map(base=>{
       const m=base.slice()
-      for(const box of obstacles)mark(m,box,2)
+      for(const box of shapes)mark(m,box,2)
       return grid(m)
-    }):maps
+    })
     return {route:(a,b,door)=>route(floors,a,b,door),can:(p,door=false)=>!!floors[+door][cellAt(p)]}
   }
-  return {targets,fixtures,navigation,...navigation([])}
+  return {targets,fixtures,navigation,radius,roomAt:p=>zones[cellAt(p)]||0,...navigation([])}
 }
 if(typeof module!=='undefined')module.exports={createHome}

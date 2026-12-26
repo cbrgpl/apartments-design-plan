@@ -143,7 +143,7 @@ function furnishKitchen({kind,bounds,color,add,light}){
       if(y!==850)break
       add([x,z,y,x+50,Z,Y],0x9c582e)
       for(const a of [1300,1900]){
-        if(a===1900)rounded([4350,a-150,900,4650,a+150,950],cream,'stone')
+        rounded([4350,a-150,900,4650,a+150,950],cream,'stone')
         metal([4300,a-100,900,4350,a+100,950],0xc7bab1)
         stone([4700,a-50,900,4800,a+50,1000],0xc44d31)
         stone([4700,a-50,1000,4800,a+50,1050],0x603229)

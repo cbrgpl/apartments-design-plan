@@ -1,8 +1,10 @@
 'use strict'
 
 // Все подвижные детали собраны в одну сетку. Петля, короб и ручка движутся вместе.
-function createFronts(scene,fixtures,props=[]){
-  const pieces=[],panels=[],byPiece=[]
+function createFronts(scene,fixtures){
+  const pieces=[],panels=[],byPiece=[],glass=[]
+  const slotGeometry=new T.BoxGeometry()
+  const slotMaterial=new T.MeshBasicMaterial()
   const brass=0xdba75d,iron=0x444450,ink=0x202333,wood=0xd7ad78
   const axes={'-z':[0,1],'+z':[Math.PI,-1],'-x':[Math.PI/2,-1],'+x':[-Math.PI/2,1]}
   for(const f of fixtures.list){
@@ -18,18 +20,48 @@ function createFronts(scene,fixtures,props=[]){
     root.rotation.y=rotation
     root.scale.setScalar(1/cell)
     root.add(joint)
+    let side
     const start=pieces.length
     function block(a,b,c,A,B,C,color,fixed=false){
       if(A<=a || B<=b || C<=c)return
       const part=new T.Object3D()
       part.position.set(sign*((a+A)/2-pivot),(b+B)/2-hinge,(c+C)/2)
       part.scale.set(A-a,B-b,C-c)
-      ;(fixed?root:joint).add(part)
+      const parent=fixed===true?root:fixed||joint
+      parent.add(part)
       pieces.push({part,color})
       byPiece.push(f)
     }
     const face=unit.color
-    if(type==='switch'){
+    if(type==='rollout'){
+      block(0,0,0,w,50,box[4]-box[1],iron)
+      block(180,5,-24,w-180,40,0,brass)
+      furnishRoom({id:8,kind:'sphere',bounds:f.tray.box,color:f.tray.color,add:([a,b,c,A,B,C],tint)=>{
+        // Вход должен оставаться перед оболочкой, без совпадающих граней.
+        block(a-x,c,b-z-(tint===finish.ink?3:0),A-x,C,B-z,tint)
+      }})
+    }else if(type==='partition'){
+      side=new T.Object3D()
+      root.add(side)
+      const pane=(parent,x,z,w,d)=>{
+        const panel=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({
+          color:0x9acde4,transparent:true,opacity:.13,depthWrite:false
+        }))
+        panel.position.set(x,h/2,z)
+        panel.userData={id:f.id}
+        parent.add(panel)
+        glass.push(panel)
+      }
+      pane(joint,200,12,400,24)
+      pane(side,-12,225,24,400)
+      for(const a of [0,380]){
+        block(a,0,0,a+20,h,25,iron)
+        block(-25,0,25+a,0,h,45+a,iron,side)
+      }
+      block(100,750,-30,150,1100,0,brass)
+      block(-55,750,125,-25,1100,175,brass,side)
+      scene.add(root)
+    }else if(type==='switch'){
       block(0,0,4,w,h,40,iron,true)
       block(8,8,0,w-8,h-8,12,0xe6d3aa,true)
       block(21,22,-15,w-21,h-22,5,0xfff1c9)
@@ -110,25 +142,34 @@ function createFronts(scene,fixtures,props=[]){
         }
       }
     }
-    panels.push({f,root,joint,sign,start,end:pieces.length})
+    // Когда ящик выдвинут, одно нажатие в освободившемся проёме задвигает его.
+    let slot
+    if(type==='drawer'){
+      slot=new T.Mesh(slotGeometry,slotMaterial)
+      slot.scale.set((box[3]-box[0])/cell,h/cell,(box[4]-box[1])/cell)
+      slot.position.set((box[0]+box[3]+1000)/(2*cell),(box[2]+box[5]+500)/(2*cell),(box[1]+box[4]+7600)/(2*cell))
+      slot.userData={id:f.id}
+      slot.updateMatrixWorld()
+    }
+    panels.push({f,root,joint,side,slot,sign,h,start,end:pieces.length})
   }
 
   const shader=new T.ShaderMaterial({
-    uniforms:{highlight:{value:[-1,-1]},dark:{value:new Float32Array(12)},night:{value:0}},
+    uniforms:{highlight:{value:[-1,-1]},dark:{value:new Float32Array(12)},room:{value:0},cut:{value:100}},
     vertexShader:`
       varying vec3 tint,world;
       uniform vec2 highlight;
       uniform float dark[12];
-      uniform float night;
+      uniform float room;
       attribute float zone;
       void main(){
         vec4 pos=instanceMatrix*vec4(position,1.);
+        if(room>0. && room!=zone){gl_Position=vec4(2.,2.,2.,1.);return;}
         world=pos.xyz;
         vec3 n=normalize(mat3(instanceMatrix)*normal);
         float key=max(0.,dot(n,normalize(vec3(.38,.8,-.52))));
         float fill=max(0.,dot(n,normalize(vec3(-.5,.75,.48))));
         vec3 light=vec3(.39,.34,.46)+vec3(.48,.36,.28)*key+vec3(.2,.25,.39)*fill;
-        light*=mix(vec3(1.),vec3(.6,.62,.82),night);
         light*=1.-.54*dark[int(zone)];
         if(zone==4. && pos.y<34.)light+=vec3(.17,.09,.04)*(1.-dark[5]);
         float index=float(gl_InstanceID);
@@ -138,11 +179,16 @@ function createFronts(scene,fixtures,props=[]){
       }`,
     fragmentShader:`
       varying vec3 tint,world;
+      uniform float cut;
       void main(){
+        if(world.y>cut)discard;
         vec3 p=floor(world+.001);
         float noise=fract(dot(p,vec3(.17,.31,.43))+p.x*p.z*.037);
         float grain=fract(dot(floor(world*4.),vec3(.17,.39,.61)));
-        gl_FragColor=vec4(tint*(.91+.14*noise+.05*grain),1.);
+        vec3 rgb=tint*(.91+.14*noise+.05*grain);
+        // Не даём светлой керамике и дереву светиться в проходе ореолов.
+        vec3 bright=max(vec3(0.),rgb-.55);
+        gl_FragColor=vec4(rgb-bright+bright/(1.+3.*bright),1.);
       }`
   })
   const mesh=new T.InstancedMesh(new T.BoxGeometry(),shader,pieces.length)
@@ -151,11 +197,12 @@ function createFronts(scene,fixtures,props=[]){
   const InstancedAttribute=mesh.instanceColor.constructor
   mesh.geometry.setAttribute('zone',new InstancedAttribute(Float32Array.from(byPiece,f=>f.unit.room),1))
   scene.add(mesh)
-  function update(now,state,model){
-    mesh.visible=!!state
-    if(!state)return false
+  function update(now,state,model,layer='inside',room=0){
     shader.uniforms.dark.value=model.material.uniforms.off.value
-    shader.uniforms.night.value=model.material.uniforms.night.value
+    shader.uniforms.room.value=layer==='inside'?0:room
+    shader.uniforms.cut.value=layer==='cut'?iy(1280):100
+    for(const panel of glass)panel.visible=layer==='inside'
+    for(let i=1;i<=4;i++)model.material.uniforms.screens.value[i]=state['screen-'+i]?0:1
     let changed=false,moving=false
     for(const p of panels){
       const {f,joint,sign}=p
@@ -168,7 +215,8 @@ function createFronts(scene,fixtures,props=[]){
       p.value=p.from+(next-p.from)*t*t*(3-2*t)
       const k=p.value
       if(t<1 && k!==next)moving=true
-      if(f.type==='drawer')joint.position.z=-k*f.travel
+      if(f.type==='drawer'||f.type==='rollout')joint.position.z=-k*f.travel
+      if(f.type==='partition'){joint.position.x=k*400;p.side.position.z=k*400}
       if(f.type==='slide')joint.position.x=(f.right?-1:1)*sign*k*(f.size-65)
       if(f.type==='door')joint.rotation.y=(f.right?-1:1)*sign*k*Math.PI/2
       if(f.type==='oven'||f.type==='dish')joint.rotation.x=-k*Math.PI/2
@@ -184,7 +232,9 @@ function createFronts(scene,fixtures,props=[]){
   ray.far=3100/cell
   function pick(eye,grid,x,y,targets=[]){
     ray.setFromCamera({x,y},eye)
-    const hit=ray.intersectObjects([mesh,...props.filter(p=>p.visible && p.count)],false)[0]
+    const shapes=[mesh,...glass]
+    for(const p of panels)if(p.slot && p.value>0)shapes.push(p.slot)
+    const hit=ray.intersectObjects(shapes,false)[0]
     // Останавливаем луч на первом непрозрачном вокселе, в том числе на стенах.
     const {origin:a,direction:b}=ray.ray
     const end=hit?hit.distance-.05:ray.far
@@ -196,16 +246,24 @@ function createFronts(scene,fixtures,props=[]){
     }
     return hit && (hit.object===mesh?byPiece[hit.instanceId]:hit.object.userData)
   }
-  function highlight(f){
-    const p=panels.find(p=>p.f===f)
+  function highlight(f,model){
+    const p=panels.find(p=>p.f.id===f?.id)
     shader.uniforms.highlight.value=p?[p.start,p.end]:[-1,-1]
+    const {low,high}=model.material.uniforms
+    if(!f || p){high.value.copy(low.value);return}
+    const [x,z,y,X,Z,Y]=f.box
+    low.value.set(ix(x)-1,iy(y)-1,iz(z)-1)
+    high.value.set(ix(X)+1,iy(Y)+1,iz(Z)+1)
   }
-  function clear(x,z){
-    return panels.every(({f,target})=>{
-      if(!f.size)return true
-      const [a,b,h,A,B,H]=target && f.obstacle?f.obstacle:f.box
-      return h>1650 || H<100 || x<ix(a)-2 || x>ix(A)+2 || z<iz(b)-2 || z>iz(B)+2
-    })
+  function anchors(f){
+    const panel=panels.find(p=>p.f.id===f?.id)
+    if(!panel)return []
+    const points=pieces.slice(panel.start,panel.end).sort((a,b)=>b.part.scale.lengthSq()-a.part.scale.lengthSq())
+      .map(({part})=>part.getWorldPosition(new T.Vector3()))
+    if(f.type==='slide' && panel.value && !f.right){
+      points.unshift(panel.joint.localToWorld(new T.Vector3(30*panel.sign,panel.h/2,0)))
+    }
+    return points
   }
-  return {update,pick,highlight,clear}
+  return {update,pick,highlight,anchors}
 }

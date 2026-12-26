@@ -30,7 +30,8 @@ function litVoxels({grid,lights},inside){
   const geometry=new T.BufferGeometry()
   const vertices=[],normals=[],coords=[],indices=[]
   const material=new T.ShaderMaterial({
-    uniforms:{inside:{value:inside},atlas:{value:atlas},night:{value:0},off:{value:off}},
+    uniforms:{inside:{value:inside},atlas:{value:atlas},screens:{value:new Float32Array(5)},off:{value:off},
+      low:{value:new T.Vector3()},high:{value:new T.Vector3()}},
     vertexShader:`
       attribute vec3 strip;
       varying vec3 world,face,coord;
@@ -42,7 +43,8 @@ function litVoxels({grid,lights},inside){
       }`,
     fragmentShader:`
       uniform bool inside;
-      uniform float night;
+      uniform float screens[5];
+      uniform vec3 low,high;
       uniform float off[12];
       uniform highp sampler2D atlas;
       varying vec3 world,face,coord;
@@ -114,10 +116,10 @@ function litVoxels({grid,lights},inside){
           col+=vec3(.18,.13,.27)*min(length(world-cameraPosition)/220.,1.);
           if(type<3.5 || type>4.5)col=col/(.95+.53*col);
         }
-        if(night>0. && (type<3.5 || type>4.5)){
-          float warm=smoothstep(.05,.55,col.r-col.b);
-          col*=mix(vec3(1.),vec3(.48,.51,.76)+warm*vec3(.44,.18,.0),night);
+        if(type==6. && (tag>>4)<=4 && screens[min(4,tag>>4)]>.5){
+          col=vec3(.062,.062,.095)*grade;
         }
+        if(all(greaterThanEqual(block,low)) && all(lessThan(block,high)))col+=vec3(.105,.065,.025);
         gl_FragColor=vec4(col,1.);
       }`
   })
