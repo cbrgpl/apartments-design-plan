@@ -947,5 +947,18 @@
     "parent": "806fbf26646d",
     "source": "fe0d77851aef",
     "commit": "ca0cb0e04b91"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Чертежи по комнатам",
+    "note": "Десять помещений, развёртки стен, ведомости и альбом из 15 листов А3. Расстановка сохранена.",
+    "updated": "2026-12-26T23:42+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "ca0cb0e04b91",
+    "source": "fe0d77851aef",
+    "commit": "b81814d5e45e"
   }
 ]

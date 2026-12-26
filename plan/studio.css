@@ -1,0 +1,283 @@
+/* Общая рабочая область текущих планировок */
+.studio{--blue:#146859;--pale:#e7f3ee;--line:#dce4e1;--gray:#61717c;--panel:clamp(296px,23vw,336px);--shadow:0 3px 12px #153a3210;font:14px/1.43 system-ui,"Segoe UI",Arial,sans-serif;color:#1c2d38}
+.studio :is(button,a,select,summary){touch-action:manipulation}
+.studio :focus-visible{outline:2px solid #348d82;outline-offset:-2px}
+.studio button:hover{background-color:#eaf2ee;color:#155f51}
+.studio header{padding-inline:18px}
+.studio .brand{min-width:0}
+.studio .current-plan{max-width:clamp(180px,19vw,460px)}
+.studio .current-plan b{display:block}
+.studio #save:hover,.studio nav button[aria-pressed=true]{background:#10594d;color:white}
+.studio #plan{background:radial-gradient(#d1dad6 .7px,transparent .9px) 0 0/20px 20px,#f4f6f4}
+.studio #coach{bottom:15px;white-space:normal;max-width:42%;text-align:center;color:#576b70}
+.studio aside{scrollbar-width:thin;overscroll-behavior:contain}
+.studio .tabs:has(#roomsTab){padding:0 6px;height:64px;gap:0}
+.studio .tabs:has(#roomsTab) button{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:550;color:#53656f}
+.studio .tabs:has(#roomsTab) button[aria-pressed=true]{background:linear-gradient(0deg,#eff7f3,white);color:#105f52;font-weight:700}
+.studio .tabs:has(#roomsTab) .ico{width:19px;height:19px}
+.studio #schemesTab:before{display:none}
+#roomList{display:none}
+aside:has(#roomsTab[aria-pressed=true])>:not(.tabs,#roomList){display:none!important}
+aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
+.studio aside:has(#roomsTab):has(#listTab[aria-pressed=false]):has(#layersTab[aria-pressed=false]) #height{display:none}
+.roomHead,.roomItem,.roomFoot,.roomChip,.toBook,.sheetLinks,.studyActions,.studyZoom,.sideTop{display:flex;align-items:center;gap:6px}
+.roomHead{padding:14px 4px 10px;justify-content:space-between}
+.roomHead button,.roomChip button{font-size:12px;color:var(--blue);font-weight:600}
+.roomItem{gap:3px;border-bottom:1px solid #edf0ee;min-height:51px}
+.roomItem [data-focus]{flex:1;justify-content:start;padding:7px 4px;gap:10px;min-height:43px}
+.roomNum{display:inline-grid;place-items:center;background:#edf3ef;border-radius:7px;color:#246858;font-size:11px;font-weight:650;width:28px;height:28px;font-variant-numeric:tabular-nums}
+.roomItem [aria-pressed=true] .roomNum{color:#fff;background:var(--blue)}
+.roomItem b{font-size:13px;font-weight:600}
+.roomItem small{margin-left:auto;font-variant-numeric:tabular-nums}
+.roomItem [data-room]{color:#516965;padding:0 9px;min-height:40px}
+.roomFoot{font-size:12px;margin:18px 5px;color:#657678}
+.roomChip{position:absolute;z-index:1;top:16px;left:50%;transform:translateX(-50%);background:white;box-shadow:var(--shadow);border:1px solid var(--line);padding:3px;border-radius:10px}
+.roomChip button+button{padding:0 7px;border-left:1px solid var(--line)}
+.studio #schemeList{padding:0 13px 25px}
+.catalogHead{position:sticky;top:64px;padding:14px 0 6px;background:white;z-index:1}
+#schemeList .search{margin:0}
+#schemeList .search input{font-size:13px;padding:11px 0}
+#schemeList a.toBook{display:flex;padding:12px 4px 6px;margin:0;border:none;gap:9px}
+#schemeList .toBook svg:last-child{margin-left:auto;width:15px}
+#schemeList details{border-bottom:1px solid var(--line);padding:5px 0}
+#schemeList summary{display:flex;align-items:center;font-size:14px;gap:10px;font-weight:600;list-style:none;padding:7px 5px;cursor:pointer;min-height:46px}
+#schemeList summary::-webkit-details-marker{display:none}
+#schemeList summary small{margin:0 9px 0 auto;font-weight:500}
+#schemeList summary:after{content:"";width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-4px 5px 0 0}
+#schemeList details[open] summary:after{transform:rotate(225deg);margin-top:3px}
+#schemeList details[open] summary,#schemeList summary:hover{color:var(--blue)}
+#schemeList details button{padding:9px 6px;font-size:13px}
+#schemeList details button:after{display:none}
+#schemeList details button>.ico:first-child{width:26px;color:#627773}
+#schemeList details button>.ico:last-child{margin-left:auto;color:#647882;width:15px}
+#schemeList details button small{font-size:12px}
+.studio #schemeList [data-open^="room-"]{background:#f0f6f3;color:var(--blue);margin:3px 0}
+.studio #schemeList [data-open^="room-"]:hover{background:#e0eee8}
+.studio .search input{font-size:14px}
+.studio #quickFilters>section{padding-block:14px}
+.studio .projectNote{background:#f1f6f4;color:#264a43}
+.studio .layer{min-height:42px}
+.studio .results button{min-height:48px}
+.studio #zoom button{min-width:38px;min-height:38px}
+.studio #percent{min-width:52px}
+@media(max-width:1140px){
+ .studio header{gap:6px;padding-inline:11px}
+ .studio nav button{font-size:0;gap:0;padding:0 8px}
+ .studio .current-plan{max-width:195px}
+ .studio #coach{display:none}
+}
+@media(min-width:741px) and (max-width:960px){
+ .studio{--panel:282px}
+ .studio #save,.studio #showLog{font-size:0;gap:0;padding:8px}
+ .studio .current-plan{max-width:210px}
+}
+@media(max-width:740px){
+ .studio{--dock:calc(60px + env(safe-area-inset-bottom))}
+ .studio header{flex-wrap:wrap;height:auto;gap:1px 0;padding:5px 8px}
+ .studio .current-plan{max-width:calc(100vw - 168px);flex:1}
+ .studio .brand{flex:1}
+ .studio header #showLog{margin-left:auto;font-size:0;gap:0}
+ .studio header #showLog svg{display:block}
+ .studio header nav{order:3;width:100%;justify-content:space-between;gap:2px}
+ .studio header nav button{flex:1;font-size:12px;gap:4px;min-width:0;padding:0 3px;min-height:39px}
+ .studio header nav button .ico{width:16px}
+ .studio #sidebar,.studio #dismiss{display:none}
+ .studio main{padding-bottom:var(--dock)}
+ .studio main aside{position:fixed;inset:auto 0 var(--dock);width:100%;height:auto;max-height:min(72dvh,calc(100dvh - var(--dock) - 54px));transform:none;border-radius:18px 18px 0 0;box-shadow:0 -5px 25px #17322426;border:0;z-index:4}
+ .studio main:not(.show) aside{height:0;box-shadow:none}
+ .studio .tabs:has(#roomsTab){position:fixed;inset:auto 0 0;height:var(--dock);z-index:5;padding:0 4px env(safe-area-inset-bottom);border-top:1px solid var(--line)}
+ .studio .tabs:has(#roomsTab) button{border-top:2px solid transparent;border-bottom:none;font-size:12px}
+ .studio .tabs:has(#roomsTab) button[aria-pressed=true]{border-top-color:var(--blue)}
+ .studio main:not(.show) .tabs:has(#roomsTab) button[aria-pressed=true]{border-color:transparent;background:white;color:#53656f;font-weight:550}
+ .studio main.show article:after{content:"";position:absolute;inset:0;background:#12272430;z-index:3}
+ .catalogHead{top:0}
+ .studio main.show aside:before{content:"";background:#d0dcd7;width:40px;min-height:4px;border-radius:4px;margin:8px auto 2px}
+ .studio .search input,.studio #schemeList .search input,.studio .inputs input{font-size:16px}
+ .roomItem{min-height:54px}
+ .roomItem b{font-size:14px}
+ .roomItem [data-room]{min-height:44px;min-width:44px}
+ .studio #north{top:12px}
+ .studio #zoom{bottom:10px;right:9px}
+ .studio #scale{bottom:14px;left:9px}
+ .roomChip{top:9px}
+}
+@media(max-width:370px){
+ .studio header nav button{font-size:11px}
+ .studio header nav button .ico{display:none}
+}
+@media(max-height:530px) and (max-width:740px){
+ .studio header nav{display:flex;order:0;width:auto}
+ .studio header nav button{font-size:0;gap:0}
+ .studio header nav button .ico{display:block}
+ .studio .current-plan{max-width:125px}
+}
+/* Полноразмерное полотно. Только правая панель прокручивается. */
+#modal:has(.kitchenStudy),#modal:has(.sheetHost){width:calc(100vw - 36px);height:calc(100dvh - 36px);max-width:none;max-height:none;--leaf:#146859;--soft:#e7f3ed;padding:0;overflow:hidden;border-radius:15px}
+#modal[open]:is(:has(.kitchenStudy),:has(.sheetHost)){display:flex;flex-direction:column}
+#modal:is(:has(.kitchenStudy),:has(.sheetHost))>.row{position:static;min-height:58px;padding:8px 20px;border-bottom:1px solid var(--line);margin:0}
+#modal:is(:has(.kitchenStudy),:has(.sheetHost)) #content{flex:1;min-height:0}
+#modal #close{width:38px;height:38px;flex:none;background:#f3f6f4}
+#modal #close:hover{background:#e3eee8}
+#modal #title{font-size:19px}
+#modal .kitchenStudy,.sheetHost{height:100%;display:flex;flex-direction:column;min-width:0}
+#modal .kTabs{display:flex;flex-wrap:nowrap;align-items:center;justify-content:start;gap:18px;padding:0 20px;min-height:50px}
+#modal .kTabs>button{border-bottom:2px solid transparent;border-radius:0;font-size:14px;font-weight:550;height:50px;background:white;padding:0 2px;color:var(--gray);white-space:nowrap}
+#modal .kTabs>button[aria-pressed=true]{color:var(--leaf);border-color:var(--leaf);font-weight:650}
+#modal .kTabs>button:hover{color:var(--leaf)}
+#modal .studyActions{margin-left:auto;gap:7px}
+.studyTabSelect{display:none}
+.studyActions button,.sheetLinks button,.sheetLinks a,.kTools button,.eHead button{font:600 13px system-ui;color:var(--leaf);border-radius:8px;gap:6px;background:#f0f5f2;padding:0 10px}
+.studyActions [data-export],.sheetLinks button[data-sheet-print]{background:var(--leaf);color:white}
+#modal .kBody{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#modal .showPanel:not(.focusSheet) .kBody{grid-template-columns:minmax(0,1fr) clamp(316px,24vw,380px)}
+#modal .kBoard{background:#f3f6f4;padding:12px 16px;min-height:0;gap:10px}
+#modal .kBoard>.hallStorage{display:contents}
+#modal .kBoard :is(.eProjections,.hallDrawer,.hallAngles,.kScenes,.kPlanes){margin:0;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:0;min-width:0}
+#modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes) button{font-size:13px;min-height:36px;padding:0 12px;color:#415961;font-weight:550;border:1px solid transparent;border-radius:8px}
+#modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes) button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #1b332b0c;border-color:#bcd2c9;color:#115b4e;font-weight:650}
+#modal .kBoard .kPicker{background:white;align-self:center;max-width:100%}
+#modal .catLevels{display:flex}
+#modal .kTools{order:8;min-width:0;flex-wrap:nowrap;display:grid;grid-template-columns:1fr auto 1fr;gap:4px;padding:0}
+#modal .kTools>span{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal .kTools button{background:#fff;min-height:35px;color:#334b4c}
+#modal .kTools [data-panel]{justify-self:end}
+#modal .kTools [data-panel][aria-expanded=true]{background:var(--leaf);color:white;border-color:var(--leaf)}
+.studyZoom{justify-content:center;gap:0;padding:2px;border:1px solid #d7e1dd;background:white;border-radius:10px}
+#modal .studyZoom button{padding:0;min-width:38px;border:none;gap:0}
+#modal .studyZoom button:hover{background:#e6f0ed}
+#modal .studyZoom [data-reset]{width:56px;font-size:13px;font-variant-numeric:tabular-nums}
+#modal .studyZoom [data-expand]{border-left:1px solid var(--line);border-radius:0 7px 7px 0}
+#modal .studyZoom [aria-pressed=true]{color:var(--leaf);background:var(--soft)}
+#modal .kViewport{margin:0;flex:1;min-height:0;height:auto;position:relative;touch-action:none;border-radius:10px;background:white;border:1px solid #d9e3de}
+#modal .kCanvas{border:0}
+#modal .kCanvas [data-piece]:hover{filter:brightness(.95)}
+#modal .kSide{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;max-height:none;padding:18px 17px;background:white;overscroll-behavior:contain}
+#modal .kitchenStudy:not(.showPanel) .kSide,#modal .focusSheet .kSide,.sideTop{display:none}
+#modal .focusSheet :is(.kTabs,.eProjections,.hallDrawer,.hallAngles,.kScenes,.kPlanes,[data-panel],.kPicker,[data-cut]){display:none}
+#modal .focusSheet .kBoard{gap:5px;padding:4px}
+#modal:has(.focusSheet){width:100vw;height:100dvh;border-radius:0}
+#modal:has(.focusSheet)>.row{display:none}
+#modal .shoeGuide{margin-bottom:12px;padding:10px}
+#modal .shoeGrid svg{height:70px}
+#modal .eHead{gap:6px;margin:14px 0 8px}
+#modal .eHead b{font-size:14px}
+#modal .eHead button{font-size:12px;margin-left:auto;min-height:32px;padding:0 6px}
+#modal .eRow{gap:6px;min-height:40px;border-bottom:1px solid #eef2f0}
+#modal .eRow button{min-width:0;padding:4px 2px;white-space:normal;text-align:left;font-size:13px}
+#modal .eRow button small{white-space:nowrap;font-size:11px}
+#modal .eRow input,#modal .ePoints input{width:18px;height:18px}
+#modal .eSwitches{flex-wrap:wrap;gap:5px}
+#modal .eSwitches button{font-size:12px;background:#f3f6f5;min-height:37px}
+#modal .eSwitches button[aria-pressed=true]{background:var(--soft);color:#105f50}
+#modal .eSwitches button:before{display:none}
+#modal .eSwitches button[aria-pressed=true]:before{content:"✓";display:block;height:auto;width:auto;background:none;border:0}
+#modal .kHint,#modal .eSizes{font-size:13px;line-height:1.5;margin:14px 0 0;padding:12px 0;color:#53686d;border-top:1px solid var(--line)}
+#modal [data-locate]{margin:9px 0;color:var(--leaf);font-weight:600}
+#modal :is(.eSwitches,.roomStudy) [data-locate]{margin:0}
+.roomMeta{display:flex;justify-content:space-between;align-items:baseline}
+.roomMeta h3{margin:0 0 10px}
+.roomInfo:not(:empty){padding:12px;background:#eef5f1;border-radius:10px;line-height:1.45;margin-top:10px}
+.roomInfo b{font-size:14px}
+.roomInfo .row{margin:0}
+.roomInfo strong{font-variant-numeric:tabular-nums;color:var(--blue);font-size:14px}
+.roomInfo p{margin:5px 0;color:#44595d}
+.roomInfo .notInView{color:#955130}
+.roomObjects button{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left;white-space:normal;min-height:44px;border-bottom:1px solid var(--line);border-radius:0;font-size:13px}
+.roomObjects small{font-size:11px;white-space:nowrap}
+.roomObjects button[aria-pressed=true]{background:var(--soft)}
+.sheetLinks{flex:none;justify-content:flex-end;padding:6px 18px;border-bottom:1px solid var(--line)}
+.sheetLinks a{line-height:36px;text-decoration:none;background:none}
+#modal:has(.sheetHost) .drawingSheet{flex:1;min-height:0;width:100%;height:100%}
+@media(max-width:960px){
+ #modal:has(.kitchenStudy),#modal:has(.sheetHost){width:100vw;height:100dvh;border-radius:0}
+ #modal:is(:has(.kitchenStudy),:has(.sheetHost))>.row{min-height:49px;padding:5px 12px}
+ #modal #title{font-size:16px}
+ #modal .showPanel:not(.focusSheet) .kBody{grid-template-columns:minmax(0,1fr)}
+ #modal .showPanel:not(.focusSheet) .kSide{position:absolute;inset:auto 0 0 auto;z-index:3;width:min(100%,400px);max-height:86%;border:1px solid var(--line);box-shadow:0 -10px 50px #1d362334;border-radius:15px 15px 0 0;padding:0 14px 20px}
+ #modal .sideTop{display:flex;position:sticky;top:0;justify-content:space-between;min-height:50px;background:white;z-index:1;border-bottom:1px solid var(--line);margin-bottom:10px}
+ #modal .kTabs{gap:12px;padding:0 10px;min-height:48px}
+ #modal .kBoard{padding:9px;gap:8px}
+ #modal .studyZoom button{min-height:40px;min-width:40px}
+ #modal .kTools [data-panel]{min-height:42px}
+ #modal .kSide button{min-height:40px}
+ #modal .kSide input[type=checkbox]{width:20px;height:20px}
+}
+@media(max-width:820px){
+ #modal .kTabs>button:not([data-back]){display:none}
+ .studyTabSelect{display:block;min-width:0;max-width:75%;height:40px;color:var(--leaf);font:600 15px system-ui;background:white;border-radius:8px;border:1px solid var(--line);padding:0 8px}
+ .studyActions button,.sheetLinks button{min-height:40px}
+ #modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes,.hallDrawer){display:flex;flex-wrap:nowrap;overflow:auto;justify-content:safe center;max-width:100%;scrollbar-width:thin}
+ #modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes,.hallDrawer) button{font-size:12px;padding:0 9px;min-height:39px;flex:none}
+}
+@media(max-width:550px){
+ #modal .kTabs{gap:4px}
+ #modal .studyActions button span,.sheetLinks button[data-sheet-print] span{display:none}
+ #modal .studyActions button{width:41px;padding:0}
+ #modal .kTools{display:flex;justify-content:space-between;gap:4px;padding-bottom:env(safe-area-inset-bottom)}
+ #modal .kTools>span{display:none}
+ #modal .kTools [data-panel]{min-width:42px;padding:0 8px;gap:5px}
+ #modal .studyZoom [data-reset]{width:48px}
+ #modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes) button{padding:0 7px}
+ .sheetLinks{gap:3px;padding:5px}
+ .sheetLinks button,.sheetLinks a{font-size:12px;padding:0 6px}
+}
+@media(max-height:540px){
+ #modal .kBoard{padding:4px 8px;gap:3px}
+ #modal .kBoard :is(.hallAngles,.kPlanes,.kScenes,.eProjections,.hallDrawer) button{min-height:30px}
+ #modal .showPanel:not(.focusSheet) .kSide{max-height:100%}
+ #modal .kTools button,#modal .studyZoom button{min-height:30px}
+}
+.roomChange{font:600 13px system-ui;border:1px solid var(--line);border-radius:8px;background:#fff;color:#294a4c;height:36px;min-width:0;padding:0 5px}
+.printRoom{width:100%;background:var(--soft);color:var(--leaf);min-height:42px;font-weight:600;font-size:13px;margin:10px 0}
+.roomSelection{display:none}
+.studio .tabs:has(#roomsTab) button:before{display:none}
+.studio .tabs:has(#roomsTab) button .ico{display:block}
+.studio #height[hidden]{display:none!important}
+#modal .studyActions button,#modal .sheetLinks button{min-height:38px}
+@media(max-width:960px){
+ #modal .roomStudy .studyActions{min-width:0}
+ .roomChange{height:40px;width:clamp(80px,35vw,210px)}
+ .roomSelection{display:block;max-width:100%;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#135949;background:#deeee7;font-size:12px}
+ .focusSheet .roomSelection{display:none}
+}
+@media(max-width:550px){
+ #modal .roomStudy .studyActions{gap:4px}
+ #modal .roomStudy .studyTabSelect{flex:1;max-width:118px}
+ .roomChange{width:calc(100vw - 243px);min-width:82px}
+ #modal .roomStudy .kBoard .kPlanes{gap:3px}
+}
+#modal:has(.roomChange) #title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#modal .row .roomChange{width:auto;min-width:0;font-size:17px;font-weight:650;color:#1c2d38;background:#f3f6f4;padding:0 9px;border:0}
+#modal .roomStudy .search{margin:10px 0}
+#modal .roomStudy .search input{font-size:14px}
+#modal .kTabs.shortTabs>button{display:flex}
+#modal .shortTabs .studyTabSelect{display:none}
+@media(max-width:550px){
+ #modal .kTabs.shortTabs>button{font-size:13px;padding:0 5px;height:45px;min-height:42px}
+ #modal .kTabs.shortTabs{gap:2px}
+ #modal .roomStudy .search input{font-size:16px}
+ #modal .kTabs.shortTabs .studyActions{gap:3px}
+ #modal .kBoard .hallDrawer{justify-content:flex-start}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #modal:has(.kitchenStudy)>.row{height:40px;min-height:40px;margin:0}
+ #modal .kTabs,#modal .kTabs>button{height:40px;min-height:40px}
+ #modal .kTabs select,#modal .studyActions button,#modal #close{height:35px;min-height:35px}
+ #modal .studyZoom{padding:0}
+}
+
+.related{width:100%;border:1px solid #cfddd7;border-radius:8px;min-height:40px;color:#185f55;background:white;font:550 13px system-ui;padding:6px}
+#modal .kBoard [data-cut]{max-width:100%;min-height:38px}
+#modal .kTabs .studyActions [data-export]:hover,.sheetLinks button[data-sheet-print]:hover{background:#0a5145;color:white}
+@media(max-width:740px){
+ .studio main:not(.show) aside>:not(.tabs){visibility:hidden}
+ .studio .tabs:has(#roomsTab) button:not(#dismiss) svg{display:block}
+ .studio .roomItem [data-room]{width:44px;height:44px}
+}
+@media(max-width:550px) and (min-height:570px){
+ #modal .kBoard :is(.hallDrawer,.hallAngles,.kPlanes,.kScenes,.eProjections){flex-wrap:wrap;justify-content:center;gap:3px;overflow:visible}
+ #modal .kBoard .catLevels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ #modal .kBoard .catLevels button{min-width:0;padding-inline:2px}
+ #modal .kBoard .hallDrawer button{padding-inline:7px}
+ #modal .kBoard .eProjections button{font-size:12px;padding-inline:5px}
+}

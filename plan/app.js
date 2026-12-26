@@ -297,8 +297,9 @@ function panel(){
     first?'<kbd>Shift</kbd> + клик закрепит расстояние':'Клик по объекту · размеры и расстояния'
   $('layersTab').setAttribute('aria-pressed',page==='layers')
   $('listTab').setAttribute('aria-pressed',page==='list')
+  $('roomsTab')?.setAttribute('aria-pressed',page==='rooms')
   $('schemesTab')?.setAttribute('aria-pressed',page==='schemes')
-  if(page==='schemes')return
+  if(page==='schemes'||page==='rooms')return
   $('height').hidden=page==='list'
   if(page==='list'){
     pane.innerHTML=`<label class="search">${icon('search')}<input id="search" type="search" placeholder="Найти объект" aria-label="Поиск объекта"></label><div id="results" class="results"></div>`
@@ -589,90 +590,8 @@ $('minus').onclick=()=>magnify(zoom/1.25)
 $('percent').onclick=()=>magnify(1)
 $('fit').onclick=fit
 const modal=$('modal')
-// Масштабируем обёртку, чтобы координаты чертежа и выгружаемый SVG не менялись.
-function drawingViewport(root,focus=()=>[.5,.5]){
-  const view=root.querySelector('.kViewport'),canvas=view.querySelector('.kCanvas')
-  const button=root.querySelector('[data-enlarge]'),label=button.querySelector('span')||button
-  let scale=1,x=0,y=0,drag=null,moved=false
-  view.title='Колесо — масштаб, зажатая левая кнопка — перемещение'
-  function paint(){
-    // Смещения в долях окна. При изменении его размера сохраняем точку обзора.
-    const box=canvas.querySelector('svg')?.viewBox.baseVal
-    if(box?.width&&box.height){
-      // Учитываем пустые поля вокруг SVG, вписанного с сохранением пропорций.
-      const aspect=(box.width/box.height)/(view.clientWidth/view.clientHeight)
-      const limit=(offset,ratio)=>{
-        const half=scale*Math.min(1,ratio)/2
-        const edge=Math.min(.25,half)-half
-        return clamp(offset+scale/2,edge,1-edge)-scale/2
-      }
-      x=limit(x,aspect)
-      y=limit(y,1/aspect)
-    }
-    canvas.style.transform=`translate(${x*100}%,${y*100}%) scale(${scale})`
-    const changed=Math.abs(scale-1)+Math.abs(x)+Math.abs(y)>1e-6
-    view.classList.toggle('enlarged',changed)
-    button.setAttribute('aria-pressed',changed)
-    label.textContent=changed?'Вписать':'Увеличить'
-  }
-  function fit(){
-    scale=1
-    x=y=0
-    paint()
-  }
-  button.onclick=()=>{
-    if(view.classList.contains('enlarged'))return fit()
-    const [u,v]=focus()
-    scale=matchMedia('(max-width:760px)').matches?2.35:1.9
-    x=.5-u*scale
-    y=.5-v*scale
-    paint()
-  }
-  view.addEventListener('wheel',e=>{
-    if(!e.deltaY)return
-    e.preventDefault()
-    const rect=view.getBoundingClientRect()
-    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?rect.height:1)
-    const next=clamp(scale*Math.exp(-clamp(delta,-240,240)*.0025),.5,10)
-    if(next===scale)return
-    const ratio=next/scale
-    x+=(1-ratio)*((e.clientX-rect.left)/rect.width-x)
-    y+=(1-ratio)*((e.clientY-rect.top)/rect.height-y)
-    scale=next
-    paint()
-  },{passive:false})
-  view.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0)return
-    moved=false
-    if(e.pointerType==='touch'&&!view.classList.contains('enlarged'))return
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY}
-    // Захват на исходном элементе сохраняет обычный клик по секции.
-    e.target.setPointerCapture(e.pointerId)
-  }
-  view.onpointermove=e=>{
-    if(drag?.id!==e.pointerId||!(e.buttons&1))return
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
-    if(!moved&&Math.hypot(dx,dy)<4)return
-    moved=true
-    view.classList.add('panning')
-    x+=dx/view.clientWidth
-    y+=dy/view.clientHeight
-    drag.x=e.clientX
-    drag.y=e.clientY
-    paint()
-  }
-  view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
-    if(drag?.id!==e.pointerId)return
-    drag=null
-    view.classList.remove('panning')
-  }
-  view.addEventListener('click',e=>{
-    if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
-  },true)
-  return fit
-}
-
 function dialog(title,html){
+  modal.querySelector('.roomChange')?.remove()
   $('title').textContent=title;$('content').innerHTML=html;modal.showModal()
 }
 $('close').onclick=()=>modal.close()
@@ -757,7 +676,7 @@ svg.setAttribute('font-family','Arial, sans-serif')
 range(lo,hi);mode('pick');fit()
 new ResizeObserver(view).observe(stage)
 
-if(new URLSearchParams(location.search).get('v')==='6'){
+if(revision===6&&(!location.search.includes('v=')||new URLSearchParams(location.search).get('v')==='6')){
   function openDrawing(){
     if(location.hash==='#bedroom'||location.hash==='#laundry')
       document.querySelector('[data-area="'+(location.hash==='#bedroom'?'bedroom':'utility')+'"]').click()

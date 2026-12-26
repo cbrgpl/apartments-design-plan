@@ -60,7 +60,9 @@
   panel.id='versionLog'
   panel.setAttribute('aria-label','История изменений')
   panel.innerHTML='<div class="logHeader"><h2>История изменений</h2><button aria-label="Закрыть историю">'+closeIcon+'</button></div>'+
-    '<div class="logSummary">'+group+' · '+planCount(item.group)+'</div>'+
+    '<div class="logSummary">'+group+' · <span aria-live="polite"></span></div>'+
+    '<label class="logSearch">'+glyph('M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0')+
+    '<input type="search" placeholder="Поиск по изменениям" aria-label="Поиск по изменениям, дате или коду"></label>'+
     '<div class="logTools"></div><div class="commits"></div>'
   document.body.append(panel)
   const tools=panel.querySelector('.logTools')
@@ -77,6 +79,9 @@
     tools.append(compare)
   }
   const list=panel.querySelector('.commits')
+  const search=panel.querySelector('input')
+  const total=panel.querySelector('.logSummary span')
+  const normal=value=>value.toLowerCase().replaceAll('ё','е')
   for(const version of versions){
     const link=document.createElement('a')
     link.href=absolute(planURL(version))
@@ -87,8 +92,25 @@
       (mark?'<span>'+mark+'</span>':'')+'<code>'+version.commit.slice(0,7)+'</code></div>'+
       '<b>'+escText(version.title)+'</b><p>'+escText(version.note)+'</p>'+
       '<time datetime="'+version.updated+'">'+planDate(version)+'</time></div>'
+    link.dataset.terms=normal([version.label,version.title,version.note,version.commit,planDate(version),mark].join(' '))
     list.append(link)
   }
+  const empty=document.createElement('p')
+  empty.textContent='Ничего не найдено. Измените запрос.'
+  list.append(empty)
+  function filter(){
+    const words=normal(search.value).trim().split(/\s+/)
+    let found=0
+    for(const a of list.querySelectorAll('.commit')){
+      a.hidden=!words.every(word=>a.dataset.terms.includes(word))
+      if(!a.hidden)found++
+    }
+    total.textContent=search.value.trim()?'Найдено '+found+' из '+versions.length:planCount(item.group)
+    empty.hidden=!!found
+    const here=list.querySelector('[aria-current]')
+    list.scrollTop=search.value.trim()?0:Math.max(0,here.offsetTop-list.clientHeight/3)
+  }
+  search.oninput=filter
   function display(open){
     if(panel.open)panel.close()
     document.body.classList.toggle('log-open',open)
@@ -106,8 +128,7 @@
     }
     if(wide.matches)panel.show()
     else panel.showModal()
-    const here=list.querySelector('[aria-current]')
-    list.scrollTop=Math.max(0,here.offsetTop-list.clientHeight/3)
+    filter()
   }
   panel.onclick=e=>{
     if(e.target.closest('.logHeader button,[aria-current]')||e.target===panel){
@@ -123,30 +144,98 @@
     dialog.id='versionDiff'
     dialog.setAttribute('aria-label','Сравнение версий')
     dialog.innerHTML='<div class="logHeader"><h2>Сравнение версий</h2><button aria-label="Закрыть сравнение">'+closeIcon+'</button></div>'+
-      '<div class="diffViews"><button data-scope="kitchen">Кухня</button><button data-scope="full">Вся квартира</button></div>'+
+      '<div class="diffViews"><button data-scope="full">Вся квартира</button><button data-scope="kitchen">Кухня</button>'+
+      '<div class="diffZoom" role="group" aria-label="Масштаб обоих планов">'+
+      '<button data-zoom="out" aria-label="Отдалить">−</button><button data-zoom="fit" title="Вписать оба плана" aria-label="Вписать оба плана">100%</button>'+
+      '<button data-zoom="in" aria-label="Приблизить">+</button></div></div>'+
       '<div class="pairViews">'+[a,b].map((p,i)=>'<div><small>'+(i?'Выбрано':'До изменения')+' · '+planDate(p)+'</small><b>'+
-        escText(title(p))+'</b><img alt="'+p.label+'"></div>').join('')+'</div>'+
+        escText(title(p))+'</b><div class="diffMap" tabindex="0" aria-label="Перемещение стрелками"><img draggable="false" alt="'+p.label+'"></div></div>').join('')+'</div>'+
       '<p>'+escText(b.note)+'</p>'
+    const maps=[...dialog.querySelectorAll('.diffMap')]
+    const fit=dialog.querySelector('[data-zoom=fit]')
+    let zoom=1,x=0,y=0,aspect
+    function paint(){
+      // Уменьшаем предел смещения по оси, на которой SVG оставляет поля.
+      const ratio=maps[0].clientWidth/(maps[0].clientHeight||1)||1
+      const limit=(value,fill)=>{
+        const max=Math.max(0,(Math.min(1,fill)*zoom-1)/2)
+        return Math.min(max,Math.max(-max,value))
+      }
+      x=limit(x,aspect/ratio)
+      y=limit(y,ratio/aspect)
+      for(const map of maps){
+        map.firstChild.style.transform='translate('+x*100+'%,'+y*100+'%) scale('+zoom+')'
+        map.classList.toggle('enlarged',zoom>1)
+      }
+      fit.textContent=Math.round(zoom*100)+'%'
+      dialog.querySelector('[data-zoom=out]').disabled=zoom===1
+      dialog.querySelector('[data-zoom=in]').disabled=zoom===8
+    }
+    function scale(next,u=0,v=0){
+      const z=Math.min(8,Math.max(1,next))
+      x=u+(x-u)*z/zoom
+      y=v+(y-v)*z/zoom
+      zoom=z
+      paint()
+    }
     function scope(key){
-      dialog.querySelectorAll('img').forEach((img,i)=>img.src=absolute('history/'+[a,b][i].commit+'.svg'+(key==='kitchen'?'#kitchen':'')))
+      aspect=key==='kitchen'?7870/4640:11500/8330
+      maps.forEach((map,i)=>map.firstChild.src=absolute('history/'+[a,b][i].commit+'.svg'+(key==='kitchen'?'#kitchen':'')))
       for(const btn of dialog.querySelectorAll('[data-scope]'))btn.setAttribute('aria-pressed',btn.dataset.scope===key)
+      scale(1)
+    }
+    for(const map of maps){
+      map.addEventListener('wheel',e=>{
+        if(e.ctrlKey||!e.deltaY)return
+        e.preventDefault()
+        const r=map.getBoundingClientRect()
+        scale(zoom*(e.deltaY>0?0.8:1.25),(e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)
+      },{passive:false})
+      map.onpointerdown=e=>{
+        if(zoom===1||e.button!==0||!e.isPrimary)return
+        map.setPointerCapture(e.pointerId)
+        const startX=x,startY=y
+        map.onpointermove=m=>{
+          if(m.pointerId!==e.pointerId)return
+          x=startX+(m.clientX-e.clientX)/map.clientWidth
+          y=startY+(m.clientY-e.clientY)/map.clientHeight
+          paint()
+        }
+      }
+      map.onlostpointercapture=()=>map.onpointermove=null
+      map.onkeydown=e=>{
+        if(!e.key.startsWith('Arrow'))return
+        e.preventDefault()
+        x+=e.key==='ArrowRight'?-0.12:e.key==='ArrowLeft'?0.12:0
+        y+=e.key==='ArrowDown'?-0.12:e.key==='ArrowUp'?0.12:0
+        paint()
+      }
     }
     dialog.onclick=e=>{
       if(e.target.closest('.logHeader button'))dialog.close()
-      if(e.target.dataset.scope)scope(e.target.dataset.scope)
+      const {scope:key,zoom:action}=e.target.dataset
+      if(key)scope(key)
+      if(action)scale(action==='fit'?1:zoom*(action==='in'?1.5:1/1.5))
     }
-    dialog.onclose=()=>dialog.remove()
+    const resize=new ResizeObserver(paint)
+    resize.observe(maps[0])
+    dialog.onclose=()=>{resize.disconnect();dialog.remove()}
     document.body.append(dialog)
-    scope('kitchen')
+    scope('full')
     dialog.showModal()
   }
   document.addEventListener('keydown',e=>{
-    if(document.getElementById('versionDiff')||panel.matches(':modal')){
+    if(e.target===search&&e.key==='Escape'&&search.value){
+      e.preventDefault()
+      search.value=''
+      filter()
+      e.stopPropagation()
+    }else if(document.getElementById('versionDiff')||panel.matches(':modal')||(e.target===search&&e.key!=='Escape')){
       e.stopPropagation()
     }else if(panel.open&&e.key==='Escape'&&!document.querySelector('#modal[open]')){
       e.stopPropagation()
       display(false)
     }
-  },true)
+  })
   display(params.get('history')==='1')
 })()

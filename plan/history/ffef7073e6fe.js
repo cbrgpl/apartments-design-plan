@@ -1,0 +1,354 @@
+// Окно чертежа одно для комнат, изделий и отдельных иллюстраций альбома.
+const studioIcon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+({
+  rooms:'M3 21V3h18v18H3ZM3 11h8V3m0 18v-5m0-5h5',sheets:'M4 4h16v13H4zM7 20h10M8 8h8M8 12h4',
+  layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',items:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',
+  panel:'M3 4h18v16H3zM14 4v16M17 8h1m-1 4h1',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+  expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',fit:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M9 9h6v6H9z',
+  less:'M5 12h14',more:'M5 12h14M12 5v14',save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  go:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',pin:'M12 2v4m0 12v4M2 12h4m12 0h4M5 12a7 7 0 1 0 14 0 7 7 0 0 0-14 0M12 12h.1',
+  close:'M6 6l12 12M6 18 18 6',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6'
+})[name]+'"/></svg>'
+function studioButton(key,title,glyph,label=''){
+  return '<button type="button" data-'+key+' title="'+title+'" aria-label="'+title+'">'+studioIcon(glyph)+(label?'<span>'+label+'</span>':'')+'</button>'
+}
+function studioVersion(){
+  const p=planCatalog.find(v=>location.pathname.endsWith('/'+v.commit+'.html'))||latestPlan($('experiment')?'planner':'straight')
+  const mode=$('experiment')?document.querySelector('.modes [aria-pressed=true]')?.textContent:extended?'Диван разложен':'Диван собран'
+  return [p.label,mode,planDate(p),p.commit].filter(Boolean).join(' · ')
+}
+function studyDownload(content,name,type){
+  const url=URL.createObjectURL(new Blob([content],{type}))
+  const a=document.createElement('a')
+  a.href=url;a.download=name;a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),2500)
+}
+function outputDrawing(root,print){
+  const original=root.querySelector('.kCanvas svg')
+  if(!original)return
+  const drawing=original.cloneNode(true)
+  const selectors='.kTabs button,.eProjections button,.hallAngles button,.hallDrawer button,.kPlanes button,.kScenes button'
+  const details=[...root.querySelectorAll(selectors)].filter(b=>!b.closest('[hidden]')&&b.matches('[aria-pressed=true]')).map(b=>b.textContent)
+  const visible=[...root.querySelectorAll('.eSettings:not([hidden]) .eRow input:checked')]
+  const selected=visible.map(i=>i.getAttribute('aria-label')?.replace('Видимость · ',''))
+  const flags=[...root.querySelectorAll('.eSwitches button[aria-pressed=true]')].filter(b=>!b.closest('[hidden]')).map(b=>b.textContent)
+  const figure=root.querySelector('.figureStudy select,.kPicker:not([hidden]) select')?.selectedOptions[0]?.textContent
+  const object=root.querySelector('.roomInfo b')?.textContent
+  const title=[$('title').textContent,...details,figure,object].filter(Boolean).join(' · ')
+  const sub=[original.getAttribute('aria-label'),root.querySelector('.kTools>span')?.textContent,root.querySelector('.roomInfo strong')?.textContent,flags.join(', '),selected.length?'Секции — '+selected.join(', '):''].filter(Boolean).join(' · ')
+  const revisionLine=studioVersion()
+  const note='Эскиз · размеры в мм · перед изготовлением проверить по месту'
+  drawing.setAttribute('font-family',original.getAttribute('font-family')||'Arial, sans-serif')
+  drawing.querySelectorAll('[data-module]:not(.chosen)').forEach(el=>el.remove())
+  const desc=document.createElementNS('http://www.w3.org/2000/svg','desc')
+  desc.textContent=[title,sub,revisionLine,note].join('\n')
+  drawing.prepend(desc)
+  if(!print){
+    const box=drawing.viewBox.baseVal
+    if(box.width>0&&box.height>0){
+      drawing.setAttribute('width',Math.round(box.width));drawing.setAttribute('height',Math.round(box.height))
+    }
+    const file=('4С-'+revisionLine.split(' · ').at(-1)+'-'+title).replace(/[^\p{L}\d]+/gu,'-')
+    return studyDownload(new XMLSerializer().serializeToString(drawing),file+'.svg','image/svg+xml;charset=utf-8')
+  }
+  printSheets(root,[{title,sub,body:drawing}])
+}
+
+function printSheets(root,pages){
+  const frame=document.createElement('iframe')
+  frame.title='Печать чертежа'
+  frame.style='position:fixed;inset:0;width:1px;height:1px;border:0;opacity:0'
+  root.append(frame)
+  const doc=frame.contentDocument
+  doc.documentElement.lang='ru'
+  doc.title=pages[0].title
+  doc.body.innerHTML=`<style>
+    @page{size:A3 landscape;margin:0}
+    *{box-sizing:border-box}
+    body{margin:0;font:12pt Arial,sans-serif;color:#19323a;print-color-adjust:exact}
+    section{width:420mm;height:296mm;break-after:page;padding:12mm 15mm;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5mm}
+    section:last-child{break-after:auto}
+    h1{font-size:19pt;margin:0}p{margin:2mm 0 0;font-size:11pt}
+    main{display:grid;place-items:center;min-height:0}
+    main>svg{display:block;width:100%;height:100%}
+    header,footer{display:flex;justify-content:space-between;align-items:center;gap:5mm}
+    header{border-bottom:1px solid #8baca6;padding-bottom:3mm}
+    footer{border-top:1px solid #8baca6;padding-top:3mm;font-size:10pt}
+    header>b{white-space:nowrap;font-size:14pt;color:#116354}
+    table{border-collapse:collapse;width:100%;align-self:start;font-size:11pt;font-variant-numeric:tabular-nums}
+    th,td{text-align:right;border-bottom:1px solid #cadbd6;padding:2.2mm 2mm}
+    th{background:#eaf2ed}td:nth-child(2),th:nth-child(2){text-align:left}
+    </style>`
+  pages.forEach(({title,sub,body,scale},i)=>{
+    const page=doc.createElement('section')
+    page.innerHTML='<header><div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div><b>4С　 /　'+String(i+1).padStart(2,'0')+'　из　'+pages.length+'</b></header><main></main>'+
+      '<footer><span>'+esc(studioVersion())+'</span><b>'+(scale?'А3 · 1:'+scale+' при печати 100%':'А3 · без масштаба')+'</b><span>Эскиз · размеры в мм · проверить по месту</span></footer>'
+    const main=page.querySelector('main')
+    if(typeof body==='string')main.innerHTML=body
+    else main.append(doc.importNode(body,true))
+    if(scale){
+      const svg=main.querySelector('svg'),box=svg.viewBox.baseVal
+      svg.style.width=box.width/scale+'mm';svg.style.height=box.height/scale+'mm'
+    }
+    doc.body.append(page)
+  })
+  frame.contentWindow.onafterprint=()=>setTimeout(()=>frame.remove(),0)
+  frame.contentWindow.print()
+}
+
+// В ведомости оси общие для всех предметов, включая выступающие за контур проёмы.
+function roomSchedule(room){
+  return [['№','Объект','X₀','Y₀','По X','По Y','Высота','Низ','Верх'],...room.items.map(({name,box:[x,y,z,X,Y,Z]},i)=>
+    [i+1,name,x-room.x,y-room.y,X-x,Y-y,Z-z,z,Z])]
+}
+function printRoom(root,room){
+  const pages=[]
+  function add(title,sub,options){
+    const body=roomDrawing(room,options)
+    const [,w,h]=body.match(/viewBox="[^ ]+ [^ ]+ ([^ ]+) ([^"]+)"/)
+    const scale=options.view==='axon'?null:[10,15,20,25,30,40,50,75,100].find(d=>w/d<380&&h/d<225)
+    pages.push({title:room.name+' · '+title,sub,body,scale})
+  }
+  add('План мебели','От пола до 1 350 мм. Контур стен показан условно. Размерные цепи даны по граням проёмов.',{view:'plan'})
+  add('Верхний ярус','Срез от 1 350 мм до потолка. Проёмы служат ориентирами.',{view:'plan',level:1})
+  add('Общий вид','Аксонометрия габаритов. Две ближние стены условно сняты.',{view:'axon',level:2,turn:room.corner})
+  for(const [turn,name] of ['Верхняя','Правая','Нижняя','Левая'].entries())
+    add(name+' стена','Вид из комнаты. Стороны обозначены по плану. Показаны предметы в пристенной зоне до '+Math.round(Math.min(720,(turn%2?room.X-room.x:room.Y-room.y)*.48))+' мм.',{view:'wall',turn,level:2})
+  const [head,...rows]=roomSchedule(room)
+  const tr=(cells,t)=>'<tr>'+cells.map(v=>'<'+t+'>'+esc(v)+'</'+t+'>').join('')+'</tr>'
+  for(let i=0;i<rows.length;i+=21){
+    const body='<table>'+tr(head,'th')+rows.slice(i,i+21).map(row=>tr(row,'td')).join('')+'</table>'
+    pages.push({title:room.name+' · ведомость',sub:'X₀ и Y₀ от верхнего левого угла габарита комнаты вправо и вниз. Высоты от чистого пола. Габариты предметов указаны целиком, без личных пометок.',body})
+  }
+  printSheets(root,pages)
+}
+
+function drawingViewport(root){
+  const find=s=>root.querySelector(s),view=find('.kViewport'),canvas=find('.kCanvas'),board=find('.kBoard'),side=find('.kSide')
+  const tabs=find('.kTabs'),tools=find('.kTools')
+  const zoomBar=document.createElement('div')
+  zoomBar.className='studyZoom'
+  zoomBar.innerHTML=studioButton('zoom-out','Отдалить','less')+'<button data-reset title="Вписать в окно" aria-label="Вписать в окно">100%</button>'+
+    studioButton('zoom-in','Приблизить','more')+studioButton('enlarge','Вписать в окно','fit')+studioButton('expand','Только чертёж','expand')
+  tools.append(zoomBar)
+  tools.insertAdjacentHTML('beforeend',studioButton('panel','Настройки и сведения','panel','Панель'))
+  const actions=document.createElement('div')
+  actions.className='studyActions'
+  actions.innerHTML=studioButton('print','Печать или PDF','print','Печать')+studioButton('export','Скачать вид в SVG','save','SVG')
+  tabs.append(actions)
+  const panel=find('[data-panel]'),compact=matchMedia('(max-width:960px)')
+  function setPanel(open){
+    root.classList.toggle('showPanel',open)
+    panel.setAttribute('aria-expanded',open)
+    side.inert=!open
+  }
+  setPanel(!compact.matches)
+  panel.onclick=e=>{e.stopPropagation();setPanel(!root.classList.contains('showPanel'))}
+  side.insertAdjacentHTML('afterbegin','<div class="sideTop"><b>Параметры и сведения</b>'+studioButton('collapse','Закрыть панель','close')+'</div>')
+  find('[data-collapse]').onclick=e=>{e.stopPropagation();setPanel(false);panel.focus()}
+  board.addEventListener('pointerdown',e=>{
+    if(compact.matches&&!e.target.closest('[data-panel]')&&root.classList.contains('showPanel'))setPanel(false)
+  })
+  const guide=find('.shoeGuide')
+  if(guide)side.querySelector('.sideTop').after(guide)
+  const hint=find('.kHint')
+  if(hint)side.append(hint)
+  const tabsList=[...tabs.querySelectorAll(':scope>button:not([data-back])')]
+  if(tabsList.length){
+    tabs.classList.toggle('shortTabs',tabsList.length<=3)
+    const select=document.createElement('select')
+    select.className='studyTabSelect'
+    select.setAttribute('aria-label','Раздел чертежа')
+    tabsList.forEach((b,i)=>select.add(new Option(b.textContent,i)))
+    select.onchange=()=>tabsList[select.selectedIndex].click()
+    tabs.prepend(select)
+    const update=()=>{select.selectedIndex=tabsList.findIndex(b=>b.getAttribute('aria-pressed')==='true')}
+    new MutationObserver(update).observe(tabs,{attributes:true,attributeFilter:['aria-pressed'],subtree:true})
+    update()
+  }
+  for(const key of ['print','export'])find('[data-'+key+']').onclick=e=>{
+    e.stopPropagation()
+    outputDrawing(root,key==='print')
+  }
+  const pts=new Map()
+  let scale=1,x=0,y=0,moved=false
+  view.tabIndex=0
+  view.title='Колесо или щипок — масштаб. Перетащите чертёж для перемещения.'
+  view.setAttribute('aria-label','Чертёж. Плюс и минус меняют масштаб, стрелки перемещают, 0 вписывает')
+  function paint(){
+    const box=canvas.querySelector('svg')?.viewBox.baseVal
+    if(box?.width&&box.height&&view.clientHeight&&view.clientWidth){
+      const ratio=(box.width/box.height)/(view.clientWidth/view.clientHeight)
+      const limit=(offset,r)=>{
+        const half=scale*Math.min(1,r)/2,edge=Math.min(.25,half)-half
+        return clamp(offset+scale/2,edge,1-edge)-scale/2
+      }
+      x=limit(x,ratio);y=limit(y,1/ratio)
+    }
+    canvas.style.transform='translate('+x*100+'%,'+y*100+'%) scale('+scale+')'
+    find('[data-reset]').textContent=Math.round(scale*100)+'%'
+    find('[data-zoom-in]').disabled=scale>=10
+    find('[data-zoom-out]').disabled=scale<=.5
+  }
+  function fit(){scale=1;x=y=0;paint()}
+  function zoomAt(factor,u=.5,v=.5){
+    const next=clamp(scale*factor,.5,10)
+    x+=(1-next/scale)*(u-x);y+=(1-next/scale)*(v-y)
+    scale=next;paint()
+  }
+  const btn=(key,fn)=>find('[data-'+key+']').onclick=e=>{e.stopPropagation();fn()}
+  btn('zoom-in',()=>zoomAt(1.3));btn('zoom-out',()=>zoomAt(1/1.3))
+  btn('reset',fit);btn('enlarge',fit)
+  function expand(){
+    const on=root.classList.toggle('focusSheet')
+    find('[data-expand]').setAttribute('aria-pressed',on)
+    find('[data-expand]').title=on?'Вернуть управление':'Только чертёж'
+    requestAnimationFrame(paint)
+  }
+  btn('expand',expand)
+  view.onkeydown=e=>{
+    if(e.target!==view)return
+    const step={ArrowUp:[0,.09],ArrowDown:[0,-.09],ArrowLeft:[.09,0],ArrowRight:[-.09,0]}[e.key]
+    if(step){x+=step[0];y+=step[1];paint()}
+    else if(['+','='].includes(e.key))zoomAt(1.3)
+    else if(e.key==='-')zoomAt(1/1.3)
+    else if(e.key==='0')fit()
+    else return
+    e.preventDefault()
+  }
+  view.addEventListener('wheel',e=>{
+    if(!e.deltaY)return
+    e.preventDefault()
+    const r=view.getBoundingClientRect()
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?r.height:1)
+    zoomAt(Math.exp(-clamp(delta,-240,240)*.0025),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+  },{passive:false})
+  view.ondblclick=e=>{
+    if(scale>1)return fit()
+    const r=view.getBoundingClientRect()
+    zoomAt(2,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+  }
+  const gesture=()=>{
+    const [a,b=a]=pts.values()
+    return [(a.x+b.x)/2,(a.y+b.y)/2,Math.hypot(b.x-a.x,b.y-a.y)]
+  }
+  view.onpointerdown=e=>{
+    if(e.button!==0||pts.size>=2)return
+    moved=!!pts.size
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    e.target.setPointerCapture(e.pointerId)
+  }
+  view.onpointermove=e=>{
+    if(!pts.has(e.pointerId))return
+    const [u,v,d]=gesture()
+    if(!moved&&Math.hypot(e.clientX-u,e.clientY-v)<4)return
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    const [U,V,D]=gesture(),r=view.getBoundingClientRect()
+    moved=true;view.classList.add('panning')
+    x+=(U-u)/r.width;y+=(V-v)/r.height
+    zoomAt(d&&D?D/d:1,(U-r.left)/r.width,(V-r.top)/r.height)
+  }
+  view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+    pts.delete(e.pointerId)
+    if(!pts.size)view.classList.remove('panning')
+  }
+  view.addEventListener('click',e=>{
+    if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
+  },true)
+  root.addEventListener('click',e=>{
+    if(e.target.closest('.kTabs>button,.hallAngles button,.kPlanes button,.eProjections button')){
+      fit();side.scrollTop=0
+      if(compact.matches)setPanel(false)
+    }
+    if(compact.matches&&e.target.closest('.eRow button,.eHead [data-all],.shoeGrid button,.kSide .kPlanes button,.roomObjects button'))setPanel(false)
+    const control=e.target.closest('.kBoard button[aria-pressed]')
+    if(control&&control.parentElement.scrollWidth>control.parentElement.clientWidth)
+      control.scrollIntoView({block:'nearest',inline:'nearest'})
+  })
+  const mq=()=>setPanel(!compact.matches)
+  compact.addEventListener('change',mq)
+  const escape=e=>{
+    if(root.classList.contains('focusSheet')){e.preventDefault();expand()}
+    else if(compact.matches&&root.classList.contains('showPanel')){e.preventDefault();setPanel(false)}
+  }
+  // При переходе между рисунками тот же dialog остаётся открытым.
+  modal.releaseStudy?.()
+  modal.addEventListener('cancel',escape)
+  modal.releaseStudy=()=>{
+    compact.removeEventListener('change',mq)
+    modal.removeEventListener('cancel',escape)
+    modal.removeEventListener('close',modal.releaseStudy)
+    modal.releaseStudy=null
+  }
+  modal.addEventListener('close',modal.releaseStudy)
+  fit()
+  return fit
+}
+
+// Те же органы управления у развёрток Э04 и отдельных рисунков печатного альбома.
+function openFigures(title,figures,current=0,back=null){
+  dialog(title,`<div class="kitchenStudy figureStudy">
+    <div class="kTabs">${back?'<button data-back>‹ К листу</button>':''}</div>
+    <div class="kBody"><div class="kBoard">
+      <div class="kTools"><span></span></div>
+      <div class="kPicker"><button data-prev aria-label="Назад">‹</button>
+        <select aria-label="Иллюстрация">${figures.map((f,i)=>'<option>'+(i+1)+' · '+esc(f.name)+'</option>').join('')}</select>
+        <button data-next aria-label="Вперёд">›</button></div>
+      <div class="kViewport"><div class="kCanvas"></div></div></div>
+      <div class="kSide"><div class="kNotes"></div></div>
+    </div></div>`)
+  const root=modal.querySelector('.figureStudy')
+  const select=root.querySelector('select')
+  const fit=drawingViewport(root)
+  function render(i){
+    current=(i+figures.length)%figures.length
+    const f=figures[current]
+    root.querySelector('.kCanvas').replaceChildren(document.importNode(f.svg,true))
+    root.querySelector('.kNotes').innerHTML='<h3>'+esc(f.name)+'</h3>'+f.notes.map(t=>'<p>'+esc(t)+'</p>').join('')
+    root.querySelector('.kTools>span').textContent=(current+1)+' из '+figures.length+' · мм'
+    select.selectedIndex=current;fit()
+  }
+  select.onchange=()=>render(select.selectedIndex)
+  root.querySelector('[data-prev]').onclick=()=>render(current-1)
+  root.querySelector('[data-next]').onclick=()=>render(current+1)
+  if(back)root.querySelector('[data-back]').onclick=back
+  render(current)
+}
+function openAlbumPage(id,title,scroll=0,figure){
+  const url=new URL('storage06.html?sheet='+id,$('book').href).href
+  modal.releaseStudy?.()
+  dialog(title,'<div class="sheetHost"><div class="sheetLinks"><a href="'+esc(url)+'" target="_blank" rel="noopener">Отдельный лист ↗</a>'+
+    studioButton('sheet-print','Печать листа А3','print','Печать А3')+'</div><iframe class="drawingSheet" title="'+esc(title)+'"></iframe></div>')
+  const frame=modal.querySelector('iframe.drawingSheet')
+  frame.onload=()=>{
+    const doc=frame.contentDocument
+    if(!doc||!frame.isConnected)return
+    const figures=Array.from(doc.querySelectorAll('.selected svg'),svg=>{
+      const block=svg.parentElement.parentElement
+      const heading=svg.parentElement.previousElementSibling
+      return {svg,name:heading?.matches('h2,h3')?heading.textContent:svg.getAttribute('aria-label')||title,
+        notes:[...block.querySelectorAll(':scope>p')].map(p=>p.textContent)}
+    })
+    figures.forEach(({svg,name},i)=>{
+      const open=()=>{
+        const y=frame.contentWindow.scrollY
+        openFigures(title,figures,i,()=>openAlbumPage(id,title,y))
+      }
+      svg.tabIndex=0
+      svg.setAttribute('role','button')
+      svg.setAttribute('aria-label','Увеличить · '+name)
+      svg.style.cursor='zoom-in'
+      svg.onclick=open
+      svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}
+    })
+    if(figures.length){
+      const btn=document.createElement('button')
+      btn.textContent='Рисунки · '+figures.length
+      btn.onclick=figures[0].svg.onclick
+      modal.querySelector('.sheetLinks').prepend(btn)
+    }
+    frame.contentWindow.scrollTo(0,scroll)
+    if(figure!==undefined&&figures[+figure])figures[+figure].svg.onclick()
+  }
+  frame.src=url
+  modal.querySelector('[data-sheet-print]').onclick=()=>frame.contentWindow.print()
+}

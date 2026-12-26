@@ -851,10 +851,10 @@ function openEntry(start=0,drawer=0){
   const options=hallViews.map(([title],i)=>'<button data-angle="'+i+'">'+title+'</button>').join('')
   dialog('Прихожая',`<div class="kitchenStudy entryStudy">
     <div class="kTabs" role="group" aria-label="Вид прихожей">${[0,5,1,2].map(i=>'<button data-entry="'+i+'">'+views[i][0]+'</button>').join('')}</div>
-    <div class="kBody"><div class="kBoard"><div class="kTools"><span></span><div class="hallActions"><button data-export title="Скачать чертёж SVG">SVG ↓</button><button data-empty aria-pressed="false">Без обуви</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
+    <div class="kBody"><div class="kBoard"><div class="kTools"><span></span></div>
     <div class="eProjections" role="group" aria-label="Проекция"><button data-proj="axon">Объём</button><button data-proj="front">Спереди</button><button data-proj="side">Сбоку</button><button data-proj="top">Сверху</button></div>
     <div class="hallAngles" role="group" aria-label="Сторона обзора">${options}</div>
-    <div class="hallDrawer" role="group" aria-label="Ящики прихожей"><span>Выдвинуть</span>${[[0,'Убрать'],[3,'Уход'],[4,'Для робота'],[5,'Мелочи']].map(([i,label])=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
+    <div class="hallDrawer" role="group" aria-label="Ящики прихожей"><button data-empty aria-pressed="false">Без обуви</button>${[[0,'Закрыты'],[3,'Уход'],[4,'Для робота'],[5,'Мелочи']].map(([i,label])=>'<button data-drawer="'+i+'">'+label+'</button>').join('')}</div>
     <div class="hallStorage"><div class="kViewport"><div class="kCanvas"></div></div>
       <section class="shoeGuide" hidden>
         <h3>Обувь</h3><p>6 пар в шкафу · 2 на сушке</p>
@@ -882,7 +882,7 @@ function openEntry(start=0,drawer=0){
   const root=modal.querySelector('.entryStudy')
   const find=s=>root.querySelector(s)
   let current=start
-  const fitDrawing=drawingViewport(root,()=>[.5,(current===1||current===5&&angle!==2) ? .67 : .5])
+  const fitDrawing=drawingViewport(root)
   function facade(){
     const top=projection==='top',side=projection==='side',axon=projection==='axon'
     const displayed=blocks.filter(b=>selected.has(b.id))
@@ -932,7 +932,6 @@ function openEntry(start=0,drawer=0){
     find('.shoeGuide').hidden=i!==1
     for(const b of root.querySelectorAll('[data-entry]'))b.setAttribute('aria-pressed',+b.dataset.entry===i)
     root.classList.toggle('isFacade',i===0)
-    find('[data-export]').hidden=i!==0&&i!==2
     find('.eSettings').hidden=find('.eProjections').hidden=i!==0
     find('.kStack').hidden=i===0
     const spatial=i===5
@@ -1001,7 +1000,6 @@ function openEntry(start=0,drawer=0){
         '<div><dt>За фасадом</dt><dd>Передняя стенка и фасад — две отдельные плиты по 16 мм. Глубина с фасадом '+depth+' мм. Запас сзади '+reserve+' мм.'+travel+'</dd></div>'
     }else stack.innerHTML=notes.map(([label,t])=>'<div><dt>'+label+'</dt><dd>'+t+'</dd></div>').join('')
   }
-  find('[data-export]').onclick=()=>downloadSVG(find('.kCanvas svg'),'4C-entry-'+(current===2?'robot':projection)+'.svg')
   function selectBlock(id){
     const restore=selected.size===1&&selected.has(id)
     selected.clear()

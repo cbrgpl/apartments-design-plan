@@ -559,7 +559,7 @@ function openKitchen(start='drawing'){
     <div class="kTabs" role="group" aria-label="Вид гарнитура">${bar(Object.entries(tabs),'kview')}</div>
     <div class="kBody">
       <div class="kBoard">
-        <div class="kTools"><span></span><div class="hallActions"><button data-export>SVG ↓</button><button data-enlarge aria-pressed="false">${icon('search')}<span>Увеличить</span></button></div></div>
+        <div class="kTools"><span></span></div>
         <div class="eProjections">${bar(Object.entries(projections),'proj')}</div>
         <div class="hallAngles">${bar(kitchenCameras.map(([name],i)=>[i,name]),'camera')}</div>
         <div class="hallDrawer"></div>
@@ -583,10 +583,7 @@ function openKitchen(start='drawing'){
   const root=modal.querySelector('.kitchenStudy')
   const el=s=>root.querySelector(s)
   const sheet=el('.kCanvas'),choose=el('select')
-  const fitDrawing=drawingViewport(root,()=>{
-    const m=modules[current]
-    return [tab==='front'||tab==='storage'?1-(m.x+m.w/2)/4960:.5,.5]
-  })
+  const fitDrawing=drawingViewport(root)
   function showLight(){
     sheet.innerHTML=kitchenSvg('-65 -55 5090 2930','Группы света кухни',kitchenLighting(lights))
     for(const b of root.querySelectorAll('[data-scene]'))
@@ -761,7 +758,6 @@ function openKitchen(start='drawing'){
       lights[i]=lights[i]?0:100
       return showLight()
     }
-    if('export' in d)return downloadSVG(sheet.querySelector('svg'),'4C-kitchen-'+(tab==='drawing'?projection:tab)+'.svg')
     if('locate' in d){
       modal.close()
       document.querySelector('[data-area="kitchen"]').click()

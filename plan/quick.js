@@ -54,7 +54,7 @@
     group(quick,'Срезы кухни','layers',$('kitchen06'))
     toggle($('service'),icon('open')+'Открывание и доступ')
     $('nicheView').textContent='Прихожая'
-    group(filters,'Комнаты и зоны',null,$('details06'),$('nicheView'),$('petViews'))
+    group(filters,'Высоты для питомцев','pets',$('petViews'))
   }else{
     toggle($('check'),$('nodes')?'Путь от входа':'Размеры проходов')
     if($('access'))toggle($('access'),'Открывание дверец')

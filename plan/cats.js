@@ -519,7 +519,7 @@ function openCats(start=3,initialAngle=0,level=5){
   dialog('Кошкин порт',`<div class="kitchenStudy catStudy">
     <div class="kTabs" role="group" aria-label="Зона кошки">${[5,3,4,0,1,2].map(i=>'<button data-cat="'+i+'">'+(i===0?'Фасад':tabs[i][0])+'</button>').join('')}</div>
     <div class="kBody"><div class="kBoard">
-      <div class="kTools"><span></span><div class="hallActions"><button data-export>SVG ↓</button><button data-enlarge aria-pressed="false">Увеличить</button></div></div>
+      <div class="kTools"><span></span></div>
       <div class="kPlanes" role="group" aria-label="Охват вида">${catCameras.map(([label],j)=>'<button data-angle="'+j+'">'+label+'</button>').join('')}</div>
       <div class="kPlanes catLevels" role="group" aria-label="Ярус конструкции">${catLevels.map(([name],j)=>'<button data-tier="'+j+'">'+(j+1)+' · '+name+'</button>').join('')}</div>
       <div class="eProjections" role="group" aria-label="Проекция">${Object.entries(catProjections).map(([id,name])=>`<button data-proj="${id}">${name}</button>`).join('')}</div>
@@ -570,7 +570,6 @@ function openCats(start=3,initialAngle=0,level=5){
     find('.eSizes').textContent='Ш × Г × В выбранных блоков — '+[X-x,Y-y,Z-z].map(mm).join(' × ')+' мм.'
     const item=shown[0].items[0]
     find('.kNotes').innerHTML=shown.length===1?'<h3>'+esc(shown[0].label)+'</h3><p>'+esc(item.note)+'</p>':''
-    find('[data-export]').onclick=()=>downloadSVG(find('.kCanvas svg'),'4С-Маяк-'+proj+'.svg')
     find('[data-locate]').onclick=()=>{
       modal.close();hidden.delete('pets');mode('pick');select(null)
       range(top?plane:z,top?plane:Z)
@@ -644,7 +643,6 @@ function openCats(start=3,initialAngle=0,level=5){
         modal.close();mode('pick');select(null);reveal(o);focus(o);select(o);main.classList.remove('show')
       }
     }
-    find('[data-export]').onclick=()=>downloadSVG(find('.kCanvas svg'),'4С-'+(tier?'Ярус-'+(level+1):volume?catCameras[angle][0]:tabs[i][0])+'.svg')
     find('[data-locate]').onclick=()=>{
       modal.close()
       hidden.delete('pets')

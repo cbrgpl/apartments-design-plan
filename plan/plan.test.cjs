@@ -563,8 +563,45 @@ for(const o of layout06(ceilingPlan)){
 {
   const kitchen={objects:layout06(ceilingPlan)}
   kitchen.objects.forEach(o=>o.box=bounds(o.parts))
-  for(const file of ['geometry.js','proposal.js','drawing.js','kitchen.js','cats.js','entry.js'])
+  for(const file of ['geometry.js','proposal.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js'])
     require('node:vm').runInNewContext(readFileSync(__dirname+'/'+file,'utf8'),kitchen,{filename:file})
+  // Одна и та же ориентация и ведомость при обходе всех комнат и срезов.
+  const roomItems=[...kitchen.objects,{name:'Личная отметка',kind:'custom',layer:'custom',room:1}]
+  const defs=new Set()
+  for(const id of [1,2,3,4,6,7,8,9,10,11]){
+    const room=kitchen.roomModel(id,roomItems)
+    assert(room.area>0&&room.X>room.x&&room.Y>room.y)
+    assert(!room.items.some(o=>o.kind==='custom'))
+    const schedule=kitchen.roomSchedule(room)
+    assert.equal(schedule.length,room.items.length+1)
+    for(const [i,o] of room.items.entries()){
+      const [x,y,z,X,Y,Z]=o.box
+      assert.deepEqual([...schedule[i+1]],[i+1,o.name,x-room.x,y-room.y,X-x,Y-y,Z-z,z,Z])
+    }
+    for(const view of ['plan','axon','wall'])for(let turn=0;turn<(view==='plan'?1:4);turn++)for(let level=0;level<4;level++){
+      const svg=kitchen.roomDrawing(room,{view,turn,level})
+      assert.doesNotMatch(svg,/NaN|undefined|Infinity|(?:width|height|rx|ry)="-/)
+      assert.match(svg,/^<svg [^>]*viewBox=/)
+      const uid=svg.match(/<clipPath id="([^"]+)"/)[1]
+      assert(!defs.has(uid))
+      defs.add(uid)
+    }
+    if(id===1){
+      const selected=room.items.findIndex(o=>o.kind==='bed')
+      assert(selected>=0)
+      const clean=kitchen.roomDrawing(room,{selected}).replace(/\s/g,'')
+      for(const value of [3015,3160,1600,2090])assert(clean.includes('>'+value+'</text>'))
+      assert(!kitchen.roomDrawing(room,{selected,dims:false}).includes('3 015'))
+    }
+    if(id===4)assert(!kitchen.roomDrawing(room,{view:'wall',level:2,turn:2}).includes('>564</text>'))
+    if(id===8)assert(room.items.some(o=>o.name==='Кошка · окно в полу'))
+  }
+  assert.equal(defs.size,360)
+  console.log('Комнаты · 10 помещений, 360 видов и срезов, координаты и ведомости')
+  const opening=kitchen.objects.find(o=>o.kind==='passage')
+  assert.doesNotMatch(kitchen.symbol(opening,opening.parts),/<path|rotate/)
+  assert.match(kitchen.clearance(0,1000,true),/M6180 1920H5820/)
+  assert.doesNotMatch(kitchen.clearance(1741,2000),/M6180 1920H5820/)
   const catBlocks=kitchen.catBlocks(kitchen.objects)
   assert.equal(catBlocks.length,9)
   for(const [keys,expected] of [
