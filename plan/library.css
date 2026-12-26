@@ -22,7 +22,7 @@ h1{font-size:clamp(27px,2.75vw,38px);line-height:1.18;letter-spacing:-1.35px;fon
 .switch{padding:4px;border-radius:10px;background:#e7eeeb;gap:2px}
 .switch button{padding:7px 14px;border-radius:7px;color:#506662;font-size:14px;white-space:nowrap}
 .switch button[aria-pressed=true]{background:white;color:var(--deep);font-weight:600;box-shadow:0 1px 4px #183a301a}
-#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+#cards{display:grid;grid-template-columns:minmax(0,700px);justify-content:center;gap:24px}
 .card{display:flex;flex-direction:column;overflow:hidden;border-radius:17px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #16372c06}
 .card:has(.open:hover){border-color:#87afa5}
 .open{flex:1}

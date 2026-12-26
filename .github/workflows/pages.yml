@@ -27,9 +27,10 @@ jobs:
       - name: Collect static site
         run: |
           mkdir _site
-          git archive HEAD:plan -- '*.html' '*.css' '*.js' '*.svg' '*.webp' | tar -x -C _site
+          git archive HEAD:plan -- '*.html' '*.css' '*.js' '*.svg' | tar -x -C _site
           test -s _site/index.html
-          test -s _site/e04/index.html
+          test -s _site/viewer.html
+          test -s _site/storage06.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

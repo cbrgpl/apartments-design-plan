@@ -745,54 +745,6 @@ const planCatalog = [
     "commit": "d43c7536a4ba"
   },
   {
-    "id": "e04",
-    "group": "planner",
-    "branch": "main",
-    "label": "Э04",
-    "title": "Диван «Турин 160»",
-    "note": "Два пуфа образуют угол у окна. Кухня сохранена из Э03.",
-    "updated": "2026-12-25T13:39+07:00",
-    "url": "e04/index.html",
-    "parent": "35ae15cee01d",
-    "commit": "87721c193937"
-  },
-  {
-    "id": "e03",
-    "group": "planner",
-    "branch": "main",
-    "label": "Э03",
-    "title": "Кухня с выкатным столом",
-    "note": "Длинная рабочая поверхность и кофейная тумба у холодильника.",
-    "updated": "2026-12-24T19:21+07:00",
-    "url": "e03/index.html",
-    "parent": "2a447a31a4e0",
-    "commit": "35ae15cee01d"
-  },
-  {
-    "id": "e02",
-    "group": "planner",
-    "branch": "main",
-    "label": "Э02",
-    "title": "Два места перед ТВ",
-    "note": "Диван развёрнут к экрану. У полуострова откидной стол.",
-    "updated": "2026-12-24T19:03+07:00",
-    "url": "e02/index.html",
-    "parent": "17468b052f11",
-    "commit": "2a447a31a4e0"
-  },
-  {
-    "id": "e01",
-    "group": "planner",
-    "branch": "main",
-    "label": "Э01",
-    "title": "Эскиз из Planner 5D",
-    "note": "Угловой диван вдоль полуострова, обеденная зона в торце.",
-    "updated": "2026-12-24T18:09+07:00",
-    "url": "e01/index.html",
-    "parent": null,
-    "commit": "17468b052f11"
-  },
-  {
     "id": "r06",
     "group": "straight",
     "branch": "main",
@@ -925,7 +877,7 @@ const planCatalog = [
     "commit": "161de5b7fd4f"
   }
 ]
-const planGroups = {"straight": "Прямая кухня", "planner": "На основе Planner 5D"}
+const planGroups = {"straight": "Прямая кухня"}
 function latestPlan(group) {
   return planCatalog.find(p=>p.group===group && p.branch==='main')
 }

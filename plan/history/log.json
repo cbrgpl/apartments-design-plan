@@ -143,58 +143,6 @@
     "commit": "f0990a07ed11"
   },
   {
-    "id": "e01",
-    "group": "planner",
-    "branch": "main",
-    "label": "Э01",
-    "title": "Эскиз из Planner 5D",
-    "note": "Угловой диван вдоль полуострова, обеденная зона в торце.",
-    "updated": "2026-12-24T18:09+07:00",
-    "url": "e01/index.html",
-    "parent": null,
-    "source": "1a1dd9177a78",
-    "commit": "17468b052f11"
-  },
-  {
-    "id": "e02",
-    "group": "planner",
-    "branch": "main",
-    "label": "Э02",
-    "title": "Два места перед ТВ",
-    "note": "Диван развёрнут к экрану. У полуострова откидной стол.",
-    "updated": "2026-12-24T19:03+07:00",
-    "url": "e02/index.html",
-    "parent": "17468b052f11",
-    "source": "909c7ad57ce0",
-    "commit": "2a447a31a4e0"
-  },
-  {
-    "id": "e03",
-    "group": "planner",
-    "branch": "main",
-    "label": "Э03",
-    "title": "Кухня с выкатным столом",
-    "note": "Длинная рабочая поверхность и кофейная тумба у холодильника.",
-    "updated": "2026-12-24T19:21+07:00",
-    "url": "e03/index.html",
-    "parent": "2a447a31a4e0",
-    "source": "5cd8128ec5d7",
-    "commit": "35ae15cee01d"
-  },
-  {
-    "id": "e04",
-    "group": "planner",
-    "branch": "main",
-    "label": "Э04",
-    "title": "Диван «Турин 160»",
-    "note": "Два пуфа образуют угол у окна. Кухня сохранена из Э03.",
-    "updated": "2026-12-25T13:39+07:00",
-    "url": "e04/index.html",
-    "parent": "35ae15cee01d",
-    "source": "1bd51ed9e7db",
-    "commit": "87721c193937"
-  },
-  {
     "id": "e05",
     "group": "straight",
     "branch": "island",

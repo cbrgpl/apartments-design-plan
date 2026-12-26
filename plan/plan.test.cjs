@@ -927,6 +927,7 @@ for(const item of saved){
   assert.match(readFileSync(snapshot+'.svg','utf8'),/id="kitchen"/)
   changes.set(item.commit,item)
 }
-assert.deepEqual(saved.filter(c=>!c.parent).map(c=>c.group).sort(),['planner','straight'])
+assert.deepEqual(saved.filter(c=>!c.parent).map(c=>c.group),['straight'])
+assert(saved.every(c=>c.group==='straight'))
 assert.equal(changes.get(saved.find(c=>c.id==='e05').parent).id,'r06')
-console.log('История · две схемы · '+changes.size+' версий')
+console.log('История · прямая кухня · редакций — '+changes.size)
