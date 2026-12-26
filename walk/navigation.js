@@ -3,8 +3,8 @@
 const routing=typeof module!=='undefined'?require('../game/core/grid.js'):{floorGrid,findPath}
 
 // Самая большая горизонтальная поверхность вблизи нуля задаёт этаж.
-function buildPlan(meshes) {
-  const levels = new Map(), surfaces = []
+function buildPlan(meshes,surfaces=[]) {
+  const levels = new Map()
   const a = new V(), b = new V(), c = new V()
   let count = 0
   for (const mesh of meshes) {

@@ -157,7 +157,7 @@ function batchInterior(scene,meshes){
 }
 function disposeScene(scene) {
   if(!scene)return
-  const resources=new Set()
+  const resources=new Set(scene.userData.fields)
   scene.traverse(o=>{
     if(o.geometry)resources.add(o.geometry)
     if(o.isInstancedMesh)resources.add(o)
@@ -206,7 +206,8 @@ async function load(bytes,name,ticket,preserve=false) {
       })
     })
     if(apartment)fitWindows(gltf.scene,meshes)
-    const nav=buildPlan(meshes)
+    const surfaces=[]
+    const nav=buildPlan(meshes,surfaces)
     // В r05 камера офиса внутри купе, кухню от исходной камеры закрывают рейки.
     if(apartment){
       const office=spots.find(s=>s.name==='Офис')
@@ -231,7 +232,7 @@ async function load(bytes,name,ticket,preserve=false) {
     const cam=new T.PerspectiveCamera(65,innerWidth/innerHeight,.035,1100)
     cam.layers.enable(1)
     cam.layers.enable(3)
-    const lights=setupLighting(scene,meshes,nav,apartment)
+    const lights=setupLighting(scene,meshes,nav,apartment,surfaces)
     const mirrors=setupMirrors(scene,meshes,spots,apartment)
     if(apartment)batchInterior(scene,meshes)
     const prev=active

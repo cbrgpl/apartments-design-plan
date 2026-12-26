@@ -264,6 +264,34 @@ test('Орбита, панорама, свободный полёт, карта 
   } finally { await browser.close() }
 })
 
+test('4С · подсветка фартука остаётся на месте при переходе через гостиную',async()=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    const p=await browser.newPage({viewport:{width:480,height:320}})
+    await p.goto(url)
+    await p.waitForFunction(()=>active && !fetching && !redraw)
+    const samples=await p.evaluate(()=>{
+      date.value='2026-12-27'
+      minutes.value=1140
+      illuminate()
+      const {cam}=active,gl=engine.getContext(),pixel=new Uint8Array(4)
+      function backsplash(z,moving=false){
+        cam.position.set(2.56,1.25,z)
+        cam.lookAt(2.56,1.25,3.94)
+        post.preview=moving
+        drawTour(active)
+        gl.readPixels(canvas.width/2,canvas.height/2,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+        return [...pixel]
+      }
+      return [backsplash(3.1),backsplash(.32),backsplash(.32,true)]
+    })
+    for(const [r,g,b] of samples){
+      assert(r>175 && r>b+20 && g>120,JSON.stringify(samples))
+      assert(Math.abs(r-samples[0][0])<20,JSON.stringify(samples))
+    }
+  }finally{await browser.close()}
+})
+
 test('4С · июньский свет и полосы сентября в гостиной и кабинете', async () => {
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try {

@@ -1,6 +1,184 @@
 'use strict'
 
-function setupLighting(scene,meshes,nav,apartment) {
+// Считаем видимость источников один раз в координатах квартиры. В движении и в зеркалах
+// остаётся только интерполяция двух полей — света из окон и света от приборов.
+function bakeRoom(surfaces,{x,y,z,X,Z}) {
+  const compact=touchScreen.matches || engine.capabilities.maxTextureSize<3200
+  const cell=Math.max(compact ? .12 : .09,(X-x)/130,(Z-z)/90)
+  const nx=Math.ceil((X-x)/cell),nz=Math.ceil((Z-z)/cell),ny=Math.ceil(2.55/cell)
+  const plane=nx*nz, solid=new Uint8Array(plane*ny)
+  // Параметры после координат — относительная мощность, дальность, рассеяние и усиление вниз.
+  const emitters=[],windows=[],materials=new Set()
+  const origin=new V(x,y,z),a=new V(),b=new V(),c=new V()
+  let samples=0
+  for(const {mesh,coords,ids,bottom,top} of surfaces){
+    const label=mesh.userData.name||mesh.name
+    let m=mesh.material
+    if(!m.isMeshStandardMaterial || m.transparent)continue
+    // В GLB абажур настольной лампы и обои используют один материал.
+    if(m.name==='Обои • лён' && label.startsWith('Плафон')){
+      m=mesh.material=m.clone()
+      m.name='Тёплый рассеиватель'
+    }
+    const pos=a.setFromMatrixPosition(mesh.matrixWorld)
+    if(m.name==='Опал' || m.name==='Тёплый рассеиватель'){
+      if(label.includes('индикатор'))continue
+      const {x,y,z}=pos
+      if(y>2.4)emitters.push([x,y-.1,z,2.65,4.5,.58])
+      else if(y>1.6)emitters.push([x,y,z,.6,2,.12,.7])
+      else if(label.startsWith('Плафон'))emitters.push([x,y-.075,z,.28,1.2,.065,1.2])
+      else emitters.push([x,y,z,.65,1.7,.085])
+      continue
+    }
+    if(m.name==='Лента 3000 К'){
+      if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox()
+      const size=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld).getSize(b)
+      const n=Math.min(12,Math.round(Math.max(size.x,size.y)/.2))
+      for(let i=0;i<n;i++){
+        const t=(i+.5)/n-.5
+        emitters.push([pos.x+t*size.x,pos.y+(size.y>.2 ? t*size.y : -.065),pos.z-(size.y>.2 ? .08 : 0),.135,1.08,.085])
+      }
+      continue
+    }
+    materials.add(m)
+    if(label.startsWith('Подоконник') || label==='sill'){
+      // shortcut: четыре точки на проём 4С. При смене фасада брать контур из обмеров.
+      const west=pos.x<.2
+      for(const u of [-.37,.37])for(const h of [1.2,1.96]){
+        windows.push([pos.x+(west ? .1 : u),h,pos.z+(west ? u : .1),1.25,5.8,1.45])
+      }
+    }
+    if(bottom>=y+2.5 || top<=y+.01)continue
+    // Заполняем только поверхность. Тонкие перегородки сохраняют тень даже на редкой сетке.
+    for(let i=0;i<ids.length;i+=3){
+      a.fromArray(coords,3*ids[i]).sub(origin).divideScalar(cell)
+      b.fromArray(coords,3*ids[i+1]).sub(origin).divideScalar(cell).sub(a)
+      c.fromArray(coords,3*ids[i+2]).sub(origin).divideScalar(cell).sub(a)
+      const n=Math.min(240,Math.ceil(Math.max(b.length(),c.length())*1.5))||1
+      // Сторонний GLB с множеством крупных граней оставляем на базовом освещении.
+      samples+=(n+1)*(n+2)/2
+      if(samples>12000000)return null
+      b.divideScalar(n);c.divideScalar(n)
+      for(let j=0;j<=n;j++)for(let k=0;k<=n-j;k++){
+        const ix=Math.floor(a.x+b.x*j+c.x*k),iy=Math.floor(a.y+b.y*j+c.y*k),iz=Math.floor(a.z+b.z*j+c.z*k)
+        if(ix>=0 && ix<nx && iy>=0 && iy<ny && iz>=0 && iz<nz)solid[iy*plane+iz*nx+ix]=1
+      }
+    }
+  }
+
+  if(!emitters.length || emitters.length>96 || windows.length>48 || !materials.size)return null
+  let data=new Float32Array(solid.length*4)
+  let smooth=new Float32Array(data.length)
+  function bake(lights){
+    data.fill(0)
+    for(const [cx,cy,cz,power,range,spread,downlight=0] of lights){
+      const sx=(cx-x)/cell,sy=(cy-y)/cell,sz=(cz-z)/cell,r=range/cell
+      for(let j=Math.max(0,Math.floor(sy-r));j<Math.min(ny,sy+r);j++)
+      for(let k=Math.max(0,Math.floor(sz-r));k<Math.min(nz,sz+r);k++)
+      for(let i=Math.max(0,Math.floor(sx-r));i<Math.min(nx,sx+r);i++){
+        const index=i+nx*k+plane*j
+        if(solid[index])continue
+        const dx=sx-i-.5,dy=sy-j-.5,dz=sz-k-.5
+        const d2=(dx*dx+dy*dy+dz*dz)*cell*cell
+        if(d2>=range*range)continue
+        const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz)))
+        let hit=false
+        for(let s=1;s<steps-1;s++){
+          const f=s/steps
+          if(solid[Math.floor(i+.5+dx*f)+nx*Math.floor(k+.5+dz*f)+plane*Math.floor(j+.5+dy*f)]){
+            hit=true
+            break
+          }
+        }
+        if(hit)continue
+        const falloff=1+downlight*Math.max(0,dy*cell)
+        const powerAt=falloff*power*(1-d2/(range*range))**2/(d2+spread)
+        const w=powerAt*cell/Math.sqrt(d2+.001)
+        data[4*index]+=dx*w
+        data[4*index+1]+=dy*w
+        data[4*index+2]+=dz*w
+        data[4*index+3]+=powerAt
+      }
+    }
+    // Смягчаем границы полутени. Вектор хранит среднее направление, альфа — корень яркости.
+    const packed=new Uint8Array(data.length)
+    for(let pass=0;pass<5;pass++){
+      for(let i=0;i<solid.length;i++){
+        const u=i%nx,v=i%plane
+        const l=u>0 && !solid[i-1] ? 4 : 0,r=u<nx-1 && !solid[i+1] ? 4 : 0
+        const back=v>=nx && !solid[i-nx] ? nx*4 : 0,front=v<plane-nx && !solid[i+nx] ? nx*4 : 0
+        const down=i>=plane && !solid[i-plane] ? plane*4 : 0,up=i<solid.length-plane && !solid[i+plane] ? plane*4 : 0
+        for(let j=i*4;j<i*4+4;j++){
+          smooth[j]=(data[j]*2+data[j-l]+data[j+r]+data[j-back]+data[j+front]+data[j-down]+data[j+up])*.125
+        }
+      }
+      const swap=smooth
+      smooth=data
+      data=swap
+    }
+    for(let i=0;i<data.length;i+=4){
+      const strength=data[i+3]
+      for(let j=0;j<3;j++)packed[i+j]=128+127*data[i+j]/(strength+.0001)
+      packed[i+3]=Math.min(255,Math.sqrt(strength)*90)
+    }
+    const texture=new T.DataTexture(packed,nx,nz*ny)
+    texture.minFilter=texture.magFilter=post.target.texture.magFilter
+    texture.needsUpdate=true
+    return texture
+  }
+  return {origin,cell,size:new V(nx,ny,nz),materials,skyField:bake(windows),lampField:bake(emitters)}
+}
+
+function roomLighting(surfaces,bounds) {
+  const fields=bakeRoom(surfaces,bounds)
+  if(!fields)return null
+  const {origin,cell,size,materials,skyField,lampField}=fields
+  const skyTint=new Color(),lampTint=new Color()
+  function shade(shader){
+    Object.assign(shader.uniforms,{
+      skyField:{value:skyField},lampField:{value:lampField},skyTint:{value:skyTint},lampTint:{value:lampTint},
+      gridStart:{value:origin},gridSize:{value:size},gridCell:{value:cell}
+    })
+    shader.vertexShader='varying vec3 roomPoint;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
+      '#include <worldpos_vertex>\nroomPoint=(modelMatrix*vec4(transformed,1.)).xyz;')
+    shader.fragmentShader=`
+      varying vec3 roomPoint;
+      uniform sampler2D skyField,lampField;
+      uniform vec3 gridStart,gridSize,skyTint,lampTint;
+      uniform float gridCell;
+      vec4 probe(sampler2D field,vec3 p){
+        vec2 uv=vec2(p.x,p.z+floor(p.y)*gridSize.z)/vec2(gridSize.x,gridSize.y*gridSize.z);
+        return mix(texture2D(field,uv),texture2D(field,uv+vec2(0.,1./gridSize.y)),fract(p.y));
+      }
+      vec3 areaLight(vec4 field,vec3 n,vec3 v,vec3 albedo,float rough){
+        vec3 l=field.xyz*2.-1.;
+        float facing=max(dot(n,l),0.);
+        float highlight=pow(max(0.,dot(reflect(-v,n),l)),mix(26.,3.,rough))*(1.-rough);
+        return field.w*field.w*8.*(albedo*(.21+.79*facing)+highlight*.19);
+      }
+    `+shader.fragmentShader.replace('#include <lights_fragment_end>',`
+      #include <lights_fragment_end>
+      if(!isOrthographic){
+        vec3 n=inverseTransformDirection(normal,viewMatrix);
+        vec3 v=normalize(cameraPosition-roomPoint);
+        vec3 p=clamp((roomPoint-gridStart)/gridCell+n*1.2,vec3(.5),gridSize-.5);
+        p.y-=.5;
+        vec4 windowLight=probe(skyField,p),fixtureLight=probe(lampField,p);
+        float edge=1.-max(dot(n,v),0.);
+        vec3 bounce=mix(vec3(.21,.24,.32),skyTint,smoothstep(-.35,.6,reflect(-v,n).y));
+        vec3 indoor=lampTint+vec3(.21,.18,.14)*(1.-smoothstep(.0,.23,windowLight.a))*skyTint.b;
+        reflectedLight.indirectDiffuse*=.51;
+        reflectedLight.indirectDiffuse+=skyTint*areaLight(windowLight,n,v,material.diffuseColor,material.roughness)
+          +indoor*areaLight(fixtureLight,n,v,material.diffuseColor,material.roughness);
+        reflectedLight.indirectSpecular+=bounce*(.023*(1.-material.roughness)+.07*edge*edge);
+      }
+    `)
+  }
+  for(const m of materials)m.onBeforeCompile=shade
+  return {skyTint,lampTint,skyField,lampField}
+}
+
+function setupLighting(scene,meshes,nav,apartment,surfaces) {
   const hemi=new T.HemisphereLight(), key=new T.DirectionalLight()
   const {x,z,X,Z}=nav.bounds
   const radius=Math.max(3,Math.hypot(X-x,Z-z,3)*.54)
@@ -13,7 +191,8 @@ function setupLighting(scene,meshes,nav,apartment) {
   shadow.mapSize.set(shadowSize,shadowSize)
   shadow.bias=-.000048
   shadow.normalBias=.008
-  const fixtures=[]
+  const lights=apartment?roomLighting(surfaces,nav.bounds):null
+  const diffusers=new Set()
   let ceiling=nav.y+2.7
   const shadowOnly=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false})
   for(const mesh of meshes) {
@@ -22,12 +201,6 @@ function setupLighting(scene,meshes,nav,apartment) {
     if(apartment && label.startsWith('Потолок • полотно')){
       mesh.geometry.computeBoundingBox()
       ceiling=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld).min.y
-    }
-    if(apartment && label==='С3 • свет'){
-      const niche=new T.PointLight(0xffce8b,.32,.88)
-      mesh.getWorldPosition(niche.position)
-      niche.position.y-=.08
-      scene.add(niche)
     }
     mesh.castShadow=!m.transparent || m.opacity>.85
     mesh.receiveShadow=true
@@ -41,18 +214,17 @@ function setupLighting(scene,meshes,nav,apartment) {
     }
     if(m.transparent && m.opacity<.8)m.depthWrite=false
     if(m.metalness>.7 && !m.metalnessMap)m.metalness=.42
-    if(apartment && m.name==='Опал'){
-      const p=mesh.getWorldPosition(new V())
-      if(p.y>2.45)fixtures.push(p)
-    }
+    if(lights && m.emissive && ['Опал','Тёплый рассеиватель','Лента 3000 К'].includes(m.name))diffusers.add(m)
   }
-  const lamps=[new T.PointLight(0xffd49d,0,4),new T.PointLight(0xffd49d,0,4)]
-  scene.add(hemi,key,key.target,...lamps)
+  const fill=lights?null:new T.PointLight(0xffd49d,0,4)
+  if(fill)scene.add(fill)
+  if(lights)scene.userData.fields=[lights.skyField,lights.lampField]
+  scene.add(hemi,key,key.target)
   const sky=outside(scene,nav,apartment)
-  return {hemi,key,sky,lamps,fixtures,ceiling}
+  return {hemi,key,sky,fill,lights,diffusers,ceiling}
 }
 
-function setSun({scene,key,hemi,sky,lamps},altitude,direction,time,month) {
+function setSun({scene,key,hemi,sky,fill,lights,diffusers},altitude,direction,time,month) {
   const day=clamp((altitude+7)/19,0,1)
   const warm=clamp(1-Math.abs(altitude-3)/14,0,1)
   const morning=clamp(1-Math.abs(time-480)/180,0,1)
@@ -73,9 +245,17 @@ function setSun({scene,key,hemi,sky,lamps},altitude,direction,time,month) {
   hemi.intensity=.54+2.02*high**1.65
   hemi.color.setRGB(.65,.75,1).lerp(new Color(.92,.96,1),day)
   hemi.groundColor.setRGB(.56,.48,.40)
-  for(const light of lamps){
-    light.intensity=(1-clamp((altitude+5)/9,0,1))*(1.4+2.3*occupied)
-    light.color.setRGB(1,.56+.22*morning,.27+.31*morning)
+  if(lights){
+    const dusk=1-clamp((altitude+5)/13,0,1)
+    lights.skyTint.setRGB(.54,.79,1.2).lerp(new Color(1,.66,.41),warm*.62).multiplyScalar(.12+day*.83)
+    lights.lampTint.setRGB(1,.665+.13*morning,.415+.22*morning).multiplyScalar(.19+dusk*(.25+.31*occupied))
+    for(const m of diffusers){
+      m.emissive.setRGB(1,.71,.4)
+      m.emissiveIntensity=m.name==='Лента 3000 К'?2+3*dusk:1+5*dusk
+    }
+  }else{
+    fill.intensity=2*(1-clamp((altitude+5)/9,0,1))*(1.4+2.3*occupied)
+    fill.color.setRGB(1,.56+.22*morning,.27+.31*morning)
   }
   engine.shadowMap.needsUpdate=true
 }
@@ -158,12 +338,8 @@ function makePass(renderer) {
   return {target,motion,moving:false,preview:false,uniforms,quad,camera:new T.OrthographicCamera(-1,1,1,-1,0,1)}
 }
 
-function drawTour({cam,scene,nav,key,hemi,sky,fixtures,lamps,ceiling},camera=cam) {
-  fixtures.sort((a,b)=>a.distanceToSquared(cam.position)-b.distanceToSquared(cam.position))
-  lamps.forEach((lamp,i)=>{
-    if(fixtures[i])lamp.position.copy(fixtures[i]).y-=.12
-    else lamp.position.copy(cam.position).y=nav.y+2.38
-  })
+function drawTour({cam,scene,nav,key,hemi,sky,fill,ceiling},camera=cam) {
+  if(fill)fill.position.copy(cam.position).y=nav.y+2.38
   const moving=post.preview
   const target=moving ? post.motion : post.target
   engine.setRenderTarget(target)
