@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Квартира · 3D-просмотр</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<canvas id="view" tabindex="0" aria-label="3D-модель. Вращайте мышью, с Shift перемещайте вид. Shift + Ё — полёт."></canvas>
+<canvas id="labels" hidden aria-hidden="true"></canvas>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="flyIcon" viewBox="0 0 24 24"><path d="M3 3l18 8-18 10 4-10zM7 11h14"/></symbol>
+<symbol id="walkIcon" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-1 3 4 5 1m-8-5-2 6 5 3 2 5m-7-8-2 5-4 2"/></symbol>
+<symbol id="fold" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6 3V5"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M3 3h18v18h-7m-4 0H3zM3 12h6m4 0h8m-9 0V3"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M3 8V5h7l2 3h9v12H3zm9 3v6m-3-3h6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2.5-3 5m0 3v.1"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5m-10 0h.1"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header>
+  <div class="panel brand">
+    <svg><use href="#mark"/></svg>
+    <div><b>Модель</b><small id="name">Локальная модель</small></div>
+  </div>
+  <nav class="panel" aria-label="Режимы просмотра">
+    <button id="fly" title="Свободный полёт (Shift + Ё)" aria-label="Свободный полёт" disabled><svg><use href="#flyIcon"/></svg><span>Полёт</span></button>
+    <button id="overview" aria-pressed="false" title="Карта сверху (M)" aria-label="Карта сверху" disabled><svg><use href="#fold"/></svg><span>Карта</span></button>
+    <button id="simulate" title="Симуляция · Утро дома" aria-label="Симуляция · Утро дома" disabled><svg><use href="#walkIcon"/></svg><span>Симуляция</span></button>
+    <button id="lighting" title="Время суток и сезон" popovertarget="timePanel"><svg><use href="#sun"/></svg><b id="seasonName"></b><span>14:00</span></button>
+    <button id="more" popovertarget="extras"><svg><use href="#dots"/></svg><span>Ещё</span></button>
+    <div id="extras">
+      <button id="open" title="Открыть файл GLB" aria-label="Открыть файл GLB"><svg><use href="#file"/></svg><span>Открыть GLB</span></button>
+      <button id="help" title="Управление" aria-label="Управление"><svg><use href="#question"/></svg><span>Управление</span></button>
+      <button id="full" title="Во весь экран" aria-label="Во весь экран"><svg><use href="#expand"/></svg><span>Во весь экран</span></button>
+    </div>
+  </nav>
+</header>
+<div class="panel" id="timePanel" popover>
+  <div class="line"><strong>Новосибирск</strong><button id="now">Сейчас</button><button id="closeTime" popovertarget="timePanel" popovertargetaction="hide" aria-label="Закрыть настройки времени"><svg><use href="#x"/></svg></button></div>
+  <div class="line"><output id="clock" for="minutes">14:00</output><input id="date" type="date" aria-label="Дата в Новосибирске"></div>
+  <div id="seasons" role="group" aria-label="Время года">
+    <button data-date="05-15">Весна</button><button data-date="06-21">Лето</button>
+    <button data-date="09-22">Осень</button><button data-date="12-21">Зима</button>
+  </div>
+  <input id="minutes" aria-label="Местное время" type="range" min="0" max="1439" value="840">
+  <div class="line" id="presets">
+    <button data-hour="8">Утро</button><button data-hour="14">День</button>
+    <button data-hour="19">Вечер</button><button data-hour="0">Ночь</button>
+  </div>
+  <p id="solar"></p>
+  <label class="line">Азимут верха плана, ° <input type="number" id="bearing" min="0" max="359" value="11"></label>
+  <div id="orientation">
+    <p>4С · 10-й этаж. Застройка и озеленение показаны приблизительно.</p>
+    <div id="examples">
+      <p>По фото · 23 сентября 2026 · азимут плана 11°</p>
+      <button data-view="Гостиная" data-date="2026-09-23" data-time="1118" data-pose="4.2,1.3,-.85,-.14">18:38 · Гостиная</button>
+      <button data-view="Кабинет" data-date="2026-09-23" data-time="1118" data-pose="3.6,-.38,-.60,-.43">18:38 · Кабинет</button>
+      <p>Солнечный день · 21 июня</p>
+      <button data-view="Офис" data-time="360" data-pose="6.47,-.66,-.65,-.13">06:00 · Офис</button>
+      <button data-view="Гостиная" data-time="1230" data-pose="1.38,.48,2.54,-.14">20:30 · Гостиная</button>
+      <button data-view="Кабинет" data-time="350" data-pose="3.05,-.75,-.89,-.13">05:50 · Кабинет</button>
+      <button data-view="Кухня" data-time="1260">21:00 · Кухня</button>
+      <button data-view="Кабинет" data-time="840" data-pose="2.39,-2.69,.04,-.32">Окно на 9Б</button>
+      <button data-view="Гостиная" data-time="840" data-pose=".47,1.55,-1.43,-.31">Окно на 5Б</button>
+    </div>
+  </div>
+</div>
+<input id="fileInput" type="file" hidden accept=".glb">
+<div id="toast" role="status" aria-live="polite">Подготовка модели…</div>
+<div class="panel" id="mapBox">
+  <button id="mapToggle" aria-expanded="true"><svg><use href="#mark"/></svg>План
+    <svg id="compass" viewBox="-24 -24 48 48" aria-label="Направление на север и солнце">
+      <circle r="17" stroke="#bac5c0"/>
+      <path id="north" d="M0 -15 5 7 0 4 -5 7Z" fill="currentColor"/>
+      <circle id="sunDot" cx="0" cy="-17" r="5" fill="#ed8c26" stroke="#fff"/>
+    </svg>С
+    <svg><use href="#arr"/></svg></button>
+  <canvas id="map" width="480" height="360" aria-label="Нажмите на план, чтобы переместиться" title="Нажмите на свободное место"></canvas>
+</div>
+<div id="aim"></div>
+<button class="panel" id="resumeFlight" hidden><svg><use href="#flyIcon"/></svg>Продолжить полёт</button>
+<div id="flightPad" role="group" aria-label="Движение в полёте">
+  <div id="stick" class="panel" role="group" aria-label="Джойстик движения">
+    <button data-key="KeyW" aria-label="Вперёд"><svg><use href="#arr"/></svg></button>
+    <button data-key="KeyA" aria-label="Влево"><svg><use href="#arr"/></svg></button>
+    <button data-key="KeyS" aria-label="Назад"><svg><use href="#arr"/></svg></button>
+    <button data-key="KeyD" aria-label="Вправо"><svg><use href="#arr"/></svg></button>
+    <div id="knob"></div>
+  </div>
+  <div class="panel" id="altitude">
+    <button data-key="KeyE" aria-label="Подняться"><svg><use href="#arr"/></svg>Вверх</button>
+    <button id="jump" aria-label="К поверхности под прицелом"><svg><use href="#target"/></svg>К цели</button>
+    <button data-key="KeyQ" aria-label="Опуститься"><svg><use href="#arr"/></svg>Вниз</button>
+  </div>
+</div>
+<div id="flightBar" class="panel">
+  <b>Полёт</b>
+  <button id="slower" aria-label="Медленнее">−</button><output id="speed"></output><button id="faster" aria-label="Быстрее">+</button>
+  <button id="keep">Оставить</button><button id="cancel">Отмена</button>
+</div>
+<div id="mapTools" class="panel" hidden>
+  <button id="yard">Двор</button>
+  <button id="flat">Квартира</button>
+  <button id="minus" aria-label="Отдалить">−</button>
+  <button id="plus" aria-label="Приблизить">+</button>
+  <button id="back">Вернуться</button>
+</div>
+<div id="scale" hidden></div>
+<section id="simBar" class="panel" hidden aria-label="Симуляция">
+  <div id="simInfo">
+    <strong id="simTitle" aria-live="polite"></strong>
+    <div><time id="simTime"></time> · <span id="simDetail"></span></div>
+  </div>
+  <button id="simPlay">Пуск</button>
+  <button id="simNext" title="К концу перехода или занятия">Дальше</button>
+  <button id="simClose" title="Завершить симуляцию (Esc)" aria-label="Завершить симуляцию"><svg><use href="#x"/></svg></button>
+</section>
+<div class="panel" id="spots">
+  <button id="prev" aria-label="Предыдущий вид"><svg><use href="#arr"/></svg></button>
+  <label class="choose"><small id="counter">ВИДЫ</small><select id="places" aria-label="Перейти к виду"></select><svg><use href="#arr"/></svg></label>
+  <button id="next" aria-label="Следующий вид"><svg><use href="#arr"/></svg></button>
+</div>
+<div id="hint">Вращайте мышью　·　Shift — сдвиг　·　Колесо — масштаб</div>
+<dialog id="guide">
+  <button id="close" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
+  <h2>Как осмотреться</h2>
+  <p><b>На телефоне</b>　Вращайте вид одним пальцем. Двумя пальцами сдвигайте и приближайте сцену. Двойным касанием выберите центр вращения. Для перехода в другую комнату раскройте «План» или выберите ракурс внизу.</p>
+  <p><b>Полёт на телефоне</b>　Левым пальцем ведите джойстик, правым поворачивайте взгляд по сцене. Чем дальше от центра, тем выше скорость. Кнопки справа меняют высоту или переносят к поверхности под прицелом. Сверху можно изменить скорость, оставить вид или отменить полёт.</p>
+  <p><b>Вращение</b>　Зажмите среднюю или левую кнопку мыши. Двойной клик выбирает центр вращения на поверхности. F выбирает точку в центре экрана.</p>
+  <p><b>Сдвиг и масштаб</b>　Shift + перетаскивание или правая кнопка сдвигают вид. Колесо приближает и отдаляет. На сенсорном экране вращайте одним пальцем, сдвигайте и масштабируйте двумя.</p>
+  <p><b>Полёт · Shift + Ё</b>　Мышь поворачивает камеру. WASD или стрелки перемещают её по направлению взгляда. R или E — строго вверх, F или Q — строго вниз при любом наклоне камеры. Камера проходит сквозь стены.</p>
+  <p><b>В полёте</b>　Колесо меняет скорость, Shift ускоряет, Alt замедляет. Пробел переносит к точке под прицелом с отступом 1,58 м. ЛКМ или Enter сохраняют вид, ПКМ или Esc отменяют полёт.</p>
+  <p><b>Если браузер освободил курсор</b>　Нажмите «Продолжить полёт», чтобы вернуться к последней позиции. Кнопка «Полёт» начнёт заново с текущего вида.</p>
+  <p><b>Карта</b>　Нажмите «Карта» или M. Перетаскивайте вид, меняйте масштаб колесом или двумя пальцами. «Двор» и «Квартира» возвращают к центру. Esc — обратно к модели.</p>
+  <p><b>Сезон и время</b>　Нажмите на часы сверху. Выбор сезона меняет дату и сохраняет время. Стрелка компаса показывает север, оранжевая точка — солнце над горизонтом.</p>
+  <p><b>Переход</b>　Нажмите на план или выберите камеру внизу. Home возвращает к выбранному ракурсу.</p>
+  <p><b>Симуляция · Утро дома</b>　«Пуск» ведёт жильца по зелёному маршруту. «Дальше» завершает переход или занятие. Клавиша M меняет карту на вид от первого лица. Esc возвращает исходный вид и время. Имена точек соответствуют ракурсам модели. Для своих сценариев используйте <code>window.apartmentSim</code>.</p>
+  <p><b>Своя модель</b>　Перетащите сюда обычный GLB с упакованными текстурами. Файл останется в браузере.</p>
+  <button id="reset">Вернуться к модели проекта</button>
+</dialog>
+<script src="vendor/three.js"></script>
+<script src="solar.js"></script>
+<script src="outside.js"></script>
+<script src="windows.js"></script>
+<script src="light.js"></script>
+<script src="navigation.js"></script>
+<script src="controls.js"></script>
+<script src="overhead.js"></script>
+<script src="simulation.js"></script>
+<script src="app.js"></script>
+</html>

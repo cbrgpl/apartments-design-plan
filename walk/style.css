@@ -1,0 +1,184 @@
+*{box-sizing:border-box}
+:root{font:15px/1.45 system-ui,sans-serif;color:#203834;--edge:clamp(14px,2.2vw,34px);--paper:rgba(251,250,244,.94);--ink:#20483f;--top:calc(var(--edge) + env(safe-area-inset-top,0px));--bottom:calc(var(--edge) + env(safe-area-inset-bottom,0px));--side:calc(var(--edge) + max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)))}
+body{margin:0;background:#d1c4ae;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+canvas{display:block;touch-action:none;outline:none}
+#view{width:100vw;height:100vh;height:100dvh;cursor:grab}
+#view:active{cursor:grabbing}
+body.drop::after{content:'Открыть GLB';display:grid;place-items:center;position:fixed;inset:10px;background:#14332dbb;color:white;font-size:30px;pointer-events:none;border:2px dashed white}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex-shrink:0}
+.panel,dialog{border:1px solid #ffffff75;box-shadow:0 4px 28px #1a221c20;background:var(--paper);border-radius:18px;backdrop-filter:blur(14px)}
+header{position:absolute;top:var(--top);left:var(--side);right:var(--side);display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}
+.brand,nav,button,#spots{display:flex;align-items:center;gap:9px}
+.brand{padding:11px 17px;gap:13px;min-width:0;max-width:44vw}
+.brand div{min-width:0}
+.brand svg{width:29px;height:29px;stroke-width:1.55}
+.brand b{font-size:17px;font-weight:620;letter-spacing:-.5px}
+small{display:block;font-size:11px;font-weight:520;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#597067}
+button,select{touch-action:manipulation;font:inherit;font-size:14px;font-weight:580;color:inherit;cursor:pointer;border:none;background:transparent;border-radius:12px}
+button{padding:0 12px;min-width:44px;height:44px;justify-content:center}
+button:hover,select:hover{background:#24463f10}
+:focus-visible{outline:3px solid #e19156;outline-offset:2px}
+nav{padding:6px;gap:2px}
+#extras:not([popover]){display:contents}
+#more,#help span,#full span,#closeTime,#slower,#faster{display:none}
+#lighting,#reset{background:var(--ink);color:white}
+#lighting:hover,#reset:hover{background:#306657}
+#spots{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--bottom);gap:4px;padding:7px}
+#prev svg{transform:rotate(180deg)}
+.choose{position:relative;padding-left:4px}
+.choose small{padding-left:8px;font-size:10px;letter-spacing:1.4px}
+.choose svg{position:absolute;right:7px;top:20px;width:15px;transform:rotate(90deg);pointer-events:none}
+select{appearance:none;padding:2px 27px 4px 8px;width:191px;font-size:16px;border-radius:6px;text-overflow:ellipsis}
+#mapBox{position:absolute;bottom:var(--bottom);right:var(--side);width:clamp(176px,17vw,256px);padding:3px 9px 10px}
+#mapBox.mini{width:auto;padding:2px}
+.mini #map{display:none}
+#mapToggle{width:100%;padding:0 8px;font-size:13px;height:44px}
+#mapToggle svg{width:16px}
+#mapToggle svg:last-child{margin-left:auto;transform:rotate(90deg)}
+.mini #mapToggle svg:last-child{transform:rotate(-90deg)}
+#map{width:100%;height:auto;cursor:crosshair}
+#toast,#hint{position:absolute;border-radius:30px;left:50%;transform:translateX(-50%);padding:9px 17px;background:#162b28de;color:white;font-size:13px;max-width:92vw;text-align:center;pointer-events:none}
+#toast{top:108px}
+#hint{bottom:calc(var(--edge) + 81px);white-space:nowrap;background:#142c27af;transition:.5s opacity}
+#guide{color:inherit;width:min(460px,93vw);max-height:90dvh;overflow:auto;padding:24px 30px}
+dialog::backdrop{background:#14262360}
+h2{margin:8px 0 20px;font-size:24px;letter-spacing:-.7px}
+#close{position:absolute;right:17px;top:16px}
+#reset{margin:22px auto 0;width:100%}
+#timePanel{position:fixed;inset:calc(var(--top) + 66px) var(--side) auto auto;margin:0;width:min(342px,100vw - 2 * var(--side));color:inherit;padding:15px 18px;max-height:calc(100dvh - var(--top) - var(--bottom) - 70px);overflow:auto;overscroll-behavior:contain}
+#timePanel .line{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:14px}
+#timePanel button{padding:0 10px;height:35px;font-size:13px}
+#timePanel #now{color:#296555;background:#e0ebe3}
+#examples{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#examples p{grid-column:1/-1}
+#examples button{background:#e0ebe3;color:#26594d;padding:0 4px}
+#examples button:hover{background:#c9ded0}
+#clock{font-size:32px;font-weight:550;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#timePanel input:not([type=range]){background:#fff;border:1px solid #c7d3ca;border-radius:8px;font:inherit;color:inherit;padding:6px}
+#bearing{width:66px}
+#minutes{width:100%;margin:8px 0;height:27px;cursor:pointer;accent-color:var(--ink)}
+#timePanel [aria-pressed=true]{background:var(--ink);color:white}
+#timePanel p{font-size:13px;margin:10px 0 3px;line-height:1.4;color:#4d665e}
+#timePanel #solar{border-block:1px solid #ccd7d0;padding:10px 0;margin-bottom:10px;color:var(--ink)}
+#mapToggle #compass{width:36px;height:36px;margin-left:auto;margin-right:-9px}
+.mini #mapToggle #compass{margin-left:0}
+#lighting{font-variant-numeric:tabular-nums}
+#seasons{display:flex;justify-content:space-between;margin:8px 0 4px;padding:3px;background:#e6ede7;border-radius:13px}
+#seasons button{flex:1;padding:0 4px}
+#seasonName{font-weight:520}
+#overview[aria-pressed=true]{background:#d6e7de}
+#labels{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+.overhead #spots,.overhead #mapBox,.overhead #fly,.overhead #hint{display:none}
+#mapTools{position:fixed;bottom:var(--bottom);left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:6px}
+#mapTools button[aria-pressed=true]{background:#dce9e2}
+#back{background:var(--ink);color:white}
+#plus,#minus{font-size:22px}
+#scale{position:fixed;bottom:var(--bottom);left:var(--side);font-size:12px;text-align:center;color:#153931;background:#fffcf1db;border:2px solid;border-top:0;pointer-events:none}
+#fly,#keep{background:#20483f;color:white}
+#aim,#flightBar{display:none}
+#resumeFlight{position:fixed;bottom:calc(var(--bottom) + 81px);left:var(--side);background:var(--ink);color:white;white-space:nowrap;padding:0 18px}
+.flying header,.flying #hint,.flying #spots{display:none}
+.flying #mapBox{pointer-events:none}
+.flying #aim{display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:white;box-shadow:0 0 0 1px #10282088;pointer-events:none}
+.flying #flightBar{display:flex;align-items:center;gap:8px;padding:6px 10px;position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+#speed{font-variant-numeric:tabular-nums;min-width:65px}
+#flightPad{display:none}
+.touchFlight #flightPad{display:contents}
+#stick,#altitude{position:fixed;bottom:var(--bottom);touch-action:none}
+#stick{left:var(--side);width:152px;height:152px;border-radius:50%;background:#fffcf0cf;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:3px}
+#stick button{padding:0;min-width:0;height:auto;border-radius:50%}
+#stick button:first-child{grid-area:1/2}
+#stick button:nth-child(2){grid-area:2/1;transform:rotate(180deg)}
+#stick button:nth-child(3){grid-area:3/2}
+#stick button:nth-child(4){grid-area:2/3}
+[data-key=KeyW] svg,[data-key=KeyE] svg{transform:rotate(-90deg)}
+[data-key=KeyS] svg,[data-key=KeyQ] svg{transform:rotate(90deg)}
+#knob{grid-area:2/2;place-self:center;width:44px;height:44px;background:var(--ink);border:2px solid white;border-radius:50%;box-shadow:0 3px 8px #14262340;pointer-events:none}
+#altitude{right:var(--side);padding:4px;display:grid;gap:2px}
+#altitude button{height:46px;min-width:62px;padding:2px;flex-direction:column;gap:1px;font-size:11px}
+#altitude button:active,#stick button:active{background:#b6d5c7}
+#altitude #jump{background:#dce9e2}
+.touchFlight #mapBox,.touchFlight #flightBar b{display:none}
+.touchFlight #flightBar{bottom:auto;top:var(--top);padding:4px;gap:0}
+.touchFlight #flightBar button{padding:0 8px;font-size:13px}
+.touchFlight #flightBar #slower,.touchFlight #flightBar #faster{display:flex;font-size:22px}
+.touchFlight #speed{text-align:center;min-width:58px}
+#simBar{position:fixed;bottom:var(--bottom);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:8px;width:min(512px,100vw - 2 * var(--side))}
+#simInfo{flex:1;min-width:0;padding:0 10px;overflow-wrap:anywhere}
+#simInfo div{font-size:12px;color:#405d53;font-variant-numeric:tabular-nums}
+#simTime{font-weight:650}
+#simPlay{background:var(--ink);color:white;min-width:92px}
+#simNext{background:#dce9e2}
+button:disabled{cursor:default;opacity:.6}
+.simulating #mapTools,.simulating #scale,.simulating #spots,.simulating #hint,.simulating #simulate,.simulating #fly,.simulating #open{display:none}
+.simulating #map{pointer-events:none}
+.simulating:not(.overhead) #view{cursor:default}
+@media(max-width:1060px),(max-height:550px){
+  .brand{display:none}
+  header{justify-content:center}
+}
+@media(max-width:960px){#open span{display:none}}
+@media(max-width:900px){
+  #seasonName{display:none}
+  .simulating #mapBox{bottom:calc(var(--bottom) + 88px)}
+  #scale{bottom:calc(var(--bottom) + 72px)}
+}
+@media(max-width:760px),(max-height:550px){
+  :root{--edge:10px}
+  #hint{display:none}
+  .panel,dialog{backdrop-filter:none}
+  nav{padding:4px;gap:1px;max-width:100%}
+  nav>button{height:50px;min-width:46px;padding:0 clamp(5px,2vw,14px);gap:2px;flex-direction:column;font-size:11px;white-space:nowrap}
+  #more{display:flex}
+  #extras[popover]{position:fixed;inset:calc(var(--top) + 66px) var(--side) auto auto;margin:0;padding:6px;border:none;border-radius:16px;color:inherit;background:var(--paper);box-shadow:0 5px 24px #132b2644}
+  #extras button{width:100%;justify-content:flex-start;height:48px}
+  #extras button span{display:inline}
+  #mapBox{bottom:calc(var(--bottom) + 72px);width:min(284px,100vw - 2 * var(--side))}
+  #mapBox.mini{width:auto}
+  #map{max-height:calc(100dvh - var(--top) - var(--bottom) - 205px);width:auto;max-width:100%;margin:auto}
+  #mapToggle{gap:6px}
+  #spots{padding:5px;gap:2px;max-width:calc(100vw - 2 * var(--side))}
+  .choose{min-width:0}
+  .choose select{max-width:100%;width:218px}
+  #toast{top:calc(var(--top) + 72px);width:max-content;border-radius:16px}
+  #guide{max-height:calc(100dvh - var(--top) - var(--bottom));width:min(460px,100vw - 2 * var(--side));padding:16px 20px;overscroll-behavior:contain}
+  #guide h2{font-size:20px;margin-right:35px}
+  #close{position:sticky;float:right;top:0;right:0;margin:-6px -8px 0 0;background:var(--paper)}
+  #timePanel{padding:10px 12px}
+  #timePanel button{height:44px;padding:0 5px}
+  #timePanel input:not([type=range]){font-size:16px;min-width:0;height:44px}
+  #timePanel #now{margin-left:auto;padding:0 10px}
+  #timePanel>.line:first-child{position:sticky;top:-10px;z-index:1;margin:-10px -12px 4px;padding:6px 12px;background:#fbfaf4}
+  #timePanel #closeTime{display:flex}
+  #minutes{height:40px;margin:4px 0}
+  #mapTools{padding:4px;gap:0}
+  #mapTools button{padding:0 6px;font-size:13px}
+  #mapTools #minus,#mapTools #plus{font-size:22px}
+  #scale{bottom:calc(var(--bottom) + 66px)}
+  .simulating #lighting,.simulating #mapBox{display:none}
+  .simulating #overview{padding:0 12px}
+  #simBar{padding:5px}
+  #simInfo{font-size:14px;padding:0 4px}
+}
+@media(max-width:449px),(max-width:495px) and (min-height:421px){
+  #simBar{flex-wrap:wrap;justify-content:center}
+  #simInfo{flex:0 0 100%;text-align:center}
+}
+@media(max-width:359px){
+  :root{--edge:6px}
+  #resumeFlight{bottom:calc(var(--bottom) + 133px)}
+  nav>button{padding:0 4px}
+  #mapTools button{padding:0 4px;font-size:12px}
+  .touchFlight #flightBar button{padding:0 6px}
+}
+@media(max-height:550px){
+  #mapBox{width:212px}
+  #map{max-height:calc(100dvh - var(--top) - var(--bottom) - 204px)}
+  #scale{bottom:var(--bottom)}
+  #timePanel{max-height:calc(100dvh - var(--top) - var(--bottom) - 68px)}
+}
+@media(max-height:550px) and (max-width:640px){
+  #scale{bottom:calc(var(--bottom) + 66px)}
+}

@@ -1,4 +1,4 @@
-# В этом репозитории хранится только библиотека SVG-планировок.
+# Исходники сайтов. Модели, обмеры и локальные документы остаются вне Git.
 /*
 !/.gitignore
 !/README.md
@@ -27,3 +27,16 @@
 !/plan/history/*.js
 !/plan/history/*.svg
 !/plan/history/*.webp
+
+!/walk/
+/walk/*
+!/walk/*.js
+/walk/model.js
+!/walk/*.html
+!/walk/*.css
+!/walk/*.py
+!/walk/*.test.cjs
+!/walk/vendor/
+/walk/vendor/*
+!/walk/vendor/three.js
+!/walk/vendor/three.LICENSE
