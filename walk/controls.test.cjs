@@ -526,3 +526,43 @@ test('Загрузка · запоздалое чтение и битый GLB н
     assert.deepEqual(result,[true,false,false,'Выберите двоичный файл GLB 2.0.',true])
   }finally{await browser.close()}
 })
+test('Комнаты · взгляд с места, выбор точки на плане и возврат',async()=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    const p=await browser.newPage({viewport:{width:375,height:800},hasTouch:true,isMobile:true})
+    await p.goto(url)
+    await p.waitForFunction(()=>active && !fetching && !redraw)
+    assert(await p.evaluate(()=>new Set(active.groups.flatMap(g=>g.views)).size===active.spots.length))
+    await openRoom(p,'Спальня')
+    assert.equal(await p.evaluate(()=>active.spots[point].name),'Спальня')
+    assert.equal(await p.locator('#places option').count(),4)
+    const pose=()=>p.evaluate(()=>[...active.cam.position.toArray(),yaw,pitch])
+    const before=await pose()
+    await p.mouse.move(140,330)
+    await p.mouse.down()
+    await p.mouse.move(214,415,{steps:3})
+    await p.mouse.up()
+    const after=await pose()
+    assert.deepEqual(after.slice(0,3),before.slice(0,3))
+    assert.notEqual(after[3],before[3])
+    await p.tap('#restoreView')
+    assert.deepEqual(await pose(),before)
+    await p.tap('#next')
+    assert.equal(await p.evaluate(()=>active.spots[point].name),'Хранение спальни')
+    await p.tap('#prev')
+    await p.tap('#overview')
+    await p.waitForFunction(()=>overhead && !redraw)
+    // Центр свободного участка коридора в экранных координатах.
+    const destination=await p.evaluate(()=>{
+      const dx=5.55-aerial.position.x,dz=.52-aerial.position.z,c=Math.cos(rotation),s=Math.sin(rotation)
+      return [innerWidth/2+(dx*c-dz*s)/metres,innerHeight/2+(dx*s+dz*c)/metres]
+    })
+    await p.touchscreen.tap(...destination)
+    await p.waitForFunction(()=>!overhead)
+    const [x,,z]=await pose()
+    assert(Math.hypot(x-5.55,z-.52)<.15)
+    assert.equal(await p.textContent('#counter'),'Свободный вид')
+    await p.tap('#restoreView')
+    assert.deepEqual(await pose(),before)
+  }finally{await browser.close()}
+})

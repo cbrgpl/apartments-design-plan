@@ -38,10 +38,12 @@ nav{padding:4px;gap:2px;margin-left:auto}
 #places{appearance:none;padding:16px 25px 0 8px;width:100%;min-width:0;height:46px;font-size:16px;text-overflow:ellipsis;font-weight:620;letter-spacing:-.3px}
 #places:disabled{color:#203834;opacity:1;cursor:default}
 #places option{font-size:15px;font-weight:450}
-#toast,#hint{position:fixed;left:50%;transform:translateX(-50%);padding:9px 16px;background:#0f2925db;color:#fff;font-weight:500;font-size:13px;max-width:94vw;border-radius:22px;text-align:center;pointer-events:none;width:max-content}
+#toast,#hint,#mapHint{position:fixed;left:50%;transform:translateX(-50%);padding:9px 16px;background:#0f2925db;color:#fff;font-weight:500;font-size:13px;max-width:94vw;border-radius:22px;text-align:center;pointer-events:none;width:max-content}
 #toast{top:calc(var(--top) + 68px)}
-#hint{bottom:calc(var(--bottom) + 75px);transition:opacity .35s}
+#hint,#mapHint{bottom:calc(var(--bottom) + 75px);transition:opacity .35s}
 body:has(:popover-open) #hint,#toast:not([hidden])~#hint{display:none}
+#mapHint{display:none}
+.overhead:not(.simulating) #mapHint:not([hidden]){display:block}
 .panel[popover],#guide{position:fixed;border:1px solid #dae3df;padding:12px;color:inherit;box-shadow:0 10px 42px #122e2733;max-width:calc(100vw - 2 * var(--side));overscroll-behavior:contain;overflow:auto;background:#fffefa;scrollbar-width:thin}
 .panel[popover]{inset:calc(var(--top) + 62px) var(--side) auto auto;max-height:calc(100dvh - var(--top) - var(--bottom) - 65px);margin:0}
 .panel[popover] button{font-size:14px}
@@ -161,7 +163,7 @@ button:disabled{cursor:default;opacity:.6}
  #places{padding-left:3px;font-size:15px;padding-right:18px}
  .choose small{left:3px}
  .choose svg{right:2px;width:14px}
- #hint{font-size:12px;padding:8px 10px}
+ #hint,#mapHint{font-size:12px;padding:8px 10px}
  #timePanel{padding-inline:12px}
  #roomList button{font-size:13px;padding:7px 8px;gap:6px}
  .panel,dialog{backdrop-filter:none}
@@ -189,7 +191,7 @@ button:disabled{cursor:default;opacity:.6}
  #timePanel #now{padding:0 7px}
 }
 @media(max-height:500px){
- #hint{display:none!important}
+ #hint,#mapHint,#mapHint:not([hidden]){display:none!important}
  #map{max-height:calc(100dvh - var(--top) - var(--bottom) - 206px)}
  #roomList{grid-template-columns:repeat(3,minmax(0,1fr))}
  #roomList button{min-height:41px;font-size:12px}

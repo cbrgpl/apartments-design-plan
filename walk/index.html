@@ -6,7 +6,7 @@
 <title>Квартира · 3D-просмотр</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
-<canvas id="view" tabindex="0" aria-label="3D-модель. Вращайте вид мышью. Home возвращает ракурс, Shift + Ё включает полёт."></canvas>
+<canvas id="view" tabindex="0" aria-label="3D-модель. Потяните, чтобы осмотреться. Home возвращает ракурс, Shift + Ё включает полёт."></canvas>
 <canvas id="labels" hidden aria-hidden="true"></canvas>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
 <symbol id="flyIcon" viewBox="0 0 24 24"><path d="M3 3l18 8-18 10 4-10zM7 11h14"/></symbol>
@@ -119,6 +119,7 @@
   <button id="back">В 3D</button>
 </div>
 <div id="scale" hidden></div>
+<div id="mapHint" hidden>Нажмите на свободное место для перехода в 3D</div>
 <section id="simBar" class="panel" hidden aria-label="Симуляция">
   <div id="simInfo">
     <strong id="simTitle" aria-live="polite"></strong>
@@ -135,16 +136,16 @@
   <button id="next" disabled title="Следующий ракурс" aria-label="Следующий ракурс"><svg><use href="#arr"/></svg></button>
   <button id="restoreView" disabled aria-label="Вернуть исходный ракурс" title="Вернуть исходный ракурс (Home)"><svg><use href="#returnIcon"/></svg></button>
 </div>
-<div id="hint"><span>Вращайте вид мышью</span> · <span id="zoomHint">Колесо — масштаб</span></div>
+<div id="hint"><span>Потяните, чтобы осмотреться</span> · <span id="zoomHint">Колесо — масштаб</span></div>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="line popupHead"><h2 id="guideTitle">Управление</h2><button id="close" aria-label="Закрыть"><svg><use href="#x"/></svg></button></div>
   <p>Нажмите «Комнаты» для перехода. Стрелки внизу листают ракурсы. Круговая стрелка или Home возвращает выбранный вид.</p>
   <details open><summary>Осмотр и приближение</summary>
-    <p>Вращайте вид мышью или одним пальцем. Приближайте колесом или разведите два пальца. Для сдвига используйте правую кнопку, Shift с перетаскиванием или два пальца.</p>
+    <p>Потяните мышью или одним пальцем, чтобы оглядеться. Приближайте колесом или разведите два пальца. Для сдвига используйте правую кнопку, Shift с перетаскиванием или два пальца.</p>
     <p>Двойной клик или двойное касание выбирает точку вращения на предмете. F выбирает центр экрана. Средняя кнопка мыши тоже вращает вокруг предмета.</p>
   </details>
   <details><summary>План и освещение</summary>
-    <p>«План» или M показывает квартиру сверху. Для обзора окрестностей выберите «Двор». Esc возвращает прежний вид.</p>
+    <p>«План» или M показывает квартиру сверху. Нажмите на свободное место, чтобы перейти туда. Для обзора окрестностей выберите «Двор». Esc возвращает прежний вид.</p>
     <p>Кнопка с часами меняет освещение. Примеры солнца переключают и время, и камеру.</p>
   </details>
   <details><summary>Свободный полёт</summary>

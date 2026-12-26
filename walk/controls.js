@@ -6,7 +6,7 @@ const touches=new Map()
 let yaw=0,pitch=0,lastTap=null
 
 // Точка вращения лежит на оси взгляда на расстоянии radius от камеры.
-let radius=0, flight=null, speed=1.5, drag
+let radius=0, flight=null, speed=1.5, drag, orbitFocus=false
 let movingUntil=0,lastMotion=0
 const pitchLimit=Math.PI/2-.001
 // При смене направления не запускаем тяжёлый кадр в короткой паузе между движениями.
@@ -125,6 +125,7 @@ function focusPoint(x,y){
   yaw=Math.atan2(v.x,-v.z)
   pitch=Math.asin(clamp(v.y,-1,1))
   radius=h.distance
+  orbitFocus=true
   orient()
   notice('Центр вращения выбран',1100)
 }
@@ -146,6 +147,7 @@ function orient() {
 function go(index) {
   if (!active) return
   point=(index+active.spots.length)%active.spots.length
+  orbitFocus=false
   restorePose(active.spots[point])
   active.cam.fov=fieldOfView()
   active.cam.updateProjectionMatrix()
@@ -170,6 +172,7 @@ function finishFlight(cancel=false){
   if(cancel)restorePose(flight)
   else {
     if(flight.lookPending)orient()
+    orbitFocus=false
     viewLabel(true)
   }
   flight=null
@@ -287,6 +290,7 @@ function dragMap(e) {
   const [x,y,len]=gesture()
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
   const [X,Y,next]=gesture()
+  if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true
   pan((x-X)*metres,(y-Y)*metres)
   if(touches.size===2)zoom(len/next,X,Y)
 }
@@ -370,7 +374,6 @@ function bindCanvas(){
     if(locked() || touches.size>=(flight?1:2))return
     canvas.setPointerCapture(e.pointerId)
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
-    if(overhead)return
     drag={button:e.button,moved:touches.size>1,x:e.clientX,y:e.clientY,start:e.timeStamp}
     if(drag.moved)lastTap=null
   }
@@ -395,10 +398,15 @@ function bindCanvas(){
     if(flight)turn(dx,dy,false)
     else if(drag.button===2 || e.shiftKey)slide(dx,dy)
     else if(e.ctrlKey)dolly(Math.exp(clamp(dy*.01,-1,1)))
-    else turn(dx,dy,true)
+    else turn(dx,dy,drag.button===1||orbitFocus)
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if(!touches.delete(e.pointerId))return
+    if(overhead){
+      if(!touches.size&&drag&&!drag.moved&&e.type==='pointerup'&&drag.button===0)enterPlanAt(e)
+      drag=null
+      return
+    }
     if(!touches.size){
       if(!flight && !overhead && drag && !drag.moved && e.type==='pointerup' && e.pointerType==='touch' && e.timeStamp-drag.start<300){
         if(lastTap && e.timeStamp-lastTap.time<350 && Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<24){

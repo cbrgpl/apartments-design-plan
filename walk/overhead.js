@@ -73,6 +73,7 @@ function renderMap() {
     return [w/2+(dx*c-dz*s)/m,h/2+(dx*s+dz*c)/m]
   }
   const inside=m*Math.min(w,h)<38 || !active.sky.labels
+  $('mapHint').hidden=!inside||!!simulation
   $('flat').setAttribute('aria-pressed',String(inside))
   $('yard').setAttribute('aria-pressed',String(!inside))
   if(active.sky.labels && !inside){
@@ -131,12 +132,24 @@ function collapsePlan(collapsed){
 }
 
 function placeCamera(pos){
+  orbitFocus=false
   radius=0
   active.cam.position.copy(pos)
   pitch=-.07
   viewLabel(true)
   orient()
   canvas.focus()
+}
+function enterPlanAt(e){
+  if(simulation||$('yard').getAttribute('aria-pressed')==='true')return
+  const {px,pz,near}=active.nav
+  const dx=(e.clientX-innerWidth/2)*metres,dz=(e.clientY-innerHeight/2)*metres
+  const x=aerial.position.x+dx*Math.cos(rotation)+dz*Math.sin(rotation)
+  const z=aerial.position.z-dx*Math.sin(rotation)+dz*Math.cos(rotation)
+  const pos=near(px(x),pz(z))
+  if(!pos||Math.hypot(pos.x-x,pos.z-z)>.55)return notice('Выберите свободное место на полу',1800)
+  mode(false)
+  placeCamera(pos)
 }
 function bindMap(){
   $('overview').onclick=()=>mode(!overhead)
