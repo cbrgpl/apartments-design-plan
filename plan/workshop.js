@@ -385,7 +385,7 @@ function openFurniture(id,initial={},origin=null){
     const doors=leaves.some(o=>['door','drawerFace','greenDoor','mirrorDoor','slide','service'].includes(o.kind))&&leaves.length>1
     const switches=[
       ['rotate','Поворот','rotate',s.tool==='rotate'],
-      ['dims','Размеры','size',s.dims&&!s.spread],
+      ['dims',s.lens==='markup'?'Размерные линии':'Размеры','size',s.dims&&!s.spread],
       ...(doors?[['open','Снять фасады','doors',s.open]]:[]),
       ['cut','Разрез','dissect',s.cut!==null],
       ...(shown().length>1?[['spread','Разнести детали','split',s.spread]]:[]),
@@ -395,13 +395,14 @@ function openFurniture(id,initial={},origin=null){
     get('.fModes').innerHTML=switches.map(([key,name,icon,on])=>fButton('data-mode="'+key+'"',name,icon,on)).join('')
     adjust()
   }
-  let narrow
+  let narrow,stacked
   function paint(){
     const s=state
     narrow=canvas.clientWidth<620
+    stacked=narrow&&canvas.clientHeight>canvas.clientWidth
     hover.hidden=true
     const marks=s.marks?availablePoints().filter(p=>enabled.has(p.number)):[]
-    const sheet=furnitureDrawing(s.node,{...s,markers:marks,compact:narrow,remarks:s.lens==='remarks'?remarks.list(s.node):[]})
+    const sheet=furnitureDrawing(s.node,{...s,markers:marks,compact:narrow,stacked,remarks:s.lens==='remarks'?remarks.list(s.node):[]})
     canvas.innerHTML=sheet
     if(s.lens==='remarks'){
       for(const b of side.querySelectorAll('[data-note]'))
@@ -409,7 +410,8 @@ function openFurniture(id,initial={},origin=null){
     }
     const pose=s.spread?'Детали разнесены':s.travel?motionText(catalog.nodes.get(s.travel)):
       s.cut!==null?'Срез · '+mm(s.cut*cutLength()/100)+' мм':s.open?'Без фасадов':s.projection==='top'?'Как на плане':labels[s.projection]
-    const caption=[pose,openCount()>1?'Открыто · '+openCount():'',s.projection==='axon'?s.yaw+'° / '+s.pitch+'°':'',s.dims&&!s.spread?'мм':''].filter(Boolean).join(' · ')
+    const selected=s.lens==='markup'&&canvas.querySelector('[data-highlighted]')?catalog.nodes.get(s.highlight)?.name:''
+    const caption=[selected,pose,openCount()>1?'Открыто · '+openCount():'',s.projection==='axon'?s.yaw+'° / '+s.pitch+'°':'',s.dims&&!s.spread?'мм':''].filter(Boolean).join(' · ')
     note.textContent=caption
     root.dataset.drawingId=s.node.id+'-'+s.projection
     root.dataset.figure=(s.node===unit?'':furnitureLineage(s.node).slice(1).map(p=>p.name).join(' / ')+' · ')+caption+(unit.key==='sofa'?s.unfolded?' · На двоих':' · Собран':'')
@@ -694,21 +696,19 @@ function openFurniture(id,initial={},origin=null){
       if(state.tool==='points')state.tool=''
     }
     if(lens==='remarks')state.spread=false
-    if(lens==='markup'&&!state.node.children?.length)state.dims=true
+    if(lens==='markup')state.dims=true
     render()
     side.scrollTop=0
     fit.panel(fromPanel||!compact()||lens==='remarks')
     if(!fromPanel)get('[data-menu=lens]').focus({preventScroll:true})
   }
-  function highlight(id){
+  function highlight(id,fromLabel){
     state.highlight=state.highlight===id?'':id
     state.visible.add(id)
     state.expanded.add(id)
-    state.section='parts'
     render()
-    if(compact())fit.panel(false)
-    else{
-      fit.panel(true)
+    if(!fromLabel&&compact())fit.panel(false)
+    if(!compact()&&root.classList.contains('showPanel')){
       get('[data-row="'+id+'"]')?.closest('.fRow')?.scrollIntoView({block:'nearest'})
     }
   }
@@ -790,7 +790,11 @@ function openFurniture(id,initial={},origin=null){
       if(!button.nextElementSibling.hidden)button.nextElementSibling.scrollIntoView({block:'nearest'})
       return
     }
-    if(d.highlight||d.index&&s.lens==='markup')return highlight(d.highlight||d.part)
+    if(d.highlight||d.index&&s.lens==='markup'){
+      highlight(d.highlight||d.part,!!d.index)
+      if(!e.detail&&d.index)get('[data-index="'+d.index+'"]')?.focus({preventScroll:true})
+      return
+    }
     if(d.note||d.remark)return markRemark(+(d.note||d.remark))
     if('editNote' in d)return markRemark(+button.closest('.fRemark').querySelector('[data-note]').dataset.note,true)
     if('cancelNote' in d)return markRemark(null,true)
@@ -867,10 +871,15 @@ function openFurniture(id,initial={},origin=null){
     hover.hidden=true
     for(const el of root.querySelectorAll('.fLit'))el.classList.remove('fLit')
   }
+  canvas.onkeydown=e=>{
+    if(!e.target.matches('.fMeasure')||!['Enter',' '].includes(e.key))return
+    e.preventDefault()
+    if(!e.repeat)e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))
+  }
   const rotation={down:false}
   const view=get('.kViewport')
   view.addEventListener('pointerdown',e=>{
-    if(state.tab!=='drawing'||state.projection!=='axon'||!(e.shiftKey||state.tool==='rotate')||e.button!==0||e.pointerType==='touch')return
+    if(e.target.closest('.fMeasure')||state.tab!=='drawing'||state.projection!=='axon'||!(e.shiftKey||state.tool==='rotate')||e.button!==0||e.pointerType==='touch')return
     e.stopImmediatePropagation()
     view.setPointerCapture(e.pointerId)
     Object.assign(rotation,{down:true,x:e.clientX,y:e.clientY,yaw:state.yaw,pitch:state.pitch})
@@ -883,7 +892,9 @@ function openFurniture(id,initial={},origin=null){
   })
   view.addEventListener('lostpointercapture',()=>{rotation.down=false})
   const resize=new ResizeObserver(()=>{
-    if(state.tab==='drawing'&&canvas.clientWidth&&narrow!==(canvas.clientWidth<620))paint()
+    if(state.tab!=='drawing'||!canvas.clientWidth)return
+    const small=canvas.clientWidth<620
+    if(small!==narrow||state.lens==='markup'&&stacked!==(small&&canvas.clientHeight>canvas.clientWidth))paint()
   })
   resize.observe(canvas)
   const pathResize=new ResizeObserver(fitPath)

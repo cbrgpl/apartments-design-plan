@@ -32,7 +32,7 @@ function furnitureOffsets(parts,frame,envelope,spacing){
 }
 
 // Координаты только для отрисовки. Положение детали, её паспорт и выгрузка не меняют план.
-function furnitureScene(node,{visible,travel,progress=1,motions,open=false,spread=false,projection='axon',cut=null}={}){
+function furnitureScene(node,{visible,travel,progress=1,motions,highlight,open=false,spread=false,projection='axon',cut=null}={}){
   const side=projection==='top'?0:node.side
   const frame=furnitureFrame(node.box,side)
   const solids=[],guides=[]
@@ -48,6 +48,8 @@ function furnitureScene(node,{visible,travel,progress=1,motions,open=false,sprea
   const max=Math.max(...furnitureSize(node))
   const expansion=spread?Math.max(max*.17,60):0
   const offsets=spread?furnitureOffsets(chosen,frame,envelope,expansion):null
+  // Контур детали до среза и без фурнитуры. Переносим его вместе с самой деталью.
+  let selected
   function draw(n,branch,delta){
     const fraction=motions?.[n.id]??(n.id===travel?progress:0)
     if(fraction&&n.hinge){
@@ -55,11 +57,14 @@ function furnitureScene(node,{visible,travel,progress=1,motions,open=false,sprea
       const left=n.hinge==='left'
       if(n.kind==='slide'){
         const a=(left?1:-1)*Math.min(w,furnitureSize(n.parent)[0]-w)*fraction
-        emit(n,{kind:n.kind,box:world([a,0,0,w+a,d,h])},branch,delta)
+        const box=world([a,0,0,w+a,d,h])
+        if(n.id===highlight)selected={box:frame.local(box)}
+        emit(n,{kind:n.kind,box},branch,delta)
       }else{
         const hinge=furnitureHinge(n,fraction*90)
-        solids.push({node:n,branch,box:frame.local(offsetBox(hinge.box,delta)),
-          corners:hinge.world.map(c=>frame.local(offsetBox(c,delta))),section:-1})
+        const corners=hinge.world.map(c=>frame.local(offsetBox(c,delta)))
+        if(n.id===highlight)selected={size:furnitureSize(n),corners}
+        solids.push({node:n,branch,box:frame.local(offsetBox(hinge.box,delta)),corners,section:-1})
       }
       return
     }
@@ -68,6 +73,7 @@ function furnitureScene(node,{visible,travel,progress=1,motions,open=false,sprea
       const shift=shifts[n.side].map(v=>v*n.travel*fraction)
       delta=delta.map((v,i)=>v+shift[i])
     }
+    if(n.id===highlight)selected={box:frame.local(offsetBox(n.box,delta))}
     if(n.children?.length){
       // В монтажном резерве показан условный профиль, не карта сверления.
       if(n.kind==='drawerBody'&&node!==n&&!spread&&(node!==n.parent||chosen.length===pieces.length)){
@@ -110,7 +116,7 @@ function furnitureScene(node,{visible,travel,progress=1,motions,open=false,sprea
     }
   }
   const extent=bounds([envelope,...solids.map(o=>o.box)])
-  return {frame,side,solids,guides,envelope,extent,chosen,along,at}
+  return {frame,side,solids,guides,envelope,extent,chosen,along,at,selected}
 }
 
 function furnitureProjection({projection='axon',yaw=26,pitch=22}={}){
@@ -447,10 +453,98 @@ function furniturePaint(scene,camera,unit,pen,uid,highlight){
   return defs+body
 }
 
+function furnitureTextWidth(text){
+  return Array.from(text).reduce((w,c)=>w+(/\s/.test(c) ? .29 : .59),0)
+}
+
+// Значения берём с изделия до открытия и разреза, а точку выноски — с видимой геометрии.
+function furnitureMarkup(items,{limits,compact,stacked,highlight,occupied},keep,font){
+  const [left,top,right,bottom]=limits
+  const middle=(left+right)/2
+  const gap=font*.66,height=font*(compact?1.95:2.1)
+  for(const t of items){
+    t.text=compact?furnitureSize(t.node).map(Math.round).join('×'):furnitureSize(t.node).map(mm).join(' × ')
+    t.w=font*(furnitureTextWidth(t.text)+2.85)
+  }
+  const axis=(a,b)=>a.x-b.x||a.y-b.y
+  const vertical=(a,b)=>a.y-b.y||a.x-b.x
+  // В просторной проекции подпись лежит прямо на грани. Для узких деталей
+  // оставляем свободным место нажатия и выносим размер за контур.
+  const placed=[],outside=[]
+  for(const t of items){
+    const wide=t.x-t.w/2>=t.minX&&t.x+t.w/2<=t.maxX
+    const tall=t.y-height/2>=t.minY&&t.y+height/2<=t.maxY
+    const crowd=items.some(p=>p!==t&&!p.hidden&&Math.abs(t.x-p.x)<t.w/2&&Math.abs(t.y-p.y)<height*.65)
+    const blocked=occupied.some(b=>Math.abs(t.x-b.x)<t.w/2+b.rx&&Math.abs(t.y-b.y)<height/2+b.ry)
+    if(!t.hidden&&wide&&tall&&!crowd&&!blocked&&!placed.some(p=>Math.abs(p.x-t.x)<(p.w+t.w)/2+gap&&Math.abs(p.y-t.y)<height+gap)){
+      t.u=t.x;t.v=t.y
+      placed.push(t)
+    }else outside.push(t)
+  }
+  if(stacked){
+    // Две колонки над и под изделием. Дальние выноски огибают соседние подписи.
+    outside.sort(vertical)
+    const split=Math.ceil(outside.length/2)
+    for(const [side,group] of [[-1,outside.slice(0,split)],[1,outside.slice(split)]]){
+      group.sort(axis)
+      const half=Math.ceil(group.length/2),edge=side<0?top:bottom
+      const width=Math.max(0,...group.map(t=>t.w))
+      group.forEach((t,i)=>{
+        const col=i<half?-1:1
+        const row=col<0?half-1-i:i-half
+        t.u=group.length===1?middle:middle+col*(width+gap)/2
+        t.v=edge+side*(gap+height/2+row*(height+gap*.45))
+        if(row){
+          const end=middle+col*(width+gap*.5+row*font*.28)
+          t.elbow=`L${end} ${edge}V${t.v}H${t.u}`
+          keep(end,t.v,font*.1)
+        }
+      })
+    }
+  }else{
+    outside.sort(axis)
+    const split=Math.ceil(outside.length/2)
+    const step=height+gap*.6
+    for(const [side,group] of [[-1,outside.slice(0,split)],[1,outside.slice(split)]]){
+      group.sort(vertical)
+      const low=Math.min(top+height/2,(top+bottom-step*(group.length-1))/2)
+      const high=top+bottom-low
+      let next=low
+      for(const [i,t] of group.entries()){
+        t.u=(side<0?left:right)+side*(gap+t.w/2)
+        t.v=Math.min(Math.max(next,t.y),high-step*(group.length-1-i))
+        next=t.v+step
+      }
+    }
+  }
+  let lines='',tags=''
+  for(const {node,number,x,y,u,v,w,text,elbow,hidden} of items){
+    const active=node.id===highlight
+    const ink=active?'#95401d':'#165954'
+    const x0=u-w/2,y0=v-height/2
+    keep(x0,y0,font*.12);keep(x0+w,y0+height,font*.12)
+    if(x!==u||y!==v){
+      const endX=Math.max(x0,Math.min(x0+w,x)),endY=Math.max(y0,Math.min(y0+height,y))
+      const d=`M${x} ${y}`+(elbow||`L${endX} ${endY}`)
+      const dash=hidden?font*.24+' '+font*.21:''
+      lines+='<g data-anchor="'+node.id+'" opacity="'+(highlight&&!active ? .22 : 1)+'">'+
+        L(d,'#fff',font*.18)+L(d,ink,font*(active ? .14 : .075),'none',dash)+
+        C(x,y,font*.23,ink,'white',font*.08)+'</g>'
+    }
+    const label=number+' · '+node.name+' · '+text+' мм'
+    tags+=`<g class="fMeasure" data-index="${number}" data-part="${node.id}" role="button" tabindex="0" aria-label="${esc(label)}" aria-pressed="${active}">
+      <title>${esc(label)}</title>`+
+      R(x0,y0,w,height,active?'#fff2df':'#fff',font*.45,active?ink:'#88aca8',font*.08)+
+      C(x0+font,v,font*.73,ink,'none')+T(x0+font,v+.27*font,number,font*(number>=10 ? .68 : .8),'white',700)+
+      T(u+.8*font,v+.34*font,text,font,ink,600)+'</g>'
+  }
+  return '<g pointer-events="none">'+lines+'</g>'+tags
+}
+
 // В разнесённом виде позиции соответствуют списку узла. Сдвигаем пересекающиеся
 // кружки к свободному месту, а их выноски оставляем на деталях.
-function furnitureCallouts(scene,camera,unit,keep,remarks){
-  const placed=[],radius=unit*.75
+function furnitureCallouts(scene,camera,unit,keep,remarks,markup){
+  const placed=[],radius=unit*.75,items=[]
   let lines='',tags=''
   const labels=remarks||scene.chosen.map(node=>({node,number:node.parent?node.parent.children.indexOf(node)+1:1}))
   for(const {node:branch,number:index} of labels){
@@ -469,16 +563,29 @@ function furnitureCallouts(scene,camera,unit,keep,remarks){
       return enter<exit
     })
     let anchor
-    for(const {box:b} of solids){
+    for(const {box:b,corners} of solids){
       const center=b.slice(0,3).map((v,i)=>(v+b[i+3])/2)
-      const candidates=[center]
-      for(const axis of [2,1,0])for(const factor of [.35,-.35])
+      const candidates=[]
+      if(markup&&!corners){
+        // Начинаем с центра обращённой к зрителю грани, в том числе узкого торца.
+        const faces=[0,1,2].filter(i=>camera.near[i]).sort((i,j)=>
+          Math.abs(camera.near[j])/(b[3+j]-b[j])-Math.abs(camera.near[i])/(b[3+i]-b[i]))
+        for(const i of faces)candidates.push(center.map((v,k)=>k===i?b[k+(camera.near[i]>0?3:0)]:v))
+      }
+      candidates.push(center)
+      if(!corners)for(const axis of [2,1,0])for(const factor of [.35,-.35])
         candidates.push(center.map((v,i)=>i===axis?v+(b[i+3]-b[i])*factor:v))
       anchor=candidates.find(visible)
       if(anchor)break
     }
     const b=bounds(solids.map(s=>s.box))
     const [x,y]=camera.point(anchor||b.slice(0,3).map((v,i)=>(v+b[i+3])/2))
+    if(markup){
+      const points=furnitureCorners(b).map(camera.point)
+      const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+      items.push({node:branch,number:index,x,y,hidden:!anchor,minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)})
+      continue
+    }
     let u=x,v=y
     for(let j=0;j<80&&placed.some(p=>Math.hypot(u-p[0],v-p[1])<radius*2.3);j++){
       const a=j*2.4,d=radius*(2.4+Math.sqrt(j))
@@ -490,6 +597,7 @@ function furnitureCallouts(scene,camera,unit,keep,remarks){
     tags+=`<g ${attr}><title>${esc(branch.name)}</title>`+
       C(u,v,radius,remarks?'#ae491f':'#0b5e56','#fff',unit*.1)+T(u,v+unit*.29,index,unit*(index>=10 ? .68 : .85),'#fff',700)+'</g>'
   }
+  if(markup)return furnitureMarkup(items,markup,keep,unit*(markup.stacked?1.2:1))
   return '<g'+(remarks?' data-remarks=""':'')+'><g pointer-events="none">'+lines+'</g>'+tags+'</g>'
 }
 
@@ -498,28 +606,30 @@ function furnitureDrawing(node,options={}){
   const {projection='axon',dims=true,spread=false,markers=[],compact=false}=options
   const scene=furnitureScene(node,options),camera=furnitureProjection(options)
   const {point,near}=camera,{frame,extent,solids}=scene
-  const [x,y,z,X,Y,Z]=extent
   const corners=furnitureCorners(extent).map(point)
   const lo=axis=>Math.min(...corners.map(p=>p[axis])),hi=axis=>Math.max(...corners.map(p=>p[axis]))
   const span=Math.max(hi(0)-lo(0),hi(1)-lo(1),1)
   const unit=span/(compact?21:39),pen=unit*(compact ? .056 : .051)
-  const uid='fx'+(++furnitureSerial),stroke='#364e54',accent='#09685f'
+  const uid='fx'+(++furnitureSerial),stroke='#364e54'
   const {highlight,lens}=options
   const lit=highlight&&solids.some(o=>o.node.id===highlight||o.node.id.startsWith(highlight+'/'))
+  const focus=lens==='markup'&&lit&&scene.selected
+  const accent=focus?'#9a4018':'#09685f'
   let body=furniturePaint(scene,camera,unit,pen,uid,lit?highlight:null)
   if(!solids.length)body+=T((lo(0)+hi(0))/2,(lo(1)+hi(1))/2,'В этом срезе нет деталей',unit,stroke)
   let measures=''
   const limits=[lo(0),lo(1),hi(0),hi(1)]
   const keep=(a,b,r)=>{limits[0]=Math.min(limits[0],a-r);limits[1]=Math.min(limits[1],b-r);limits[2]=Math.max(limits[2],a+r);limits[3]=Math.max(limits[3],b+r)}
+  const occupied=[]
+  let center
   function measure(start,end,value,axis){
     const [a,b]=point(start),[A,B]=point(end)
     const length=Math.hypot(A-a,B-b)
     if(length<.001)return
     const angle=Math.atan2(B-b,A-a)
     const dx=Math.cos(angle),dy=Math.sin(angle)
-    const center=point([(X+x)/2,(Y+y)/2,(Z+z)/2])
     const direction=(center[0]-a)*dy-(center[1]-b)*dx>0?1:-1
-    const offset=direction*unit*1.38
+    let offset=direction*unit*1.38
     const text=mm(value),half=(text.length*.33+.34)*unit
     const short=length<2*half
     // На узкой детали выносим число за дальний конец ребра, прочь от общей вершины.
@@ -527,17 +637,27 @@ function furnitureDrawing(node,options={}){
     const pos=short?(after?length+half+unit*.62:-half-unit*.62):length/2
     const line=short?[Math.min(0,pos-half),Math.max(length,pos+half)]:[0,length]
     const flip=angle>Math.PI/2||angle<=-Math.PI/2
-    const U=a+dx*pos-dy*offset,V=b+dy*pos+dx*offset
+    const rx=Math.abs(dx)*half+Math.abs(dy)*unit*.7,ry=Math.abs(dy)*half+Math.abs(dx)*unit*.7
+    let U=a+dx*pos-dy*offset,V=b+dy*pos+dx*offset
+    if(lens==='markup'){
+      // В ракурсе почти вдоль ребра числа разных осей сходятся у одной вершины.
+      while(occupied.some(b=>Math.abs(U-b.x)<rx+b.rx&&Math.abs(V-b.y)<ry+b.ry)){
+        offset+=direction*unit*.5
+        U=a+dx*pos-dy*offset;V=b+dy*pos+dx*offset
+      }
+      occupied.push({x:U,y:V,rx,ry})
+    }
     keep(U,V,Math.hypot(half,unit*.7))
     for(const p of [0,length])keep(a+dx*p-dy*offset,b+dy*p+dx*offset,unit*.44)
     const tips=[0,length].map(v=>`M${v} ${direction*unit*.24}V${offset+direction*unit*.31}`).join('')
     const ticks=[0,length].map(v=>`M${v-unit*.16} ${offset+unit*.24}l${unit*.32} ${-unit*.48}`).join('')
     measures+=`<g data-dimension="${axis}" transform="translate(${a} ${b}) rotate(${angle*180/Math.PI})">`+
-      L(tips,'#80a6a2',pen*.83)+L(`M${line[0]} ${offset}H${line[1]}`,accent,pen)+L(ticks,accent,pen*1.76)+
+      L(tips,focus?accent:'#80a6a2',pen*.83)+L(`M${line[0]} ${offset}H${line[1]}`,accent,pen)+L(ticks,accent,pen*1.76)+
       `<g transform="translate(${pos} ${offset}) rotate(${flip?180:0})">`+R(-half,-unit*.6,half*2,unit*1.2,'#fbfcfa',unit*.16,'none')+
       T(0,unit*.34,text,unit,accent,650)+'</g></g>'
   }
-  if(dims&&!spread){
+  function dimensionBox([x,y,z,X,Y,Z]){
+    center=point([(X+x)/2,(Y+y)/2,(Z+z)/2])
     const front=near[1]>0?Y:y,left=near[0]>0?X:x
     if(projection==='top'){
       measure([x,y,z],[X,y,z],X-x,0)
@@ -549,8 +669,34 @@ function furnitureDrawing(node,options={}){
       measure([a,b,z],[a,b,Z],Z-z,2)
     }
   }
+  function dimensionDoor({corners,size}){
+    const [a,b,c,d]=corners
+    center=point([(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+a[5])/2])
+    const [w,depth,h]=size
+    const length=p=>Math.abs(camera.c*(p[0]-a[0])-camera.s*(p[1]-a[1]))
+    // В ортогональном фасаде продольное и торцевое ребро лежат на одной прямой.
+    const both=projection==='axon'||projection==='top'
+    const width=length(b)/w>=length(d)/depth
+    if(both||width)measure(a,b,w,0)
+    if(both||!width)measure(a,d,depth,1)
+    if(projection!=='top')measure(c,[c[0],c[1],c[5]],h,2)
+  }
+  if(dims&&!spread)dimensionBox(extent)
   if(lens==='remarks')body+=furnitureCallouts(scene,camera,unit,keep,options.remarks||[])
-  else if((spread||lens==='markup')&&node.children?.length)body+=furnitureCallouts(scene,camera,unit,keep)
+  else if(lens==='markup'&&solids.length){
+    if(focus&&dims&&!spread){
+      measures=''
+      occupied.length=0
+      if(focus.corners)dimensionDoor(focus)
+      else dimensionBox(focus.box)
+    }
+    if(node.children?.length)body+=furnitureCallouts(scene,camera,unit,keep,null,{limits,compact,highlight,occupied,stacked:options.stacked??compact})
+    const legend='Ш × Г × В · '+(node.children?.length?'':furnitureSize(node).map(mm).join(' × ')+' ')+'мм'
+    const mid=(limits[0]+limits[2])/2,baseline=limits[3]+unit*1.5
+    const font=unit*(compact ? 1 : .9),half=furnitureTextWidth(legend)*font/2
+    keep(mid-half,baseline,font*.45);keep(mid+half,baseline,font*.45)
+    body+='<g pointer-events="none">'+T(mid,baseline,legend,font,stroke,600)+'</g>'
+  }else if(spread&&node.children?.length)body+=furnitureCallouts(scene,camera,unit,keep)
   const pins=markers.map(({box,label,number})=>{
     const [a,b,c,A,B,Cc]=frame.local(box)
     const [u,v]=point([(a+A)/2,(b+B)/2,(c+Cc)/2])
@@ -560,6 +706,7 @@ function furnitureDrawing(node,options={}){
   const pad=unit*(compact ? .85 : 1.1)
   const view=[limits[0]-pad,limits[1]-pad,limits[2]-limits[0]+2*pad,limits[3]-limits[1]+2*pad]
   const title=node.name+' · '+({front:'Вид спереди',axon:'Аксонометрия',side:'Вид сбоку',top:'Вид сверху'})[projection]
-  return kitchenSvg(view.join(' '),title+(spread?' · разнесённый вид':' · мм'),
+  const svg=kitchenSvg(view.join(' '),title+(spread?' · разнесённый вид':' · мм'),
     body+'<g pointer-events="none">'+measures+pins+'</g>')
+  return lens==='markup'&&node.children?.length?svg.replace('role="img"','role="group"'):svg
 }

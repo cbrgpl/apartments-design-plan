@@ -137,6 +137,9 @@
  #modal .fStudy.showPanel:not(.focusSheet) .kSide{max-height:100%}
 }
 #modal [data-remark],#modal [data-index]{cursor:pointer}
+#modal .fMeasure{outline:none}
+#modal .fMeasure:is(:hover,:focus-visible,.fLit) rect{fill:#fff2df;stroke:#a4411b;stroke-width:2px;vector-effect:non-scaling-stroke}
+#modal .kCanvas svg:has(.fMeasure[aria-pressed=true]) .fMeasure[aria-pressed=false]:not(:hover,:focus-visible,.fLit){opacity:.55}
 #modal .fMechanisms{width:100%}
 #modal .fMechanisms .fCount button{width:auto;background:none;padding:0}
 #modal .fMechanisms p{font-size:12px;color:#516764;margin-bottom:10px}
