@@ -1,9 +1,9 @@
 'use strict'
 
-// Личные записи привязаны к пути узла. В SVG уходят только координаты и номер метки.
+// Показываем сохранённые ранее записи. Новые замечания из чертежа не создаются.
 function furnitureRemarks(unit,catalog,sample){
   const key='plan4c.remarks.v1.'+unit.id
-  let notes=[],saved=null,unavailable=sample
+  let notes=[],saved=null
   if(!sample){
     try{
       saved=localStorage.getItem(key)
@@ -12,20 +12,19 @@ function furnitureRemarks(unit,catalog,sample){
         if(!Array.isArray(value)||!value.every(o=>typeof o?.target==='string'&&typeof o.text==='string'))throw Error()
         notes=value
       }
-    }catch{unavailable=true}
+    }catch{notes=[]}
   }
-  function save(index,note){
+  function save(index,text){
+    if(!Number.isInteger(index)||!notes[index])return 'Запись не найдена.'
     const next=notes.slice()
-    if(note)next[index??next.length]=index==null?note:{...notes[index],text:note.text}
-    else next.splice(index,1)
-    if(!unavailable){
-      try{
-        if(localStorage.getItem(key)!==saved)return 'Замечания изменились в другой вкладке. Заново откройте чертёж перед сохранением.'
-        const data=JSON.stringify(next)
-        localStorage.setItem(key,data)
-        saved=data
-      }catch{return 'Браузер не сохранил запись. Проверьте разрешение на хранение данных.'}
-    }
+    if(text==null)next.splice(index,1)
+    else next[index]={...notes[index],text}
+    try{
+      if(localStorage.getItem(key)!==saved)return 'Замечания изменились в другой вкладке. Заново откройте чертёж перед сохранением.'
+      const data=JSON.stringify(next)
+      localStorage.setItem(key,data)
+      saved=data
+    }catch{return 'Браузер не сохранил запись. Проверьте разрешение на хранение данных.'}
     notes=next
     return ''
   }
@@ -43,8 +42,7 @@ function furnitureRemarks(unit,catalog,sample){
     })
     return result.map((r,i)=>({...r,number:i+1}))
   }
-  function panel(node,items,{highlight,draft,editing,activeRemark}){
-    const target=catalog.nodes.get(editing==null?highlight:notes[editing].target)||node
+  function panel(node,items,{draft,editing,activeRemark}){
     const depth=furnitureLineage(node).length
     const path=part=>furnitureLineage(part).slice(depth).map(n=>n.name).join(' › ')||node.name
     const card=({node:part,text,index,number,angle})=>{
@@ -56,18 +54,17 @@ function furnitureRemarks(unit,catalog,sample){
         <div>${actions}</div></div>`
     }
     const checks=items.filter(r=>r.index===undefined),personal=items.filter(r=>r.index!==undefined)
-    return `<div class="fRemarks"><div class="fRemarkForm">
-      <label><b>${editing==null?'Новая запись':'Изменить запись'}</b>
-      <span>${esc(path(target))}</span>
-      <textarea data-draft maxlength="1200" rows="2" placeholder="Что нужно уточнить или исправить?">${esc(draft)}</textarea></label>
-      <div>${editing!=null||highlight?fButton('data-cancel-note','Отмена'):''}${fButton('data-save-note'+(draft.trim()?'':' disabled'),editing==null?'Добавить':'Сохранить')}</div>
-      <small role="status">${unavailable?'Записи доступны до закрытия чертежа.':'Только в этом браузере. Записи не попадут в печать и SVG.'}</small>
-      </div>
+    const edited=personal.find(r=>r.index===editing)
+    const editor=edited?`<div class="fRemarkForm">
+      <label><b>Изменить запись</b><span>${esc(path(edited.node))}</span>
+      <textarea data-draft maxlength="1200" rows="2">${esc(draft)}</textarea></label>
+      <div>${fButton('data-cancel-note','Отмена')}${fButton('data-save-note'+(draft.trim()?'':' disabled'),'Сохранить')}</div>
+      </div>`:''
+    return `<div class="fRemarks">${editor}<small role="status"></small>
       <div class="fProjectChecks"><h4>Проверки проекта</h4>${checks.map(card).join('')}
         <div class="fCheck"><b>До изготовления</b><p>${esc(furnitureGuide(node).check)}</p></div></div>
-      <div class="fMyNotes"><h4>Мои записи <small>${personal.length}</small></h4>
-        ${personal.map(card).join('')||'<p>Выберите деталь на схеме или добавьте запись ко всему чертежу.</p>'}
-      </div></div>`
+      ${personal.length?`<div class="fMyNotes"><h4>Мои записи <small>${personal.length}</small></h4>
+        ${personal.map(card).join('')}</div>`:''}</div>`
   }
   return {list,panel,save}
 }

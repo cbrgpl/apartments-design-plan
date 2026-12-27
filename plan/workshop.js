@@ -726,14 +726,14 @@ function openFurniture(id,initial={},origin=null){
     }
     render()
     fit.panel(true)
-    if(edit){side.scrollTop=0;get('[data-draft]').focus()}
+    if(s.editing!=null&&edit){side.scrollTop=0;get('[data-draft]').focus()}
     else get('.fRemark.current')?.scrollIntoView({block:'nearest'})
   }
   function saveRemark(remove){
     const s=state
     if(remove!=null&&!confirm('Удалить это замечание?'))return
-    const error=remove==null?remarks.save(s.editing,{target:s.highlight||s.node.id,text:s.draft.trim()}):remarks.save(remove)
-    if(error){get('.fRemarkForm small').textContent=error;return}
+    const error=remove==null?remarks.save(s.editing,s.draft.trim()):remarks.save(remove)
+    if(error){get('.fRemarks [role=status]').textContent=error;side.scrollTop=0;return}
     s.editing=null;s.draft='';s.activeRemark=null;s.highlight=''
     render()
     side.scrollTop=0
@@ -803,8 +803,7 @@ function openFurniture(id,initial={},origin=null){
     if(d.part&&s.lens==='remarks'){
       s.highlight=s.highlight===d.part?'':d.part
       s.activeRemark=null
-      sidePanel();paint();fit.panel(true);side.scrollTop=0
-      get('[data-draft]').focus()
+      sidePanel();paint()
       return
     }
     if(d.info){

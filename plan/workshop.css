@@ -214,8 +214,10 @@
  #modal .fStudy .fSideHead{position:static}
 }
 
-#modal .fRemarks h4{display:flex;align-items:baseline;gap:7px;border-top:1px solid var(--stroke);margin:16px 0 8px;padding-top:14px;font-size:14px}
-#modal .fRemarks small,#modal .fRemarkForm label span,#modal .fMyNotes p{color:#526966;font:450 12px/1.5 system-ui}
+#modal .fRemarks h4{display:flex;align-items:baseline;gap:7px;margin:0 0 8px;font-size:14px}
+#modal .fMyNotes,#modal .fRemarkForm~.fProjectChecks{border-top:1px solid var(--stroke);margin-top:16px;padding-top:14px}
+#modal .fRemarks [role=status]:not(:empty){color:#953716;margin-bottom:10px}
+#modal .fRemarks small,#modal .fRemarkForm label span{color:#526966;font:450 12px/1.5 system-ui}
 #modal .fRemarkForm label,#modal .fRemarkForm label span,#modal .fRemarks small{display:block;overflow-wrap:anywhere}
 #modal .fRemarkForm label span{margin:2px 0 6px}
 #modal .fRemarkForm textarea{display:block;width:100%;resize:vertical;padding:10px;color:inherit;font:14px/1.4 system-ui;border:1px solid #bdcfca;border-radius:8px}
