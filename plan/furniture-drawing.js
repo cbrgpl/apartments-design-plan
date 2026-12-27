@@ -32,7 +32,7 @@ function furnitureOffsets(parts,frame,envelope,spacing){
 }
 
 // Координаты только для отрисовки. Положение детали, её паспорт и выгрузка не меняют план.
-function furnitureScene(node,{visible,travel,progress=1,open=false,spread=false,projection='axon',cut=null}={}){
+function furnitureScene(node,{visible,travel,progress=1,motions,open=false,spread=false,projection='axon',cut=null}={}){
   const side=projection==='top'?0:node.side
   const frame=furnitureFrame(node.box,side)
   const solids=[],guides=[]
@@ -49,21 +49,23 @@ function furnitureScene(node,{visible,travel,progress=1,open=false,spread=false,
   const expansion=spread?Math.max(max*.17,60):0
   const offsets=spread?furnitureOffsets(chosen,frame,envelope,expansion):null
   function draw(n,branch,delta){
-    if(n.id===travel&&n.hinge){
+    const fraction=motions?.[n.id]??(n.id===travel?progress:0)
+    if(fraction&&n.hinge){
       const {w,d,h,world}=furnitureFrame(n.box,n.side)
       const left=n.hinge==='left'
       if(n.kind==='slide'){
-        const a=(left?1:-1)*Math.min(w,furnitureSize(n.parent)[0]-w)*progress
+        const a=(left?1:-1)*Math.min(w,furnitureSize(n.parent)[0]-w)*fraction
         emit(n,{kind:n.kind,box:world([a,0,0,w+a,d,h])},branch,delta)
       }else{
-        const hinge=furnitureHinge(n,progress*90)
-        solids.push({node:n,branch,box:frame.local(hinge.box),corners:hinge.world.map(frame.local),section:-1})
+        const hinge=furnitureHinge(n,fraction*90)
+        solids.push({node:n,branch,box:frame.local(offsetBox(hinge.box,delta)),
+          corners:hinge.world.map(c=>frame.local(offsetBox(c,delta))),section:-1})
       }
       return
     }
-    if(n.id===travel&&n.travel){
+    if(fraction&&n.travel){
       const shifts=[[0,1,0],[-1,0,0],[0,-1,0],[1,0,0]]
-      const shift=shifts[n.side].map(v=>v*n.travel*progress)
+      const shift=shifts[n.side].map(v=>v*n.travel*fraction)
       delta=delta.map((v,i)=>v+shift[i])
     }
     if(n.children?.length){
@@ -321,7 +323,7 @@ function furnitureShapes(n){
 }
 
 
-function furniturePaint(scene,camera,unit,pen,uid){
+function furniturePaint(scene,camera,unit,pen,uid,highlight){
   const {point,near,h,k}=camera,{frame,solids}=scene,stroke='#364e54'
   const round=n=>Math.round(n*1000)/1000
   const pt=p=>point(p).map(round)
@@ -437,23 +439,26 @@ function furniturePaint(scene,camera,unit,pen,uid){
     const n=s.node
     const translucent=['corner','glass'].includes(n.kind)&&solids.length>1
     if(s.piece!==undefined){body+=scene.group(s.piece,paint(s));continue}
-    body+=`<g data-part="${s.branch.id}" data-detail="${n.id}"${translucent?' opacity=".56"':''}><title>${esc(s.branch.name+(n===s.branch?'':' · '+n.name))}</title>${paint(s)}</g>`
+    const selected=highlight&&(n.id===highlight||n.id.startsWith(highlight+'/'))
+    if(selected)s.selected=true
+    const shade=selected?' data-highlighted=""':highlight?' opacity=".24"':translucent?' opacity=".56"':''
+    body+=`<g data-part="${s.branch.id}" data-detail="${n.id}"${shade}><title>${esc(s.branch.name+(n===s.branch?'':' · '+n.name))}</title>${paint(s)}</g>`
   }
   return defs+body
 }
 
 // В разнесённом виде позиции соответствуют списку узла. Сдвигаем пересекающиеся
 // кружки к свободному месту, а их выноски оставляем на деталях.
-function furnitureCallouts(scene,camera,unit,keep){
+function furnitureCallouts(scene,camera,unit,keep,remarks){
   const placed=[],radius=unit*.75
   let lines='',tags=''
-  for(const branch of scene.chosen){
-    const solids=scene.solids.filter(o=>o.branch===branch)
+  const labels=remarks||scene.chosen.map(node=>({node,number:node.parent?node.parent.children.indexOf(node)+1:1}))
+  for(const {node:branch,number:index} of labels){
+    const solids=scene.solids.filter(o=>o.node.id===branch.id||o.node.id.startsWith(branch.id+'/'))
     if(!solids.length)continue
-    const index=branch.parent.children.indexOf(branch)+1
     // Якорь видимой стороны, чтобы позиция дна не попадала на переднюю стенку.
     const visible=p=>!scene.solids.some(s=>{
-      if(s.branch===branch)return false
+      if(solids.includes(s))return false
       let enter=0,exit=Infinity
       for(let i=0;i<3;i++){
         const dir=camera.near[i],u=s.box[i]-p[i],v=s.box[i+3]-p[i]
@@ -481,10 +486,11 @@ function furnitureCallouts(scene,camera,unit,keep){
     }
     placed.push([u,v]);keep(u,v,radius*1.2)
     if(x!==u)lines+=L(`M${x} ${y}L${u} ${v}`,'#35545c',unit*.08)+C(x,y,unit*.12,'#35545c','none')
-    tags+=`<g data-part="${branch.id}"><title>${esc(branch.name)}</title>`+
-      C(u,v,radius,'#0b5e56','#fff',unit*.1)+T(u,v+unit*.29,index,unit*.85,'#fff',700)+'</g>'
+    const attr=remarks?'data-remark="'+index+'"':'data-part="'+branch.id+'" data-index="'+index+'"'
+    tags+=`<g ${attr}><title>${esc(branch.name)}</title>`+
+      C(u,v,radius,remarks?'#ae491f':'#0b5e56','#fff',unit*.1)+T(u,v+unit*.29,index,unit*(index>=10 ? .68 : .85),'#fff',700)+'</g>'
   }
-  return lines+tags
+  return '<g'+(remarks?' data-remarks=""':'')+'><g pointer-events="none">'+lines+'</g>'+tags+'</g>'
 }
 
 let furnitureSerial=0
@@ -498,7 +504,9 @@ function furnitureDrawing(node,options={}){
   const span=Math.max(hi(0)-lo(0),hi(1)-lo(1),1)
   const unit=span/(compact?21:39),pen=unit*(compact ? .056 : .051)
   const uid='fx'+(++furnitureSerial),stroke='#364e54',accent='#09685f'
-  let body=furniturePaint(scene,camera,unit,pen,uid)
+  const {highlight,lens}=options
+  const lit=highlight&&solids.some(o=>o.node.id===highlight||o.node.id.startsWith(highlight+'/'))
+  let body=furniturePaint(scene,camera,unit,pen,uid,lit?highlight:null)
   if(!solids.length)body+=T((lo(0)+hi(0))/2,(lo(1)+hi(1))/2,'В этом срезе нет деталей',unit,stroke)
   let measures=''
   const limits=[lo(0),lo(1),hi(0),hi(1)]
@@ -541,7 +549,8 @@ function furnitureDrawing(node,options={}){
       measure([a,b,z],[a,b,Z],Z-z,2)
     }
   }
-  if(spread&&node.children?.length)body+=furnitureCallouts(scene,camera,unit,keep)
+  if(lens==='remarks')body+=furnitureCallouts(scene,camera,unit,keep,options.remarks||[])
+  else if((spread||lens==='markup')&&node.children?.length)body+=furnitureCallouts(scene,camera,unit,keep)
   const pins=markers.map(({box,label,number})=>{
     const [a,b,c,A,B,Cc]=frame.local(box)
     const [u,v]=point([(a+A)/2,(b+B)/2,(c+Cc)/2])

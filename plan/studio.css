@@ -179,9 +179,37 @@
 .roomInfo strong{font-variant-numeric:tabular-nums;color:var(--blue);font-size:14px}
 .roomInfo p{margin:5px 0;color:#44595d}
 .roomInfo .notInView{color:#955130}
-.roomObjects button{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left;white-space:normal;min-height:44px;border-bottom:1px solid var(--line);border-radius:0;font-size:13px}
-.roomObjects small{font-size:11px;white-space:nowrap}
-.roomObjects button[aria-pressed=true]{background:var(--soft)}
+/* Список комнаты и встроенный вид «В комнате» используют одно дерево. */
+#modal .roomObjects .search{margin:8px 0 10px}
+#modal .roomObjects .search input{min-width:0;width:100%;font-size:14px}
+#modal .roomObjects .search input:focus{outline:none}
+#modal .roomObjects .search:focus-within{box-shadow:0 0 0 2px var(--soft);border-color:var(--leaf)}
+.roomTree>.roomNode{border-bottom:1px solid var(--line)}
+.roomRow,.roomActions{display:flex;align-items:center}
+.roomRow{border-radius:8px;margin-block:3px}
+.roomChildren{border-left:1px solid #cfdfd9;padding-left:7px;margin-left:16px}
+#modal .roomRow button{min-width:0;min-height:42px;font:560 13px/1.3 system-ui;gap:6px;white-space:normal;text-align:left;color:var(--ink);padding:5px 7px}
+#modal .roomRow [data-object],#modal .roomRow [data-branch]:only-child{flex:1;justify-content:start}
+#modal .roomRow [data-branch]{width:36px;flex:none;align-self:stretch;color:var(--leaf)}
+#modal .roomRow [data-branch]:only-child{width:100%;font-weight:600}
+#modal .roomRow [data-branch] .ico{width:16px;height:16px}
+#modal .roomRow [data-branch][aria-expanded=true] .ico{transform:rotate(90deg)}
+#modal .roomRow [data-object]:only-child{padding-left:14px}
+#modal .roomRow [data-object][aria-expanded=true]{background:var(--wash);color:var(--leaf)}
+#modal .roomRow [data-object][aria-pressed=true]{background:var(--soft);box-shadow:inset 3px 0 var(--leaf);color:var(--leaf)}
+.roomRow span{min-width:0;overflow-wrap:anywhere}
+.roomRow small{display:block;font-weight:450;font-size:11.5px;color:#5a6e70;font-variant-numeric:tabular-nums;margin-top:3px}
+.roomRow em{margin-left:auto;min-width:23px;padding:3px 5px;text-align:center;border-radius:6px;background:#edf3ef;color:#246858;font:600 12px system-ui}
+.roomActions{gap:5px;margin:4px 0 10px}
+#modal .roomActions button{flex:1;padding:5px 2px;background:var(--soft);color:var(--leaf);gap:4px;font:600 12px system-ui;min-height:38px}
+#modal .roomActions [data-room-action=detail]{background:var(--leaf);color:white}
+#modal .roomActions button:hover{filter:brightness(.94)}
+.roomActions .ico{width:15px;height:15px}
+@media(max-width:550px){
+ #modal .roomObjects .search input{font-size:16px}
+ #modal .roomRow button,#modal .roomActions button{min-height:44px}
+ .roomChildren{padding-left:5px;margin-left:12px}
+}
 @media(max-width:960px){
  #modal:has(.kitchenStudy){width:100vw;height:100dvh;border-radius:0}
  #modal:has(.kitchenStudy)>.row{min-height:49px;padding:5px 12px}
@@ -240,14 +268,11 @@
 }
 #modal:has(.roomChange) #title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #modal .row .roomChange{width:auto;min-width:0;font-size:17px;font-weight:650;color:#1c2d38;background:#f3f6f4;padding:0 9px;border:0}
-#modal .roomStudy .search{margin:10px 0}
-#modal .roomStudy .search input{font-size:14px}
 #modal .kTabs.shortTabs>button{display:flex}
 #modal .shortTabs .studyTabSelect{display:none}
 @media(max-width:550px){
  #modal .kTabs.shortTabs>button{font-size:13px;padding:0 5px;height:45px;min-height:42px}
  #modal .kTabs.shortTabs{gap:2px}
- #modal .roomStudy .search input{font-size:16px}
  #modal .kTabs.shortTabs .studyActions{gap:3px}
 }
 @media(max-height:480px) and (orientation:landscape){

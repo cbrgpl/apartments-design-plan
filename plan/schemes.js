@@ -93,10 +93,12 @@
   const field=menu.querySelector('input')
   const groups=Array.from(menu.querySelectorAll('details'))
   const aside=menu.closest('aside')
+  let catalogTop=0
+  aside.addEventListener('scroll',()=>{if(page==='schemes')catalogTop=aside.scrollTop})
   function showCatalog(){
+    if(page==='schemes')return
     showPage('schemes')
-    const active=menu.querySelector('details[open]')
-    if(active)revealGroup(active)
+    aside.scrollTop=catalogTop
   }
   function revealGroup(group){
     const top=menu.querySelector('.catalogHead').getBoundingClientRect().bottom
@@ -108,7 +110,6 @@
     const room=one(group.dataset.group)
     group.querySelector('summary').addEventListener('click',()=>{
       if(group.open||fNorm(field.value))return
-      for(const other of groups)if(other!==group)other.open=false
       requestAnimationFrame(()=>revealGroup(group))
     })
     for(const b of group.querySelectorAll('[data-open]')){
@@ -121,7 +122,7 @@
   let saved=null
   field.oninput=()=>{
     const q=fNorm(field.value),terms=q.split(' ')
-    if(q&&saved===null)saved=groups.find(g=>g.open)
+    if(q&&!saved)saved={open:groups.filter(g=>g.open),top:aside.scrollTop}
     for(const group of groups){
       const links=group.querySelectorAll('[data-open]')
       let count=0
@@ -130,15 +131,12 @@
         if(!b.hidden)count++
       }
       group.parentElement.hidden=!count
-      group.open=q?count>0:group===saved
+      group.open=q?count>0:saved?saved.open.includes(group):group.open
       group.querySelector('summary small').textContent=area(one(group.dataset.group))+' · '+schemeCount(count)
     }
     menu.querySelector('p').hidden=groups.some(g=>!g.parentElement.hidden)
-    aside.scrollTop=0
-    if(!q){
-      if(saved)revealGroup(saved)
-      saved=null
-    }
+    if(q)aside.scrollTop=0
+    else if(saved){aside.scrollTop=saved.top;saved=null}
   }
   stage.addEventListener('pointerdown',e=>{
     if(mobile()&&main.classList.contains('show')){
@@ -160,8 +158,9 @@
     chip.hidden=false
     for(const b of menu.querySelectorAll('[data-focus]'))b.setAttribute('aria-pressed',+b.dataset.focus===r.id)
     if(field.value){field.value='';field.oninput()}
-    for(const g of groups)g.open=+g.dataset.group===r.id
-    showCatalog();main.classList.remove('show')
+    const group=groups.find(g=>+g.dataset.group===r.id)
+    group.open=true
+    showCatalog();revealGroup(group);main.classList.remove('show')
   }
   function clearFocus(){
     chip.hidden=true
@@ -217,8 +216,8 @@
     if(album)openAlbumPage(key,data[1],n)
   }
   function openRoom(id,view='plan',turn=0,previous){
-    const room=roomModel(id,objects,furnitureCatalog())
-    const options={view,turn,level:view==='plan'?0:2,dims:true,selected:-1,open:false,...previous}
+    const catalog=furnitureCatalog(),room=roomModel(id,catalog.items,catalog)
+    const options={view,turn,level:view==='plan'?0:2,dims:true,open:false,...previous}
     const origin={name:room.name,open:()=>openRoom(id,options.view,options.turn,options)}
     const titles=['План','Объём','Стены']
     const btns=(attr,texts)=>texts.map((t,i)=>'<button data-'+attr+'="'+i+'">'+t+'</button>').join('')
@@ -235,9 +234,9 @@
         <div class="roomMeta"><h3>${area(room)}</h3><small>Габарит ${mm(room.X-room.x)} × ${mm(room.Y-room.y)} мм</small></div>
         <div class="eSwitches"><button data-size aria-pressed="true">Размеры</button><button data-open-doors hidden>Снять фасады</button><button data-locate>На плане ↗</button></div>
         <div class="roomInfo"></div>
-        <button class="printRoom" data-package>${studioIcon('print')}Комплект комнаты · А3</button>
-        <div class="eHead"><b>Объекты · ${room.items.length}</b><button data-csv title="Скачать ведомость комнаты">↓ CSV</button></div>
+        <div class="eHead"><b>Состав комнаты</b><button data-csv title="Скачать ведомость комнаты">↓ CSV</button></div>
         <div class="roomObjects"></div>
+        <button class="printRoom" data-package>${studioIcon('print')}Комплект комнаты · А3</button>
       </div></div></div>`)
     const root=modal.querySelector('.roomStudy'),get=s=>root.querySelector(s)
     const fitRoom=drawingViewport(root)
@@ -246,7 +245,8 @@
     for(const r of index)change.add(new Option(r.name,r.id,false,id===r.id))
     change.onchange=()=>openRoom(+change.value)
     $('title').after(change)
-    const side=get('.kSide'),list=get('.roomObjects')
+    const side=get('.kSide')
+    root.addEventListener('release-study',()=>{options.scroll=side.scrollTop},{once:true})
     const related=sections(room)
     if(related.length){
       const jump=document.createElement('select')
@@ -257,17 +257,23 @@
       jump.onchange=()=>{if(jump.value)openScheme(jump.value,0,origin)}
       side.querySelector('.printRoom').after(jump)
     }
-    get('.eHead').insertAdjacentHTML('afterend','<label class="search">'+studioIcon('search')+'<input type="search" placeholder="Найти в комнате" aria-label="Фильтр ведомости"></label>')
-    get('.search input').oninput=e=>{
-      const q=fNorm(e.target.value)
-      for(const b of list.querySelectorAll('button'))b.hidden=!fNorm(b.textContent).includes(q)
-      get('.eHead b').textContent='Объекты · '+list.querySelectorAll('button:not([hidden])').length
+    const shown=i=>get('.kCanvas').querySelector('[data-piece="'+i+'"]')
+    function pick(node,detail){
+      if(detail)return openFurniture(node.id,{},origin)
+      options.roomFocus=node.id
+      if(!byId.get(node.id).indices.every(shown)){
+        options.level=2
+        if(node.item?.layer==='open')options.view='plan'
+      }
+      render(true)
+      side.scrollTop=0
+      if(matchMedia('(max-width:960px)').matches)fitRoom.panel(false)
     }
-    const sizes=o=>o.box.slice(3).map((v,i)=>v-o.box[i])
-    list.innerHTML=room.items.map((o,i)=>'<button data-object="'+i+'"><span>'+esc(o.name)+'</span><small>'+sizes(o).join(' × ')+'</small></button>').join('')||'<p>В комнате нет предметов.</p>'
-    side.insertBefore(get('.kHint'),get('.eHead'))
+    let byId
     function render(reset){
-      const {view,level,selected,dims,turn}=options
+      const {view,level,dims,turn,roomFocus}=options
+      byId=bindRoomTree(root,room,options,pick)
+      const selected=byId.get(roomFocus)
       const plan=view==='plan',wall=view==='wall'
       const directions=wall?['Верхняя','Правая','Нижняя','Левая']:['Справа снизу','Слева снизу','Слева сверху','Справа сверху']
       const proj=get('.eProjections')
@@ -276,23 +282,27 @@
         proj.innerHTML=plan?'':btns('turn',directions)
         proj.dataset.view=view
       }
-      for(const [key,value] of Object.entries({rv:plan?0:wall?2:1,turn,height:level,object:selected})){
+      for(const [key,value] of Object.entries({rv:plan?0:wall?2:1,turn,height:level})){
         for(const b of root.querySelectorAll('[data-'+key+']'))b.setAttribute('aria-pressed',+b.dataset[key]===value)
       }
       get('[data-open-doors]').hidden=plan
       get('[data-open-doors]').setAttribute('aria-pressed',options.open)
       get('[data-size]').setAttribute('aria-pressed',dims)
       get('.kTools>span').textContent=['0–1 350','1 350–2 550','0–2 550','0–300'][level]+' мм'
-      get('.kCanvas').innerHTML=roomDrawing(room,options)
-      get('.kHint').textContent=(wall?'Стороны по плану. Пристенная зона до '+Math.round(Math.min(720,(turn%2?room.X-room.x:room.Y-room.y)*.48))+' мм и выбранный предмет. ':plan?'Выберите предмет для привязки к габаритам комнаты. ':'Две ближние стены сняты. ')+'Размеры по X × Y × высота, мм.'
-      const obj=room.items[selected]
-      const summary=get('.roomSelection')
-      summary.hidden=!obj
-      if(obj)summary.textContent=obj.name+' · '+sizes(obj).join(' × ')+' мм'
-      const shown=get('.kCanvas').querySelector('[data-piece="'+selected+'"]')
-      get('.roomInfo').innerHTML=obj?'<div class="row"><b>'+esc(obj.name)+'</b>'+studioButton('clear-piece','Снять выделение','close')+'</div><strong>'+sizes(obj).map(mm).join(' × ')+' мм</strong><p>От пола '+mm(obj.box[2])+'–'+mm(obj.box[5])+' мм</p><p>От левого края '+mm(obj.box[0]-room.x)+' мм, от верхнего '+mm(obj.box[1]-room.y)+' мм</p>'+
-        (!shown?'<p class="notInView">Вне текущего вида</p>':'')+(obj.note?'<p>'+esc(obj.note)+'</p>':''):''
-      if(obj)get('.roomInfo .row').insertAdjacentHTML('afterend',fButton('data-detail-object','Чертёж объекта','axon'))
+      get('.kCanvas').innerHTML=roomDrawing(room,{...options,focus:roomFocus})
+      get('.kHint').textContent=(wall?'Стороны по плану. Пристенная зона до '+Math.round(Math.min(720,(turn%2?room.X-room.x:room.Y-room.y)*.48))+' мм и выбранный предмет. ':plan?'Выберите предмет для привязки к габаритам комнаты. ':'Две ближние стены сняты. ')+'В списке указаны ширина, глубина и высота в мм.'
+      const info=get('.roomInfo'),summary=get('.roomSelection')
+      summary.hidden=!selected
+      info.replaceChildren()
+      if(selected){
+        const {node,box}=selected
+        const sizes=furnitureSize({box,side:node.side}).map(mm).join(' × ')+' мм'
+        summary.textContent=node.name+' · '+sizes
+        info.innerHTML='<div class="row"><b>'+esc(node.name)+'</b>'+studioButton('clear-piece','Снять выделение','close')+'</div>'+
+          '<strong>'+sizes+'</strong><p>От пола '+mm(box[2])+'–'+mm(box[5])+' мм</p><p>От левого края '+mm(box[0]-room.x)+' мм, от верхнего '+mm(box[1]-room.y)+' мм</p>'+
+          (!selected.indices.some(shown)?'<p class="notInView">Вне текущего вида</p>':'')+(node.item?.note?'<p>'+esc(node.item.note)+'</p>':'')+
+          fButton('data-detail-object','Подробнее','axon')
+      }
       if(reset)fitRoom()
       if(proj.offsetWidth&&proj.scrollWidth>proj.clientWidth)proj.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'})
     }
@@ -300,7 +310,7 @@
       const b=e.target.closest('button,[data-piece]')
       if(!b)return
       const d=b.dataset
-      if(b.matches('.roomSelection')||'detailObject' in d)return openFurniture(room.items[options.selected],{},origin)
+      if(b.matches('.roomSelection')||'detailObject' in d)return openFurniture(options.roomFocus,{},origin)
       if('package' in d)return printRoom(root,room)
       if('csv' in d){
         const rows=roomSchedule(room).map((row,i)=>[i?studioVersion():'Редакция',i?room.name:'Комната',...row,i?room.items[i-1].note||'':'Примечание'])
@@ -309,7 +319,7 @@
       }
       if('locate' in d){
         modal.close();focusRoom(id)
-        const obj=room.items[options.selected]
+        const obj=byId.get(options.roomFocus)?.node.item
         if(obj){reveal(obj);select(obj);main.classList.remove('show')}
         return
       }
@@ -321,18 +331,19 @@
       else if('height' in d)options.level=+d.height
       else if('openDoors' in d)options.open=!options.open
       else if('size' in d)options.dims=!options.dims
-      else if('piece' in d||'object' in d||'clearPiece' in d){
-        const i=Number(d.piece??d.object??-1)
-        options.selected=options.selected===i?-1:i
-        if(options.selected>=0&&'object' in d&&!get('.kCanvas').querySelector('[data-piece="'+i+'"]')){
-          options.level=2
-          if(room.items[i].layer==='open')options.view='plan'
-        }
+      else if('piece' in d||'clearPiece' in d){
+        const key=catalog.byItem.get(room.items[d.piece])?.id
+        options.roomFocus=options.roomFocus===key?null:key
         side.scrollTop=0
       }else return
       render('rv' in d||'turn' in d)
     }
     render(true)
+    if(options.scroll){
+      const restore=()=>{side.scrollTop=options.scroll}
+      if(side.inert)get('[data-panel]').addEventListener('click',restore,{once:true})
+      else restore()
+    }
   }
   function route(){
     const hash=location.hash.slice(1)

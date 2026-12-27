@@ -37,7 +37,7 @@ function outputDrawing(root,print){
   const revisionLine=studioVersion(root)
   const note='Эскиз · размеры в мм · перед изготовлением проверить по месту'
   drawing.setAttribute('font-family',original.getAttribute('font-family')||'Arial, sans-serif')
-  drawing.querySelectorAll('[data-module]:not(.chosen)').forEach(el=>el.remove())
+  drawing.querySelectorAll('[data-module]:not(.chosen),[data-remarks]').forEach(el=>el.remove())
   // При просмотре часть узоров берётся из общего плана. Автономному SVG нужны свои определения.
   for(const id of ['hatch','tile']){
     if(drawing.querySelector('[fill="url(#'+id+')"]')&&!drawing.querySelector('#'+id)){

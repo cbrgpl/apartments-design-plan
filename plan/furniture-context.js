@@ -55,21 +55,27 @@ function furnitureAction({catalog,state:s},key,value){
   }
 }
 // Тот же механизм в комнате. Перемещаются только его детали, координаты проекта неизменны.
-function furnitureRoomPose(unit,part,progress){
-  const scene=furnitureScene(unit,{travel:part.id,progress})
-  const byItem=new Map(),moving=[]
+function furnitureRoomPose(unit,part,progress,motions){
+  const scene=furnitureScene(unit,{travel:part.id,progress,motions})
+  const byItem=new Map(),groups=new Map()
   for(const solid of scene.solids){
     const path=furnitureLineage(solid.node)
     const item=path.find(n=>n.item)?.item
     if(!item)continue
     if(!byItem.has(item))byItem.set(item,[])
-    const placed={...solid,box:scene.frame.world(solid.box),corners:solid.corners?.map(scene.frame.world)}
+    const moving=path.find(n=>n.id===part.id||motions?.[n.id])
+    const placed={...solid,moving,box:scene.frame.world(solid.box),corners:solid.corners?.map(scene.frame.world)}
     byItem.get(item).push(placed)
-    if(path.some(n=>n.id===part.id))moving.push(placed)
+    if(moving){
+      if(!groups.has(moving.id))groups.set(moving.id,[])
+      groups.get(moving.id).push(placed)
+    }
   }
-  const active=new Set(moving)
-  for(const [item,solids] of byItem)if(!solids.some(s=>active.has(s)))byItem.delete(item)
-  return {byItem,part,box:bounds(moving.map(s=>s.box)),corners:moving[0].corners}
+  for(const [item,solids] of byItem)if(!solids.some(s=>s.moving))byItem.delete(item)
+  // У каждого механизма свой контур. Пространство между ящиками остаётся свободным.
+  const changes=[...groups.values()].map(solids=>({part:solids[0].moving,
+    box:bounds(solids.map(s=>s.box)),corners:solids[0].corners}))
+  return {byItem,changes,...changes.find(c=>c.part.id===part.id)}
 }
 
 
@@ -87,7 +93,7 @@ function furnitureContext(ctx){
   if(s.tab==='room'){
     const motion=catalog.nodes.get(s.travel)
     const target=owner(motion||s.node)
-    const pose=motion&&furnitureRoomPose(unit,motion,s.progress)
+    const pose=motion&&furnitureRoomPose(unit,motion,s.progress,s.motions)
     let room=roomModel(unit.room,catalog.items,catalog)
     if(!room.items.includes(target)){
       for(const [id] of rooms){
@@ -97,20 +103,28 @@ function furnitureContext(ctx){
     }
     ctx.room=room
     const selected=room.items.indexOf(target),plan=s.roomView==='plan'
-    const title=room.name+' · '+target.name
+    const focus=catalog.nodes.get(s.roomFocus)
+    const title=room.name+' · '+(focus||target).name
     const high=(pose?.box||target.box)[2]>=1350
     const controls=fButtons('roomView',[['plan','План'],['axon','Объём'],['wall','Стены']],s.roomView)+
       (plan?'':fOptions('turn','Направление',s.roomView==='wall'?['Верхняя стена','Правая стена','Нижняя стена','Левая стена']:['Справа снизу','Слева снизу','Слева сверху','Справа сверху'],s.turn))
-    const svg=roomDrawing(room,{selected,level:plan?high?1:0:2,view:s.roomView,turn:s.turn,dims:false,pose,open:s.open})
-    const message=motion?.kind==='platform'?corridorClearance(room,unit,pose.box):
-      motion?.kind==='vacuum'?'Для доступа к С1 выкатите секцию к проёму. Оставьте свободным вход в постирочную.':
-      motion?'Цветом показано текущее положение подвижной части. Открывание показано условно.':'Выберите предмет на рисунке или в списке, чтобы открыть его чертёж.'
-    const info=fLabel(motion?target.name+' · '+motion.name:target.name,message)+
-      '<div class="fList">'+room.items.map(o=>fLink(catalog.byItem.get(o))).join('')+'</div>'
+    const level=plan&&!focus&&(!pose||pose.changes.length<2)?(high?1:0):2
+    const svg=roomDrawing(room,{selected,focus:s.roomFocus,level,view:s.roomView,turn:s.turn,dims:false,pose,open:s.open})
+    const platform=pose?.changes.find(c=>c.part.kind==='platform')
+    const message=platform?corridorClearance(room,unit,platform.box):
+      pose?.changes.some(c=>c.part.kind==='vacuum')?'Для доступа к С1 выкатите секцию к проёму. Оставьте свободным вход в постирочную.':
+      pose?.changes.length>1?'Показано одновременное открывание. Ползунок меняет положение выбранной детали.':
+      motion?'Цветом показано текущее положение подвижной части. Открывание показано условно.':'Нажмите на предмет для выделения. В списке выберите «Подробнее», чтобы открыть чертёж.'
+    const info=fLabel(focus?focus.name:motion?target.name+' · '+motion.name:target.name,message)+
+      '<div class="roomObjects"></div>'
     return {controls,svg,info,message,caption:title,locate:target}
   }
-  if(ctx.kitchen)return kitchenContext(ctx)
-  if(ctx.hall)return hallContext(ctx)
+  if(ctx.kitchen||ctx.hall){
+    const scene=ctx.kitchen?kitchenContext(ctx):hallContext(ctx)
+    if(['views','storage'].includes(s.tab)&&Object.keys(s.motions||{}).length>1)
+      scene.info='<p>Здесь можно проверить один механизм. Чтобы увидеть все открытые элементы, выберите «Чертёж» или «В комнате».</p>'+scene.info
+    return scene
+  }
   return portContext(ctx)
 }
 

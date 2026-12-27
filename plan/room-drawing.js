@@ -43,9 +43,110 @@ function roomModel(id,items=objects,catalog=null){
   return {id:+id,name,x,y,X,Y,area,polygon,walls,corner,catalog,source:items,items:pieces.map(o=>o.box?o:{...o,box:bounds(o.parts)})}
 }
 
+// Ведомость хранит исходные индексы. Принадлежность к комнате задана геометрией,
+// поэтому у общего комплекта в соседней комнате может быть видна только часть.
+function roomTree(room,catalog=room.catalog||furnitureCatalog(room.source)){
+  const byId=new Map(),indices=new Map(room.items.map((o,i)=>[o.parts,i]))
+  function branch(node){
+    if(node.item&&!indices.has(node.item.parts))return
+    const children=node.item?[]:(node.children||[]).map(branch).filter(Boolean)
+    const members=node.item?[indices.get(node.item.parts)]:children.flatMap(c=>c.indices)
+    if(!members.length)return
+    const row={node,indices:members,children,box:bounds(members.map(i=>room.items[i].box))}
+    byId.set(node.id,row)
+    return row
+  }
+  const roots=catalog.roots.map(branch).filter(Boolean)
+  return {roots,byId}
+}
+
+// Общий список для чертежа комнаты и вида «В комнате» в карточке изделия.
+function bindRoomTree(root,room,settings,action){
+  const list=root.querySelector('.roomObjects')
+  const {roots,byId}=roomTree(room)
+  if(settings.roomTree?.room!==room.id)settings.roomTree={room:room.id,expanded:new Set(),query:'',active:''}
+  const tree=settings.roomTree
+  const groups=roots.filter(r=>!r.node.item)
+  // Самостоятельные предметы не присоединяем к чужим комплектам.
+  for(const [layer,[name]] of Object.entries(layers)){
+    const children=roots.filter(r=>r.node.item?.layer===layer)
+    if(children.length===1)groups.push(children[0])
+    else if(children.length){
+      const title=children.every(r=>r.node.kind==='radiator')?'Радиаторы':name
+      groups.push({node:{id:'@'+layer,name:title},children})
+    }
+  }
+  list.innerHTML='<label class="search">'+studioIcon('search')+'<input type="search" placeholder="Найти в комнате" aria-label="Найти в комнате"></label><div class="roomTree"></div>'
+  const input=list.querySelector('input'),body=list.querySelector('.roomTree')
+  input.value=tree.query
+  const focus=settings.roomFocus,changed=tree.focus!==focus
+  if(changed){
+    tree.focus=focus
+    tree.active=''
+    tree.folds=null
+    const node=byId.get(focus)?.node
+    if(node){
+      for(const parent of furnitureLineage(node).slice(0,-1))tree.expanded.add(parent.id)
+      if(!node.parent&&node.item)tree.expanded.add('@'+node.item.layer)
+    }
+  }
+  const actions='<div class="roomActions">'+fButton('data-room-action="highlight"','Выделить','pin')+
+    fButton('data-room-action="detail"','Подробнее','axon')+'</div>'
+  function draw(){
+    const query=fNorm(input.value),terms=query.split(' ')
+    function row({node,children,box},parent=''){
+      const {id,name}=node
+      const dimensions=box?furnitureSize({side:node.side,box}):null
+      const title=parent+' '+name
+      const match=fNorm(title+' '+(dimensions||[]).join(' '))
+      const show=terms.every(word=>match.includes(word))
+      const nested=children.map(child=>row(child,title)).join('')
+      if(!show&&!nested)return ''
+      const open=tree.folds?.get(id)??(!show||tree.expanded.has(id))
+      const count=children.length?'<em>'+children.length+'</em>':''
+      const label='<span>'+esc(name)+(dimensions?'<small>'+dimensions.map(mm).join(' × ')+' мм</small>':'')+'</span>'+count
+      const fold='<button data-branch="'+id+'" aria-expanded="'+!!open+'" aria-label="'+esc((open?'Свернуть ':'Раскрыть ')+name)+'">'+studioIcon('go')
+      const object='<button data-object="'+id+'" aria-pressed="'+(focus===id)+'" aria-expanded="'+(tree.active===id)+'">'+label+'</button>'
+      return '<div class="roomNode"><div class="roomRow">'+
+        (nested?fold+(box?'':label)+'</button>':'')+(box?object:'')+'</div>'+
+        (tree.active===id?actions:'')+(nested?'<div class="roomChildren"'+(open?'':' hidden')+'>'+nested+'</div>':'')+'</div>'
+    }
+    body.innerHTML=groups.map(r=>row(r)).join('')||'<p role="status">Ничего не найдено</p>'
+  }
+  input.oninput=()=>{tree.query=input.value;tree.active='';tree.folds=null;draw()}
+  list.onclick=e=>{
+    const button=e.target.closest('button')
+    if(!button)return
+    e.stopPropagation()
+    const {branch,object,roomAction}=button.dataset
+    if(roomAction){
+      const {node}=byId.get(tree.active)
+      return action(node,roomAction==='detail')
+    }
+    if(branch){
+      const open=button.getAttribute('aria-expanded')!=='true'
+      if(fNorm(input.value))(tree.folds??=new Map()).set(branch,open)
+      else if(open)tree.expanded.add(branch)
+      else tree.expanded.delete(branch)
+    }else tree.active=tree.active===object?'':object
+    draw()
+    const source=body.querySelector(branch?'[data-branch="'+branch+'"]':'[data-object="'+object+'"]')
+    source.focus({preventScroll:true})
+    if(object&&tree.active)body.querySelector('.roomActions').scrollIntoView({block:'nearest'})
+  }
+  draw()
+  if(changed&&focus&&input.value&&!body.querySelector('[aria-pressed=true]')){
+    input.value=''
+    input.oninput()
+  }
+  return byId
+}
+
 let roomSheetId=0
-function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0,open=false,pose=null}={}){
+function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,turn=0,open=false,pose=null}={}){
   const {x,y,X,Y,polygon,walls,items}=room
+  const branch=focus&&roomTree(room).byId.get(focus)
+  const isSelected=i=>branch?branch.indices.includes(i):i===selected
   const plan=view==='plan',axon=view==='axon',angle=plan?0:turn
   const W=angle%2?Y-y:X-x,D=angle%2?X-x:Y-y,H=typeof ceiling==='number'?ceiling:2550
   const [lo,hi]=[[0,1350],[1350,H],[0,H],[0,300]][level]
@@ -103,7 +204,7 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0,open
       if(!opening&&obj.kind!=='wall'&&obj.kind!=='rail')continue
       const [dx,dy]=[[0,-pad],[pad,0],[0,pad],[-pad,0]][side]
       const fill=!opening?'#45575c':obj.kind==='window'?'#abd9e5':'#fffcf5'
-      const frame=path([[u,v],[U,V],[U+dx,V+dy],[u+dx,v+dy]],fill,index===selected&&opening?accent:line,pen)
+      const frame=path([[u,v],[U,V],[U+dx,V+dy],[u+dx,v+dy]],fill,isSelected(index)&&opening?accent:line,pen)
       scene+=group(index,frame)
       if(opening&&obj.kind==='door'&&visible(obj).length)
         scene+=group(index,`<g clip-path="url(#${uid})"><g transform="translate(${-x} ${-y})">${symbol(obj,obj.parts)}</g></g>`)
@@ -111,7 +212,7 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0,open
       const a=Math.min(u,U),b=Math.min(v,V),sideWall=facing===3
       const panel=opening?windowPane(obj.kind,r-l,top-z):R(0,0,r-l,top-z,sideWall?'#ebe5d8':'#f6f1e6',0,'#aea999',pen*.6)
       scene+=group(index,plane([a,b,top],sideWall?0:1,sideWall?1:0,panel))
-      if(opening&&index===selected)highlight+=plane([a,b,top],sideWall?0:1,sideWall?1:0,R(0,0,r-l,top-z,'none',0,accent,pen*3))
+      if(opening&&isSelected(index))highlight+=plane([a,b,top],sideWall?0:1,sideWall?1:0,R(0,0,r-l,top-z,'none',0,accent,pen*3))
     }
   }
   const solids=[]
@@ -124,32 +225,33 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0,open
     if(!parts.length)continue
     if(plan){
       const [a,b,,A,B]=clipped(bounds(parts))
-      if(i===selected&&!pose)highlight+=R(a-x,b-y,A-a,B-b,'#ed75401f',8,accent,pen*3)
+      if(isSelected(i)&&(!pose||focus))highlight+=R(a-x,b-y,A-a,B-b,'#ed75401f',8,accent,pen*3)
       const order=['rug','doormat'].includes(o.kind)?-1:
         level===0&&o.name==='Платформа лотка'?1349:
         level===0&&['sphere','sphereFront','washerLeft','vacuum','stickVac','pouf'].includes(o.kind)?1350:Math.min(...parts.map(p=>p[2]))
-      const shown=moved&&['platform','vacuum'].includes(pose.part.kind)?moved.map(s=>s.box):parts
+      const shown=moved&&['platform','vacuum'].includes(moved[0].moving?.kind)?moved.map(s=>s.box):parts
       solids.push({order,svg:group(i,symbol(o,shown).replaceAll('url(#hatch)','url(#'+uid+'H)'))})
       continue
     }
     const item=room.catalog.byItem.get(o)
     if(!item)continue
     const [u,v,z,U,V,top]=frame.local(clipped(o.box))
-    if(!axon&&i!==selected&&D-V>Math.min(720,D*.48))continue
+    if(!axon&&!isSelected(i)&&D-V>Math.min(720,D*.48))continue
     const model=moved?null:furnitureScene(item,{open})
     for(const piece of moved||model.solids){
       const b=clipped(moved?piece.box:model.frame.world(piece.box))
       if(b[0]>=b[3]||b[1]>=b[4]||b[2]>=b[5]||!slice([b],lo,hi).length)continue
-      const active=pose?piece.node.id===pose.part.id||piece.node.id.startsWith(pose.part.id+'/'):i===selected
+      const active=pose&&!focus?!!piece.moving:isSelected(i)
       solids.push({...piece,box:frame.local(b),corners:piece.corners?.map(frame.local),piece:i,selected:active})
     }
-    if(i===selected&&!pose)highlight+=face([[u,D-v,z],[U,D-v,z],[U,D-v,top],[u,D-v,top]],'none',accent,pen*1.5)
+    if(isSelected(i)&&(!pose||focus))highlight+=face([[u,D-v,z],[U,D-v,z],[U,D-v,top],[u,D-v,top]],'none',accent,pen*1.5)
   }
   if(plan){
-    if(pose){
-      const [a,b,,A,B]=pose.box
-      const shape=pose.corners?.map(([u,v])=>[u-x,v-y])||[[a-x,b-y],[A-x,b-y],[A-x,B-y],[a-x,B-y]]
-      highlight+=path(shape,'#ea882b4f',accent,pen*2)
+    for(const {part,box,corners} of pose?.changes||[]){
+      const [a,b,,A,B]=box
+      const shape=corners?.map(([u,v])=>[u-x,v-y])||[[a-x,b-y],[A-x,b-y],[A-x,B-y],[a-x,B-y]]
+      const current=!focus&&part.id===pose.part.id
+      highlight+=path(shape,current?'#ea882b4f':'#ea882b26',accent,current?pen*2:pen)
     }
     scene+=`<g clip-path="url(#${uid})"><g transform="translate(${-x} ${-y})">`+
       solids.sort((a,b)=>a.order-b.order).map(o=>o.svg).join('')+'</g></g>'
@@ -164,8 +266,9 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0,open
     measure(pt(0,D),pt(0,D,H),H,-size*1.65)
   }else{
     const h=plan?D:H
-    const chosen=items[selected]
-    const selectedBox=chosen&&visible(chosen).length?chosen.box:null
+    const chosen=branch?items[branch.indices[0]]:items[selected]
+    const selectedBox=branch?branch.indices.some(i=>visible(items[i]).length)&&branch.box:
+      chosen&&visible(chosen).length?chosen.box:null
     const labels=[]
     if(!plan){
       if(selectedBox){

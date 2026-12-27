@@ -574,7 +574,7 @@ assert.equal(JSON.stringify(ceilingPlan),original)
 {
   const kitchen={objects:layout06(ceilingPlan)}
   kitchen.objects.forEach(o=>o.box=bounds(o.parts))
-  for(const file of ['geometry.js','proposal.js','rooms.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js','furniture.js','furniture-drawing.js','furniture-notes.js','furniture-context.js','workshop.js'])
+  for(const file of ['geometry.js','proposal.js','rooms.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js','furniture.js','furniture-drawing.js','furniture-notes.js','furniture-context.js','furniture-remarks.js','workshop.js'])
     require('node:vm').runInNewContext(readFileSync(__dirname+'/'+file,'utf8'),kitchen,{filename:file})
   // Одна и та же ориентация и ведомость при обходе всех комнат и срезов.
   const roomItems=[...kitchen.objects,{name:'Личная отметка',kind:'custom',layer:'custom',room:1}]
@@ -797,6 +797,30 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     }
     const assembly=id=>model.nodes.get(id)
     const byName=name=>model.byItem.get(source.find(o=>o.name===name))
+    for(const id of [1,2,3,4,6,7,8,9,10,11]){
+      const room=kitchen.roomModel(id,source,model)
+      const tree=kitchen.roomTree(room)
+      const indices=tree.roots.flatMap(r=>r.indices)
+      assert.equal(indices.length,room.items.length)
+      assert.equal(new Set(indices).size,room.items.length)
+      assert(tree.roots.every(r=>!r.node.parent))
+    }
+    const set=assembly('kitchen')
+    const mechanisms=parts.filter(p=>(p.travel||p.hinge)&&p.id.startsWith('kitchen/'))
+    const motions=Object.fromEntries(mechanisms.map((p,i)=>[p.id,(i%4+1)/4]))
+    const together=kitchen.furnitureScene(set,{motions})
+    for(const part of mechanisms){
+      const solo=kitchen.furnitureScene(set,{travel:part.id,progress:motions[part.id]})
+      const shapes=scene=>scene.solids.filter(o=>o.node.id===part.id||o.node.id.startsWith(part.id+'/'))
+        .map(o=>[o.box,o.corners])
+      assert(shapes(solo).length)
+      assert.deepEqual(shapes(together),shapes(solo),part.id)
+    }
+    const pose=kitchen.furnitureRoomPose(set,mechanisms[0],.25,motions)
+    assert.equal(pose.changes.length,mechanisms.length)
+    const markup=kitchen.furnitureDrawing(set,{lens:'markup',dims:false,motions})
+    assert.deepEqual(numLabels(markup),Array.from(set.children,(_,i)=>i+1))
+    assert.doesNotMatch(markup,/NaN|undefined|Infinity/)
     assert.deepEqual([...kitchen.furnitureSize(assembly('kitchen'))],[4500,620,2550])
     assert.deepEqual([...kitchen.furnitureSize(assembly('entry'))],[1690,610,2510])
     assert.deepEqual([...kitchen.furnitureSize(byName('Обеденный стол'))],[1200,700,900])
