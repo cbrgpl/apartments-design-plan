@@ -224,6 +224,22 @@ function drawPart(k,w,h,n,outlet){
 }
 function symbol(o,parts){
   const whole=parts.length===o.parts.length
+  if(parts.length&&(o.kind==='loftSlide'||o.sliding)){
+    const {bottom,front,rear}=o.sliding?corridorSlide06:entrySlide06
+    const strip=([x,y,,X,Y],color)=>R(x,y,X-x,Y-y,color,2,'#416352',6)
+    let out=''
+    if(o.sliding){
+      out=strip(o.parts[0],'#c7d9cc')
+      if(parts.length===1)parts=[bottom,front,rear]
+    }
+    // На плане оба рельса совпадают. При сдвиге меняется только X полотна.
+    if(parts.some(p=>p[1]===bottom[1]))out+=strip(bottom,'#e2ece7')
+    for(const p of parts){
+      if(p[1]===front[1])out+=strip(p,'#77ae9b')
+      if(p[1]===rear[1])out+=strip(p,'#fffef8')
+    }
+    return out
+  }
   if(whole&&o.kind==='table'&&parts[0][4]-parts[0][1]===1200)parts=parts.slice(0,1)
   if(o.kind==='mealDeck'&&parts.length)parts=[bounds(parts)]
   if(o.kind==='sofa' && whole){
@@ -251,7 +267,7 @@ function sofaLines(){
     T(x,1320,'700',113,'#143f3b',700)).join('')
 }
 function litterAccess(){
-  const [x,y,,X,Y]=litterPlatform06,w=X-x,d=Y-y,cx=(x+X)/2,front=1250
+  const [x,y,,X,Y]=litterPlatform06,w=X-x,d=Y-y,cx=(x+X)/2,front=corridorLoft[1]
   return R(x,front-d,w,d,'#5fbbaf30',0,'#1d887d',12).replace('/>',' stroke-dasharray="38 25"/>')+
     L(`M${cx} ${y}V${front-d/2}m-70 90 70-90 70 90`,'#157766',16,'none','32 12')
 }
@@ -269,10 +285,6 @@ function clearance(lo,hi,laundryOnly=false){
   if(laundryOnly)return s
   if(lo<690)s+=access(5290,2700,450,660)+L('M5515 3470V2820Q5515 2710 5405 2710H4690m90 -70 -90 70 90 70','#14786a',17,'none','40 19')
   if(lo<440)s+=access(9590,-945,360,360)+move(9770,-330,9770,-765)
-  if(hi>=2110)for(let i=0;i<4;i++){
-    const x=6910+346*i
-    s+=L('M'+x+' 1250v-346a346 346 0 0 1 346 346Z','#117568',9,'#5fbbaf35','32 18')
-  }
   if(hi>=780&&lo<=1430)s+=access(8425,1350,600,390)+move(8670,1740,8670,1390)
   if(hi>=365&&lo<=725)s+=access(9375,290,320,500)+move(9675,540,9375,540)
   if(hi>=990&&lo<=1210)s+=move(9650,1740,9650,1490)

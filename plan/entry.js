@@ -93,13 +93,18 @@ function shoeBay(place,projection,uid,slide=0,drying=false){
 
 
 // Из прихожей смотрим на стену напротив постирочной. Справа на развёртке — кухня.
+// Пример хранения в координатах антресоли от левого края фасада. Высоты от пола.
+const entryLoftBins06=[
+  [64,137,2126,394,527,2346],[442,137,2126,772,527,2346],[1050,120,2126,1630,360,2291]
+]
+
 function entryFace(open=false,scene=null,drawer=0,empty=false){
   const outline='#605c51',oak='#dfb587',cream='#f3eee3',green='#7c9b8c',brass='#bb874f'
   const panel=(x,y,w,h,c,r=2,s=outline)=>R(x,y,w,h,c,r,s,4)
   const line=(d,c=outline,w=5)=>L(d,c,w)
   const label=(x,y,t)=>T(x,y,t,64,'#334e49',600)
   const grip=(x,y,w)=>line('M'+x+' '+y+'h'+w,'#695440',10)
-  const bin=(x,y,w)=>panel(x,y,w,219,'#d5b68f',12)+panel(x+w/2-41,y+57,82,38,cream,5)
+  const inset=(d,shape)=>scene?`<g transform="translate(${scene.dx*d} ${scene.dy*d})">${shape}</g>`:shape
   const sockets=(x,y,n)=>panel(x,y,80*n,80,'#fffdf4',9)+seq(n,i=>C(x+40+i*80,y+40,25,'#e0e5df',outline,4))
   const width=(x,w)=>line(`M${x} 2590v75m0-38h${w}m0-37v75`)+label(x+w/2,2740,mm(w))
   const uid=scene?.uid||(open?'inside':'outside')
@@ -110,19 +115,26 @@ function entryFace(open=false,scene=null,drawer=0,empty=false){
     `<g transform="translate(${x} ${y})">${shoeBay(place,projection,uid+n,slide,drying)}</g>`
   const shelf=shoeShelf06,drying=shoeDryer06
   let extended=''
-  // Обе антресоли от +2 110 до +2 510 мм.
-  for(const [x,w,h] of [[20,990,400],[1010,700,400]]){
-    out+=panel(x,40,w,h,open?'#f2dcc0':cream)
-    if(open&&w===700&&!empty){
-      out+=panel(x+16,56,668,368,'#ba9167')+
-        L('M1026 424l52-54h564l52 54Z',outline,4,'#e1bb8f')+
-        panel(x+59,200,582,164,'#dfb37a',14)+panel(x+279,238,142,48,cream,12)+
-        label(x+w/2,163,'Мелочи')
-    }else if(open)out+=panel(x+16,56,w-16,368,'#ba9167')+(empty?'':bin(x+32,h-205,w-64))
-    else{
-      out+=grip(x+w/2-48,h-6,96)
+  // Общие направляющие проходят перед стойкой между одеждой и нишей С3.
+  const {front,rear,top,bottom}=entrySlide06
+  const floor=2550-bottom[2]
+  out+=panel(20,40,1690,400,oak)+panel(36,56,1658,368,'#ba9167')+
+    `<clipPath id="${uid}loft">${R(36,56,1658,368,'white')}</clipPath><g clip-path="url(#${uid}loft)">`+
+    inset(bottom[4]-bottom[1],panel(1010,56,16,368,oak))
+  if(open){
+    if(!empty)for(const [u,v,z,U,V,Z] of entryLoftBins06){
+      const x=20+u,w=U-u,d=V-v,h=Z-z
+      out+='<g data-load="bin"><title>Короб '+[w,d,h].join(' × ')+' мм</title>'+
+        panel(x,floor-h,w,h,'#dfb37a',12)+panel(x+w/2-41,floor-h+57,82,38,cream,5)+'</g>'
     }
+  }else for(const leaf of [rear,front]){
+    const [x,y,z,X,,Z]=leaf,left=6790-X,w=X-x
+    const handle=leaf===front?left+15:left+w-35
+    out+=inset(y-bottom[1],panel(left,2550-Z,w,Z-z,leaf===front?cream:'#e1dacb')+
+      panel(handle,2550-z-98,20,76,'#705c49',10))
   }
+  out+='</g>'
+  for(const [x,,z,X,,Z] of [top,bottom])out+=panel(6790-X,2550-Z,X-x,Z-z,'#b2c1bd')
   // Открытая секция. Коврик лежит на дне и остаётся виден без наполнения.
   const dx=scene?.dx??-.11,dy=scene?.dy??-.16
   const [mx,my,,mX,mY,mZ]=coatMat06
@@ -170,7 +182,6 @@ function entryFace(open=false,scene=null,drawer=0,empty=false){
       L(opening,outline,5,'#b98858')+R(1026+dx,440+dy,668,974,'url(#hallOak)',0,'none')+
       L(`M1026 1414h668l${dx} ${dy}h-668Z`,outline,4,'#f0d3a9')
   }else out+=L(opening,outline,6,'url(#hallOak)')
-  const inset=(d,shape)=>scene?`<g transform="translate(${scene.dx*d} ${scene.dy*d})">${shape}</g>`:shape
   out+=inset(380,
     C(1440,842,89,'#ffedc6','none')+
     L('M1026 1250l200-249 179 168 148-219 141 163V1414H1026Z','none',0,'#90a694')+
@@ -392,11 +403,10 @@ function entryBlocks(plan){
   const block=(id,label,...parts)=>({id,label,parts,box:bounds(parts.flatMap(o=>o.parts))})
   return [
     block('coats','Верхняя одежда',item('Встроенный шкаф · верхняя одежда'),item('Штанга для верхней одежды'),item('Коврик под верхней одеждой')),
-    block('loft','Антресоль',item('Антресоль · прихожая')),
+    block('loft','Антресоль-купе',item('Антресоль · прихожая'),item('С3 · большой ящик для мелочей'),item('Купе · прихожая')),
     block('trays','Полки и уход',item('Подложка · полка 1'),item('Обувница · полка 2'),item('Обувница · ящик ухода'),item('Задник · полка 1')),
     block('shelf','Обувная полка',item('Обувница · полка над сушкой'),item('Стойки обувницы')),
     block('dryer','Сушка',item('Ниша сушки · боковины'),item('Подложка · сушка')),
-    block('box','Над нишей',item('С3 · большой ящик для мелочей')),
     block('arch','Ниша и полки',item('С3 · ниша у входа'),item('Полка для шапок и мелочей'),item('С3 · полки справа')),
     block('keys','Ящики и столешница',item('С3 · ящик для мелочей'),item('Ящик для робота'),item('С3 · полка для ключей')),
     block('dock','Ниша робота',item('Станция робота'),item('С3 · съёмный экран'),item('С3 · боковина ниши'),item('Робот-пылесос'),item('Правая опора шкафа'),item('С3 · съёмная щека'))

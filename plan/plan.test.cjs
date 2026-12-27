@@ -169,7 +169,7 @@ for(const open of [false,true]){
   ])for(const o of plan)if(!skip.includes(o.name))for(const b of o.parts)
     assert(![0,1,2].every(i=>area[i]<b[i+3]&&b[i]<area[i+3]),o.name+' / '+area)
   const platform='Платформа лотка',sphere='Шаровой лоток кошки',linenBay='Встроенный шкаф · бельё'
-  const [leftBay,rightBay,rearBay]=part('Ниша для лотка')
+  const [leftBay,rightBay,rearBay,litterShelf]=part('Ниша для лотка')
   const [x,y,,X,Y]=extent(platform)
   assert.deepEqual(extent(platform),[6945,1285,0,7565,1905,30])
   assert.deepEqual(extent(sphere),[6955,1295,30,7555,1895,680])
@@ -177,7 +177,9 @@ for(const open of [false,true]){
   for(const name of [platform,sphere,'Ниша для лотка',linenBay])
     assert.deepEqual(plan.filter(o=>o.name===name).map(o=>o.room),[8])
   assert.deepEqual(extent(linenBay),[6910,1250,938,7600,1940,2110])
-  assert.equal(distance(sphere,linenBay).rise,258)
+  assert.deepEqual(litterShelf,[leftBay[3],leftBay[1],772,rightBay[0],leftBay[1]+300,788])
+  assert.equal(gap([litterShelf],part(linenBay)).rise,150)
+  assert.equal(gap([litterShelf],part(sphere)).rise,92)
   assert.deepEqual([x-leftBay[3],rightBay[0]-X,rearBay[1]-Y],[18,18,19])
   const end=extent(linenBay)[1]-(Y-y)
   assert.deepEqual([end,y-end],[630,655])
@@ -485,9 +487,12 @@ for(const open of [false,true]){
   assert.equal(extent('Скрытый блок душа')[1],1740)
   assert.equal(extent('Полка в коробе 1')[0],10075)
   assert.equal(plan.filter(o=>o.kind==='tray').length,2)
-  // Весь сектор четырёх дверец в габаритном прямоугольнике, включая запас.
-  const sweep=[[6910,900,2110,8295,1250,2550]]
-  for(const o of plan.filter(o=>o.layer==='pets'))assert(gap(sweep,o.parts).spatial>0,o.name)
+  assert(plan.find(o=>o.name==='Антресоль · ниша').sliding)
+  const [bottomTrack,upperTrack,frontLeaf,rearLeaf]=part('Купе · прихожая')
+  assert.deepEqual(bottomTrack,[5096,3360,2126,6754,3460,2145])
+  assert.equal(upperTrack[5],2494)
+  assert.equal(rearLeaf[3]-frontLeaf[0],25)
+  assert.deepEqual(part('С3 · большой ящик для мелочей')[1],[5764,3460,2126,5780,3756,2494])
   const path=['Мост · разворот у ТВ','Мост · над кабинетом','Кошка · рубка','Галерея · северная ветка','Галерея · развилка','Галерея · тихая ветка','Кошка · лежанка у спальни']
   const loop=['Мост у гостиной','Галерея · над зеркалом','Кошка · окно в полу','Галерея · поворот','Мост над постирочной']
   for(const run of [path,[path[3],...loop,path[4]]])for(let i=1;i<run.length;i++){
@@ -875,6 +880,118 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     assert.deepEqual([...kitchen.furnitureSize(assembly('sofa'))],unfolded?[2100,2080,760]:[2100,900,855])
     assert.equal(byName('Шкаф для белья · спальня').children.filter(p=>p.kind==='shelf').length,10)
     assert.equal(byName('Встроенный шкаф · бельё').children.filter(p=>p.kind==='shelf'||p.key==='base').length,5)
+    const litterShelf=byName('Ниша для лотка').children.find(p=>p.kind==='shelf')
+    assert.deepEqual([...kitchen.furnitureSize(litterShelf)],[656,300,16])
+    assert.match(kitchen.furnitureGuide(litterShelf).why,/150 мм/)
+    const wardrobe=assembly('corridor'),platform=assembly('corridor/platform')
+    assert.deepEqual([...kitchen.furnitureSize(wardrobe)],[1385,690,2550])
+    const loftDoors=byName('Антресоль · ниша').children.filter(n=>n.hinge)
+    const lift=angle=>kitchen.loftLift(byName('Антресоль · ниша'),angle)
+    const raised=lift(85)
+    assert.equal(lift(0).edge,2112)
+    assert.equal(Math.round(raised.reach),426)
+    assert.equal(Math.round(raised.edge-raised.base),361)
+    assert.equal(lift(107).hit,true)
+    const manual=(mode,value)=>kitchen.loftLeaves(byName('Антресоль · ниша'),mode,value)
+    for(const mode of ['swing','fold','slide']){
+      const {from,to}=manual(mode,0)
+      assert.equal(from,to)
+    }
+    const swing=manual('swing',90)
+    assert.equal(swing.to-swing.from,1353)
+    for(let percent=-100;percent<=100;percent++){
+      const {leaves,track,top,height,rear}=manual('slide',percent)
+      assert.deepEqual([...track],[16,16,1369,116])
+      assert.equal(rear-track[3],558)
+      assert.equal(height,369)
+      assert(top>=16&&top+height<=424)
+      for(const [i,[[u,v],[U]]] of leaves.entries()){
+        assert(u>=track[0]&&U<=track[2]&&-v-8>=track[1]&&-v+8<=track[3])
+        assert(Math.abs(U-u-(i?679:699))<.001)
+      }
+      if(!percent)assert.equal(leaves[1][1][0]-leaves[0][0][0],25)
+    }
+    for(const percent of [-100,100]){
+      const slide=manual('slide',percent)
+      assert.equal(slide.to-slide.from,percent>0?654:624)
+      if(percent<0)assert.equal(slide.leaves[0][1][0]-slide.leaves[1][1][0],50)
+      assert.equal(slide.reach,0)
+      assert.equal(slide.from===16,percent>0)
+    }
+    const lamp=byName('Плафон 9').box
+    for(let angle=0;angle<=90;angle++){
+      const pose=lift(angle)
+      assert(!pose.hit&&pose.edge>2110)
+      assert(pose.front-pose.reach>lamp[4])
+      for(const mode of ['fold','swing']){
+        const {leaves}=manual(mode,angle)
+        for(const [i,[[a,b],[A,B]]] of leaves.entries()){
+          const dx=A-a,dy=B-b,length=Math.hypot(dx,dy)
+          assert(Math.abs(length-(i?690:695))<.001)
+          const u=wardrobe.box[3]-(lamp[0]+lamp[3])/2-a,v=pose.front-(lamp[1]+lamp[4])/2-b
+          const p=Math.max(0,Math.min(1,(u*dx+v*dy)/length**2))
+          assert(Math.hypot(u-dx*p,v-dy*p)>(lamp[3]-lamp[0])/2+8)
+        }
+      }
+    }
+    assert.equal(loftDoors.length,2)
+    assert.equal(loftDoors[0].box[0],byName('Встроенный шкаф · бельё').box[3])
+    assert.equal(kitchen.furnitureLeaves(wardrobe).filter(p=>p.kind==='door').length,4)
+    assert.equal(kitchen.furnitureNode(model,'entry/box'),byName('С3 · большой ящик для мелочей'))
+    assert.equal(kitchen.furnitureNode(model,'entry/loft/built-5780-3360-2110/p4').kind,'slide')
+    assert.equal(kitchen.furnitureNode(model,'corridor/built-6910-1250-2110/face3'),loftDoors[1])
+    const [deck,...rollers]=byName('Платформа лотка').children
+    assert.deepEqual([...kitchen.furnitureSize(deck)],[620,620,16])
+    assert.equal(rollers.length,4)
+    assert(rollers.every(n=>!n.box[2]&&n.box[5]===deck.box[2]))
+    assert.equal(deck.box[5],byName('Шаровой лоток кошки').box[2])
+    const closed=kitchen.furnitureScene(wardrobe),load=kitchen.corridorLoad(wardrobe)
+    assert.equal(load.filter(o=>o.kind==='linen').length,10)
+    assert.equal(load.filter(o=>o.kind==='coat').length,5)
+    const separated=(a,b)=>[0,1,2].some(k=>a[k+3]<=b[k]||b[k+3]<=a[k])
+    for(const [loft,widths,height,moves,openings] of [
+      [byName('Антресоль · ниша'),[679,699],369,[674,624],[654,624]],
+      [assembly('entry/loft'),[829,854],329,[829,779],[804,779]]
+    ]){
+      const leaves=kitchen.furnitureLeaves(loft)
+      const slides=leaves.filter(n=>n.kind==='slide')
+      assert.equal(slides.length,2)
+      assert.equal(leaves.filter(n=>n.kind==='track').length,2)
+      assert.equal(slides[1].box[3]-slides[0].box[0],25)
+      const frame=kitchen.furnitureFrame(loft.box,loft.side)
+      const bins=loft.room===9?require('node:vm').runInNewContext('entryLoftBins06',kitchen):
+        load.filter(b=>b.part.parent===loft).map(b=>b.box)
+      for(const bin of bins){
+        const world=frame.world(bin.map((a,i)=>i%3===2?a-loft.box[2]:a))
+        assert(leaves.every(p=>separated(world,p.box)))
+      }
+      for(const [i,n] of slides.entries()){
+        assert.deepEqual([...kitchen.furnitureSize(n)],[widths[i],16,height])
+        assert.equal(kitchen.furnitureSlideReach(n),moves[i])
+        const access=kitchen.loftLeaves(loft,'slide',i?-100:100)
+        assert.equal(access.to-access.from,openings[i])
+        assert.equal(bins.filter(([x,,,X])=>x>=access.from&&X<=access.to).length,loft.room===9&&i?1:2)
+        for(const progress of [0,.5,1]){
+          const pose=kitchen.furnitureRoomPose(loft,n,progress)
+          assert.deepEqual([...pose.box],Array.from(n.box,(v,j)=>j%3===0?v+(i?1:-1)*moves[i]*progress:v))
+          assert(leaves.every(p=>p===n||separated(pose.box,p.box)),n.id)
+          assert(source.filter(o=>o.kind==='lamp'||o.kind==='pipe'||o.layer==='pets').every(o=>o.parts.every(p=>separated(pose.box,p))))
+        }
+      }
+    }
+    for(const [i,{box,part}] of load.entries()){
+      assert(load.slice(i+1).every(other=>separated(box,other.box)))
+      assert(closed.solids.every(s=>s.node===part||separated(box,s.box)),part.id)
+      if(part.kind!=='rod')assert.equal(box[2],part.box[5])
+    }
+    const corridorRoom=kitchen.roomModel(8,source,model)
+    for(const travel of [0,327.5,567,568,655]){
+      const pose=kitchen.furnitureRoomPose(wardrobe,platform,travel/platform.travel)
+      assert.deepEqual([...pose.box],[6945,1285-travel,0,7565,1905-travel,680])
+      const {hit,remaining}=kitchen.corridorClearance(corridorRoom,wardrobe,pose.changes)
+      assert.equal(hit,travel>=568)
+      assert.equal(remaining,Math.min(1250,1285-travel))
+    }
     assert.equal(byName('Антресоль · спальня').children.filter(p=>p.kind==='door').length,3)
     assert.equal(byName('Тумба раковины').children.filter(p=>p.siphon).length,2)
     assert.equal(new Set(parts.filter(p=>p.item?.room===2&&p.kind==='plant').map(p=>p.id)).size,2)
@@ -948,7 +1065,7 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     }
     const hinges=parts.filter(p=>p.conflicts)
     const conflicts=hinges.flatMap(p=>[...p.conflicts].map(hit=>[hit.item.name,hit.overlap]))
-    assert.deepEqual(conflicts,[['Плафон 5',76],['Плафон 10',20],['Плафон 6',16]])
+    assert.deepEqual(conflicts,[['Плафон 5',76],['Плафон 6',16]])
     for(const n of hinges){
       assert.deepEqual([...kitchen.furnitureHinge(n,0).box],[...n.box])
       for(const angle of [0,37,90]){

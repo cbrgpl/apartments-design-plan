@@ -41,6 +41,20 @@ function furnitureDrawer(key,name,parts,travel,extra={}){
   ],{kind:'drawer',travel,...extra})
 }
 
+function loftPanels({bottom,top,front,rear,frontShift,rearShift}){
+  return [
+    {key:'lowerTrack',name:'Нижний профиль · габарит',kind:'track',box:bottom},
+    {key:'upperTrack',name:'Верхний профиль · габарит',kind:'track',box:top},
+    {key:'face0',name:'Левая створка · передняя дорожка',kind:'slide',box:front,shift:frontShift},
+    {key:'face1',name:'Правая створка · задняя дорожка',kind:'slide',box:rear,shift:rearShift}
+  ]
+}
+
+function furnitureSlideReach(n){
+  const [width]=furnitureSize(n)
+  return n.shift??Math.min(width,furnitureSize(n.parent)[0]-width)
+}
+
 // Плиты внутри габарита показаны для проверки сборки. Исходные объекты остаются неизменными.
 function furnitureParts(o,side,module){
   const {world,local,w,d,h}=furnitureFrame(o.box,side)
@@ -65,6 +79,7 @@ function furnitureParts(o,side,module){
       shelves.forEach((z,i)=>result.push(board('shelf'+col+'-'+i,'Полка '+(i+1)+(columns>1?' · ряд '+(col+1):''),[x,offset,z,X,end,z+t],'shelf')))
     }
     if(rod)result.push(board('rod','Штанга',[a,d/2-15,rod-15,b,d/2+15,rod+15],'rod'))
+    if(o.sliding)return result.concat(loftPanels(corridorSlide06))
     for(let i=0;i<doors;i++){
       const x=Math.round(w*i/doors),X=Math.round(w*(i+1)/doors),v=slide?i*22:0
       result.push(board('face'+i,(slide?'Раздвижная створка':'Фасад')+(doors===1?'':' '+(i+1)),[x,v,0,X,v+16,h],slide?'slide':skin))
@@ -95,10 +110,11 @@ function furnitureParts(o,side,module){
   }
   if(o.room===9){
     if(o.kind==='coatBay')return parts(['Левая стойка','Дно','Задник'],['board','board','back'])
-    if(o.kind==='built')return parts(['Левая стойка','Дно','Крышка','Задник','Фасад'],['board','board','board','back','door'])
+    if(o.kind==='built')return parts(['Левая стойка','Дно','Крышка','Задник'],['board','board','board','back'])
+    if(o.kind==='loftSlide')return loftPanels(entrySlide06)
     if(o.kind==='portal')return parts(['Правая стойка','Левая стойка','Съёмное панно'],['board','board','panel'])
     if(o.kind==='shoeShelf')return parts(['Настил','Задник'],['shelf','back'])
-    if(o.kind==='panelEntry'&&o.parts.length===6)return parts(['Правая стойка','Левая стойка','Дно','Крышка','Съёмный задник','Фасад'],['board','board','board','board','back','door'])
+    if(o.name==='С3 · большой ящик для мелочей')return parts(['Правая стойка','Средняя стойка','Дно','Крышка','Съёмный задник'],['board','board','board','board','back'])
     if(o.parts.length===2)return parts(o.name.includes('полки')?['Нижняя полка','Верхняя полка']:['Правая стойка','Левая стойка'])
     if(o.kind==='shoeLoad')return parts(['Первая пара · 1','Первая пара · 2','Вторая пара · 1','Вторая пара · 2'],o.parts.map(()=>'shoe'))
   }
@@ -123,9 +139,18 @@ function furnitureParts(o,side,module){
   if(o.kind==='built'&&o.room===8){
     if(o.name.includes('бельё'))return carcass({t:17,doors:2,shelves:[230,460,690,920],top:false})
     if(o.name.includes('одежда'))return carcass({doors:2,rod:1980,shelves:[330,630],top:false})
-    return carcass({doors:4})
+    return carcass()
   }
-  if(o.kind==='rail'&&o.room===8)return parts(['Правая стойка','Левая стойка','Задник'],['board','board','back'])
+  if(o.kind==='rail'&&o.room===8)return parts(['Правая стойка','Левая стойка','Задник','Открытая полка над лотком'],['board','board','back','shelf'])
+  if(o.kind==='mat'&&o.room===8){
+    // Эскизные опоры занимают часть исходных 30 мм, не поднимая прибор.
+    const deck=board('deck','Моющийся настил',[0,0,h-16,w,d,h])
+    const rollers=['передний левый','передний правый','задний левый','задний правый'].map((label,i)=>{
+      const x=i%2?w-60:30,y=i<2?30:d-70
+      return board('roller'+i,'Ролик · '+label+' (эскиз)',[x,y,0,x+30,y+40,h-16],'metal')
+    })
+    return [deck,...rollers]
+  }
   if(o.kind==='built'&&o.room===3){
     const start=o.box[0]+125
     const body={...o,box:[start,o.box[1],o.box[2],o.box[3],o.box[4]-10,o.box[5]],kind:'studyCase'}
@@ -214,6 +239,11 @@ function kitchenSectionNode(unit,module){
 
 // Сохранённые ссылки и заметки на прежний ряд ведут к его нижнему корпусу.
 function furnitureNode(catalog,id){
+  if(id==='entry/box')return catalog.nodes.get('entry/loft/panelEntry-5080-3360-2110')
+  if(id==='entry/box/panelEntry-5080-3360-2110/p5'||id==='entry/loft/built-5780-3360-2110/p4')
+    return catalog.nodes.get('entry/loft/loftSlide-5096-3360-2126/'+(id.endsWith('p5')?'face1':'face0'))
+  if(id?.startsWith('entry/box/'))id=id.replace('entry/box/','entry/loft/')
+  if(/^corridor\/built-6910-1250-2110\/face[23]$/.test(id))id='corridor/built-6910-1250-2110/face1'
   return catalog.nodes.get(id)||catalog.nodes.get('kitchen')?.children.find(n=>n.module&&id==='kitchen/m'+n.module.id)
 }
 
@@ -288,7 +318,7 @@ function furnitureCatalog(plan=objects){
   }
   add('rack','Стеллаж над лотком',3,3,take(3,3,match('book','tray')),'study')
   add('reading','Зона чтения',2,3,take(2,3,o=>['arm','round'].includes(o.kind)||o.kind==='plant'&&o.box[2]<600),'office')
-  add('corridor','Шкафы и лоток в коридоре',8,2,[
+  add('corridor','Шкаф и лоток в коридоре',8,2,[
     ...take(8,2,match('built','rail')),
     furnitureGroup('platform','Выкатная платформа с лотком',take(8,2,match('mat','sphere')),{travel:655,kind:'platform'})
   ],'corridor')

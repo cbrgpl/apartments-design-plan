@@ -56,7 +56,7 @@ function furnitureScene(node,{visible,travel,progress=1,motions,highlight,open=f
       const {w,d,h,world}=furnitureFrame(n.box,n.side)
       const left=n.hinge==='left'
       if(n.kind==='slide'){
-        const a=(left?1:-1)*Math.min(w,furnitureSize(n.parent)[0]-w)*fraction
+        const a=(left?1:-1)*furnitureSlideReach(n)*fraction
         const box=world([a,0,0,w+a,d,h])
         if(n.id===highlight)selected={box:frame.local(box)}
         emit(n,{kind:n.kind,box},branch,delta)
@@ -172,6 +172,7 @@ const furniturePalette={
   clay:['#e8ad81','#bc704d','#fad8b9'],brass:['#d69d57','#b37b44','#f9da92']
 }
 function furnitureFinish(kind){
+  if(kind==='track')return 'steel'
   if(kind==='coatMat')return 'leaf'
   if(['openDoor','seatPad','sofaBase','quilt','door','slide','drawerFace','greenDoor','backrest','headboard','panel','catStep','landing','catwalk','spyglass','kennel','bridge','seat','wave','seatBack','bedSeat','endSeat','cabin','nest'].includes(kind))
     return ['sofaBase','greenDoor','seatBack','endSeat','panel','bedSeat','kennel'].includes(kind)?'leaf':'sage'
@@ -215,9 +216,12 @@ function furnitureSymbol(n,w,h,top,pen){
   }
   if(kind==='door'||kind==='greenDoor'||kind==='drawerFace'||kind==='slide'||kind==='mirrorDoor'||kind==='service'){
     const outline=box(.012,.011,.976,.978,'none',4,'#47625d77')
+    if(kind==='slide'&&n.shift)return outline+R(n.key==='face0'?15:w-35,h-98,20,76,ink,9,'none')
     if(kind==='slide')return outline+box(n.key==='face0' ? .93 : .04,.4,.025,.2,ink,9,'none')
     if(kind==='mirrorDoor')return outline+shine()
     if(kind==='service')return outline+seq(4,i=>line(`M${.14*w} ${h*(.7+i*.04)}h${w*.72}`,ink,pen*1.35))
+    if(n.room===8&&kind==='door'&&h>1000)
+      return outline+R(n.hinge==='left'?w-48:34,n.box[5]-1200,14,190,'#325657',6,'none')
     const low=kind==='drawerFace'||kind==='greenDoor'&&h<1000
     return outline+R(w*.3,low?Math.min(45,h*.22):h-44,w*.4,Math.min(12,h*.06),'#325657',4,'none')
   }
@@ -370,11 +374,16 @@ function furniturePaint(scene,camera,unit,pen,uid,highlight){
       const rx=Math.hypot(camera.c*W,camera.s*D)/2,ry=Math.hypot(camera.s*W,camera.c*D)*h/2,dy=k*B
       const ellipse=(y,f,scale=1)=>`<ellipse cx="${a}" cy="${y}" rx="${rx*scale}" ry="${ry*scale}" fill="${f}" stroke="${stroke}" stroke-width="${pen}"/>`
       if(n.kind==='sphere'){
-        out=`<ellipse cx="${a}" cy="${b+dy/2}" rx="${rx}" ry="${Math.hypot(ry,dy/2)}" fill="#f6dfc2" stroke="${stroke}" stroke-width="${pen}"/>`
+        const cy=b+dy/2,r=Math.hypot(ry,dy/2)
+        if(dy>ry)out+=R(a-rx*.65,cy+dy*.34,rx*1.3,dy*.16,sSelected?side:'#ba7953',rx*.08,stroke,pen)
+        out+=`<ellipse cx="${a}" cy="${cy}" rx="${rx}" ry="${r}" fill="${sSelected?front:'#fff1de'}" stroke="${stroke}" stroke-width="${pen}"/>`
         const local=(scene.side-n.side+4)%4
-        const front=[-near[1],near[0],near[1],-near[0]][local]
-        const offset=[camera.s,camera.c,-camera.s,-camera.c][local]
-        if(front>0)out+=C(a-rx*offset*.62,b+dy/2+rx*h*.43,rx*.53,'#9e6147',stroke,pen)
+        const facing=[camera.c,-camera.s,-camera.c,camera.s][local]
+        const turn=[camera.s,camera.c,-camera.s,-camera.c][local]
+        // Вход лежит в плоскости передней стенки прибора и сужается при повороте.
+        if(facing*k>.01)out+=`<g transform="matrix(${facing} ${-h*turn} 0 ${k} ${a+rx*turn*.74} ${cy+rx*h*facing*.74})">`+
+          C(0,0,rx*.62,'#eac09a',stroke,pen)+C(0,0,rx*.52,'#9e6147',stroke,pen)+
+          C(0,-rx*.04,rx*.43,'#523f3a','none',0)+R(-rx*.33,rx*.36,rx*.66,rx*.11,'#fff4df',rx*.05,stroke,pen)+'</g>'
         return out
       }
       if(dy>.01){

@@ -229,7 +229,9 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,tu
       const order=['rug','doormat'].includes(o.kind)?-1:
         level===0&&o.name==='Платформа лотка'?1349:
         level===0&&['sphere','sphereFront','washerLeft','vacuum','stickVac','pouf'].includes(o.kind)?1350:Math.min(...parts.map(p=>p[2]))
-      const shown=moved&&['platform','vacuum'].includes(moved[0].moving?.kind)?moved.map(s=>s.box):parts
+      const motion=moved?.[0].moving?.kind
+      const shown=moved&&(o.sliding||o.kind==='loftSlide')?moved.filter(s=>s.node.shift||s.node.kind==='track').map(s=>s.box):
+        motion==='platform'?[bounds(moved.map(s=>s.box))]:motion==='vacuum'?moved.map(s=>s.box):parts
       solids.push({order,svg:group(i,symbol(o,shown).replaceAll('url(#hatch)','url(#'+uid+'H)'))})
       continue
     }
@@ -252,6 +254,8 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,tu
       const shape=corners?.map(([u,v])=>[u-x,v-y])||[[a-x,b-y],[A-x,b-y],[A-x,B-y],[a-x,B-y]]
       const current=!focus&&part.id===pose.part.id
       highlight+=path(shape,current?'#ea882b4f':'#ea882b26',accent,current?pen*2:pen)
+      if(part.kind==='platform'&&pose.clearance?.hit)
+        highlight+=C(A-x,b-y,pen*4,'#b73826','#fff',pen)
     }
     scene+=`<g clip-path="url(#${uid})"><g transform="translate(${-x} ${-y})">`+
       solids.sort((a,b)=>a.order-b.order).map(o=>o.svg).join('')+'</g></g>'

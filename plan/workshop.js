@@ -152,6 +152,15 @@ function furnitureExport(root,node,visible,csv){
     title:titlePath+' · '+title,sub:['Наружные размеры в сборе, мм. '+guide.why,guide.how,guide.check,'Ориентация как на общем плане квартиры. Наружные размеры в мм.'+(warning?' Проверить ход створок около светильников. '+warning:'')][i],
     body:furnitureDrawing(node,{projection:['axon','front','side','top'][i],visible})
   }))
+  if(node.key==='corridor'&&members.length===node.children.length){
+    const platform=members.find(n=>n.kind==='platform')
+    pages.push({title:titlePath+' · без фасадов',sub:'Штанга на +1 980 мм. Открытая полка 656 × 300 × 16 мм. От верха полки до дна бельевого шкафа 150 мм.',
+      body:furnitureDrawing(node,{projection:'front',open:true})},
+      {title:titlePath+' · пример хранения',sub:'Вид от спальни. Одежда, стопки белья и короба показаны для примерки и в ведомость не входят.',
+        body:corridorFace(node)},
+      {title:titlePath+' · выкат на '+platform.travel+' мм',sub:furnitureGuide(platform).how+' Настил 16 мм и ролики 14 мм показаны условно. Проход при полном выкате 630 мм.',
+        body:furnitureDrawing(node,{travel:platform.id})})
+  }
   if(members.length>1){
     pages.push({title:titlePath+' · сборка',sub:'Номера соответствуют позициям ведомости. '+guide.how,
       body:furnitureDrawing(node,{spread:true,visible})})
@@ -213,7 +222,7 @@ function openFurniture(id,initial={},origin=null){
   const kitchen=unit.key==='kitchen',hall=unit.key==='entry',cats=unit.key==='cats'
   const tabs={drawing:'Чертёж'}
   if(kitchen||hall||cats)tabs.views='Ракурсы'
-  if(kitchen||hall)tabs.storage='Хранение'
+  if(kitchen||hall||unit.key==='corridor')tabs.storage='Хранение'
   if(kitchen)Object.assign(tabs,{plan:'Доступ',lighting:'Свет'})
   if(hall)tabs.robot='Робот'
   if(cats)Object.assign(tabs,{levels:'Уровни',tower:'Фасад',cabin:'Рубка',route:'Маршрут'})
@@ -329,7 +338,7 @@ function openFurniture(id,initial={},origin=null){
       '<small>'+(list.indexOf(n)+1)+' / '+list.length+'</small>'+fButton('data-step="1"','Следующий объект','go',null,false)+'</div>'
   }
   function reach(o){
-    return o.kind==='slide'?Math.min(furnitureSize(o)[0],furnitureSize(o.parent)[0]-furnitureSize(o)[0]):o.travel
+    return o.kind==='slide'?furnitureSlideReach(o):o.travel
   }
   const openCount=()=>Object.values(state.motions).filter(Boolean).length
   function showBranch(id){
@@ -442,7 +451,9 @@ function openFurniture(id,initial={},origin=null){
       body.innerHTML=remarks.panel(n,items,state)
     }else if(section==='parts'){
       body.innerHTML=`<div class="fCount"><b>Элементы · ${nodes.length} из ${all().length}</b><button data-all ${partial?'':'disabled'}>Показать все</button></div>
-        <div class="fList">${furnitureRows(all(),state)}</div>`
+        <div class="fList">${furnitureRows(all(),state)}</div>`+
+        (n.key==='corridor'?fButton('data-load-view','Посмотреть наполнение','layers')+fButton('data-rollout','Проверить выкат лотка','shift'):'')+
+        (nodes.flatMap(furnitureLeaves).some(p=>p.shift)?fButton('data-loft-study','Купе · проверить доступ','doors'):'')
     }else if(section==='opening'){
       body.innerHTML=openingPanel(moving)
     }else{
@@ -485,6 +496,15 @@ function openFurniture(id,initial={},origin=null){
     }
     return '<div class="fButtons">'+action+'</div>'
   }
+  function showPassage({remaining,hit,travel}){
+    let status=get('[data-passage]')
+    if(!status){
+      get('.fTune').insertAdjacentHTML('beforeend','<span data-passage role="status"></span>')
+      status=get('[data-passage]')
+    }
+    status.textContent='Проход '+mm(remaining)+' мм'+(hit?' · Закройте дверь санузла':'')
+    root.dataset.selection='Выкат '+mm(travel)+' мм · '+status.textContent
+  }
   function render(reset=false){
     const drawing=state.tab==='drawing'
     root.dataset.view=state.tab
@@ -512,6 +532,7 @@ function openFurniture(id,initial={},origin=null){
       root.dataset.drawingId=state.node.id+'-'+state.tab
       root.dataset.figure=scene.caption
       root.dataset.selection=''
+      if(scene.clearance)showPassage(scene.clearance)
       ctx.locate=scene.locate
       if(state.tab==='room'){
         bindRoomTree(root,ctx.room,state,(node,detail)=>{
@@ -633,6 +654,7 @@ function openFurniture(id,initial={},origin=null){
     if(state.tab==='room'){
       const scene=furnitureContext(ctx)
       canvas.innerHTML=scene.svg
+      if(scene.clearance)showPassage(scene.clearance)
       get('.fSideBody p').textContent=scene.message
     }else paint()
   }
@@ -667,6 +689,7 @@ function openFurniture(id,initial={},origin=null){
   function changeExtra(key,value){
     const next=furnitureAction(ctx,key,value)
     if(next)return furnitureLineage(next)[0]===unit?choose(next):openFurniture(next.id)
+    if(key==='bay')selectNode([unit,...unit.children][+value])
     if(kitchen&&['module','box','place'].includes(key)){
       const {opened,place,module}=state
       selectNode(kitchenSectionNode(unit,catalog.modules[module]))
@@ -754,6 +777,20 @@ function openFurniture(id,initial={},origin=null){
     if('closeAll' in d)return move('')
     if('closeActive' in d)return move(s.travel,0)
     if('inspect' in d)return showContext('room')
+    if('loadView' in d)return showContext('storage')
+    if('loftStudy' in d){
+      const {node,...params}=s
+      return openLoftStudy(()=>openFurniture(node.id,params,origin),'slide',hall)
+    }
+    if('rollout' in d){
+      if(n!==unit)selectNode(unit)
+      s.roomView='plan'
+      s.roomFocus=''
+      s.tab='room'
+      move('corridor/platform',1)
+      if(compact())fit.panel(false)
+      return
+    }
     if(d.fview)return showContext(d.fview)
     if('locate' in d){
       const source=s.tab==='drawing'?owner(shown()[0]):ctx.locate
@@ -764,6 +801,10 @@ function openFurniture(id,initial={},origin=null){
       return furnitureLocate(source||owner(n))
     }
     if(s.tab!=='drawing'){
+      if(d.part&&unit.key==='corridor'&&s.tab==='storage'){
+        const part=catalog.nodes.get(d.part)
+        return changeExtra('bay',part===s.node?0:unit.children.indexOf(part)+1)
+      }
       if(d.piece!==undefined){
         const o=s.tab==='room'?ctx.room.items[d.piece]:objects.find(p=>p.name===d.piece)
         const part=catalog.byItem.get(o)

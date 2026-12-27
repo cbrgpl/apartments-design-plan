@@ -288,6 +288,7 @@ function spec(o){
     <div class="spec">${['По X','По Y','Высота'].map((s,i)=>'<div><small>'+s+'</small><b>'+mm([X-x,Y-y,Z-z][i])+'</b></div>').join('')}</div>
     ${row('Низ / верх',mm(z)+' / '+mm(Z))}${row(Z>ceiling?'Выше потолка':'До потолка',mm(Math.abs(ceiling-Z)))}
     ${revision===6&&o.kind!=='custom'?'<button class="fOpen" data-action="detail">'+studioIcon('sheets')+'Чертёж объекта</button>':''}
+    ${revision===6&&o.room===8&&['built','rail','mat','sphere'].includes(o.kind)?'<button class="fOpen" data-action="corridor">'+studioIcon('layers')+'Шкаф и лоток целиком</button>':''}
     ${o.note?'<p class="projectNote">'+esc(o.note)+'</p>':''}
     <div class="row"><button class="link" data-action="focus">Приблизить</button><button class="link" data-action="level">По высоте</button></div>
     ${o.kind==='custom'?'<div class="row"><button class="link" data-action="edit">Изменить</button><button class="danger" data-action="remove">Удалить</button></div>':''}</section>`
@@ -377,6 +378,7 @@ pane.onclick=e=>{
     case 'names':showNames=!showNames;break
     case 'dims':showDims=!showDims;break
     case 'detail':return openFurniture(first)
+    case 'corridor':return openFurniture('corridor')
     case 'focus':reveal(first);focus(first);break
     case 'level':hidden.delete(first.layer);range(first.box[2],first.box[5]);return
     case 'compare':second=null;mode('measure');return
@@ -697,6 +699,11 @@ if(revision===6&&(!location.search.includes('v=')||new URLSearchParams(location.
     if(location.hash==='#entry-small')openEntry(1,5)
     if(location.hash==='#entry-robot')openEntry(1,4)
     if(location.hash==='#entry-heights')openEntry()
+    if(location.hash==='#entry-loft')openLoftStudy(null,'slide',true)
+    if(location.hash==='#corridor-storage')openFurniture('corridor',{tab:'storage'})
+    const loft=location.hash.match(/^#corridor-loft(?:-(slide|lift|swing|fold))?$/)
+    if(loft)openLoftStudy(null,loft[1])
+    if(location.hash==='#corridor-access')openFurniture('corridor',{tab:'room',travel:'corridor/platform',motions:{'corridor/platform':1}})
     const kitchen=location.hash.match(/^#kitchen(?:-(views|front|storage|section|plan|lighting))?$/)
     if(kitchen)openKitchen(kitchen[1])
   }
