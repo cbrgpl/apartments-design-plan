@@ -222,7 +222,10 @@
     const titles=['План','Объём','Стены']
     const btns=(attr,texts)=>texts.map((t,i)=>'<button data-'+attr+'="'+i+'">'+t+'</button>').join('')
     dialog(room.name,`<div class="kitchenStudy roomStudy">
-      <div class="kTabs" role="group" aria-label="Вид комнаты">${btns('rv',titles)}</div>
+      <div class="kTabs" role="group" aria-label="Вид комнаты">${btns('rv',titles)}
+        <button data-package>${studioIcon('print')}Комплект комнаты · А3</button>
+        <button data-csv>${studioIcon('save')}Ведомость комнаты · CSV</button>
+      </div>
       <div class="kBody"><div class="kBoard">
         <div class="kTools"><span></span></div>
         <div class="eProjections" role="group" aria-label="Сторона обзора"></div>
@@ -231,12 +234,15 @@
         <div class="kViewport"><div class="kCanvas"></div></div>
         <p class="kHint"></p>
       </div><div class="kSide">
-        <div class="roomMeta"><h3>${area(room)}</h3><small>Габарит ${mm(room.X-room.x)} × ${mm(room.Y-room.y)} мм</small></div>
-        <div class="eSwitches"><button data-size aria-pressed="true">Размеры</button><button data-open-doors hidden>Снять фасады</button><button data-locate>На плане ↗</button></div>
+        <div class="roomMeta">
+          <div><h3>${area(room)}</h3><small>${mm(room.X-room.x)} × ${mm(room.Y-room.y)} мм</small></div>
+          ${studioButton('locate','Показать на плане','pin','На плане')}
+        </div>
+        <div class="eSwitches"><button data-size aria-pressed="true">Размеры</button><button data-open-doors hidden>Снять фасады</button></div>
         <div class="roomInfo"></div>
-        <div class="eHead"><b>Состав комнаты</b><button data-csv title="Скачать ведомость комнаты">↓ CSV</button></div>
+        <div class="eHead"><b>Состав комнаты</b><small>Ш × Г × В, мм</small></div>
         <div class="roomObjects"></div>
-        <button class="printRoom" data-package>${studioIcon('print')}Комплект комнаты · А3</button>
+        <details class="roomHelp"><summary>Как читать чертёж</summary></details>
       </div></div></div>`)
     const root=modal.querySelector('.roomStudy'),get=s=>root.querySelector(s)
     const fitRoom=drawingViewport(root)
@@ -246,6 +252,7 @@
     change.onchange=()=>openRoom(+change.value)
     $('title').after(change)
     const side=get('.kSide')
+    get('.roomHelp').append(get('.kHint'))
     root.addEventListener('release-study',()=>{options.scroll=side.scrollTop},{once:true})
     const related=sections(room)
     if(related.length){
@@ -255,7 +262,7 @@
       jump.add(new Option('Другие схемы комнаты',''))
       for(const [key,name] of related)jump.add(new Option(name,key))
       jump.onchange=()=>{if(jump.value)openScheme(jump.value,0,origin)}
-      side.querySelector('.printRoom').after(jump)
+      get('.roomObjects').after(jump)
     }
     const shown=i=>get('.kCanvas').querySelector('[data-piece="'+i+'"]')
     function pick(node,detail){
@@ -290,7 +297,7 @@
       get('[data-size]').setAttribute('aria-pressed',dims)
       get('.kTools>span').textContent=['0–1 350','1 350–2 550','0–2 550','0–300'][level]+' мм'
       get('.kCanvas').innerHTML=roomDrawing(room,{...options,focus:roomFocus})
-      get('.kHint').textContent=(wall?'Стороны по плану. Пристенная зона до '+Math.round(Math.min(720,(turn%2?room.X-room.x:room.Y-room.y)*.48))+' мм и выбранный предмет. ':plan?'Выберите предмет для привязки к габаритам комнаты. ':'Две ближние стены сняты. ')+'В списке указаны ширина, глубина и высота в мм.'
+      get('.kHint').textContent=wall?'Стороны по плану. Пристенная зона до '+Math.round(Math.min(720,(turn%2?room.X-room.x:room.Y-room.y)*.48))+' мм и выбранный предмет.':plan?'Выберите предмет, чтобы увидеть его положение относительно границ комнаты.':'Две ближние стены сняты, чтобы показать мебель.'
       const info=get('.roomInfo'),summary=get('.roomSelection')
       summary.hidden=!selected
       info.replaceChildren()
@@ -299,9 +306,13 @@
         const sizes=furnitureSize({box,side:node.side}).map(mm).join(' × ')+' мм'
         summary.textContent=node.name+' · '+sizes
         info.innerHTML='<div class="row"><b>'+esc(node.name)+'</b>'+studioButton('clear-piece','Снять выделение','close')+'</div>'+
-          '<strong>'+sizes+'</strong><p>От пола '+mm(box[2])+'–'+mm(box[5])+' мм</p><p>От левого края '+mm(box[0]-room.x)+' мм, от верхнего '+mm(box[1]-room.y)+' мм</p>'+
-          (!selected.indices.some(shown)?'<p class="notInView">Вне текущего вида</p>':'')+(node.item?.note?'<p>'+esc(node.item.note)+'</p>':'')+
-          fButton('data-detail-object','Подробнее','axon')
+          '<strong>'+sizes+'</strong><dl class="kStats">'+
+          '<div><dt>От пола</dt><dd>'+mm(box[2])+'–'+mm(box[5])+' мм</dd></div>'+
+          '<div><dt>От левого края</dt><dd>'+mm(box[0]-room.x)+' мм</dd></div>'+
+          '<div><dt>От верхнего края</dt><dd>'+mm(box[1]-room.y)+' мм</dd></div></dl>'+
+          (!selected.indices.some(shown)?'<p class="notInView">Вне текущего вида</p>':'')+
+          (node.item?.note?'<details><summary>Примечание</summary><p>'+esc(node.item.note)+'</p></details>':'')+
+          fButton('data-detail-object','Чертёж объекта','axon')
       }
       if(reset)fitRoom()
       if(proj.offsetWidth&&proj.scrollWidth>proj.clientWidth)proj.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'})

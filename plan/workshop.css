@@ -12,29 +12,21 @@
 #modal .drawingPick{margin-left:auto;flex:none}
 .fOpen{width:100%;margin:12px 0 6px}
 #modal .drawingPick:hover,.fOpen:hover{background:#d7ede6}
-#modal .kTabs{gap:21px;min-width:0;padding-inline:20px;border-color:var(--stroke)}
-#modal .kTabs>button{font-size:14px;font-weight:560}
-#modal .kTabs>button[aria-pressed=true]{color:var(--leaf);border-bottom:3px solid var(--leaf)}
-#modal .studyActions button{height:36px;border-radius:8px}
-#modal .studyActions [data-print]{background:transparent;color:#46615e}
-#modal .kTools{gap:8px}
-#modal .kTools .studyZoom{box-shadow:0 1px 3px #203c3106}
 #modal .kBoard{background:#f1f5f4}
 #modal .kViewport{background-color:#fbfcfa;border-radius:12px}
 #modal .kSide{border-left:1px solid var(--stroke)}
 #modal .fStudy .kBoard{padding:8px 16px 12px;gap:9px;overflow:hidden}
-#modal .fStudy.showPanel:not(.focusSheet) .kBody{grid-template-columns:minmax(0,1fr) clamp(328px,26vw,394px)}
+#modal .fStudy.showPanel:not(.focusSheet) .kBody{grid-template-columns:minmax(0,1fr) clamp(350px,27vw,402px)}
 #modal .fStudy .kViewport{background-image:radial-gradient(#829c952d .8px,transparent .95px);background-size:20px 20px;min-height:0;isolation:isolate}
 #modal .fStudy .kCanvas{background:transparent}
 #modal .fStudy .kCanvas [data-part],#modal .fStudy .kCanvas [data-deck]{cursor:pointer}
 #modal .fStudy .kCanvas .fLit{filter:brightness(.93) saturate(1.28)}
 #modal .fHover{position:absolute;bottom:12px;left:12px;background:#163834ea;color:#fff;font-size:12px;font-weight:550;border-radius:7px;padding:6px 11px;pointer-events:none;max-width:calc(100% - 24px)}
 /* Возврат и путь занимают одну строку. Узкая шапка показывает последние два уровня. */
-#modal [data-up]{flex:none;gap:6px;color:var(--leaf);background:var(--wash);font:620 14px system-ui;min-height:38px;padding:0 12px}
-#modal [data-up]:hover,#modal .fTrail button:hover,#modal .fStep button:hover{background:var(--soft);color:var(--leaf)}
+#modal .fTrail button:hover,#modal .fStep button:hover{background:var(--soft);color:var(--leaf)}
 #modal .fCrumbs:empty,#modal .fCrumbs:not(:empty)+#title{display:none}
 #modal .fCrumbs{position:relative;min-width:0;flex:1;overflow:hidden}
-.fTrail,.fStep,.fTitle,.fBar,.fSegment,.fModes,.fSeg,.fCount,.fTune,.fRow,.fButtons,.fActions{display:flex;align-items:center}
+.fTrail,.fStep,.fTitle,.fSideBody .fSegment,.fCount,.fTune,.fRow,.fButtons{display:flex;align-items:center}
 #modal .fTrail{gap:2px;white-space:nowrap;min-height:38px}
 #modal .fTrail button{flex:none;color:var(--leaf);font:560 14px system-ui;min-height:38px;padding:0 6px;outline-offset:-2px}
 #modal .fTrail>.ico{width:15px;height:15px;color:#89a19b}
@@ -53,23 +45,14 @@
 #modal .fStep{flex:none;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #modal .fStep button{background:white;border:1px solid var(--stroke);width:34px;padding:0;color:var(--leaf)}
 #modal .fStep .ico{width:15px}
-#modal .fBar{gap:9px;flex-wrap:wrap;justify-content:center}
-#modal .fStudy [hidden],#modal .fStudy.focusSheet :is(.fLensRow,.fTune,.fBar,.fMobile),#modal .fBar:empty,#modal .fButtons:empty{display:none!important}
-#modal .fStudy[data-view=drawing] .fBar{justify-content:space-between}
-#modal .fBar,.fSegment,.fModes,.fTune{min-width:0;max-width:100%}
-#modal .fModes,#modal .fSegment,#modal .fSeg{padding:3px;background:white;border:1px solid var(--stroke);border-radius:10px;gap:2px}
+#modal .fStudy [hidden],#modal .fStudy.focusSheet .fTune,#modal .fButtons:empty{display:none!important}
 #modal .fStudy button{transition:color .12s,background .12s}
-#modal .fBar button,#modal .fTune button,#modal .fSideBody button,#modal .fSeg button{
+#modal .fTune button,#modal .fSideBody button,#modal .fSeg button{
   font:580 13px/1.35 system-ui;color:#385250;min-height:34px;padding:5px 10px;gap:7px
 }
-#modal .fBar button[aria-pressed=true],#modal .fSideBody button[aria-pressed=true],#modal .fTune button[aria-pressed=true]{
+#modal .fSideBody button[aria-pressed=true],#modal .fTune button[aria-pressed=true]{
   background:var(--soft);color:var(--leaf)
 }
-#modal .fBar .fSegment button[aria-pressed=true]{background:var(--leaf);color:white}
-#modal .fModes button span{display:none}
-#modal .fModes button{width:37px;padding:0}
-#modal .fBar .ico{height:17px;width:17px}
-#modal .fModes button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #bddbd3}
 #modal .fTune{justify-content:center;gap:12px;flex-wrap:wrap;padding:5px 10px;background:#e1ede8;border-radius:8px;font-size:12px;color:#264f48}
 #modal .fTune label{gap:8px;min-width:0;white-space:nowrap;font-weight:580}
 #modal .fTune input[type=range]{width:clamp(92px,14vw,200px);padding:0;accent-color:var(--leaf);cursor:ew-resize}
@@ -77,15 +60,11 @@
 #modal .fTune output{min-width:36px;font-variant-numeric:tabular-nums}
 #modal .fStudy .kSide{padding:17px 18px 20px}
 .fKicker{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:#527270}
-.fSideHead:has(.fStats:last-child){margin-bottom:12px}
 .fStats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #d5e6e0;background:#f2f9f6;border-radius:11px;padding:11px 0}
 .fStats>div{display:grid;gap:2px;padding:0 clamp(8px,1vw,14px)}
 .fStats>div+div{border-left:1px solid #d9e7e2}
 .fStats small{color:#496960;font-size:12px}
 .fStats b{font:650 20px/1.2 system-ui;letter-spacing:-.55px;color:#145e53;font-variant-numeric:tabular-nums}
-#modal .fSeg{background:#f1f4f3;border:0;border-radius:9px;margin:16px 0}
-#modal .fSeg button{flex:1;font-size:12px;padding:5px;min-width:0}
-#modal .fSeg button[aria-pressed=true]{background:white;color:var(--leaf);box-shadow:0 1px 4px #1f3a331a}
 #modal .fCount{justify-content:space-between;font-size:13px;color:#375052;min-height:37px;margin-top:7px}
 #modal .fCount button{color:var(--leaf);font-size:12px;padding:3px 6px}
 #modal .fCount button:disabled{visibility:hidden}
@@ -112,16 +91,10 @@
 #modal .fCheck{background:#fff7e9;border:1px solid #f1dfbf;border-radius:10px;padding:12px;margin-top:15px}
 #modal .fCheck b{color:#845226}
 #modal .fCheck p{color:#654f3c;font-size:13px;margin:4px 0 0}
-#modal .fActions{margin-top:18px;flex-wrap:wrap;gap:6px}
-#modal .fActions button{font-size:12px;min-height:36px;border:1px solid var(--stroke);color:#16675e;flex:1}
-#modal .fActions button:first-child{flex-basis:100%;background:#f1f6f4}
-#modal .fSideBody .fFoot{font-size:12px;margin-top:14px;color:#596e70}
 #modal .fSideBody .fSegment{flex-wrap:wrap;margin:10px 0;gap:5px;border:none;padding:0}
 #modal .fSideBody .fSegment button{background:#f6f8f7;flex:1}
 #modal .fMini svg,#modal .fSample svg{display:block;max-height:180px;width:100%;margin-block:12px}
 #modal .fSideBody button[data-extra=lamp],#modal .fSideBody button[data-extra=pick]{width:100%;justify-content:flex-start;text-align:left;white-space:normal;margin:3px 0}
-#modal .fMobile{display:none}
-#modal .fStudy .kTools [data-panel]{gap:6px;min-width:78px}
 .fFinder{width:min(640px,95vw);max-width:95vw;height:min(690px,90dvh);max-height:90dvh;padding:0;border:1px solid var(--stroke);border-radius:17px;overflow:hidden}
 .fFinder[open]{display:flex;flex-direction:column}
 .fFindHead,.fFindFilter,.fResults button{display:flex;align-items:center;gap:12px}
@@ -135,113 +108,35 @@
 .fResults button .ico{color:#1b7e6d}
 .fResults button em{margin-left:auto;flex:none;font:500 12px system-ui;color:#49716a}
 .fResults p{margin:1rem}
-
-
-@media(min-width:1450px){
- #modal .fStudy[data-view=drawing] .fBar{justify-content:space-between}
- #modal .fModes [data-mode=dims],#modal .fModes [data-mode=cut]{width:auto;padding:0 10px}
- #modal .fModes :is([data-mode=dims],[data-mode=cut]) span{display:block}
-}
-@media(max-width:1170px){
- #modal .fSegment button{padding:5px 8px}
- #modal .fModes button{width:32px}
- #modal .fSegment .ico{display:none}
-}
 @media(max-width:960px){
  #modal .fStudy.showPanel:not(.focusSheet) .kBody{grid-template-columns:minmax(0,1fr)}
  #modal .fStudy.showPanel:not(.focusSheet) .kSide{padding:0 16px 18px;max-height:92%;width:min(420px,100%)}
  #modal .fStudy .kBoard{padding:5px 10px 9px;gap:6px}
  #modal .fStudy .kSide button{min-height:40px}
- #modal .fStudy .sideTop{margin-bottom:12px}
- #modal .fMobile{display:flex;gap:6px;min-width:0}
- #modal .fMobile:has(.fStep) [data-show-info]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;text-align:left}
- #modal .fMobile:has(.fStep) span{margin:0}
- #modal .fMobile:has(.fStep) [data-show-info] .ico{grid-column:2;grid-row:1/3}
- #modal .fMobile .fStep button{width:38px;min-height:40px}
- #modal .fMobile [data-show-info]{min-width:0;flex:1;padding:4px 9px;background:#fff;border:1px solid var(--stroke);font-size:12px}
- #modal .fMobile b{min-width:0;text-overflow:ellipsis;overflow:hidden;font-weight:590}
- #modal .fMobile span{margin-left:auto;color:var(--leaf);font-variant-numeric:tabular-nums}
  #modal .fStudy select{font-size:14px}
- #modal .fBar .fSegment button{min-height:37px}
 }
 @media(max-width:780px){
  #modal:has(.kitchenStudy)>.row{padding:5px 10px;gap:7px}
  #modal:has(.kitchenStudy) #title{font-size:16px}
- #modal .kTabs{gap:7px;padding-inline:11px}
- #modal [data-up] span,#modal .drawingPick span{display:none}
- #modal [data-up]{width:38px;padding:0}
+ #modal .drawingPick span{display:none}
  #modal .drawingPick{width:38px;padding:0}
- #modal .fModes button{width:34px}
- #modal .fStudy .fBar{gap:5px}
- #modal .fStudy .kTabs.shortTabs{gap:7px}
 }
 @media(max-width:580px){
  #modal .fStep small{font-size:11px}
- #modal .fStudy .fBar{justify-content:center}
- #modal .fStudy .fBar>.fSegment{flex:1 0 100%;flex-wrap:wrap;gap:2px}
- #modal .fBar .fSegment button{flex:auto;font-size:12px;padding:5px;min-height:37px}
- #modal .fStudy .fBar>.fModes{flex:1 0 100%;justify-content:center;padding:0;border:0;background:transparent}
- #modal .fStudy .fModes button{flex:auto;min-height:37px;width:auto}
- #modal .fStudy .fBar .fModes button{padding:3px 0;gap:1px;min-height:45px;flex-direction:column}
- #modal .fStudy .fBar .fModes button span{display:none}
- #modal .fStudy .fBar .fModes button:after{content:attr(data-short);font-size:11px;font-weight:550}
- #modal .fStudy .fModes button[aria-pressed=true]{background:white}
  #modal .fStudy .kBoard{padding:6px 7px;gap:5px}
- #modal .fStudy .kTools [data-panel]{padding:0 6px;min-width:40px}
- #modal .fStudy .kTools{gap:4px}
- #modal .fStudy .studyZoom button{min-width:36px}
  #modal .fStudy .fTune{gap:6px;padding:4px 6px}
  #modal .fTune label{flex:auto;gap:4px}
  #modal .fTune input[type=range]{flex:1;min-width:46px;width:auto}
- #modal .fBar>select{flex:1}
  .fFinder{border-radius:12px}
  .fResults button em{display:none}
  .fFindHead{gap:5px;padding:8px}
 }
-@media(max-width:370px){
- #modal .fModes span{display:none!important}
- #modal .fStudy .fBar .fModes button:after{font-size:10px}
- #modal .fStudy .kTools [data-panel]{padding-inline:5px}
- #modal .fStudy .kTools [data-panel] span{font-size:12px}
- #modal .fStudy .kTools [data-panel] .ico{display:none}
- #modal .fSideHead h3{font-size:17px}
- #modal .fStudy .fSeg button{padding-inline:2px;font-size:11px}
-}
 @media(max-height:540px) and (orientation:landscape){
  #modal .fStudy .kBoard{padding:3px 8px;gap:3px}
- #modal .fMobile{display:none}
- #modal .fBar .fSegment button,#modal .fModes button,#modal .fBar button,#modal .fBar select{min-height:28px}
  #modal .fStudy .fTune{padding:2px}
  #modal .fStudy.showPanel:not(.focusSheet) .kSide{max-height:100%}
 }
-
-
-#modal .fHelp{display:flex;align-items:center;gap:7px;font-size:12px;color:#4c6664}
-/* Линзы меняют аннотации, сохраняя проекцию и ракурс. */
-.fLensRow,.fLenses{display:flex;align-items:center;gap:14px;min-width:0}
-#modal .fLenses{gap:2px;flex:none}
-#modal .fLenses button{display:flex;gap:6px;min-height:36px;padding:0 11px;color:#47615d;font:570 13px system-ui}
-#modal .fLenses button:hover{background:#e4ece9}
-#modal .fLenses button[aria-pressed=true]{background:#d9ebe5;color:#115f54}
-#modal .fLenses button[data-lens=remarks][aria-pressed=true]{background:#ffebdc;color:#914119}
-#modal .fLenses .ico{width:16px;height:16px}
-.fLenses em,.fRemark em{border-radius:20px;background:#ab491d;color:#fff;font:650 11px/19px system-ui;min-width:19px;text-align:center;padding:0 4px}
 #modal [data-remark],#modal [data-index]{cursor:pointer}
-#modal .fMobile button[data-notes-panel]{width:100%;background:#fff0e5;color:#944219;font-size:13px}
-#modal .fRemarkForm{border-top:1px solid var(--stroke);padding:13px 0}
-#modal .fRemarkForm label,#modal .fRemarkForm label span{display:block}
-#modal .fRemarkForm label span,#modal .fRemark small{display:block;color:#546967;font-size:12px;line-height:1.5;margin:4px 0}
-#modal .fRemarkForm textarea{box-sizing:border-box;width:100%;resize:vertical;margin:6px 0 0;padding:10px;font:14px/1.45 system-ui;color:inherit;border:1px solid #c4d5d0;border-radius:8px}
-#modal .fRemarkForm textarea:focus-visible{outline:2px solid var(--leaf)}
-#modal .fRemarkForm>div,#modal .fRemark>div{display:flex;gap:4px;justify-content:flex-end}
-#modal .fRemarkForm [data-save-note]{background:var(--leaf);color:white;padding-inline:16px}
-#modal .fRemarkForm small{display:block;margin-top:9px;color:#5c6f6c;line-height:1.5}
-#modal .fRemark{padding:7px;margin:6px 0;border:1px solid #e1e8e6;border-radius:10px}
-#modal .fRemark.current{border-color:#df966c;background:#fff6ec}
-#modal .fRemark [data-note]{width:100%;align-items:baseline;text-align:left;justify-content:start;gap:8px;padding:4px 6px;white-space:normal}
-#modal .fRemark [data-note] b{display:block;font-weight:550;white-space:pre-wrap;overflow-wrap:anywhere}
-#modal .fRemark>div button{font-size:12px;color:var(--leaf)}
-#modal .fRemark>div [data-remove-note]{color:#aa442d}
 #modal .fMechanisms{width:100%}
 #modal .fMechanisms .fCount button{width:auto;background:none;padding:0}
 #modal .fMechanisms p{font-size:12px;color:#516764;margin-bottom:10px}
@@ -255,21 +150,9 @@
 #modal .fMechanisms [aria-pressed=true] i{background:var(--leaf)}
 #modal .fMechanisms [aria-pressed=true] i:before{margin-left:auto}
 #modal .fTune [data-active-motion]{max-width:min(100%,260px);font-size:13px;min-height:34px}
-@media(max-width:960px){
- #modal .fRemarkForm textarea{font-size:16px}
- #modal .fLenses button{min-height:39px}
- #modal .fLensRow{justify-content:center}
- #modal .fStudy .fHelp{display:none}
-}
 @media(max-width:580px){
- #modal .fLenses{width:100%;justify-content:center}
- #modal .fLenses button{padding:0 5px;flex:auto;gap:4px;font-size:12px}
- #modal .fLenses button .ico{display:none}
  #modal .fTune [data-active-motion]{width:100%;max-width:none}
  #modal .fRowActions{padding-left:0}
-}
-@media(max-height:540px) and (orientation:landscape){
- #modal .fLenses button{min-height:28px;font-size:12px}
 }
 #modal .fButtons small{font-size:12px;line-height:1.5;color:#4c625f}
 #modal .fMount{padding:11px;border:1px solid var(--stroke);border-radius:9px}
@@ -278,61 +161,73 @@
 #modal .fMount p{font-size:12px;margin:9px 0 0}
 #modal .roomInfo [data-detail-object]{background:#165d54;color:white;font-size:13px;margin:6px 0;width:100%}
 #modal .roomInfo [data-detail-object]:hover{background:#0e5047}
-
-
-
 #modal .fRow em{display:grid;place-items:center;align-self:center;flex:none;width:24px;height:24px;border-radius:50%;font:640 12px system-ui;color:#fff;background:#0b5e56}
 #modal .fRow [data-row]>span{flex:1}
 #modal .fJoints{margin-bottom:15px}
 #modal .fJoints button{width:100%;font-size:13px;text-align:left;justify-content:start;border:1px solid #dde6e4;margin:4px 0;white-space:normal}
 #modal .fJoints p{font-size:12px}
-#modal .fStudy .fHelp{min-height:26px}
-#modal .fStudy .fModes button[aria-pressed=true]{color:#125c53}
-#modal .fSheet{font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none;color:var(--leaf)}
-#modal .figureStudy .kPicker{width:min(100%,540px)}
-#modal .figureStudy .kPicker select{width:0}
 #modal .fStudy .kCanvas [data-block]{cursor:pointer}
 #modal .fStudy .kCanvas [data-block]:hover{filter:brightness(.94)}
 #modal .fStudy .fSideBody .fSegment button[aria-pressed=true]{background:var(--soft);color:var(--leaf)}
 #modal .fStudy [data-mode]:focus-visible{outline-offset:-2px}
 #modal .fStudy .kViewport:focus-visible{outline-offset:-3px}
-#modal .fStudy .fBar button:disabled{cursor:default}
-#modal .fStudy .kTabs>button:hover{color:#146859}
-#modal .fStudy .kTools [data-expand]{color:#405652}
-@media(max-width:420px){#modal .figureStudy .kTabs{gap:5px}#modal .figureStudy .kTabs>button{font-size:12px}#modal .figureStudy .studyActions{gap:2px}}
-
 .fFindScope{display:flex;gap:2px;padding:3px;background:#eff4f2;border-radius:10px;margin:0 16px 10px}
 .fFindScope button{flex:1;min-width:0;font-size:13px;color:#47635f;padding:6px 2px}
 .fFindScope button[aria-pressed=true]{background:white;color:#11675e;font-weight:650;box-shadow:0 1px 4px #2b544416}
 @media(max-width:370px){.fFindScope{margin:0 9px 8px}.fFindScope button{font-size:12px}}
 
 .fFinder [hidden]{display:none!important}
-
-#modal .fRemark [data-note].missing small:after{content:'  ·  Вне вида';color:#9d4822}
-#modal .fMechanisms .fCount{position:sticky;top:0;background:white;z-index:1;border-bottom:1px solid var(--stroke)}
-#modal .fControls{display:contents}
-@media(max-width:960px){
- #modal .fMechanisms .fCount{top:50px}
- #modal .fStudy .sideTop{z-index:2}
-}
 @media(max-height:630px) and (orientation:portrait){
  #modal .fStudy .fTune{max-height:90px;overflow-y:auto;flex-shrink:0}
 }
-@media(max-height:480px) and (orientation:landscape){
- #modal .fStudy[data-view=drawing]:not(.focusSheet) .kBoard{display:grid;grid-template-columns:clamp(224px,33%,260px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:9px}
- #modal .fStudy[data-view=drawing]:not(.focusSheet) .fControls{display:flex;flex-direction:column;overflow:auto;gap:5px;scrollbar-width:thin;overscroll-behavior:contain}
- #modal .fStudy .kTools{grid-column:1/-1}
- #modal .fLenses{width:100%;justify-content:space-between;gap:0}
- #modal .fLenses button{padding:0 3px;font-size:11px;gap:2px}
- #modal .fLenses .ico,#modal .fStudy .fHelp{display:none}
- #modal .fStudy[data-view=drawing] .fBar{gap:4px}
- #modal .fStudy[data-view=drawing] .fBar>:is(.fSegment,.fModes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;padding:2px;gap:2px}
- #modal .fStudy[data-view=drawing] .fBar>.fModes{grid-template-columns:repeat(3,minmax(0,1fr))}
- #modal .fStudy[data-view=drawing] .fBar .fModes button{width:auto;min-height:31px;flex-direction:row;gap:3px}
- #modal .fStudy[data-view=drawing] .fModes button:after{content:attr(data-short);font-size:10px}
- #modal .fStudy[data-view=drawing] .fModes button :is(span,.ico){display:none}
- #modal .fStudy .fTune{padding:4px;gap:3px}
- #modal .fStudy .fTune label{flex:1 0 160px;gap:4px;font-size:11px}
- #modal .fStudy .fTune input[type=range]{flex:1;min-width:40px;width:auto}
- #modal .fStudy .fTune button{min-height:28px;padding-inline:4px}
+
+#modal .fSideHead{position:sticky;top:0;background:white;z-index:1;border-bottom:1px solid var(--stroke);padding:13px 0}
+#modal .fTitle{margin:0 0 10px}
+#modal .fTitle h3{font-size:17px}
+#modal .fStudy .kSide{padding-top:0}
+#modal .fSeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#modal .fSeg button{justify-content:start;padding:6px 8px;gap:6px;font-size:12px;min-width:0;background:#f4f7f6;min-height:37px}
+#modal .fSeg button:hover{background:#edf3f1}
+#modal .fSeg .ico{width:16px;height:16px}
+#modal .fSeg button[aria-pressed=true]{background:var(--leaf);color:white}
+#modal .fSeg button:last-child:nth-child(odd){grid-column:1/-1}
+#modal .fSeg em,.fLenses em{margin-left:auto;border-radius:15px;background:#ad5023;color:white;min-width:18px;font:640 11px/18px system-ui;text-align:center;padding-inline:4px}
+#modal .fSeg [aria-pressed=true] em{background:white;color:var(--leaf)}
+#modal .fSideBody:not(:has(.fList)){padding-top:13px}
+#modal .fKicker{margin:4px 0 8px}
+#modal .fStats{margin:0 0 18px}
+#modal .fSideBody :is([data-sofa],[data-pipes]){width:100%;background:var(--soft);color:var(--leaf);margin-top:12px}
+#modal .fSideBody .fCount{margin-top:0}
+@media(max-width:960px){
+ #modal .fStudy .sideTop{margin-bottom:0;z-index:2}
+ #modal .fStudy .fSideHead{top:50px}
+ #modal .fStudy .fSeg button{min-height:40px}
 }
+@media(max-width:370px){
+ #modal .fSeg button{font-size:11.5px;gap:4px;padding-inline:5px}
+ #modal .fSeg .ico{width:14px;height:14px}
+}
+@media(max-height:570px){
+ #modal .fStudy .fSideHead{position:static}
+}
+
+#modal .fRemarks h4{display:flex;align-items:baseline;gap:7px;border-top:1px solid var(--stroke);margin:16px 0 8px;padding-top:14px;font-size:14px}
+#modal .fRemarks small,#modal .fRemarkForm label span,#modal .fMyNotes p{color:#526966;font:450 12px/1.5 system-ui}
+#modal .fRemarkForm label,#modal .fRemarkForm label span,#modal .fRemarks small{display:block;overflow-wrap:anywhere}
+#modal .fRemarkForm label span{margin:2px 0 6px}
+#modal .fRemarkForm textarea{display:block;width:100%;resize:vertical;padding:10px;color:inherit;font:14px/1.4 system-ui;border:1px solid #bdcfca;border-radius:8px}
+#modal .fRemarkForm textarea:focus-visible{outline:2px solid var(--leaf)}
+#modal .fRemarkForm>div,#modal .fRemark>div{display:flex;gap:4px;justify-content:flex-end}
+#modal .fRemarkForm>div{margin:8px 0}
+#modal .fRemarkForm [data-save-note]{background:var(--leaf);color:white;padding-inline:16px}
+#modal .fRemark{padding:6px;margin:6px 0;border:1px solid var(--stroke);border-radius:10px}
+#modal .fProjectChecks .fRemark{background:#fff8ef;border-color:#f1dfc8}
+#modal .fRemarks .fRemark.current{border-color:#c36a3c;box-shadow:inset 3px 0 #c36a3c}
+#modal .fRemark [data-note]{width:100%;align-items:flex-start;text-align:left;justify-content:start;gap:8px;padding:5px 6px;white-space:normal;background:transparent;color:var(--ink)}
+#modal .fRemark [data-note]:hover{background:#17372f09}
+#modal .fRemark em{flex:none;border-radius:20px;background:#ab491d;color:white;font:650 11px/20px system-ui;min-width:20px;text-align:center;padding:0 4px}
+#modal .fRemark [data-note] b{display:block;margin-top:3px;font-weight:550;white-space:pre-wrap;overflow-wrap:anywhere}
+#modal .fRemark [data-note].missing small:after{content:' · Вне вида';color:#9d4822}
+#modal .fRemark>div button{font-size:12px;color:var(--leaf)}
+#modal .fRemark>div [data-remove-note]{color:#aa442d}
+@media(max-width:960px){#modal .fRemarkForm textarea{font-size:16px}}

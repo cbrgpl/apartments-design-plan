@@ -1,5 +1,8 @@
 // Окно чертежа одно для комнат, изделий и отдельных иллюстраций альбома.
 const studioIcon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+({
+  axon:'M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5L22 7M12 12v10',
+  eye:'M2 12C6 3 18 3 22 12 18 21 6 21 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  slider:'M4 7h6m4 0h6M4 17h10m4 0h2M10 5h4v4h-4zM14 15h4v4h-4z',
   rooms:'M3 21V3h18v18H3ZM3 11h8V3m0 18v-5m0-5h5',sheets:'M4 4h16v13H4zM7 20h10M8 8h8M8 12h4',
   layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',items:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',
   panel:'M3 4h18v16H3zM14 4v16M17 8h1m-1 4h1',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
@@ -27,10 +30,10 @@ function outputDrawing(root,print){
   const original=root.querySelector('.kCanvas svg')
   if(!original)return
   const drawing=original.cloneNode(true)
-  const selectors='.kTabs button,.eProjections button,.kPlanes button'
+  const selectors='#study-section button,.eProjections button,.kPlanes button'
   const details=[...root.querySelectorAll(selectors)].filter(b=>!b.closest('[hidden]')&&b.matches('[aria-pressed=true]')).map(b=>b.textContent)
   const flags=[...root.querySelectorAll('.eSwitches button[aria-pressed=true]')].filter(b=>!b.closest('[hidden]')).map(b=>b.textContent)
-  const figure=root.querySelector('.figureStudy select,.kPicker:not([hidden]) select')?.selectedOptions[0]?.textContent
+  const figure=root.querySelector('.kPicker:not([hidden]) select')?.selectedOptions[0]?.textContent
   const object=root.querySelector('.roomInfo b')?.textContent
   const title=[...new Set([$('title').textContent,...details,figure,object,root.dataset.figure].filter(Boolean))].join(' · ')
   const sub=[root.dataset.selection,original.getAttribute('aria-label'),root.dataset.figure?'':root.querySelector('.kTools>span')?.textContent,root.querySelector('.roomInfo strong')?.textContent,flags.join(', ')].filter(Boolean).join(' · ')
@@ -181,24 +184,117 @@ function drawingHistory(back){
   }
 }
 
+// Все виды используют одну строку инструментов. Меню перемещают существующие
+// элементы вместе с их обработчиками и состоянием.
+function studyToolbar(root){
+  const find=s=>root.querySelector(s),bar=find('.kTabs')
+  const views=[...bar.querySelectorAll('[data-fview],[data-rv],[data-bath]')]
+  const files=[...bar.querySelectorAll('[data-package],[data-csv],.fSheet')]
+  const menu=(key,label,icon)=>{
+    const group=document.createElement('div')
+    group.className='studyGroup'
+    group.dataset.groupKey=key
+    group.innerHTML=studioButton('menu="'+key+'"',label,icon,label)+
+      '<div class="studyOptions" id="study-'+key+'" role="group" aria-label="'+label+'"></div>'
+    const button=group.firstElementChild
+    button.setAttribute('aria-controls','study-'+key)
+    button.setAttribute('aria-expanded','false')
+    bar.append(group)
+    return group.lastElementChild
+  }
+  let open
+  function close(restore=false){
+    if(!open)return false
+    open.setAttribute('aria-expanded','false')
+    if(restore)open.focus({preventScroll:true})
+    open=null
+    return true
+  }
+  function outside(e){
+    if(!open||open.parentElement.contains(e.target))return
+    close()
+  }
+  bar.addEventListener('change',e=>{if(e.target.matches('select'))close(true)})
+  bar.addEventListener('click',e=>{
+    const button=e.target.closest('button,a')
+    if(!button)return
+    if(button.dataset.menu){
+      if(button===open){close();return}
+      close()
+      open=button
+      open.setAttribute('aria-expanded','true')
+    }else if(!button.closest('.studyZoom')||button.hasAttribute('data-expand'))close(true)
+  },true)
+  document.addEventListener('pointerdown',outside,true)
+  document.addEventListener('focusin',outside,true)
+  function update(){
+    const current=views.find(b=>b.getAttribute('aria-pressed')==='true')
+    if(!current)return
+    const button=find('[data-menu=section]')
+    button.querySelector('span').textContent=current.textContent
+    button.title='Раздел · '+current.textContent
+    button.setAttribute('aria-label',button.title)
+  }
+  const observer=new MutationObserver(update)
+  if(views.length){
+    const sections=menu('section','Раздел','sheets')
+    sections.append(...views)
+    observer.observe(sections,{attributes:true,attributeFilter:['aria-pressed'],subtree:true})
+    update()
+  }
+  const picker=find('.kPicker')
+  if(picker)bar.append(picker)
+  const furniture=root.classList.contains('fStudy')
+  if(furniture){
+    menu('projection','Проекция','axon').classList.add('fProjections')
+    menu('lens','Линза','eye').classList.add('fLenses')
+  }
+  const tools=menu('tools','Инструменты','slider')
+  if(furniture)tools.innerHTML='<div class="fModes"></div><div class="fBar"></div>'
+  for(const selector of ['.eProjections','.kPlanes','.eSwitches']){
+    const options=find(selector)
+    if(options)tools.append(options)
+  }
+  const zoom=document.createElement('div')
+  zoom.className='studyZoom'
+  zoom.innerHTML=studioButton('zoom-out','Отдалить','less')+'<button data-reset title="Вписать в окно" aria-label="Вписать в окно">100%</button>'+
+    studioButton('zoom-in','Приблизить','more')+studioButton('expand','Только чертёж','expand')
+  const exports=menu('file','Экспорт','save')
+  exports.innerHTML=studioButton('export','Скачать вид в SVG','save','Скачать SVG')+studioButton('print','Печать или PDF','print','Печать или PDF')
+  exports.append(...files)
+  bar.insertAdjacentHTML('beforeend',studioButton('panel','Открыть или скрыть панель','panel','Панель'))
+  for(const [key,text] of [['lens','Линза'],['tools','Вид'],['file','Файл']]){
+    const button=find('[data-menu="'+key+'"]')
+    if(button)button.dataset.compact=text
+  }
+  find('[data-panel]').dataset.compact='Панель'
+  const small=matchMedia('(max-width:740px)')
+  function placeZoom(){
+    close()
+    if(small.matches)tools.prepend(zoom)
+    else exports.parentElement.before(zoom)
+  }
+  placeZoom()
+  small.addEventListener('change',placeZoom)
+  root.addEventListener('release-study',()=>{
+    observer.disconnect()
+    small.removeEventListener('change',placeZoom)
+    document.removeEventListener('pointerdown',outside,true)
+    document.removeEventListener('focusin',outside,true)
+  },{once:true})
+  return close
+}
+
 function drawingViewport(root,returnTo=null){
   const find=s=>root.querySelector(s),view=find('.kViewport'),canvas=find('.kCanvas'),board=find('.kBoard'),side=find('.kSide')
-  const tabs=find('.kTabs'),tools=find('.kTools')
-  const zoomBar=document.createElement('div')
-  zoomBar.className='studyZoom'
-  zoomBar.innerHTML=studioButton('zoom-out','Отдалить','less')+'<button data-reset title="Вписать в окно" aria-label="Вписать в окно">100%</button>'+
-    studioButton('zoom-in','Приблизить','more')+studioButton('enlarge','Вписать в окно','fit')+studioButton('expand','Только чертёж','expand')
-  tools.append(zoomBar)
-  tools.insertAdjacentHTML('beforeend',studioButton('panel','Настройки и сведения','panel','Панель'))
-  const actions=document.createElement('div')
-  actions.className='studyActions'
-  actions.innerHTML=studioButton('print','Печать или PDF','print','Печать')+studioButton('export','Скачать вид в SVG','save','SVG')
-  tabs.append(actions)
+  const closeMenu=studyToolbar(root)
   drawingSwitcher(root)
   const panel=find('[data-panel]'),compact=matchMedia('(max-width:960px)')
   function setPanel(open){
     root.classList.toggle('showPanel',open)
     panel.setAttribute('aria-expanded',open)
+    panel.title=open?'Скрыть панель':'Показать панель'
+    panel.setAttribute('aria-label',panel.title)
     side.inert=!open
   }
   setPanel(!compact.matches)
@@ -210,19 +306,6 @@ function drawingViewport(root,returnTo=null){
   })
   const hint=find('.kHint')
   if(hint)side.append(hint)
-  const tabsList=[...tabs.querySelectorAll(':scope>button')]
-  if(tabsList.length){
-    tabs.classList.toggle('shortTabs',tabsList.length<=3)
-    const select=document.createElement('select')
-    select.className='studyTabSelect'
-    select.setAttribute('aria-label','Раздел чертежа')
-    tabsList.forEach((b,i)=>select.add(new Option(b.textContent,i)))
-    select.onchange=()=>tabsList[select.selectedIndex].click()
-    tabs.prepend(select)
-    const update=()=>{select.selectedIndex=tabsList.findIndex(b=>b.getAttribute('aria-pressed')==='true')}
-    new MutationObserver(update).observe(tabs,{attributes:true,attributeFilter:['aria-pressed'],subtree:true})
-    update()
-  }
   for(const key of ['print','export'])find('[data-'+key+']').onclick=e=>{
     e.stopPropagation()
     outputDrawing(root,key==='print')
@@ -271,11 +354,12 @@ function drawingViewport(root,returnTo=null){
   }
   const btn=(key,fn)=>find('[data-'+key+']').onclick=e=>{e.stopPropagation();fn()}
   btn('zoom-in',()=>zoomAt(1.3));btn('zoom-out',()=>zoomAt(1/1.3))
-  btn('reset',fit);btn('enlarge',fit)
+  btn('reset',fit)
   function expand(){
     const on=root.classList.toggle('focusSheet')
     find('[data-expand]').setAttribute('aria-pressed',on)
     find('[data-expand]').title=on?'Вернуть управление':'Только чертёж'
+    if(on)canvasBack.focus({preventScroll:true})
     requestAnimationFrame(paint)
   }
   btn('expand',expand)
@@ -329,7 +413,7 @@ function drawingViewport(root,returnTo=null){
     if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
   },true)
   root.addEventListener('click',e=>{
-    if(e.target.closest('.kTabs>button,.kPlanes button,.eProjections button')){
+    if(e.target.closest('[data-rv],[data-bath],[data-fview],.kPlanes button,.eProjections button')){
       fit();side.scrollTop=0
       if(compact.matches)setPanel(false)
     }
@@ -355,20 +439,19 @@ function drawingViewport(root,returnTo=null){
   const redrawing=new MutationObserver(fitAroundBack)
   redrawing.observe(canvas,{childList:true})
   modal.releaseStudy?.()
-  $('title').insertAdjacentHTML('beforebegin',studioButton('up','Назад','back','Назад'))
-  const up=modal.querySelector('[data-up]')
-  up.title=returnTo?'Назад к чертежу (Esc)':'Закрыть чертёж (Esc)'
-  up.setAttribute('aria-keyshortcuts','Escape Alt+ArrowLeft')
+  canvasBack.dataset.up=''
+  canvasBack.title=returnTo?'Назад к чертежу (Esc)':'Закрыть чертёж (Esc)'
+  canvasBack.setAttribute('aria-keyshortcuts','Escape Alt+ArrowLeft')
   function back(){
     const finder=document.querySelector('.fFinder[open]')
     if(finder)finder.close()
+    else if(closeMenu(true))return
     else if(root.classList.contains('focusSheet'))expand()
     else if(compact.matches&&root.classList.contains('showPanel')){setPanel(false);panel.focus()}
     else if(root.studyUp)root.studyUp()
     else if(returnTo)returnTo()
     else modal.close()
   }
-  up.onclick=back
   // После перерисовки фокус может оказаться на body. Повторный cancel у dialog
   // бывает неотменяемым, поэтому для клавиатуры обрабатываем сам Escape.
   const key=e=>{
@@ -389,7 +472,6 @@ function drawingViewport(root,returnTo=null){
     resizing.disconnect()
     redrawing.disconnect()
     root.dispatchEvent(new Event('release-study'))
-    up.remove()
     document.removeEventListener('keydown',key,true)
     compact.removeEventListener('change',mq)
     modal.removeEventListener('cancel',cancel)

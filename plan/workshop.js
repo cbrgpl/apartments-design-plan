@@ -1,6 +1,5 @@
 'use strict'
 
-const furnitureShort={rotate:'Поворот',dims:'Размеры',open:'Внутри',cut:'Срез',spread:'Сборка',marks:'Точки'}
 const furnitureIcons={
   remark:'M20 15a3 3 0 0 1-3 3h-6l-6 4v-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3ZM7 8h8M7 12h5',
   markup:'M4 9h16M4 15h16M10 3 7 21M17 3l-3 18',
@@ -212,8 +211,8 @@ function openFurniture(id,initial={},origin=null){
   if(cats)Object.assign(tabs,{levels:'Уровни',tower:'Фасад',cabin:'Рубка',route:'Маршрут'})
   if(unit.room&&!sample)tabs.room='В комнате'
   const state={unfolded:extended,tab:'drawing',node:target,visible:new Set(),dims:true,projection:'axon',yaw:26,pitch:22,
-    open:false,spread:false,cut:null,travel:'',progress:1,motions:{},tool:'',info:false,empty:false,marks:false,
-    lens:'normal',highlight:'',opening:false,expanded:new Set(),draft:'',editing:null,activeRemark:null,
+    open:false,spread:false,cut:null,travel:'',progress:1,motions:{},tool:'',section:'parts',empty:false,marks:false,
+    lens:'normal',highlight:'',expanded:new Set(),draft:'',editing:null,activeRemark:null,
     camera:kitchen?1:0,level:0,plane:0,access:'all',module:catalog.modules.findIndex(o=>o.index===1),
     drawer:0,place:0,lights:[100,100,100],deck:'',roomView:'plan',turn:0,...initial}
   if(!tabs[state.tab])state.tab='drawing'
@@ -223,13 +222,8 @@ function openFurniture(id,initial={},origin=null){
     <div class="kBody">
       <div class="kBoard">
         <div class="kTools"><span></span></div>
-        <div class="fControls">
-          <div class="fLensRow"><div class="fLenses" role="group" aria-label="Линзы"></div><div class="fHelp"></div></div>
-          <div class="fBar"></div>
-          <div class="fTune" hidden></div>
-        </div>
+        <div class="fTune" hidden></div>
         <div class="kViewport"><div class="kCanvas"></div><div class="fHover" hidden></div></div>
-        <div class="fMobile"></div>
       </div>
       <div class="kSide"><div class="fSideHead"></div><div class="fSideBody"></div></div>
     </div></div>`)
@@ -237,19 +231,23 @@ function openFurniture(id,initial={},origin=null){
   root.dataset.unfolded=state.unfolded
   if(sample)root.sample={catalog,choose}
   const fit=drawingViewport(root,origin?.open),canvas=get('.kCanvas'),side=get('.kSide')
-  const up=modal.querySelector('[data-up]')
+  const up=get('[data-canvas-back]')
   const crumbs=document.createElement('div')
   crumbs.className='fCrumbs'
   crumbs.setAttribute('role','navigation')
   crumbs.setAttribute('aria-label','Путь чертежа')
   $('title').before(crumbs)
   const compact=()=>matchMedia('(max-width:960px)').matches
-  const panelLabel=get('[data-panel] span')
+  if(!sample)get('#study-section').insertAdjacentHTML('beforeend',fButton('data-locate','На плане','pin'))
+  get('#study-file').insertAdjacentHTML('beforeend','<div class="fFiles">'+
+    fButton('data-kit','Комплект А3','print')+fButton('data-bill','Ведомость CSV','save')+
+    (unit.sheet&&typeof planCatalog!=='undefined'&&!location.pathname.includes('/history/')?fButton('data-sheet','Лист альбома','sheets'):'')+'</div>')
   const all=()=>state.node.children?.length?state.node.children:[state.node]
   const shown=()=>all().filter(n=>state.visible.has(n.id))
   const firstItem=n=>n.item||n.children?.map(firstItem).find(Boolean)
   const owner=n=>furnitureLineage(n).find(p=>p.item)?.item||firstItem(n)
   const labels={axon:'Объём',front:'Спереди',side:'Сбоку',top:'Сверху'}
+  get('.fProjections').innerHTML=Object.entries(labels).map(([key,name])=>fButton('data-proj="'+key+'"',name,key)).join('')
   const note=get('.kTools>span')
   const ctx={state,catalog,unit,owner,kitchen,hall,cats}
   const hover=get('.fHover')
@@ -266,10 +264,10 @@ function openFurniture(id,initial={},origin=null){
   function selectNode(n){
     state.node=n
     state.visible=new Set(all().map(p=>p.id))
-    state.motions={};state.opening=false;state.highlight='';state.expanded=new Set()
+    state.motions={};state.highlight='';state.expanded=new Set()
     state.roomFocus='';state.draft='';state.editing=null;state.activeRemark=null
     state.travel='';state.open=false;state.spread=false;state.cut=null;state.tool='';state.progress=1;state.marks=false
-    state.info=!n.children?.length
+    state.section=n.children?.length?'parts':'facts'
     const module=furnitureLineage(n).find(p=>p.module)?.module||
       (kitchen&&n!==unit&&catalog.modules.find(m=>m.bodies.some(b=>b.item===owner(n))))
     if(module){
@@ -296,7 +294,6 @@ function openFurniture(id,initial={},origin=null){
   }
   function navigation(){
     const n=state.node
-    get('.fLensRow').hidden=state.tab!=='drawing'
     if(crumbs.dataset.node===n.id)return
     crumbs.dataset.node=n.id
     const path=furnitureLineage(n)
@@ -373,10 +370,17 @@ function openFurniture(id,initial={},origin=null){
   function geometryMenu(){
     const s=state
     const count=remarks.list(s.node).length
-    get('.fLenses').innerHTML=[['normal','Обзор','eye'],['markup','Разметка','markup'],['remarks','Замечания','remark']].map(([id,name,glyph])=>
+    const lenses={normal:['Обзор','eye'],markup:['Разметка','markup'],remarks:['Замечания','remark']}
+    get('.fLenses').innerHTML=Object.entries(lenses).map(([id,[name,glyph]])=>
       `<button data-lens="${id}" aria-pressed="${id===s.lens}">${fIcon(glyph)}${name}${id==='remarks'&&count?'<em>'+count+'</em>':''}</button>`).join('')
-    get('.fHelp').textContent=s.lens==='remarks'?'Выберите на рисунке, к чему относится замечание':
-      s.lens==='markup'?(s.node.children?.length?'Номера соответствуют списку элементов':'Деталь без вложенных элементов'):s.node.children?.length?'Нажмите на деталь, чтобы открыть её чертёж':''
+    const label=(menu,name,glyph)=>{
+      const b=get('[data-menu="'+menu+'"]')
+      b.innerHTML=fIcon(glyph)+'<span>'+esc(name)+'</span>'
+      b.title=(menu==='lens'?'Линза':'Проекция')+' · '+name
+      b.setAttribute('aria-label',b.title)
+    }
+    label('lens',...lenses[s.lens])
+    label('projection',labels[s.projection],s.projection)
     const leaves=shown().flatMap(furnitureLeaves)
     const doors=leaves.some(o=>['door','drawerFace','greenDoor','mirrorDoor','slide','service'].includes(o.kind))&&leaves.length>1
     const switches=[
@@ -387,8 +391,8 @@ function openFurniture(id,initial={},origin=null){
       ...(shown().length>1?[['spread','Разнести детали','split',s.spread]]:[]),
       ...(availablePoints().length?[['marks','Точки','pin',s.marks]]:[])
     ]
-    get('.fBar').innerHTML='<div class="fSegment">'+Object.entries(labels).map(([key,name])=>fButton('data-proj="'+key+'"',name,key,s.projection===key)).join('')+'</div>'+
-      '<div class="fModes">'+switches.map(([key,name,icon,on])=>fButton('data-mode="'+key+'" data-short="'+furnitureShort[key]+'"',name,icon,on)).join('')+'</div>'
+    for(const b of root.querySelectorAll('[data-proj]'))b.setAttribute('aria-pressed',b.dataset.proj===s.projection)
+    get('.fModes').innerHTML=switches.map(([key,name,icon,on])=>fButton('data-mode="'+key+'"',name,icon,on)).join('')
     adjust()
   }
   let narrow
@@ -416,43 +420,48 @@ function openFurniture(id,initial={},origin=null){
     const nodes=shown(),partial=nodes.length!==all().length
     const dimensions=partial?furnitureSize({box:bounds(nodes.map(n=>n.box)),side:n.side}):furnitureSize(n)
     const current=partial?'Выбрано · '+nodes.length:n.name
-    const facts=furnitureGuide(n)
-    const summary=dimensions.map((d,i)=>'<div><small>'+['Ширина','Глубина','Высота'][i]+'</small><b>'+mm(d)+'</b></div>').join('')
     const moving=[...catalog.nodes.values()].filter(p=>(p.travel||p.hinge)&&(p===n||n.id.startsWith(p.id+'/')||nodes.some(b=>p===b||p.id.startsWith(b.id+'/'))))
-    const commenting=state.lens==='remarks'
-    const status=state.spread?'В сборе':state.travel?'В закрытом виде':partial?'По крайним граням':n===unit&&n.children?.length?'Габарит комплекта':n.kind==='drawer'?'Вместе с фасадом':'Внешний размер'
+    const items=remarks.list(n)
+    const sections=[]
+    if(n.children?.length)sections.push(['parts','Состав','items'])
+    sections.push(['facts','Характеристики','guide'])
+    if(moving.length)sections.push(['opening','Открывание','doors'])
+    sections.push(['remarks','Замечания','remark'])
+    if(!sections.some(([key])=>key===state.section))state.section=sections[0][0]
+    const section=state.lens==='remarks'?'remarks':state.section
     const step=siblings(n)
-    const control=state.info||!n.children?.length
-    const opening=state.opening&&moving.length>0
-    const sections=(n.children?.length?fButton('data-info="0"','Состав',null,!control&&!opening):'')+
-      (moving.length?fButton('data-info="2"','Открывание',null,!!opening):'')+
-      fButton('data-info="1"','Как устроено',null,control&&!opening)
-    get('.fSideHead').innerHTML=`<div class="fKicker">${status} · мм${facts.example?' · эскиз':''}</div><div class="fTitle"><h3>${esc(current)}</h3>${step}</div><div class="fStats">${summary}</div>
-      ${!commenting&&(n.children?.length||moving.length)?'<div class="fSeg">'+sections+'</div>':''}`
+    get('.fSideHead').innerHTML=`${step?`<div class="fTitle"><h3>${esc(n.name)}</h3>${step}</div>`:''}
+      <div class="fSeg" role="group" aria-label="Сведения об объекте">${sections.map(([key,name,icon])=>
+        `<button data-info="${key}" aria-pressed="${section===key}">${fIcon(icon)}${name}${key==='remarks'&&items.length?'<em>'+items.length+'</em>':''}</button>`).join('')}</div>`
     const body=get('.fSideBody')
-    const drawer=furnitureLineage(n).find(o=>o.kind==='drawer')
-    const hinge=catalog.nodes.get(state.travel)
-    const summaryButton=`<button data-show-info><b>${esc(current)}</b><span>${dimensions.map(mm).join(' × ')} мм</span>${fIcon('go')}</button>`
-    get('.fMobile').innerHTML=commenting?fButton('data-notes-panel','Замечания · '+remarks.list(n).length,'remark'):summaryButton+step
-    if(commenting){
-      body.innerHTML=remarks.panel(n,remarks.list(n),state)
-      return
+    if(section==='remarks'){
+      body.innerHTML=remarks.panel(n,items,state)
+    }else if(section==='parts'){
+      body.innerHTML=`<div class="fCount"><b>Элементы · ${nodes.length} из ${all().length}</b><button data-all ${partial?'':'disabled'}>Показать все</button></div>
+        <div class="fList">${furnitureRows(all(),state)}</div>`
+    }else if(section==='opening'){
+      body.innerHTML=openingPanel(moving)
+    }else{
+      const status=state.spread?'В сборе':state.travel?'В закрытом виде':partial?'По крайним граням':n===unit&&n.children?.length?'Габарит комплекта':n.kind==='drawer'?'Вместе с фасадом':'Внешний размер'
+      const summary=dimensions.map((d,i)=>'<div><small>'+['Ширина','Глубина','Высота'][i]+'</small><b>'+mm(d)+'</b></div>').join('')
+      body.innerHTML=`<div class="fKicker">${status} · мм</div><div class="fStats">${summary}</div>${guide(n)}
+        ${unit.key==='sofa'?fButton('data-sofa',state.unfolded?'Собрать диван':'Разложить диван','shift'):''}
+        ${unit.room===7?fButton('data-pipes','Трубы и доступ','slider'):''}`
     }
+  }
+  function guide(n){
+    const facts=furnitureGuide(n)
+    const drawer=furnitureLineage(n).find(o=>o.kind==='drawer')
     const joints=furnitureJoints(n)
     const contacts=joints.length?'<div class="fJoints"><h4>Соседние грани</h4><p>Выберите, чтобы увидеть две детали вместе.</p>'+
       joints.map(({node,where})=>fButton('data-joint="'+node.id+'"',where+' · '+node.name,'layers')).join('')+'</div>':''
-    const tips=`<div class="fGuide"><h4>Назначение</h4><p>${esc(facts.why)}</p>
-      <h4>Как собрать и использовать</h4><p>${esc(facts.how)}</p>${drawer?drawerMount(drawer):''}${contacts}
-      <div class="fCheck"><b>До изготовления</b><p>${esc(facts.check)}</p></div></div>`
-    let rows=''
-    if(!control&&!opening){
-      rows=`<div class="fCount"><b>Элементы · ${nodes.length} из ${all().length}</b><button data-all ${partial?'':'disabled'}>Показать все</button></div>
-      <div class="fList">${furnitureRows(all(),state)}</div>`
-    }
-    let action=''
-    if(opening){
-      const total=openCount()
-      action=`<div class="fMechanisms"><div class="fCount"><b>Открыто · ${total} из ${moving.length}</b>
+    return `<div class="fGuide"><h4>Назначение</h4><p>${esc(facts.why)}</p>
+      <h4>Как собрать и использовать</h4><p>${esc(facts.how)}</p>${drawer?drawerMount(drawer):''}${contacts}</div>`
+  }
+  function openingPanel(moving){
+    const hinge=catalog.nodes.get(state.travel)
+    const total=openCount()
+    let action=`<div class="fMechanisms"><div class="fCount"><b>Открыто · ${total} из ${moving.length}</b>
         <button data-close-all ${total?'':'disabled'}>Закрыть все</button></div>
         <p>Можно открыть несколько элементов. Ползунок регулирует выбранный.</p>
         ${moving.map(part=>{
@@ -462,11 +471,6 @@ function openFurniture(id,initial={},origin=null){
           return `<button data-motion="${part.id}" aria-pressed="${active}">${fIcon(part.hinge?'doors':'shift')}
             <span>${esc(motionName(part))}<small>${value}</small></span><i></i></button>`
         }).join('')}</div>`
-    }else if(moving.length===1){
-      const part=moving[0],on=!!state.motions[part.id]
-      const label=part.kind==='slide'?'Сдвинуть':part.hinge?'Открыть створку':'Выдвинуть'
-      action=fButton('data-motion="'+part.id+'"',on?'Закрыть':label+(reach(part)?' · '+reach(part)+' мм':''),part.hinge?'doors':'shift',on)
-    }
     if(state.travel){
       action+='<small>На чертеже показан габарит с открытой частью. Сверьте ход по выбранной фурнитуре.</small>'
       if(tabs.room)action+=fButton('data-inspect','Проверить в комнате','rooms')
@@ -475,32 +479,30 @@ function openFurniture(id,initial={},origin=null){
       const warning=hinge.conflicts.length?'Оранжевым показан плафон. Проверьте сторону открывания, ось петли и зазор при движении.':'Петли показаны условно. Сверьте дугу с соседними фасадами и стеной.'
       action+='<div class="fSwing">'+furnitureSwingPreview(hinge,state.progress)+'</div><small>'+warning+'</small>'
     }
-    body.innerHTML=`<div class="fButtons">${action}${unit.key==='sofa'?fButton('data-sofa',state.unfolded?'Собрать диван':'Разложить диван','shift'):''}</div>
-      ${opening?'':control?tips:rows}
-      <div class="fActions">${sample?'':fButton('data-locate','На плане','pin')}
-      ${fButton('data-kit','Комплект А3','print')}${fButton('data-bill','Ведомость CSV','save')}
-      ${unit.sheet&&typeof planCatalog!=='undefined'&&!location.pathname.includes('/history/')?fButton('data-sheet','Лист альбома','sheets'):''}
-      ${unit.room===7?fButton('data-pipes','Трубы и доступ','slider'):''}</div>
-      <p class="fFoot">${opening?'Движение условное. Проверьте положение петель и полный ход направляющих.':control?(facts.example?'Деталировка внутри габарита условная. ':'')+'Эскиз. Сверить крепления и допуски на месте.':'Нажмите на название для выбора действия. Галочки управляют видимостью.'}</p>`
+    return '<div class="fButtons">'+action+'</div>'
   }
   function render(reset=false){
     const drawing=state.tab==='drawing'
     root.dataset.view=state.tab
-    panelLabel.textContent=drawing?(state.lens==='remarks'?'Записи':'Детали'):'Описание'
     for(const button of root.querySelectorAll('[data-fview]'))button.setAttribute('aria-pressed',state.tab===button.dataset.fview)
     navigation()
-    get('.fMobile').hidden=!drawing
     hover.hidden=true
     get('.fSideHead').hidden=!drawing
-    get('.sideTop b').textContent=state.tab==='room'?'Состав комнаты':!drawing?'Параметры и сведения':state.lens==='remarks'?'Замечания':'Детали'
+    get('.sideTop b').textContent=state.tab==='room'?'Состав комнаты':drawing?'Панель объекта':tabs[state.tab]
+    const toolbarLabel=drawing?'Инструменты':'Параметры'
+    get('[data-menu=tools] span').textContent=toolbarLabel
+    get('[data-menu=tools]').title=toolbarLabel
+    get('[data-menu=tools]').setAttribute('aria-label',toolbarLabel)
+    get('#study-tools').setAttribute('aria-label',toolbarLabel)
     if(drawing){
+      get('.fBar').replaceChildren()
       geometryMenu();sidePanel();paint()
     }else{
       const scene=furnitureContext(ctx)
       if(state.tab==='room'&&state.travel)adjust()
       else get('.fTune').hidden=true
       get('.fBar').innerHTML=scene.controls
-      get('.fSideBody').innerHTML=scene.info+`<div class="fActions">${fButton('data-return','К чертежу','axon')}${fButton('data-locate','На плане','pin')}</div>`
+      get('.fSideBody').innerHTML=scene.info
       canvas.innerHTML=scene.svg
       note.textContent=scene.caption
       root.dataset.drawingId=state.node.id+'-'+state.tab
@@ -540,9 +542,9 @@ function openFurniture(id,initial={},origin=null){
   function move(id,progress){
     const part=catalog.nodes.get(id)
     if(part?.parent&&(state.node===part||state.node.id.startsWith(id+'/'))){
-      const opening=state.opening
+      const section=state.section
       selectNode(part.parent)
-      state.opening=opening
+      state.section=section
     }
     const motions=state.motions
     for(const key of Object.keys(motions))if(!motions[key])delete motions[key]
@@ -556,7 +558,7 @@ function openFurniture(id,initial={},origin=null){
     Object.assign(state,{cut:null,spread:false,tool:'',marks:false,open:false})
     if(id&&state.projection==='front')state.projection='axon'
     render()
-    if(compact()&&!state.opening)fit.panel(false)
+    if(compact()&&state.section!=='opening')fit.panel(false)
     fit()
   }
   function changeMode(mode){
@@ -573,7 +575,7 @@ function openFurniture(id,initial={},origin=null){
     if(mode==='open')s.open=!s.open
     if(mode==='spread'){
       s.spread=!s.spread
-      if(s.spread){s.info=false;s.opening=false;s.open=false;s.projection='axon';s.cut=null;s.travel='';s.marks=false}
+      if(s.spread){s.section='parts';s.open=false;s.projection='axon';s.cut=null;s.travel='';s.marks=false}
     }
     if(mode==='cut'){
       s.cut=s.cut===null?45:null
@@ -639,7 +641,7 @@ function openFurniture(id,initial={},origin=null){
         if(state.highlight===d.visible||state.highlight.startsWith(d.visible+'/'))state.highlight=''
         for(const id of Object.keys(state.motions))if(id===d.visible||id.startsWith(d.visible+'/'))delete state.motions[id]
         if(!(state.travel in state.motions))activate(Object.keys(state.motions).at(-1))
-        if(!state.travel)state.opening=false
+        if(!state.travel)state.section='parts'
       }
       state.spread=false;state.open=false
       if(!availablePoints().length){state.marks=false;state.tool=''}
@@ -682,26 +684,27 @@ function openFurniture(id,initial={},origin=null){
     render(true)
     if(compact()&&key!=='lamp')fit.panel(false)
   }
-  function setLens(lens){
+  function setLens(lens,fromPanel=false){
     if(state.lens==='remarks'&&lens!=='remarks')state.highlight=''
     state.lens=lens
     state.activeRemark=null
     if(lens!=='normal'){
-      state.info=false;state.opening=false;state.marks=false
+      if(lens==='markup')state.section='parts'
+      state.marks=false
       if(state.tool==='points')state.tool=''
     }
     if(lens==='remarks')state.spread=false
     if(lens==='markup'&&!state.node.children?.length)state.dims=true
     render()
     side.scrollTop=0
-    if(!compact()||lens==='remarks'&&!remarks.list(state.node).length)fit.panel(true)
-    get('[data-lens="'+lens+'"]').focus({preventScroll:true})
+    fit.panel(fromPanel||!compact()||lens==='remarks')
+    if(!fromPanel)get('[data-menu=lens]').focus({preventScroll:true})
   }
   function highlight(id){
     state.highlight=state.highlight===id?'':id
     state.visible.add(id)
     state.expanded.add(id)
-    state.info=false;state.opening=false
+    state.section='parts'
     render()
     if(compact())fit.panel(false)
     else{
@@ -744,7 +747,6 @@ function openFurniture(id,initial={},origin=null){
     if('closeActive' in d)return move(s.travel,0)
     if('inspect' in d)return showContext('room')
     if(d.fview)return showContext(d.fview)
-    if('return' in d)return showContext('drawing')
     if('locate' in d){
       const source=s.tab==='drawing'?owner(shown()[0]):ctx.locate
       if(alternate){
@@ -780,7 +782,6 @@ function openFurniture(id,initial={},origin=null){
       return openAlbumPage(unit.sheet,unit.name,figure[unit.key]||0,resume)
     }
     if('sofa' in d)return openFurniture('sofa',{unfolded:!s.unfolded,projection:s.projection},origin)
-    if('notesPanel' in d){fit.panel(true);side.scrollTop=0;return}
     if(d.row){
       if(s.expanded.has(d.row))s.expanded.delete(d.row)
       else s.expanded.add(d.row)
@@ -802,9 +803,15 @@ function openFurniture(id,initial={},origin=null){
       get('[data-draft]').focus()
       return
     }
-    if('showInfo' in d){s.info=true;s.opening=false;sidePanel();fit.panel(true);side.scrollTop=0;return}
-    if('info' in d){
-      s.info=d.info==='1';s.opening=d.info==='2';sidePanel();side.scrollTop=0;get('[data-info="'+d.info+'"]').focus({preventScroll:true});return
+    if(d.info){
+      if(d.info==='remarks')setLens('remarks',true)
+      else{
+        s.section=d.info
+        if(s.lens==='remarks')setLens('normal',true)
+        else{sidePanel();side.scrollTop=0}
+      }
+      get('[data-info="'+d.info+'"]')?.focus({preventScroll:true})
+      return
     }
     if('joint' in d){
       const peer=catalog.nodes.get(d.joint)
@@ -817,7 +824,7 @@ function openFurniture(id,initial={},origin=null){
       return
     }
     if('testDoor' in d){
-      s.lens='normal';s.opening=true;s.highlight=''
+      s.lens='normal';s.section='opening';s.highlight=''
       move(d.testDoor,+d.angle/90)
       if(compact())fit.panel(false)
       else get('.fSwing')?.scrollIntoView({block:'center'})
@@ -825,7 +832,7 @@ function openFurniture(id,initial={},origin=null){
     }
     if('motion' in d){
       move(d.motion)
-      if(!compact()||s.opening)get('[data-motion="'+d.motion+'"]')?.focus({preventScroll:true})
+      if(!compact()||s.section==='opening')get('[data-motion="'+d.motion+'"]')?.focus({preventScroll:true})
       return
     }
     if('step' in d){

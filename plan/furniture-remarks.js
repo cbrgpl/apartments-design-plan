@@ -47,22 +47,27 @@ function furnitureRemarks(unit,catalog,sample){
     const target=catalog.nodes.get(editing==null?highlight:notes[editing].target)||node
     const depth=furnitureLineage(node).length
     const path=part=>furnitureLineage(part).slice(depth).map(n=>n.name).join(' › ')||node.name
-    const cards=items.map(({node:part,text,index,number,angle})=>{
+    const card=({node:part,text,index,number,angle})=>{
       const check=index===undefined
       const actions=check?fButton('data-test-door="'+part.id+'" data-angle="'+angle+'"','Проверить ход','doors'):
         fButton('data-edit-note="'+index+'"','Изменить')+fButton('data-remove-note="'+index+'"','Удалить')
-      return `<div class="fRemark${number===activeRemark?' current':''}">
-        <button data-note="${number}" aria-pressed="${number===activeRemark}"><em>${number}</em><span><small>${check?'Проверка':'Моя запись'} · ${esc(path(part))}</small><b>${esc(text)}</b></span></button>
+      return `<div class="fRemark${number===activeRemark?' current':''}" role="group" aria-label="${check?'Проверка':'Запись'} № ${number}">
+        <button data-note="${number}" aria-pressed="${number===activeRemark}"><em>${number}</em><span><small>${esc(path(part))}</small><b>${esc(text)}</b></span></button>
         <div>${actions}</div></div>`
-    }).join('')
+    }
+    const checks=items.filter(r=>r.index===undefined),personal=items.filter(r=>r.index!==undefined)
     return `<div class="fRemarks"><div class="fRemarkForm">
-      <label><b>${editing==null?'Новое замечание':'Изменить замечание'}</b>
+      <label><b>${editing==null?'Новая запись':'Изменить запись'}</b>
       <span>${esc(path(target))}</span>
       <textarea data-draft maxlength="1200" rows="2" placeholder="Что нужно уточнить или исправить?">${esc(draft)}</textarea></label>
       <div>${editing!=null||highlight?fButton('data-cancel-note','Отмена'):''}${fButton('data-save-note'+(draft.trim()?'':' disabled'),editing==null?'Добавить':'Сохранить')}</div>
-      <small role="status">${unavailable?'Записи доступны до закрытия чертежа.':'Личные записи хранятся в этом браузере и не попадают в печать и SVG.'}</small>
-      </div>${cards||'<p>Замечаний пока нет. Выберите деталь на рисунке или оставьте запись ко всему чертежу.</p>'}
-      <div class="fCheck"><b>До изготовления</b><p>${esc(furnitureGuide(node).check)}</p></div></div>`
+      <small role="status">${unavailable?'Записи доступны до закрытия чертежа.':'Только в этом браузере. Записи не попадут в печать и SVG.'}</small>
+      </div>
+      <div class="fProjectChecks"><h4>Проверки проекта</h4>${checks.map(card).join('')}
+        <div class="fCheck"><b>До изготовления</b><p>${esc(furnitureGuide(node).check)}</p></div></div>
+      <div class="fMyNotes"><h4>Мои записи <small>${personal.length}</small></h4>
+        ${personal.map(card).join('')||'<p>Выберите деталь на схеме или добавьте запись ко всему чертежу.</p>'}
+      </div></div>`
   }
   return {list,panel,save}
 }
