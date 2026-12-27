@@ -232,15 +232,31 @@ function drawingViewport(root,returnTo=null){
   view.tabIndex=0
   view.title='Колесо или щипок — масштаб. Перетащите чертёж для перемещения.'
   view.setAttribute('aria-label','Чертёж. Плюс и минус меняют масштаб, стрелки перемещают, 0 вписывает')
+  let insetX=0,insetY=0
+  function fitAroundBack(){
+    const box=canvas.querySelector('svg')?.viewBox.baseVal
+    const w=view.clientWidth,h=view.clientHeight
+    if(!box?.width||!box.height||!w||!h)return
+    const left=canvasBack.offsetLeft+canvasBack.offsetWidth+4
+    const top=canvasBack.offsetTop+canvasBack.offsetHeight+4
+    // Из двух областей выбираем ту, где масштаб больше. Сначала используем свободные поля.
+    const ratio=box.width/box.height
+    const right=Math.min(w-left,h*ratio)>=Math.min(w,(h-top)*ratio)
+    insetX=right?clamp(2*left-w+h*ratio,0,left):0
+    insetY=right?0:clamp(2*top-h+w/ratio,0,top)
+    canvas.style.padding=insetY+'px 0 0 '+insetX+'px'
+  }
   function paint(){
     const box=canvas.querySelector('svg')?.viewBox.baseVal
     if(box?.width&&box.height&&view.clientHeight&&view.clientWidth){
       const ratio=(box.width/box.height)/(view.clientWidth/view.clientHeight)
-      const limit=(offset,r)=>{
-        const half=scale*Math.min(1,r)/2,edge=Math.min(.25,half)-half
-        return clamp(offset+scale/2,edge,1-edge)-scale/2
+      const limit=(offset,r,pad,other)=>{
+        const half=scale*Math.min(1-pad,r*(1-other))/2,edge=Math.min(.25,half)-half
+        const center=scale*(1+pad)/2
+        return clamp(offset+center,edge,1-edge)-center
       }
-      x=limit(x,ratio);y=limit(y,1/ratio)
+      const dx=insetX/view.clientWidth,dy=insetY/view.clientHeight
+      x=limit(x,ratio,dx,dy);y=limit(y,1/ratio,dy,dx)
     }
     canvas.style.transform='translate('+x*100+'%,'+y*100+'%) scale('+scale+')'
     find('[data-reset]').textContent=Math.round(scale*100)+'%'
@@ -324,7 +340,20 @@ function drawingViewport(root,returnTo=null){
   })
   const mq=()=>setPanel(!compact.matches)
   compact.addEventListener('change',mq)
-  // Один шаг назад для кнопки в шапке, Escape и системной команды «Назад».
+  // Кнопка в поле чертежа остаётся вне SVG и области жестов.
+  const surface=document.createElement('div')
+  surface.className='studySurface'
+  view.before(surface)
+  surface.append(view)
+  surface.insertAdjacentHTML('beforeend',studioButton('canvas-back','Назад по схеме','back','Назад'))
+  const canvasBack=find('[data-canvas-back]')
+  canvasBack.onpointerdown=e=>e.stopPropagation()
+  btn('canvas-back',back)
+  const resizing=new ResizeObserver(fitAroundBack)
+  resizing.observe(view)
+  resizing.observe(canvasBack)
+  const redrawing=new MutationObserver(fitAroundBack)
+  redrawing.observe(canvas,{childList:true})
   modal.releaseStudy?.()
   $('title').insertAdjacentHTML('beforebegin',studioButton('up','Назад','back','Назад'))
   const up=modal.querySelector('[data-up]')
@@ -357,6 +386,8 @@ function drawingViewport(root,returnTo=null){
     // Событие close приходит асинхронно, когда в этом же dialog уже может быть новый чертёж.
     if(event&&modal.open)return
     unbind()
+    resizing.disconnect()
+    redrawing.disconnect()
     root.dispatchEvent(new Event('release-study'))
     up.remove()
     document.removeEventListener('keydown',key,true)
