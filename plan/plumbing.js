@@ -235,26 +235,20 @@ function bathNotes(b,tab){
 }
 
 function openPlumbing(start=0,back){
-  const buttons=(key,labels)=>labels.map((t,i)=>'<button data-'+key+'="'+i+'">'+t+'</button>').join('')
   const params=[['inlet','Ось ветки душа у С2',35,240,60],['offset','От оси сифона до борта',80,180,90],['toilet','Ось ветки WC у С2',90,350,180]]
-  dialog('Санузел · трубы и доступ',`<div class="kitchenStudy pipeStudy">
-    <div class="kTabs" role="group" aria-label="Инженерные схемы">${buttons('bath',bathTabs)}</div>
-    <div class="kBody"><div class="kBoard"><div class="kTools"><span></span></div>
-      <div class="eProjections" role="group" aria-label="Слив поддона">${buttons('drain',bathDrains)}</div>
-      <div class="kPlanes" role="group" aria-label="Прибор">${buttons('branch',['Все','Душ','Раковина','WC'])}</div>
-      <div class="kViewport"><div class="kCanvas"></div></div>
-    </div>
-    <div class="kSide">
-      <div class="pipeAssumption">Эскиз · фактические вводы и высоты у С2 неизвестны</div>
+  const {root,find,fit:fitSheet,canvas,caption}=openStudy('Санузел · трубы и доступ',{
+    kind:'pipeStudy',label:'Инженерные схемы',back,
+    views:studyButtons('bath',bathTabs),
+    tools:`<div class="eProjections" role="group" aria-label="Слив поддона">${studyButtons('drain',bathDrains)}</div>
+      <div class="kPlanes" role="group" aria-label="Прибор">${studyButtons('branch',['Все','Душ','Раковина','WC'])}</div>`,
+    side:`<div class="pipeAssumption">Эскиз · фактические вводы и высоты у С2 неизвестны</div>
       <div class="pipeInputs"><div class="row"><h3>Высоты, мм</h3>
       <button class="link" data-defaults>Сбросить пример</button></div>
       ${params.map(([key,name,min,max,value])=>`<label>${name}<output for="vk-${key}">${value}</output><input type="range" id="vk-${key}" min="${min}" max="${max}" value="${value}" step="1"></label>`).join('')}
       </div>
       <div class="kNotes"></div>
-      ${studioButton('locate','Санузел на плане','pin','Санузел на плане')}
-    </div></div></div>`)
-  const root=modal.querySelector('.pipeStudy'),find=s=>root.querySelector(s)
-  const fitSheet=drawingViewport(root,back)
+      ${studioButton('locate','Санузел на плане','pin','Санузел на плане')}`
+  })
   let tab=start,position=0,only=-1
   function render(reset=false){
     const values={position}
@@ -270,14 +264,14 @@ function openPlumbing(start=0,back){
     find('.eProjections').hidden=tab!==2&&(tab!==0||only>0)
     find('.pipeInputs').hidden=tab!==2&&tab!==4
     find('#vk-offset').parentElement.hidden=tab===4
-    find('.kCanvas').innerHTML=bathDrawing(data,tab,only)
+    canvas.innerHTML=bathDrawing(data,tab,only)
     const graphic=find('.kCanvas svg')
     if(tab===2||tab===4)graphic.setAttribute('aria-label',graphic.getAttribute('aria-label')+' · оси у С2 — душ '+data.inlet+', WC '+data.toilet+', раковина ≈ '+mm(data.basin)+' мм')
     const notes=find('.kNotes')
     const opened=reset?[]:Array.from(notes.querySelectorAll('details'),d=>d.open)
     notes.innerHTML=bathNotes(data,tab)
     notes.querySelectorAll('details').forEach((d,i)=>{d.open=opened[i]??(i===0&&tab===1)})
-    find('.kTools>span').textContent=tab===4?'Сечение · мм':tab===3?'Вид на заднюю стену':tab===2?'От пола · пример':'План · вход слева'
+    caption.textContent=tab===4?'Сечение · мм':tab===3?'Вид на заднюю стену':tab===2?'От пола · пример':'План · вход слева'
     if(reset)fitSheet()
   }
   root.onclick=e=>{

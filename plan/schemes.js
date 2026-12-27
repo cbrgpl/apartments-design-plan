@@ -219,40 +219,29 @@
     const catalog=furnitureCatalog(),room=roomModel(id,catalog.items,catalog)
     const options={view,turn,level:view==='plan'?0:2,dims:true,open:false,...previous}
     const origin={name:room.name,open:()=>openRoom(id,options.view,options.turn,options)}
-    const titles=['План','Объём','Стены']
-    const btns=(attr,texts)=>texts.map((t,i)=>'<button data-'+attr+'="'+i+'">'+t+'</button>').join('')
-    dialog(room.name,`<div class="kitchenStudy roomStudy">
-      <div class="kTabs" role="group" aria-label="Вид комнаты">${btns('rv',titles)}
-        <button data-package>${studioIcon('print')}Комплект комнаты · А3</button>
-        <button data-csv>${studioIcon('save')}Ведомость комнаты · CSV</button>
-      </div>
-      <div class="kBody"><div class="kBoard">
-        <div class="kTools"><span></span></div>
-        <div class="eProjections" role="group" aria-label="Сторона обзора"></div>
-        <div class="kPlanes" role="group" aria-label="Высота от пола">${btns('height',['Мебель','Верх','Всё','У пола'])}</div>
-        <button class="roomSelection" hidden></button>
-        <div class="kViewport"><div class="kCanvas"></div></div>
-        <p class="kHint"></p>
-      </div><div class="kSide">
-        <div class="roomMeta">
+    const {root,find:get,fit:fitRoom,canvas,side,caption}=openStudy(room.name,{
+      kind:'roomStudy',label:'Вид комнаты',
+      views:studyButtons('rv',['План','Объём','Стены']),
+      files:`<button data-package>${studioIcon('print')}Комплект комнаты · А3</button>
+        <button data-csv>${studioIcon('save')}Ведомость комнаты · CSV</button>`,
+      tools:`<div class="eProjections" role="group" aria-label="Сторона обзора"></div>
+        <div class="kPlanes" role="group" aria-label="Высота от пола">${studyButtons('height',['Мебель','Верх','Всё','У пола'])}</div>
+        <div class="eSwitches"><button data-size aria-pressed="true">Размеры</button><button data-open-doors hidden>Снять фасады</button></div>`,
+      board:'<button class="roomSelection" hidden></button>',
+      side:`<div class="roomMeta">
           <div><h3>${area(room)}</h3><small>${mm(room.X-room.x)} × ${mm(room.Y-room.y)} мм</small></div>
           ${studioButton('locate','Показать на плане','pin','На плане')}
         </div>
-        <div class="eSwitches"><button data-size aria-pressed="true">Размеры</button><button data-open-doors hidden>Снять фасады</button></div>
         <div class="roomInfo"></div>
         <div class="eHead"><b>Состав комнаты</b><small>Ш × Г × В, мм</small></div>
         <div class="roomObjects"></div>
-        <details class="roomHelp"><summary>Как читать чертёж</summary></details>
-      </div></div></div>`)
-    const root=modal.querySelector('.roomStudy'),get=s=>root.querySelector(s)
-    const fitRoom=drawingViewport(root)
+        <details class="roomHelp"><summary>Как читать чертёж</summary><p class="kHint"></p></details>`
+    })
     const change=document.createElement('select')
     change.className='roomChange';change.setAttribute('aria-label','Выбрать комнату')
     for(const r of index)change.add(new Option(r.name,r.id,false,id===r.id))
     change.onchange=()=>openRoom(+change.value)
     $('title').after(change)
-    const side=get('.kSide')
-    get('.roomHelp').append(get('.kHint'))
     root.addEventListener('release-study',()=>{options.scroll=side.scrollTop},{once:true})
     const related=sections(room)
     if(related.length){
@@ -264,7 +253,7 @@
       jump.onchange=()=>{if(jump.value)openScheme(jump.value,0,origin)}
       get('.roomObjects').after(jump)
     }
-    const shown=i=>get('.kCanvas').querySelector('[data-piece="'+i+'"]')
+    const shown=i=>canvas.querySelector('[data-piece="'+i+'"]')
     function pick(node,detail){
       if(detail)return openFurniture(node.id,{},origin)
       options.roomFocus=node.id
@@ -286,7 +275,7 @@
       const proj=get('.eProjections')
       proj.hidden=plan
       if(proj.dataset.view!==view){
-        proj.innerHTML=plan?'':btns('turn',directions)
+        proj.innerHTML=plan?'':studyButtons('turn',directions)
         proj.dataset.view=view
       }
       for(const [key,value] of Object.entries({rv:plan?0:wall?2:1,turn,height:level})){
@@ -295,8 +284,8 @@
       get('[data-open-doors]').hidden=plan
       get('[data-open-doors]').setAttribute('aria-pressed',options.open)
       get('[data-size]').setAttribute('aria-pressed',dims)
-      get('.kTools>span').textContent=['0–1 350','1 350–2 550','0–2 550','0–300'][level]+' мм'
-      get('.kCanvas').innerHTML=roomDrawing(room,{...options,focus:roomFocus})
+      caption.textContent=['0–1 350','1 350–2 550','0–2 550','0–300'][level]+' мм'
+      canvas.innerHTML=roomDrawing(room,{...options,focus:roomFocus})
       get('.kHint').textContent=wall?'Стороны по плану. Пристенная зона до '+Math.round(Math.min(720,(turn%2?room.X-room.x:room.Y-room.y)*.48))+' мм и выбранный предмет.':plan?'Выберите предмет, чтобы увидеть его положение относительно границ комнаты.':'Две ближние стены сняты, чтобы показать мебель.'
       const info=get('.roomInfo'),summary=get('.roomSelection')
       summary.hidden=!selected

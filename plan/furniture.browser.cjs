@@ -779,3 +779,37 @@ test('Кухня · независимый выбор тумбы и шкафа �
   await open('item-kitchen/m2260')
   assert.equal(await p.getAttribute('.fStudy','data-drawing-id'),base+'-axon')
 })
+
+test('Общее окно · новые виды и файлы подключаются без изменения панели',async t=>{
+  const {p}=await viewer(t)
+  await p.goto('http://4c.test/viewer.html?v=6')
+  await p.evaluate(()=>{
+    const {root,find,canvas,caption}=openStudy('Пример узла',{
+      views:studyButtons('sample-view',['Общий вид','Вид с торца']),
+      files:'<button data-sample-file>Спецификация</button>',
+      side:'<p>Габарит образца</p>'
+    })
+    const buttons=root.querySelectorAll('[data-sample-view]')
+    function show(i){
+      for(const button of buttons)button.setAttribute('aria-pressed',button===buttons[i])
+      caption.textContent=buttons[i].textContent
+      canvas.innerHTML=kitchenSvg('0 0 200 200',caption.textContent,R(10,10,i?20:180,170))
+    }
+    buttons.forEach((button,i)=>button.onclick=()=>show(i))
+    find('[data-sample-file]').onclick=()=>caption.textContent='Спецификация'
+    show(0)
+  })
+  assert.equal(await p.innerText('[data-menu=section]'),'Общий вид')
+  assert(!await p.isVisible('[data-menu=tools]'))
+  await p.click('[data-zoom-in]')
+  await p.click('[data-menu=section]')
+  await p.click('[data-sample-view="1"]')
+  assert.equal(await p.getAttribute('.kCanvas rect','width'),'20')
+  assert.equal(await p.innerText('[data-reset]'),'100%')
+  assert.equal(await p.innerText('[data-menu=section]'),'Вид с торца')
+  await p.click('[data-menu=file]')
+  await p.click('[data-sample-file]')
+  assert.equal(await p.innerText('.kTools>span'),'Спецификация')
+  await p.click('[data-canvas-back]')
+  await p.waitForSelector('#modal',{state:'hidden'})
+})

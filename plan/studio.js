@@ -184,12 +184,29 @@ function drawingHistory(back){
   }
 }
 
-// Все виды используют одну строку инструментов. Меню перемещают существующие
-// элементы вместе с их обработчиками и состоянием.
-function studyToolbar(root){
+function studyButtons(key,labels){
+  return labels.map((text,i)=>`<button type="button" data-${key}="${i}">${esc(text)}</button>`).join('')
+}
+
+// Фрагменты разметки задаёт сам лист. Данные внутри них экранируются при подстановке.
+function openStudy(title,{kind='',label='Разделы',views='',tools='',files='',board='',side='',back}={}){
+  dialog(title,`<div class="kitchenStudy ${esc(kind)}">
+    <div class="kTabs" role="group" aria-label="${esc(label)}">${views}</div>
+    <div class="kBody"><div class="kBoard">
+      <div class="kTools"><span></span></div>${board}
+      <div class="kViewport"><div class="kCanvas"></div></div>
+    </div><div class="kSide">${side}</div></div>
+  </div>`)
+  const root=modal.querySelector('.kitchenStudy')
+  const find=s=>root.querySelector(s)
+  const closeMenu=studyToolbar(root,tools,files)
+  const fit=drawingViewport(root,back,closeMenu)
+  return {root,find,fit,canvas:find('.kCanvas'),caption:find('.kTools>span'),side:find('.kSide')}
+}
+
+function studyToolbar(root,controls,files){
   const find=s=>root.querySelector(s),bar=find('.kTabs')
-  const views=[...bar.querySelectorAll('[data-fview],[data-rv],[data-bath]')]
-  const files=[...bar.querySelectorAll('[data-package],[data-csv],.fSheet')]
+  const views=[...bar.children]
   const menu=(key,label,icon)=>{
     const group=document.createElement('div')
     group.className='studyGroup'
@@ -250,18 +267,13 @@ function studyToolbar(root){
     menu('lens','Линза','eye').classList.add('fLenses')
   }
   const tools=menu('tools','Инструменты','slider')
-  if(furniture)tools.innerHTML='<div class="fModes"></div><div class="fBar"></div>'
-  for(const selector of ['.eProjections','.kPlanes','.eSwitches']){
-    const options=find(selector)
-    if(options)tools.append(options)
-  }
+  tools.innerHTML=controls
   const zoom=document.createElement('div')
   zoom.className='studyZoom'
   zoom.innerHTML=studioButton('zoom-out','Отдалить','less')+'<button data-reset title="Вписать в окно" aria-label="Вписать в окно">100%</button>'+
     studioButton('zoom-in','Приблизить','more')+studioButton('expand','Только чертёж','expand')
   const exports=menu('file','Экспорт','save')
-  exports.innerHTML=studioButton('export','Скачать вид в SVG','save','Скачать SVG')+studioButton('print','Печать или PDF','print','Печать или PDF')
-  exports.append(...files)
+  exports.innerHTML=studioButton('export','Скачать вид в SVG','save','Скачать SVG')+studioButton('print','Печать или PDF','print','Печать или PDF')+files
   bar.insertAdjacentHTML('beforeend',studioButton('panel','Открыть или скрыть панель','panel','Панель'))
   for(const [key,text] of [['lens','Линза'],['tools','Вид'],['file','Файл']]){
     const button=find('[data-menu="'+key+'"]')
@@ -285,9 +297,8 @@ function studyToolbar(root){
   return close
 }
 
-function drawingViewport(root,returnTo=null){
+function drawingViewport(root,returnTo,closeMenu){
   const find=s=>root.querySelector(s),view=find('.kViewport'),canvas=find('.kCanvas'),board=find('.kBoard'),side=find('.kSide')
-  const closeMenu=studyToolbar(root)
   drawingSwitcher(root)
   const panel=find('[data-panel]'),compact=matchMedia('(max-width:960px)')
   function setPanel(open){
@@ -304,8 +315,6 @@ function drawingViewport(root,returnTo=null){
   board.addEventListener('pointerdown',e=>{
     if(compact.matches&&!e.target.closest('[data-panel]')&&root.classList.contains('showPanel'))setPanel(false)
   })
-  const hint=find('.kHint')
-  if(hint)side.append(hint)
   for(const key of ['print','export'])find('[data-'+key+']').onclick=e=>{
     e.stopPropagation()
     outputDrawing(root,key==='print')
@@ -413,11 +422,11 @@ function drawingViewport(root,returnTo=null){
     if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
   },true)
   root.addEventListener('click',e=>{
-    if(e.target.closest('[data-rv],[data-bath],[data-fview],.kPlanes button,.eProjections button')){
+    if(e.target.closest('#study-section button[aria-pressed],.kPlanes button,.eProjections button')){
       fit();side.scrollTop=0
       if(compact.matches)setPanel(false)
     }
-    if(compact.matches&&e.target.closest('.kSide .kPlanes button,.roomObjects button'))setPanel(false)
+    if(compact.matches&&e.target.closest('.roomObjects button'))setPanel(false)
     const control=e.target.closest('.kBoard button[aria-pressed]')
     if(control&&control.parentElement.scrollWidth>control.parentElement.clientWidth)
       control.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -494,30 +503,26 @@ function openAlbumPage(id,title,current=0,back=null){
       notes:[...block.querySelectorAll(':scope>p')].map(p=>p.textContent)}
   })
   const url=new URL('storage06.html?sheet='+id,$('book').href).href
-  dialog(title,`<div class="kitchenStudy figureStudy">
-    <div class="kTabs"><a class="fSheet" href="${esc(url)}" target="_blank" rel="noopener">Лист A3 ↗</a></div>
-    <div class="kBody"><div class="kBoard">
-      <div class="kTools"><span></span></div>
-      <div class="kPicker"><button data-prev aria-label="Предыдущая иллюстрация">‹</button>
+  const {find,fit,canvas,caption}=openStudy(title,{
+    kind:'figureStudy',back,
+    files:`<a class="fSheet" href="${esc(url)}" target="_blank" rel="noopener">Лист A3 ↗</a>`,
+    board:`<div class="kPicker"><button data-prev aria-label="Предыдущая иллюстрация">‹</button>
         <select aria-label="Иллюстрация">${figures.map((f,i)=>'<option>'+(i+1)+' · '+esc(f.name)+'</option>').join('')}</select>
-        <button data-next aria-label="Следующая иллюстрация">›</button></div>
-      <div class="kViewport"><div class="kCanvas"></div></div></div>
-      <div class="kSide"><div class="kNotes"></div></div>
-    </div></div>`)
-  const root=modal.querySelector('.figureStudy')
-  const select=root.querySelector('select')
-  const fit=drawingViewport(root,back)
+        <button data-next aria-label="Следующая иллюстрация">›</button></div>`,
+    side:'<div class="kNotes"></div>'
+  })
+  const select=find('.kPicker select')
   function render(i){
     current=(i+figures.length)%figures.length
     const f=figures[current]
-    root.querySelector('.kCanvas').replaceChildren(document.importNode(f.svg,true))
-    root.querySelector('.kNotes').innerHTML='<h3>'+esc(f.name)+'</h3>'+f.notes.map(t=>'<p>'+esc(t)+'</p>').join('')
-    root.querySelector('.kTools>span').textContent=(current+1)+' из '+figures.length+' · мм'
+    canvas.replaceChildren(document.importNode(f.svg,true))
+    find('.kNotes').innerHTML='<h3>'+esc(f.name)+'</h3>'+f.notes.map(t=>'<p>'+esc(t)+'</p>').join('')
+    caption.textContent=(current+1)+' из '+figures.length+' · мм'
     select.selectedIndex=current;fit()
   }
   select.onchange=()=>render(select.selectedIndex)
-  root.querySelector('[data-prev]').onclick=()=>render(current-1)
-  root.querySelector('[data-next]').onclick=()=>render(current+1)
+  find('[data-prev]').onclick=()=>render(current-1)
+  find('[data-next]').onclick=()=>render(current+1)
   if(back)modal.querySelector('[data-up]').dataset.resume=''
   render(+current||0)
 }

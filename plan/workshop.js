@@ -112,7 +112,6 @@ function drawingSwitcher(root){
     finder.onclose=()=>finder.remove()
     show();finder.showModal();search.focus()
   }
-  root.querySelector('.kTabs').setAttribute('aria-label',root.querySelector('.kTabs').getAttribute('aria-label')||'Разделы')
 }
 function furnitureRows(nodes,{visible,expanded,highlight,lens,spread}){
   const kitchen=nodes[0]?.parent?.key==='kitchen'
@@ -225,21 +224,19 @@ function openFurniture(id,initial={},origin=null){
     camera:kitchen?1:0,level:0,plane:0,access:'all',module:catalog.modules.findIndex(o=>o.index===1),
     drawer:0,place:0,lights:[100,100,100],deck:'',roomView:'plan',turn:0,...initial}
   if(!tabs[state.tab])state.tab='drawing'
-  const tabBar=Object.entries(tabs).map(([k,name])=>fButton('data-fview="'+k+'"',name,null,k===state.tab)).join('')
-  dialog(unit.name,`<div class="kitchenStudy fStudy" data-unit="${unit.key}">
-    <div class="kTabs" role="group" aria-label="Раздел чертежа">${tabBar}</div>
-    <div class="kBody">
-      <div class="kBoard">
-        <div class="kTools"><span></span></div>
-        <div class="fTune" hidden></div>
-        <div class="kViewport"><div class="kCanvas"></div><div class="fHover" hidden></div></div>
-      </div>
-      <div class="kSide"><div class="fSideHead"></div><div class="fSideBody"></div></div>
-    </div></div>`)
-  const root=modal.querySelector('.fStudy'),get=s=>root.querySelector(s)
+  const {root,find:get,fit,canvas,side,caption:note}=openStudy(unit.name,{
+    kind:'fStudy',label:'Раздел чертежа',back:origin?.open,
+    views:Object.entries(tabs).map(([k,name])=>fButton('data-fview="'+k+'"',name,null,k===state.tab)).join(''),
+    tools:'<div class="fModes"></div><div class="fBar"></div>',
+    files:'<div class="fFiles">'+fButton('data-kit','Комплект А3','print')+fButton('data-bill','Ведомость CSV','save')+
+      (unit.sheet&&typeof planCatalog!=='undefined'&&!location.pathname.includes('/history/')?fButton('data-sheet','Лист альбома','sheets'):'')+'</div>',
+    board:'<div class="fTune" hidden></div>',
+    side:'<div class="fSideHead"></div><div class="fSideBody"></div>'
+  })
+  root.dataset.unit=unit.key
   root.dataset.unfolded=state.unfolded
   if(sample)root.sample={catalog,choose}
-  const fit=drawingViewport(root,origin?.open),canvas=get('.kCanvas'),side=get('.kSide')
+  canvas.insertAdjacentHTML('afterend','<div class="fHover" hidden></div>')
   const up=get('[data-canvas-back]')
   const crumbs=document.createElement('div')
   crumbs.className='fCrumbs'
@@ -248,16 +245,12 @@ function openFurniture(id,initial={},origin=null){
   $('title').before(crumbs)
   const compact=()=>matchMedia('(max-width:960px)').matches
   if(!sample)get('#study-section').insertAdjacentHTML('beforeend',fButton('data-locate','На плане','pin'))
-  get('#study-file').insertAdjacentHTML('beforeend','<div class="fFiles">'+
-    fButton('data-kit','Комплект А3','print')+fButton('data-bill','Ведомость CSV','save')+
-    (unit.sheet&&typeof planCatalog!=='undefined'&&!location.pathname.includes('/history/')?fButton('data-sheet','Лист альбома','sheets'):'')+'</div>')
   const all=()=>state.node.children?.length?state.node.children:[state.node]
   const shown=()=>all().filter(n=>state.visible.has(n.id))
   const firstItem=n=>n.item||n.children?.map(firstItem).find(Boolean)
   const owner=n=>furnitureLineage(n).find(p=>p.item)?.item||firstItem(n)
   const labels={axon:'Объём',front:'Спереди',side:'Сбоку',top:'Сверху'}
   get('.fProjections').innerHTML=Object.entries(labels).map(([key,name])=>fButton('data-proj="'+key+'"',name,key)).join('')
-  const note=get('.kTools>span')
   const ctx={state,catalog,unit,owner,kitchen,hall,cats}
   const hover=get('.fHover')
   const markerList=kitchen?kitchenPoints.map(({x,y,z,name},i)=>({box:[x,y,z,x,y,z],label:name,number:i+1})):

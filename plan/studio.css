@@ -288,7 +288,7 @@
 #modal .fStudy:not([data-view=drawing]) :is([data-group-key=projection],[data-group-key=lens],.fModes,.fFiles),
 #modal .fStudy[data-view=drawing] .fBar{display:none}
 @media(min-width:741px){
- #modal .figureStudy [data-group-key=tools],
+ #modal [data-group-key=tools]:has(#study-tools:empty),
  #modal .pipeStudy [data-group-key=tools]:has(.eProjections[hidden]+.kPlanes[hidden]),
  #modal .fStudy:not([data-view=drawing]) [data-group-key=tools]:has(.fBar:empty){display:none}
 }
