@@ -86,6 +86,8 @@
 #modal .fButtons button,#modal .fSideBody>[data-extra=pick]{background:#e7f3ef;color:#115f53;width:100%;border-radius:9px;font-size:13px;min-height:40px}
 #modal .fSideBody :is(h4,p){font-size:14px;line-height:1.53}
 #modal .fSideBody h4{margin:18px 0 5px;font-weight:660;color:var(--ink)}
+#modal .fList .fKicker{font-size:11px;color:#526966;margin:16px 0 5px}
+#modal .fList .fKicker:first-child{margin-top:5px}
 #modal .fSideBody p{margin:0 0 8px;color:#42575e}
 #modal .fSideBody p:empty{display:none}
 #modal .fCheck{background:#fff7e9;border:1px solid #f1dfbf;border-radius:10px;padding:12px;margin-top:15px}

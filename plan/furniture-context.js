@@ -129,10 +129,8 @@ function furnitureContext(ctx){
 }
 
 function kitchenContext({state:s,catalog,unit}){
-  const modules=catalog.modules,m=modules[s.module],current=unit.children[s.module]
-  const [name,lower,middle,high,tip]=kitchenInfo(m)
-  const pick=fOptions('module','Секция кухни',modules.map(o=>kitchenInfo(o)[0]),s.module)
-  const moduleLink=fLink(current,'Чертёж · '+name)
+  const modules=catalog.modules,m=modules[s.module],current=kitchenSectionNode(unit,m)
+  const pick=fOptions('module','Секция кухни',modules.map(o=>kitchenSectionNode(unit,o).name),s.module)
   let svg,controls='',info='',caption='',locate=m.target
   if(s.tab==='lighting'){
     const preset=Object.keys(fLights).find(k=>fLights[k].every((v,i)=>v===s.lights[i]))
@@ -147,10 +145,13 @@ function kitchenContext({state:s,catalog,unit}){
   }else if(s.tab==='plan'){
     controls=fOptions('plane','Слой кухни',[...kitchenPlanes.map(row=>row[0]),'Вертикальный разрез'],s.plane)
     if(s.plane===5){
+      const axis=modules.filter(o=>o.x===m.x)
+      const [name,lower,middle,high,tip]=kitchenInfo(axis[0])
       controls+=pick
-      svg=kitchenCut(m)
+      svg=kitchenCut(axis[0])
       caption=name+' · разрез'
-      info=moduleLink+fLabel('Разрез от фасада',tip)+fLabel('Верх',middle+' '+high)+fLabel('Низ',lower)
+      info=axis.map(o=>fLink(kitchenSectionNode(unit,o))).join('')+
+        fLabel('Разрез от фасада',tip)+fLabel('Верх',middle+' '+high)+fLabel('Низ',lower)
     }else{
       svg=kitchenTop(s.plane,s.access)
       caption=kitchenPlanes[s.plane][0]+' · окно слева'
@@ -162,16 +163,17 @@ function kitchenContext({state:s,catalog,unit}){
         const k={cargo:'kGap',column:'cab',micro:'micro06'}[s.access]||s.access
         locate=objects.find(o=>o.room===4&&o.kind===k&&(k!=='cab'||!o.box[2]))||m.target
       }else{
-        const list=kitchenSlice(modules,s.plane)
-        info+=list.map(o=>fLink(unit.children.find(n=>n.module?.id===o.id))).join('')
-        locate=list[0].bodies[0].item
+        const slice=kitchenSlice(modules,s.plane)
+        const items=new Set(slice.flatMap(o=>o.bodies.map(b=>b.item)))
+        info+=[...items].map(item=>fLink(catalog.byItem.get(item))).join('')
+        locate=slice[0].bodies[0].item
       }
     }
   }else{
     const views=s.tab==='views'
     controls=pick+(views?fOptions('camera','Точка обзора',kitchenCameras.map(c=>c[0]),s.camera):'')
     const drawers=m.drawers.map((drawer,i)=>[i,drawer.name])
-    if(m.index===3)drawers.push([-2,'Корзины ПММ'])
+    if(m.target.kind==='kGap')drawers.push([-2,'Корзины ПММ'])
     if(drawers.length)controls+=fButtons('box',[[-1,'Закрыть'],...drawers],s.opened?.cargo?-2:m.drawers.indexOf(s.opened))
     controls+=fButton('data-extra="empty"',s.empty?'Показать вещи':'Без наполнения',null,s.empty)
     const space=m.spaces[s.place]
@@ -179,13 +181,13 @@ function kitchenContext({state:s,catalog,unit}){
       const opened=s.opened?{...s.opened,travel:Math.round(s.opened.travel*s.progress)}:null
       svg=kitchenDrawing(modules,{projection:'view',camera:views?s.camera:1,active:m.id,opened,empty:s.empty})
     }else{
-      const overlay=modules.map(({x,w},i)=>R(4960-x-w+4,36,w-8,2518,'transparent',12,i===s.module?'#186453':'none',10)
+      const overlay=modules.map(({box:[x,,z,X,,Z]},i)=>R(4960-X+6,2550-Z+6,X-x-12,Z-z-12,'transparent',12,i===s.module?'#186453':'none',10)
         .replace('<rect','<rect data-module="'+i+'"'+(i===s.module?' class="chosen"':''))).join('')
       const active=space?R(4960-space.box[3],2550-space.box[5],space.box[3]-space.box[0],space.box[5]-space.box[2],'#24745b15',4,'#147863',10):''
       svg=kitchenSvg('-65 -55 5090 2930','Наполнение кухни',kitchenInside(modules,s.empty)+active+overlay)
     }
-    caption=(views?kitchenCameras[s.camera][0]:'Хранение')+' · '+name
-    info=moduleLink
+    caption=(views?kitchenCameras[s.camera][0]:'Хранение')+' · '+current.name
+    info=fLink(current,'Чертёж · '+current.name)
     if(views)info+='<div class="fMini">'+kitchenGuide(s.camera)+'</div><p>1 · Мойка　2 · Вытяжка<br>3 · Пенал СВЧ　4 · Холодильник</p>'
     if(s.opened)info+=fLabel('Выдвижение · '+Math.round(s.opened.travel*s.progress)+' мм',s.opened.cargo?'Два яруса движутся вместе.':'Передний борт условно снижен, чтобы показать содержимое. Направляющие занимают по '+runner06+' мм с каждой стороны.')
     if(!views&&space&&!s.opened?.cargo){
@@ -194,7 +196,8 @@ function kitchenContext({state:s,catalog,unit}){
       if(space.parts)info+=fLink([...catalog.nodes.values()].find(n=>n.load===space),'Разобрать ящик')
       locate=m.bodies.find(o=>o.box[2]<=space.box[2]&&o.box[5]>=space.box[5]&&o.kind!=='mwBoard')?.item||m.target
     }
-    info+=fLabel('Назначение',lower+' '+middle+' '+high)+fLabel('Что проверить',tip)
+    const guide=furnitureGuide(current)
+    info+=fLabel('Назначение',guide.why)+fLabel('Что проверить',guide.check)
   }
   return {svg,controls,caption,info,locate}
 }

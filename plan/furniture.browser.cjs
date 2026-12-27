@@ -37,7 +37,7 @@ test('Выбор, монтаж ящика, визуализация хода, п
   assert(await p.locator('[data-sheet]').isVisible())
   await p.keyboard.press('Escape')
   const part='kitchen/m2260/kBase-2260-3400-0/drawer1'
-  for(const id of ['kitchen/m2260','kitchen/m2260/kBase-2260-3400-0',part]){
+  for(const id of ['kitchen/m2260/kBase-2260-3400-0',part]){
     await p.click('[data-row="'+id+'"]')
     await p.click('.fRow [data-pick="'+id+'"]')
   }
@@ -60,7 +60,7 @@ test('Выбор, монтаж ящика, визуализация хода, п
   await p.selectOption('[data-extra=module]','0')
   await p.click('[data-menu=section]')
   await p.click('[data-fview=drawing]')
-  assert.equal(await p.innerText('.fSideHead h3'),'Мойка')
+  assert.equal(await p.innerText('.fSideHead h3'),'Тумба под мойкой')
   await open('item-'+part+'/box')
   await p.click('[data-menu=tools]')
   await p.click('[data-mode=spread]')
@@ -349,8 +349,8 @@ test('Навигация · от детали к комплекту по пут�
   await p.click('[data-sheet]')
   await p.keyboard.press('Escape')
   await node('Средний · Кастрюли')
-  await path.locator('[data-pick="kitchen/m2260"]').click()
-  await node('Ящики')
+  await path.locator('[data-pick="kitchen/m2260/kBase-2260-3400-0"]').click()
+  await node('Тумба · Рабочие ящики')
   await p.goBack()
   await p.waitForSelector('.fStudy[data-drawing-id="kitchen-axon"]')
   await p.goBack()
@@ -367,7 +367,7 @@ test('Навигация · от детали к комплекту по пут�
   await p.keyboard.press('Escape')
   await node('Средний · Кастрюли')
   await p.keyboard.press('Alt+ArrowLeft')
-  await node('02 · Рабочие ящики')
+  await node('Тумба · Рабочие ящики')
   await p.click('#close')
   await p.waitForFunction(()=>!location.hash)
   assert(!await p.isVisible('#modal'))
@@ -388,7 +388,7 @@ test('Навигация · от детали к комплекту по пут�
 test('Навигация · кнопка на схеме остаётся на месте при увеличении и перетаскивании',async t=>{
   const {p,open}=await viewer(t)
   await p.setViewportSize({width:568,height:320})
-  await open('item-kitchen/m2260/kBase-2260-3400-0')
+  await open('item-kitchen/m2260/kBase-2260-3400-0/drawer1')
   const button=p.locator('[data-canvas-back]')
   await button.waitFor()
   const start=await button.boundingBox()
@@ -407,12 +407,12 @@ test('Навигация · кнопка на схеме остаётся на �
   await p.mouse.up()
   assert.deepEqual(await button.boundingBox(),start)
   await button.click()
-  assert.equal(await p.innerText('.fSideHead h3'),'Ящики')
+  assert.equal(await p.innerText('.fSideHead h3'),'Тумба · Рабочие ящики')
   await p.click('[data-menu=tools]')
   await p.click('[data-expand]')
   await button.click()
   assert(await p.isVisible('.fStudy:not(.focusSheet)'))
-  assert.equal(await p.innerText('.fSideHead h3'),'Ящики')
+  assert.equal(await p.innerText('.fSideHead h3'),'Тумба · Рабочие ящики')
   await button.press('Enter')
   assert.equal(await p.innerText('#title'),'Кухонный гарнитур')
   await button.click()
@@ -428,8 +428,8 @@ test('Навигация · узкая шапка и возврат к объе�
   await p.setViewportSize({width:1366,height:768})
   await p.waitForSelector('.fCrumbs:not(.short) .fTrail')
   await p.setViewportSize({width:320,height:640})
-  await p.selectOption('.fPath select','kitchen/m2260')
-  assert.equal(await p.textContent('.fTrail b'),'Ящики')
+  await p.selectOption('.fPath select','kitchen/m2260/kBase-2260-3400-0')
+  assert.equal(await p.textContent('.fTrail b'),'Тумба · Рабочие ящики')
   await p.tap('[data-canvas-back]')
   assert.equal(await p.innerText('#title'),'Кухонный гарнитур')
   await p.keyboard.press('Escape')
@@ -460,7 +460,7 @@ test('Навигация · узкая шапка и возврат к объе�
 test('Линзы · разметка, выбор без перехода, правка и хранение замечаний',async t=>{
   const {p,open}=await viewer(t)
   await open('kitchen')
-  const a='kitchen/m2260',b='kitchen/m1660'
+  const a='kitchen/m2260/kBase-2260-3400-0',b='kitchen/m1660/kBase-1660-3400-0'
   const original=await p.evaluate(()=>JSON.stringify(objects))
   await p.click('[data-menu=lens]')
   await p.click('[data-lens=markup]')
@@ -480,7 +480,7 @@ test('Линзы · разметка, выбор без перехода, пра
   await p.locator('.kCanvas [data-part="'+b+'"]').first().dispatchEvent('click')
   assert.equal(await p.locator('[data-draft]').count(),0)
   await p.evaluate(notes=>localStorage.setItem('plan4c.remarks.v1.kitchen',JSON.stringify(notes)),[
-    {target:a,text},{target:b,text:'Ручка второго модуля'}
+    {target:'kitchen/m2260',text},{target:b,text:'Ручка второго модуля'}
   ])
   await p.reload()
   await p.click('[data-menu=lens]')
@@ -494,7 +494,7 @@ test('Линзы · разметка, выбор без перехода, пра
   await p.fill('[data-draft]','Закруглить ручку')
   await p.click('[data-save-note]')
   assert.equal(await p.locator('[data-draft]').count(),0)
-  assert.match(await p.innerText('[data-note="2"]'),/Ящики.*Закруглить/s)
+  assert.match(await p.innerText('[data-note="2"]'),/Рабочие ящики.*Закруглить/s)
   const svg=await download(p,'[data-export]')
   assert.doesNotMatch(svg,/Закруглить|data-remark|Ручка второго/)
   p.once('dialog',d=>d.accept())
@@ -502,11 +502,12 @@ test('Линзы · разметка, выбор без перехода, пра
   assert.equal(await p.locator('[data-remark]').count(),2)
   await p.click('[data-menu=lens]')
   await p.click('[data-lens=normal]')
-  await p.click('[data-visible="'+a+'"]')
+  const upper='kitchen/m2260/cab-2260-3600-1480'
+  await p.click('[data-visible="'+upper+'"]')
   await p.click('[data-menu=lens]')
   await p.click('[data-lens=remarks]')
   await p.click('[data-test-door]')
-  assert(await p.isVisible('.kCanvas [data-part="'+a+'"]'))
+  assert(await p.isVisible('.kCanvas [data-part="'+upper+'"]'))
   assert.equal(await p.locator('[data-motion][aria-pressed=true]').count(),1)
   assert.equal(await p.evaluate(()=>JSON.stringify(objects)),original)
 })
@@ -541,7 +542,7 @@ test('Открывание · несколько независимых меха
 test('Дерево · независимые группы, выделение и переход к модулю комнаты',async t=>{
   const {p,open}=await viewer(t)
   await open('room-4')
-  const row='[data-object="kitchen/m2260"]'
+  const row='[data-object="kitchen/m2260/kBase-2260-3400-0"]'
   assert(!await p.isVisible(row))
   for(const key of ['kitchen','sofa'])await p.click('[data-branch="'+key+'"]')
   assert.equal(await p.locator('[data-branch][aria-expanded=true]').count(),2)
@@ -551,7 +552,7 @@ test('Дерево · независимые группы, выделение и
   assert.equal(await p.innerText('#title'),'Кухня-гостиная')
   await p.click(row)
   await p.click('[data-room-action=detail]')
-  assert.equal(await p.innerText('.fSideHead h3'),'Ящики')
+  assert.equal(await p.innerText('.fSideHead h3'),'Тумба · Рабочие ящики')
   await p.click('[data-pick="@room"]')
   assert.equal(await p.getAttribute(row,'aria-pressed'),'true')
   assert.equal(await p.locator('[data-branch][aria-expanded=true]').count(),2)
@@ -730,4 +731,51 @@ test('Разметка · сенсорный выбор и читаемость 
     await labels.first().tap()
     assert.equal(await labels.first().getAttribute('aria-pressed'),'false')
   }
+})
+
+test('Кухня · независимый выбор тумбы и шкафа над ней',async t=>{
+  const {p,open}=await viewer(t)
+  const base='kitchen/m2260/kBase-2260-3400-0',upper='kitchen/m2260/cab-2260-3600-1480'
+  const select=async tab=>{
+    await p.click('[data-menu=section]')
+    await p.click('[data-fview="'+tab+'"]')
+  }
+  const part=id=>p.locator('.fMeasure[data-part="'+id+'"]')
+  const sizes=async()=>p.locator('.kCanvas [data-dimension] text').evaluateAll(ts=>ts.map(t=>Number(t.textContent.replace(/\s/g,''))))
+  await open('kitchen')
+  await p.click('[data-menu=lens]')
+  await p.click('[data-lens=markup]')
+  await part(base).click()
+  assert.deepEqual(await sizes(),[600,560,865])
+  assert.equal(await p.locator('[data-highlighted][data-part="'+upper+'"]').count(),0)
+  await p.click('[data-visible="'+base+'"]')
+  assert.equal(await part(base).count(),0)
+  await part(upper).click()
+  assert.deepEqual(await sizes(),[600,360,1070])
+  await p.click('[data-all]')
+  await select('storage')
+  assert.equal(await p.locator('[data-module]').count(),14)
+  assert.equal(await p.getAttribute('[data-module].chosen','data-module'),'12')
+  assert.equal(await p.locator('[data-extra=box]').count(),0)
+  assert.equal(await p.locator('[data-extra=place]').count(),3)
+  await p.click('[data-module="4"]')
+  assert.equal(await p.getAttribute('[data-module].chosen','data-module'),'4')
+  assert.equal(await p.locator('[data-extra=box]').count(),4)
+  assert.doesNotMatch(await p.innerText('.fSideBody'),/Полка 1/)
+  await p.click('[data-module="12"]')
+  await select('views')
+  assert.equal(await p.locator('[data-block]').count(),14)
+  for(const [id,key] of [['2260',base],['upper2260',upper]]){
+    const hit=await p.locator('[data-block="'+id+'"]').boundingBox()
+    await p.mouse.click(hit.x+hit.width/2,hit.y+hit.height*.65)
+    assert.equal(await p.getAttribute('.fSideBody [data-extra=pick]','value'),key)
+  }
+  await p.click('.fSideBody [data-extra=pick]')
+  await p.click('[data-info=facts]')
+  assert.deepEqual(await sizes(),[600,360,1070])
+  assert.doesNotMatch(await p.innerText('.fSideBody'),/направляющ|сковород/i)
+  await p.click('[data-canvas-back]')
+  assert.equal(await p.getAttribute('.fStudy','data-drawing-id'),'kitchen-axon')
+  await open('item-kitchen/m2260')
+  assert.equal(await p.getAttribute('.fStudy','data-drawing-id'),base+'-axon')
 })

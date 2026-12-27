@@ -192,6 +192,31 @@ function furnitureConflicts(door,items){
 }
 
 
+// Вертикальный разрез проходит через оба яруса, но выбирать и измерять нужно каждый отдельно.
+function kitchenSections(blocks){
+  const upper=[]
+  const base=blocks.map(m=>{
+    if(m.index<0)return {...m,tier:m.target.kind==='fridge'?'fridge':'column'}
+    const overhead=b=>['cab','duct06','hood06','workLight'].includes(b.kind)
+    const bodies=m.bodies.filter(overhead)
+    const target=bodies.find(b=>b.kind==='cab'||b.kind==='duct06').item
+    upper.push({...m,id:'upper'+m.id,tier:'upper',name:target.name,target,box:target.box,bodies,
+      spaces:m.spaces.filter(space=>!space.parts),drawers:[]})
+    return {...m,tier:'base',bodies:m.bodies.filter(b=>!overhead(b)),box:m.target.box,
+      spaces:m.drawers,opening:null}
+  })
+  return base.concat(upper)
+}
+
+function kitchenSectionNode(unit,module){
+  return unit.children.find(n=>n.module===module)
+}
+
+// Сохранённые ссылки и заметки на прежний ряд ведут к его нижнему корпусу.
+function furnitureNode(catalog,id){
+  return catalog.nodes.get(id)||catalog.nodes.get('kitchen')?.children.find(n=>n.module&&id==='kitchen/m'+n.module.id)
+}
+
 // Один и тот же предмет может быть виден из двух комнат. Владение определяется по объекту,
 // а не по названию, иначе теряются одноимённые предметы и часть чайника на стыке секций.
 function furnitureCatalog(plan=objects){
@@ -220,13 +245,27 @@ function furnitureCatalog(plan=objects){
   const take=(room,side,predicate=()=>true)=>items.filter(o=>!used.has(o)&&o.room===room&&predicate(o)).map(o=>product(o,side))
   const match=(...kinds)=>o=>kinds.includes(o.kind)
   const group=(key,name,children,extra)=>children.length===1&&!extra?children[0]:furnitureGroup(key,name,children,extra)
-  const modules=kitchenBlocks(items)
+  const modules=kitchenSections(kitchenBlocks(items))
   const line=modules.map(m=>{
-    const members=[...new Set(m.bodies.map(b=>b.item))].filter(o=>
-      !['kTop','workLight','coffee06','kettle06'].includes(o.kind))
-    const children=members.sort((a,b)=>a.box[2]-b.box[2]).map(o=>product(o,2,m))
-    return furnitureGroup('m'+m.id,kitchenInfo(m)[0],children,{module:m})
+    if(m.tier==='column'){
+      const members=[...new Set(m.bodies.map(b=>b.item))]
+      const children=members.sort((a,b)=>a.box[2]-b.box[2]).map(o=>product(o,2,m))
+      return furnitureGroup('m'+m.id,kitchenInfo(m)[0],children,{module:m})
+    }
+    const n=product(m.target,2,m)
+    // Убираем промежуточный уровень в дереве, сохраняя пути самих изделий и деталей.
+    n.key='m'+m.x+'/'+n.key
+    n.module=m
+    if(n.kind==='kBase'||n.kind==='kGap')n.name=n.name.replace(/^\d+ · /,'Тумба · ')
+    if(n.kind==='duct06')n.name='Верх · Шкаф вытяжки'
+    return n
   })
+  for(const m of modules)for(const {item} of m.bodies){
+    if(used.has(item)||!['sink','tap','hob','hood06'].includes(item.kind))continue
+    const n=product(item,2,m)
+    n.key='m'+m.x+'/'+n.key
+    line.push(n)
+  }
   line.push(...take(4,2,match('kTop','coffee06','kettle06','workLight')))
   add('kitchen','Кухонный гарнитур',4,2,line,'kitchen')
   const entry=entryBlocks(items).map(b=>furnitureGroup(b.id,b.label,b.parts.map(o=>product(o,2))))

@@ -37,8 +37,8 @@ function furnitureRemarks(unit,catalog,sample){
       result.push({node:part,text:'Возможно касание · '+hit.item.name,angle:(hit.from+hit.until)/2})
     }
     notes.forEach(({target,text},index)=>{
-      const part=catalog.nodes.get(target)
-      if(part&&inside(target))result.push({node:part,text,index})
+      const part=furnitureNode(catalog,target)
+      if(part&&inside(part.id))result.push({node:part,text,index})
     })
     return result.map((r,i)=>({...r,number:i+1}))
   }

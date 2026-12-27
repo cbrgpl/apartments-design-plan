@@ -31,9 +31,10 @@ function kitchenInside(modules,empty=false){
     return seq(i===3?2:4,j=>jar(x+43+124*j,y,116+46*(j%3),j))
   }
   let out=kitchenFace()
-  for(const {x:X,w,index:i} of modules){
+  // Фасад рисуется сразу в два яруса, даже если области выбора раздельные.
+  for(const {x:X,w,index:i,tier} of modules){
     const x=4960-X-w
-    if(i<0||i===2)continue
+    if(tier==='upper'||i<0||i===2)continue
     out+=open(x,0,w,1070)+kitchenShelves06().map(z=>shelf(x,2550-z-18,w)).join('')
     if(!empty)out+=bin(x+32,370,w-64)+rack(x,w,i,710)+rack(x,w,i,1053)
     if(i===4)continue
@@ -358,7 +359,8 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,axis=false,points=[]
   }
   // Чайник стоит на стыке двух тумб. Рисуем целиком после обеих частей столешницы.
   let kettle=''
-  for(const m of axon||view&&s>0?blocks.slice().reverse():blocks){
+  const ordered=view?blocks.slice().sort((a,b)=>s>0?a.x-b.x:b.x-a.x):axon?blocks.slice().reverse():blocks
+  for(const m of ordered){
     const {id,w,bodies,spaces}=m
     const mid=m.x+w/2
     let part=''
@@ -434,7 +436,9 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,axis=false,points=[]
         T(0,16,'Г '+(B-b),48,ink,600)+'</g>'
     }
     if(view&&active===id){
-      const [u,v]=project(mid,m.box[1],m.box[5]+110)
+      const [a,b,z,A,,H]=m.box
+      const [u,v]=project(mid,b,H-95)
+      labels+=L('M'+[project(a,b,z),project(A,b,z),project(A,b,H),project(a,b,H)].join('L')+'Z',teal,16)
       labels+=C(u,v,50,teal,paper,6)+T(u,v+20,'✓',58,paper,700)
     }
     if(!view&&dims&&!side){
@@ -442,7 +446,8 @@ function kitchenDrawing(blocks,{projection='axon',dims=true,axis=false,points=[]
       const l=top?m.x:m.x+w,r=top?m.x+w:m.x
       measures+=dim(p(l),p(r),w,top?-110:115)
     }
-    body+='<g data-block="'+id+'"><title>'+esc(kitchenInfo(m)[0])+'</title>'+part+'</g>'
+    const title=m.tier&&m.tier!=='column'?m.target.name:kitchenInfo(m)[0]
+    body+='<g data-block="'+id+'"><title>'+esc(title)+'</title>'+part+'</g>'
   }
   body+=foreground+'<g pointer-events="none">'+kettle+'</g>'
   if(view&&opened?.cargo){

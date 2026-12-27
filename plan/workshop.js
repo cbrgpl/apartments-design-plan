@@ -115,9 +115,18 @@ function drawingSwitcher(root){
   root.querySelector('.kTabs').setAttribute('aria-label',root.querySelector('.kTabs').getAttribute('aria-label')||'Разделы')
 }
 function furnitureRows(nodes,{visible,expanded,highlight,lens,spread}){
+  const kitchen=nodes[0]?.parent?.key==='kitchen'
+  let last
   return nodes.map((n,i)=>{
     const selected=highlight===n.id,show=expanded.has(n.id)
-    return `<div class="fRow${selected?' selected':''}">
+    let heading=''
+    if(kitchen){
+      const tier=n.module?.tier
+      const name=tier==='base'?'Нижний ряд':tier==='upper'?'Навесные шкафы':tier?'Пенал и холодильник':'Столешница, приборы и свет'
+      if(last!==name)heading='<h4 class="fKicker">'+name+'</h4>'
+      last=name
+    }
+    return heading+`<div class="fRow${selected?' selected':''}">
       <input type="checkbox" aria-label="Показать ${esc(n.name)}" data-visible="${n.id}" ${visible.has(n.id)?'checked':''}${visible.size===1&&visible.has(n.id)?' disabled':''}>
       <button data-row="${n.id}" aria-expanded="${show}">${spread||lens==='markup'?'<em>'+(i+1)+'</em>':''}<span><b>${esc(n.name)}</b><small>${fSize(n)}</small></span>${fIcon('turn')}</button>
       <div class="fRowActions" ${show?'':'hidden'}>
@@ -198,7 +207,7 @@ function openFurniture(id,initial={},origin=null){
   const alternate=initial.unfolded!==undefined&&initial.unfolded!==extended
   const sample=!!id?.children?.length
   const catalog=sample?furnitureIndex([id]):furnitureCatalog(alternate?layout06(revisions[5],initial.unfolded):objects)
-  const target=sample?id:typeof id==='object'?catalog.byItem.get(id):catalog.nodes.get(id)
+  const target=sample?id:typeof id==='object'?catalog.byItem.get(id):furnitureNode(catalog,id)
   if(!target)return
   const unit=furnitureLineage(target)[0]
   const remarks=furnitureRemarks(unit,catalog,sample)
@@ -667,7 +676,7 @@ function openFurniture(id,initial={},origin=null){
     if(next)return furnitureLineage(next)[0]===unit?choose(next):openFurniture(next.id)
     if(kitchen&&['module','box','place'].includes(key)){
       const {opened,place,module}=state
-      selectNode(unit.children[module])
+      selectNode(kitchenSectionNode(unit,catalog.modules[module]))
       Object.assign(state,{opened,place})
       const moving=opened?.cargo?o=>o.kind==='cargo':o=>o.load&&o.load===opened
       const part=opened&&[...catalog.nodes.values()].find(moving)
@@ -706,6 +715,12 @@ function openFurniture(id,initial={},origin=null){
     state.highlight=state.highlight===id?'':id
     state.visible.add(id)
     state.expanded.add(id)
+    const section=catalog.nodes.get(state.highlight)?.module
+    if(section&&section!==catalog.modules[state.module]){
+      state.module=catalog.modules.indexOf(section)
+      state.opened=null
+      state.place=0
+    }
     render()
     if(!fromLabel&&compact())fit.panel(false)
     if(!compact()&&root.classList.contains('showPanel')){
