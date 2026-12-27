@@ -185,15 +185,13 @@
     if(d.open)openScheme(d.open)
   }
   chip.onclick=menu.onclick=choose
-  function openScheme(key,figure){
+  function openScheme(key,figure,origin){
     if(key.startsWith('room-')&&one(key.slice(5)))return openRoom(+key.slice(5))
-    if(key.startsWith('item-'))return openFurniture(key.slice(5))
+    if(key.startsWith('item-'))return openFurniture(key.slice(5),{},origin)
     const data=Object.values(entries).flat().find(row=>row[0]===key)
     if(!data)return
-    if(key==='plumbing')return openPlumbing()
-    if(key==='kitchen')return openKitchen()
-    if(key==='entry')return openEntry()
-    if(key==='cats')return openCats()
+    if(key==='plumbing')return openPlumbing(0,origin?.open)
+    if(specials.includes(key))return openFurniture(key,key==='cats'?{pins:true,level:5}:{},origin)
     const n=Number(figure)||0
     const target=sheets[key]?.[n]||sheets[key]?.[0]
     if(target){
@@ -218,9 +216,10 @@
     if(key==='pipe-check')return openPlumbing([2,4][n]??2)
     if(album)openAlbumPage(key,data[1],n)
   }
-  function openRoom(id,view='plan',turn=0){
+  function openRoom(id,view='plan',turn=0,previous){
     const room=roomModel(id,objects,furnitureCatalog())
-    const options={view,turn,level:view==='plan'?0:2,dims:true,selected:-1,open:false}
+    const options={view,turn,level:view==='plan'?0:2,dims:true,selected:-1,open:false,...previous}
+    const origin={name:room.name,open:()=>openRoom(id,options.view,options.turn,options)}
     const titles=['План','Объём','Стены']
     const btns=(attr,texts)=>texts.map((t,i)=>'<button data-'+attr+'="'+i+'">'+t+'</button>').join('')
     dialog(room.name,`<div class="kitchenStudy roomStudy">
@@ -255,7 +254,7 @@
       jump.setAttribute('aria-label','Другие схемы комнаты')
       jump.add(new Option('Другие схемы комнаты',''))
       for(const [key,name] of related)jump.add(new Option(name,key))
-      jump.onchange=()=>{if(jump.value)openScheme(jump.value)}
+      jump.onchange=()=>{if(jump.value)openScheme(jump.value,0,origin)}
       side.querySelector('.printRoom').after(jump)
     }
     get('.eHead').insertAdjacentHTML('afterend','<label class="search">'+studioIcon('search')+'<input type="search" placeholder="Найти в комнате" aria-label="Фильтр ведомости"></label>')
@@ -301,8 +300,7 @@
       const b=e.target.closest('button,[data-piece]')
       if(!b)return
       const d=b.dataset
-      if(b.matches('.roomSelection'))return openFurniture(room.items[options.selected])
-      if('detailObject' in d)return openFurniture(room.items[options.selected])
+      if(b.matches('.roomSelection')||'detailObject' in d)return openFurniture(room.items[options.selected],{},origin)
       if('package' in d)return printRoom(root,room)
       if('csv' in d){
         const rows=roomSchedule(room).map((row,i)=>[i?studioVersion():'Редакция',i?room.name:'Комната',...row,i?room.items[i-1].note||'':'Примечание'])

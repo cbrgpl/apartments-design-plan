@@ -228,7 +228,7 @@ function bathNotes(b,tab){
     head('Г · раковина','Вынуть оба ящика, снять задник тумбы и панель. Проверить, что проходят рука, ключ и сифон. Вылет ящиков — 320 мм. До стекла от чаши '+height(tray[1]-box('Раковина')[4])+'.')
 }
 
-function openPlumbing(start=0){
+function openPlumbing(start=0,back){
   const buttons=(key,labels)=>labels.map((t,i)=>'<button data-'+key+'="'+i+'">'+t+'</button>').join('')
   const params=[['inlet','Ось ветки душа у С2',35,240,60],['offset','От оси сифона до борта',80,180,90],['toilet','Ось ветки WC у С2',90,350,180]]
   dialog('Санузел · трубы и доступ',`<div class="kitchenStudy pipeStudy">
@@ -248,7 +248,7 @@ function openPlumbing(start=0){
       <button data-locate>Санузел на плане ↗</button>
     </div></div></div>`)
   const root=modal.querySelector('.pipeStudy'),find=s=>root.querySelector(s)
-  const fitSheet=drawingViewport(root)
+  const fitSheet=drawingViewport(root,back)
   let tab=start,position=0,only=-1
   function render(reset=false){
     const values={position}

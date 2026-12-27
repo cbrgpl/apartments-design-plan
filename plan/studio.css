@@ -197,7 +197,7 @@
  #modal .kSide input[type=checkbox]{width:20px;height:20px}
 }
 @media(max-width:820px){
- #modal .kTabs>button:not([data-back]){display:none}
+ #modal .kTabs>button{display:none}
  .studyTabSelect{display:block;min-width:0;max-width:75%;height:40px;color:var(--leaf);font:600 15px system-ui;background:white;border-radius:8px;border:1px solid var(--line);padding:0 8px}
  .studyActions button{min-height:40px}
  #modal .kBoard :is(.eProjections,.kPlanes){display:flex;flex-wrap:nowrap;overflow:auto;justify-content:safe center;max-width:100%;scrollbar-width:thin}

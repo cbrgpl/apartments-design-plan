@@ -186,7 +186,7 @@ function drawerMount(drawer){
 }
 
 
-function openFurniture(id,initial={}){
+function openFurniture(id,initial={},origin=null){
   const alternate=initial.unfolded!==undefined&&initial.unfolded!==extended
   const sample=!!id?.children?.length
   const catalog=sample?furnitureIndex([id]):furnitureCatalog(alternate?layout06(revisions[5],initial.unfolded):objects)
@@ -212,7 +212,7 @@ function openFurniture(id,initial={}){
     <div class="kBody">
       <div class="kBoard">
         <div class="kTools"><span></span></div>
-        <div class="fCrumbs"></div>
+        <div class="fHelp"></div>
         <div class="fBar"></div>
         <div class="fTune" hidden></div>
         <div class="kViewport"><div class="kCanvas"></div><div class="fHover" hidden></div></div>
@@ -223,7 +223,13 @@ function openFurniture(id,initial={}){
   const root=modal.querySelector('.fStudy'),get=s=>root.querySelector(s)
   root.dataset.unfolded=state.unfolded
   if(sample)root.sample={catalog,choose}
-  const fit=drawingViewport(root),canvas=get('.kCanvas'),side=get('.kSide')
+  const fit=drawingViewport(root,origin?.open),canvas=get('.kCanvas'),side=get('.kSide')
+  const up=modal.querySelector('[data-up]')
+  const crumbs=document.createElement('div')
+  crumbs.className='fCrumbs'
+  crumbs.setAttribute('role','navigation')
+  crumbs.setAttribute('aria-label','Путь чертежа')
+  $('title').before(crumbs)
   const compact=()=>matchMedia('(max-width:960px)').matches
   const panelLabel=get('[data-panel] span')
   const all=()=>state.node.children?.length?state.node.children:[state.node]
@@ -269,18 +275,45 @@ function openFurniture(id,initial={}){
     if(compact())fit.panel(false)
     render(true)
   }
+  function fitPath(){
+    const trail=crumbs.querySelector('.fTrail')
+    if(trail)crumbs.classList.toggle('short',trail.scrollWidth>crumbs.clientWidth)
+  }
   function navigation(){
-    const path=furnitureLineage(state.node)
-    const siblings=state.node.parent?.children||[]
-    const end=path.length-1
-    if(!end){
-      get('.fCrumbs').innerHTML='<span class="fHelp">'+icon('pick')+(state.node.children?.length?'Нажмите на элемент, чтобы открыть его чертёж':'Потяните рисунок для перемещения. Колесо меняет масштаб.')+'</span>'
-      return
-    }
-    get('.fCrumbs').innerHTML=(end?fButton('data-up','На уровень выше','back',null,false):'')+
-      '<div>'+path.map((n,i)=>i===end?'<b>'+esc(n.name)+'</b>':fButton('data-pick="'+n.id+'"',n===unit?'Всё':n.name,null)+fIcon('go')).join('')+'</div>'+
-      (siblings.length>1?'<div class="fStep">'+fButton('data-step="-1"','Предыдущий объект','back',null,false)+
-        '<small>'+(siblings.indexOf(state.node)+1)+' / '+siblings.length+'</small>'+fButton('data-step="1"','Следующий объект','go',null,false)+'</div>':'')
+    const n=state.node
+    get('.fHelp').hidden=!!n.parent||state.tab!=='drawing'
+    if(crumbs.dataset.node===n.id)return
+    crumbs.dataset.node=n.id
+    const path=furnitureLineage(n)
+    if(origin)path.unshift({id:'@room',name:origin.name})
+    root.studyUp=n.parent?()=>choose(n.parent):null
+    const parent=path.at(-2)
+    up.title=parent?'Назад · '+parent.name+' (Esc)':'Закрыть чертёж (Esc)'
+    if(!n.parent)get('.fHelp').innerHTML=icon('pick')+(n.children?.length?'Нажмите на элемент, чтобы открыть его чертёж':'Потяните рисунок для перемещения. Колесо меняет масштаб.')
+    if(!parent){crumbs.replaceChildren();return}
+    const parents=path.slice(0,-1).map(o=>fButton('data-pick="'+o.id+'"',o.name,null)+fIcon('go')).join('')
+    const options=path.map(o=>'<option value="'+o.id+'"'+(o===n?' selected':'')+'>'+esc(o.name)+'</option>').join('')
+    crumbs.innerHTML=`<div class="fTrail">${parents}<b aria-current="page">${esc(n.name)}</b></div>
+      <label class="fPath"><span><small>${esc(parent.name)}</small><b>${esc(n.name)}</b></span>${fIcon('turn')}
+        <select aria-label="Уровень чертежа">${options}</select></label>`
+    fitPath()
+  }
+  function follow(key){
+    if(key==='@room')return origin.open()
+    choose(catalog.nodes.get(key))
+    up.focus({preventScroll:true})
+  }
+  crumbs.onclick=e=>{
+    const pick=e.target.closest('[data-pick]')
+    if(pick)follow(pick.dataset.pick)
+  }
+  crumbs.onchange=e=>follow(e.target.value)
+  function siblings(n){
+    const list=n.parent?.children
+    if(!list||list.length<2)return ''
+    return '<div class="fStep" role="group" aria-label="Соседние объекты">'+
+      fButton('data-step="-1"','Предыдущий объект','back',null,false)+
+      '<small>'+(list.indexOf(n)+1)+' / '+list.length+'</small>'+fButton('data-step="1"','Следующий объект','go',null,false)+'</div>'
   }
   function reach(o){
     return o.kind==='slide'?Math.min(furnitureSize(o)[0],furnitureSize(o.parent)[0]-furnitureSize(o)[0]):o.travel
@@ -352,10 +385,10 @@ function openFurniture(id,initial={}){
     const moving=[...catalog.nodes.values()].filter(p=>(p.travel||p.hinge)&&(p===n||n.id.startsWith(p.id+'/')||nodes.some(b=>p===b||p.id.startsWith(b.id+'/'))))
     const openable=moving.filter(o=>o.travel),doors=moving.filter(o=>o.hinge)
     const status=state.spread?'В сборе':state.travel?'В закрытом виде':partial?'По крайним граням':n===unit&&n.children?.length?'Габарит комплекта':n.kind==='drawer'?'Вместе с фасадом':'Внешний размер'
-    const context=n===unit?'':fButton('data-pick="'+unit.id+'"','Вернуть комплект','reset')
+    const step=siblings(n)
     const control=state.info||!n.children?.length
-    get('.fSideHead').innerHTML=`<div class="fKicker">${status} · мм${facts.example?' · эскиз':''}</div><h3>${esc(current)}</h3><div class="fStats">${summary}</div>
-      ${n.children?.length?'<div class="fSeg">'+fButton('data-info="0"','Состав','items',!control)+fButton('data-info="1"','Как устроено','guide',control)+'</div>':n.parent?fButton('data-up','Состав узла','back'):''}`
+    get('.fSideHead').innerHTML=`<div class="fKicker">${status} · мм${facts.example?' · эскиз':''}</div><div class="fTitle"><h3>${esc(current)}</h3>${step}</div><div class="fStats">${summary}</div>
+      ${n.children?.length?'<div class="fSeg">'+fButton('data-info="0"','Состав','items',!control)+fButton('data-info="1"','Как устроено','guide',control)+'</div>':''}`
     const body=get('.fSideBody')
     const drawer=furnitureLineage(n).find(o=>o.kind==='drawer')
     const hinge=catalog.nodes.get(state.travel)
@@ -403,23 +436,24 @@ function openFurniture(id,initial={}){
     }
     body.innerHTML=`<div class="fButtons">${action}${unit.key==='sofa'?fButton('data-sofa',state.unfolded?'Собрать диван':'Разложить диван','shift'):''}</div>
       ${alerts}${control?tips:rows}
-      <div class="fActions">${context}${sample?'':fButton('data-locate','На плане','pin')}
+      <div class="fActions">${sample?'':fButton('data-locate','На плане','pin')}
       ${fButton('data-kit','Комплект А3','print')}${fButton('data-bill','Ведомость CSV','save')}
       ${unit.sheet&&typeof planCatalog!=='undefined'&&!location.pathname.includes('/history/')?fButton('data-sheet','Лист альбома','sheets'):''}
       ${unit.room===7?fButton('data-pipes','Трубы и доступ','slider'):''}</div>
       <p class="fFoot">${control?(facts.example?'Деталировка внутри габарита условная. ':'')+'Эскиз. Сверить крепления и допуски на месте.':'Выберите название, чтобы открыть деталь. Галочки управляют видимостью.'}</p>`
-    get('.fMobile').innerHTML=`<button data-show-info><b>${esc(current)}</b><span>${dimensions.map(mm).join(' × ')} мм</span>${fIcon('go')}</button>`
+    get('.fMobile').innerHTML=`<button data-show-info><b>${esc(current)}</b><span>${dimensions.map(mm).join(' × ')} мм</span>${fIcon('go')}</button>${step}`
   }
   function render(reset=false){
     const drawing=state.tab==='drawing'
     root.dataset.view=state.tab
     panelLabel.textContent=drawing?'Детали':'Описание'
     for(const button of root.querySelectorAll('[data-fview]'))button.setAttribute('aria-pressed',state.tab===button.dataset.fview)
-    get('.fCrumbs').hidden=get('.fMobile').hidden=!drawing
+    navigation()
+    get('.fMobile').hidden=!drawing
     hover.hidden=true
     get('.fSideHead').hidden=!drawing
     if(drawing){
-      navigation();geometryMenu();sidePanel();paint()
+      geometryMenu();sidePanel();paint()
     }else{
       const scene=furnitureContext(ctx)
       if(state.tab==='room'&&state.travel)adjust()
@@ -434,7 +468,6 @@ function openFurniture(id,initial={}){
       ctx.locate=scene.locate
     }
     if(reset){fit();side.scrollTop=0}
-    get('.fCrumbs>div')?.lastElementChild?.scrollIntoView({block:'nearest',inline:'end'})
   }
 
 
@@ -586,13 +619,14 @@ function openFurniture(id,initial={}){
       return
     }
     if('kit' in d||'bill' in d)return furnitureExport(root,n,state.visible,'bill' in d)
-    if('sheet' in d){
+    if('sheet' in d||'pipes' in d){
       const {node,opened,...params}=s
+      const resume=()=>openFurniture(node.id,params,origin)
+      if('pipes' in d)return openPlumbing(0,resume)
       const figure={sofa:s.unfolded?1:0,tv:2,bedroom:1,study:1,office:1,'study-closet':2,'office-closet':2,corridor:1,laundry:1,wc:1,shower:2,loggia:1}
-      return openAlbumPage(unit.sheet,unit.name,figure[unit.key]||0,()=>openFurniture(node.id,params))
+      return openAlbumPage(unit.sheet,unit.name,figure[unit.key]||0,resume)
     }
-    if('pipes' in d)return openPlumbing()
-    if('sofa' in d)return openFurniture('sofa',{unfolded:!s.unfolded,projection:s.projection})
+    if('sofa' in d)return openFurniture('sofa',{unfolded:!s.unfolded,projection:s.projection},origin)
     if('showInfo' in d){s.info=true;sidePanel();fit.panel(true);side.scrollTop=0;return}
     if('info' in d){
       s.info=!!+d.info;sidePanel();side.scrollTop=0;get('[data-info="'+d.info+'"]').focus({preventScroll:true});return
@@ -609,7 +643,6 @@ function openFurniture(id,initial={}){
     }
     if('testDoor' in d)return move(d.testDoor,+d.angle/90)
     if('motion' in d)return move(d.motion)
-    if('up' in d)return choose(n.parent)
     if('step' in d){
       const peers=n.parent.children
       return choose(peers[(peers.indexOf(n)+peers.length+Number(d.step))%peers.length])
@@ -661,7 +694,9 @@ function openFurniture(id,initial={}){
     if(state.tab==='drawing'&&canvas.clientWidth&&narrow!==(canvas.clientWidth<620))paint()
   })
   resize.observe(canvas)
-  root.addEventListener('release-study',()=>resize.disconnect(),{once:true})
+  const pathResize=new ResizeObserver(fitPath)
+  pathResize.observe(crumbs)
+  root.addEventListener('release-study',()=>{resize.disconnect();pathResize.disconnect();crumbs.remove()},{once:true})
   selectNode(target)
   Object.assign(state,initial)
   if(state.travel)syncMotion()

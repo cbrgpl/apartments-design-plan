@@ -143,7 +143,45 @@ function printRoom(root,room){
   printSheets(root,pages)
 }
 
-function drawingViewport(root){
+// Один временный шаг на окно. Переключение соседей и видов не засоряет историю.
+function drawingHistory(back){
+  const address=location.href
+  function enter(){
+    if(!history.state?.study)history.pushState({...history.state,study:true},'')
+  }
+  function clearLink(){
+    if(location.href===address&&location.hash&&!['#rooms','#schemes'].includes(location.hash))
+      history.replaceState(history.state,'',address.split('#')[0])
+  }
+  function pop(){
+    if(location.href!==address||history.state?.study||!modal.open)return
+    back()
+    if(modal.open)enter()
+    else clearLink()
+  }
+  function close(){
+    if(modal.open||location.href!==address)return
+    if(!history.state?.study)return clearLink()
+    window.addEventListener('popstate',clearLink,{once:true})
+    history.back()
+  }
+  // Firefox пропускает шаг, созданный при загрузке прямой ссылки до первого действия.
+  if(navigator.userActivation.hasBeenActive)enter()
+  else{
+    modal.addEventListener('pointerup',enter,{once:true,capture:true})
+    document.addEventListener('keydown',enter,{once:true,capture:true})
+  }
+  window.addEventListener('popstate',pop)
+  modal.addEventListener('close',close)
+  return ()=>{
+    modal.removeEventListener('pointerup',enter,true)
+    document.removeEventListener('keydown',enter,true)
+    window.removeEventListener('popstate',pop)
+    modal.removeEventListener('close',close)
+  }
+}
+
+function drawingViewport(root,returnTo=null){
   const find=s=>root.querySelector(s),view=find('.kViewport'),canvas=find('.kCanvas'),board=find('.kBoard'),side=find('.kSide')
   const tabs=find('.kTabs'),tools=find('.kTools')
   const zoomBar=document.createElement('div')
@@ -172,7 +210,7 @@ function drawingViewport(root){
   })
   const hint=find('.kHint')
   if(hint)side.append(hint)
-  const tabsList=[...tabs.querySelectorAll(':scope>button:not([data-back])')]
+  const tabsList=[...tabs.querySelectorAll(':scope>button')]
   if(tabsList.length){
     tabs.classList.toggle('shortTabs',tabsList.length<=3)
     const select=document.createElement('select')
@@ -286,17 +324,44 @@ function drawingViewport(root){
   })
   const mq=()=>setPanel(!compact.matches)
   compact.addEventListener('change',mq)
-  const escape=e=>{
-    if(root.classList.contains('focusSheet')){e.preventDefault();expand()}
-    else if(compact.matches&&root.classList.contains('showPanel')){e.preventDefault();setPanel(false)}
-  }
-  // При переходе между рисунками тот же dialog остаётся открытым.
+  // Один шаг назад для кнопки в шапке, Escape и системной команды «Назад».
   modal.releaseStudy?.()
-  modal.addEventListener('cancel',escape)
-  modal.releaseStudy=()=>{
+  $('title').insertAdjacentHTML('beforebegin',studioButton('up','Назад','back','Назад'))
+  const up=modal.querySelector('[data-up]')
+  up.title=returnTo?'Назад к чертежу (Esc)':'Закрыть чертёж (Esc)'
+  up.setAttribute('aria-keyshortcuts','Escape Alt+ArrowLeft')
+  function back(){
+    const finder=document.querySelector('.fFinder[open]')
+    if(finder)finder.close()
+    else if(root.classList.contains('focusSheet'))expand()
+    else if(compact.matches&&root.classList.contains('showPanel')){setPanel(false);panel.focus()}
+    else if(root.studyUp)root.studyUp()
+    else if(returnTo)returnTo()
+    else modal.close()
+  }
+  up.onclick=back
+  // После перерисовки фокус может оказаться на body. Повторный cancel у dialog
+  // бывает неотменяемым, поэтому для клавиатуры обрабатываем сам Escape.
+  const key=e=>{
+    if(!modal.open||e.defaultPrevented||document.querySelector('.fFinder[open]'))return
+    if(e.key!=='Escape'&&e.key!=='BrowserBack'&&!(e.altKey&&e.key==='ArrowLeft'))return
+    e.preventDefault()
+    e.stopPropagation()
+    if(!e.repeat)back()
+  }
+  const cancel=e=>{e.preventDefault();back()}
+  modal.addEventListener('cancel',cancel)
+  const unbind=drawingHistory(back)
+  document.addEventListener('keydown',key,true)
+  modal.releaseStudy=event=>{
+    // Событие close приходит асинхронно, когда в этом же dialog уже может быть новый чертёж.
+    if(event&&modal.open)return
+    unbind()
     root.dispatchEvent(new Event('release-study'))
+    up.remove()
+    document.removeEventListener('keydown',key,true)
     compact.removeEventListener('change',mq)
-    modal.removeEventListener('cancel',escape)
+    modal.removeEventListener('cancel',cancel)
     modal.removeEventListener('close',modal.releaseStudy)
     modal.releaseStudy=null
   }
@@ -317,18 +382,18 @@ function openAlbumPage(id,title,current=0,back=null){
   })
   const url=new URL('storage06.html?sheet='+id,$('book').href).href
   dialog(title,`<div class="kitchenStudy figureStudy">
-    <div class="kTabs">${back?'<button data-back data-resume>‹ К чертежу</button>':''}<a class="fSheet" href="${esc(url)}" target="_blank" rel="noopener">Лист A3 ↗</a></div>
+    <div class="kTabs"><a class="fSheet" href="${esc(url)}" target="_blank" rel="noopener">Лист A3 ↗</a></div>
     <div class="kBody"><div class="kBoard">
       <div class="kTools"><span></span></div>
-      <div class="kPicker"><button data-prev aria-label="Назад">‹</button>
+      <div class="kPicker"><button data-prev aria-label="Предыдущая иллюстрация">‹</button>
         <select aria-label="Иллюстрация">${figures.map((f,i)=>'<option>'+(i+1)+' · '+esc(f.name)+'</option>').join('')}</select>
-        <button data-next aria-label="Вперёд">›</button></div>
+        <button data-next aria-label="Следующая иллюстрация">›</button></div>
       <div class="kViewport"><div class="kCanvas"></div></div></div>
       <div class="kSide"><div class="kNotes"></div></div>
     </div></div>`)
   const root=modal.querySelector('.figureStudy')
   const select=root.querySelector('select')
-  const fit=drawingViewport(root)
+  const fit=drawingViewport(root,back)
   function render(i){
     current=(i+figures.length)%figures.length
     const f=figures[current]
@@ -340,6 +405,6 @@ function openAlbumPage(id,title,current=0,back=null){
   select.onchange=()=>render(select.selectedIndex)
   root.querySelector('[data-prev]').onclick=()=>render(current-1)
   root.querySelector('[data-next]').onclick=()=>render(current+1)
-  if(back)root.querySelector('[data-back]').onclick=back
+  if(back)modal.querySelector('[data-up]').dataset.resume=''
   render(+current||0)
 }

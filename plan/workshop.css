@@ -29,19 +29,32 @@
 #modal .fStudy .kCanvas [data-part],#modal .fStudy .kCanvas [data-deck]{cursor:pointer}
 #modal .fStudy .kCanvas .fLit{filter:brightness(.93) saturate(1.28)}
 #modal .fHover{position:absolute;bottom:12px;left:12px;background:#163834ea;color:#fff;font-size:12px;font-weight:550;border-radius:7px;padding:6px 11px;pointer-events:none;max-width:calc(100% - 24px)}
-#modal .fCrumbs,.fCrumbs>div,.fBar,.fSegment,.fModes,.fSeg,.fCount,.fTune,.fRow,.fButtons,.fActions{display:flex;align-items:center}
-#modal .fCrumbs{gap:5px;min-width:0;color:#506462;min-height:34px;justify-content:space-between;font-size:13px}
-#modal .fCrumbs>div{gap:3px;min-width:0}
-#modal .fCrumbs>div:first-of-type{flex:1;overflow:auto;scrollbar-width:none}
-#modal .fCrumbs>div:first-of-type>.ico{width:13px;height:13px;color:#839994}
-#modal .fCrumbs button{padding:0 6px;font:550 13px system-ui;min-height:32px;flex:none}
-#modal .fCrumbs b{margin:0 5px;color:#2b4243;font-weight:640;white-space:nowrap}
-#modal .fCrumbs b:first-child{color:#586b69;font-weight:550}
-#modal .fCrumbs .fStep{flex:none;gap:6px;font-variant-numeric:tabular-nums}
-#modal .fStep button,#modal .fCrumbs [data-up]{background:white;border:1px solid var(--stroke);width:32px}
+/* Возврат и путь занимают одну строку. Узкая шапка показывает последние два уровня. */
+#modal [data-up]{flex:none;gap:6px;color:var(--leaf);background:var(--wash);font:620 14px system-ui;min-height:38px;padding:0 12px}
+#modal [data-up]:hover,#modal .fTrail button:hover,#modal .fStep button:hover{background:var(--soft);color:var(--leaf)}
+#modal .fCrumbs:empty,#modal .fCrumbs:not(:empty)+#title{display:none}
+#modal .fCrumbs{position:relative;min-width:0;flex:1;overflow:hidden}
+.fTrail,.fStep,.fTitle,.fBar,.fSegment,.fModes,.fSeg,.fCount,.fTune,.fRow,.fButtons,.fActions{display:flex;align-items:center}
+#modal .fTrail{gap:2px;white-space:nowrap;min-height:38px}
+#modal .fTrail button{flex:none;color:var(--leaf);font:560 14px system-ui;min-height:38px;padding:0 6px;outline-offset:-2px}
+#modal .fTrail>.ico{width:15px;height:15px;color:#89a19b}
+#modal .fTrail b{margin-left:6px;font-size:16px;font-weight:660}
+#modal .fPath{display:none;gap:8px;position:relative;min-height:39px;padding:0 6px;border-radius:7px;line-height:1.25}
+#modal .short .fTrail{position:absolute;visibility:hidden;width:max-content}
+#modal .short .fPath{display:flex;width:fit-content;max-width:100%}
+#modal .fPath span{min-width:0}
+#modal .fPath b,#modal .fPath small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal .fPath small,#modal .fPath .ico{color:var(--leaf)}
+#modal .fPath select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+#modal .fPath:hover{background:var(--soft)}
+#modal .fPath:focus-within{box-shadow:inset 0 0 0 2px var(--leaf)}
+#modal .fTitle{gap:6px;justify-content:space-between;margin:4px 0 12px}
+#modal .fTitle h3{margin:0;overflow-wrap:anywhere;font:680 19px/1.25 system-ui;letter-spacing:-.35px;text-wrap:balance}
+#modal .fStep{flex:none;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#modal .fStep button{background:white;border:1px solid var(--stroke);width:34px;padding:0;color:var(--leaf)}
 #modal .fStep .ico{width:15px}
 #modal .fBar{gap:9px;flex-wrap:wrap;justify-content:center}
-#modal .fStudy [hidden],#modal .fStudy.focusSheet :is(.fCrumbs,.fTune,.fBar,.fMobile),#modal .fBar:empty,#modal .fButtons:empty{display:none!important}
+#modal .fStudy [hidden],#modal .fStudy.focusSheet :is(.fHelp,.fTune,.fBar,.fMobile),#modal .fBar:empty,#modal .fButtons:empty{display:none!important}
 #modal .fStudy[data-view=drawing] .fBar{justify-content:space-between}
 #modal .fBar,.fSegment,.fModes,.fTune{min-width:0;max-width:100%}
 #modal .fModes,#modal .fSegment,#modal .fSeg{padding:3px;background:white;border:1px solid var(--stroke);border-radius:10px;gap:2px}
@@ -63,8 +76,8 @@
 #modal .fTune input[type=checkbox]{width:17px;height:17px}
 #modal .fTune output{min-width:36px;font-variant-numeric:tabular-nums}
 #modal .fStudy .kSide{padding:17px 18px 20px}
-#modal .fSideHead h3{margin:4px 0 14px;font:680 19px/1.25 system-ui;letter-spacing:-.35px;text-wrap:balance}
 .fKicker{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:#527270}
+.fSideHead:has(.fStats:last-child){margin-bottom:12px}
 .fStats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #d5e6e0;background:#f2f9f6;border-radius:11px;padding:11px 0}
 .fStats>div{display:grid;gap:2px;padding:0 clamp(8px,1vw,14px)}
 .fStats>div+div{border-left:1px solid #d9e7e2}
@@ -136,27 +149,29 @@
  #modal .fStudy .kBoard{padding:5px 10px 9px;gap:6px}
  #modal .fStudy .kSide button{min-height:40px}
  #modal .fStudy .sideTop{margin-bottom:12px}
- #modal .fMobile{display:block}
- #modal .fMobile button{width:100%;padding:4px 9px;background:#fff;border:1px solid var(--stroke);font-size:12px}
+ #modal .fMobile{display:flex;gap:6px;min-width:0}
+ #modal .fMobile:has(.fStep) [data-show-info]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;text-align:left}
+ #modal .fMobile:has(.fStep) span{margin:0}
+ #modal .fMobile:has(.fStep) [data-show-info] .ico{grid-column:2;grid-row:1/3}
+ #modal .fMobile .fStep button{width:38px;min-height:40px}
+ #modal .fMobile [data-show-info]{min-width:0;flex:1;padding:4px 9px;background:#fff;border:1px solid var(--stroke);font-size:12px}
  #modal .fMobile b{min-width:0;text-overflow:ellipsis;overflow:hidden;font-weight:590}
  #modal .fMobile span{margin-left:auto;color:var(--leaf);font-variant-numeric:tabular-nums}
  #modal .fStudy select{font-size:14px}
  #modal .fBar .fSegment button{min-height:37px}
- #modal .fStudy .fCrumbs>div>button{min-height:36px}
 }
 @media(max-width:780px){
  #modal:has(.kitchenStudy)>.row{padding:5px 10px;gap:7px}
  #modal:has(.kitchenStudy) #title{font-size:16px}
  #modal .kTabs{gap:7px;padding-inline:11px}
- #modal .drawingPick span{display:none}
+ #modal [data-up] span,#modal .drawingPick span{display:none}
+ #modal [data-up]{width:38px;padding:0}
  #modal .drawingPick{width:38px;padding:0}
  #modal .fModes button{width:34px}
  #modal .fStudy .fBar{gap:5px}
  #modal .fStudy .kTabs.shortTabs{gap:7px}
 }
 @media(max-width:580px){
- #modal .fStudy .fCrumbs{gap:2px}
- #modal .fStudy .fCrumbs>div:first-of-type{flex-direction:row;justify-content:safe flex-end}
  #modal .fStep small{font-size:11px}
  #modal .fStudy .fBar{justify-content:center}
  #modal .fStudy .fBar>.fSegment{flex:1 0 100%;flex-wrap:wrap;gap:2px}
@@ -190,7 +205,7 @@
 }
 @media(max-height:540px) and (orientation:landscape){
  #modal .fStudy .kBoard{padding:3px 8px;gap:3px}
- #modal .fCrumbs:has(b:only-child),#modal .fMobile{display:none}
+ #modal .fMobile{display:none}
  #modal .fBar .fSegment button,#modal .fModes button,#modal .fBar button,#modal .fBar select{min-height:28px}
  #modal .fStudy .fTune{padding:2px}
  #modal .fStudy.showPanel:not(.focusSheet) .kSide{max-height:100%}
@@ -209,13 +224,9 @@
 #modal .fAlert .ico:last-child{margin-left:auto;width:14px}
 #modal .fAlert b,#modal .fAlert small{display:block;font-size:12px}
 #modal .fAlert small{margin-top:2px;font-weight:450;color:#895136}
-#modal .fSideHead>[data-up]{margin:10px 0 0;padding-left:3px;color:var(--leaf);font-weight:620;font-size:13px}
-#modal .fStudy .fCrumbs>div:first-of-type{justify-content:safe flex-end}
-#modal .fStudy .fCrumbs>div:first-of-type b{flex:none}
-#modal .fStudy .fCrumbs>div:first-of-type:not(:has(button:nth-of-type(3))){justify-content:flex-start}
 #modal .roomInfo [data-detail-object]{background:#165d54;color:white;font-size:13px;margin:6px 0;width:100%}
 #modal .roomInfo [data-detail-object]:hover{background:#0e5047}
-@media(max-width:740px),(max-height:600px){#modal .fStudy .fCrumbs:has(.fHelp){display:none}}
+@media(max-width:740px),(max-height:600px){#modal .fStudy .fHelp{display:none}}
 
 
 #modal .fRow em{display:grid;place-items:center;align-self:center;flex:none;width:24px;height:24px;border-radius:50%;font:640 12px system-ui;color:#fff;background:#0b5e56}
@@ -223,9 +234,8 @@
 #modal .fJoints{margin-bottom:15px}
 #modal .fJoints button{width:100%;font-size:13px;text-align:left;justify-content:start;border:1px solid #dde6e4;margin:4px 0;white-space:normal}
 #modal .fJoints p{font-size:12px}
-#modal .fStudy .fCrumbs:has(.fHelp){min-height:26px}
+#modal .fStudy .fHelp{min-height:26px}
 #modal .fStudy .fModes button[aria-pressed=true]{color:#125c53}
-#modal .fStudy .fCrumbs>div:first-of-type{justify-content:flex-start}
 #modal .fSheet{font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none;color:var(--leaf)}
 #modal .figureStudy .kPicker{width:min(100%,540px)}
 #modal .figureStudy .kPicker select{width:0}
