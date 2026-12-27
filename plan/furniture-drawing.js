@@ -172,6 +172,7 @@ const furniturePalette={
   clay:['#e8ad81','#bc704d','#fad8b9'],brass:['#d69d57','#b37b44','#f9da92']
 }
 function furnitureFinish(kind){
+  if(kind==='coatMat')return 'leaf'
   if(['openDoor','seatPad','sofaBase','quilt','door','slide','drawerFace','greenDoor','backrest','headboard','panel','catStep','landing','catwalk','spyglass','kennel','bridge','seat','wave','seatBack','bedSeat','endSeat','cabin','nest'].includes(kind))
     return ['sofaBase','greenDoor','seatBack','endSeat','panel','bedSeat','kennel'].includes(kind)?'leaf':'sage'
   if(['tv','monitor','case','pc','coffee06','hob','oven','micro06','keyboard','mouse','chair','vacuum','stickVac','router'].includes(kind))return 'ink'
@@ -196,6 +197,7 @@ function furnitureSymbol(n,w,h,top,pen){
   const slot=(y,x=.25,W=.5)=>box(x,y,W,.026,ink,6,'none')
   const shine=()=>line(`M${.16*w} ${.52*h}l${.34*w} ${-.34*h}M${.23*w} ${.59*h}l${.18*w} ${-.18*h}`,'#ffffffa8',pen*2)
   if(top){
+    if(kind==='coatMat')return drawPart(kind,w,h,n.name)
     if(kind==='hob')return box(.02,.02,.96,.96,glass,18)+seq(4,i=>dot(.265+i%2*.46,.265+Math.floor(i/2)*.44,i===2 ? .19 : .15,'none',steel))
     if(kind==='sink'||kind==='basinLeft')return box(.055,.075,.89,.85,'#e2eeee',64)+box(.11,.14,.78,.72,'#b2cdd2',50)+dot(.53,.49,.045,light)
     if(kind==='kTop'||kind==='top'||kind==='shelf'||kind==='board'){

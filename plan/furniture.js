@@ -94,7 +94,7 @@ function furnitureParts(o,side,module){
     return [...parts(['Правая стойка','Левая стойка']).slice(0,2),furnitureDrawer('drawer',o.kind==='robotKit'?'Расходники робота':'Мелочи',o.parts.slice(-6),350)]
   }
   if(o.room===9){
-    if(o.kind==='coatBay')return parts(['Левая стойка','Дно','Задник','Правая створка','Левая створка'],['board','board','back','greenDoor','greenDoor'])
+    if(o.kind==='coatBay')return parts(['Левая стойка','Дно','Задник'],['board','board','back'])
     if(o.kind==='built')return parts(['Левая стойка','Дно','Крышка','Задник','Фасад'],['board','board','board','back','door'])
     if(o.kind==='portal')return parts(['Правая стойка','Левая стойка','Съёмное панно'],['board','board','panel'])
     if(o.kind==='shoeShelf')return parts(['Настил','Задник'],['shelf','back'])

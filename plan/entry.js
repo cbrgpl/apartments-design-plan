@@ -123,20 +123,24 @@ function entryFace(open=false,scene=null,drawer=0,empty=false){
       out+=grip(x+w/2-48,h-6,96)
     }
   }
-  out+=panel(20,440,990,1430,open?'#f4e1c4':oak)
-  if(open){
-    out+=panel(36,440,974,1414,'#d1ac80')+
-      L('M36 440H1010l-62 64H36Z','none',0,'#ae875f')+
-      L('M1010 440V1854l-62-64V520Z','none',0,'#bf956a')+
-      L('M36 1854H1010l-62-64H40Z','none',0,'#efd1a7')+
-      line('M36 570H1010',outline,25)+line('M56 565H990','#dddcd1',6)+
-      panel(36,545,25,50,brass)+panel(985,545,25,50,brass)
-    if(!empty)for(const [x,c,len] of [[150,'#7d928e',980],[290,'#c98358',850],[430,'#667587',980],[570,'#e5c597',760],[710,'#678679',885],[860,'#bd9859',980]]){
-      out+=line(`M${x-20} 576a23 23 0 1 1 23 25v42`)+
-        L(`M${x} 628l-85 52 -23 496 28 5 -6 ${len-417}h172l-6 ${417-len} 27-5 -20-496Z`,outline,4,c)+
-        line(`M${x-47} 660l47 104 45-104m-45 104v${len}`,cream,6)
-    }
-  }else out+=panel(36,440,974,1414,green)+line('M523 440V1854')+line('M493 1210v195M553 1210v195','#eed8b5',12)
+  // Открытая секция. Коврик лежит на дне и остаётся виден без наполнения.
+  const dx=scene?.dx??-.11,dy=scene?.dy??-.16
+  const [mx,my,,mX,mY,mZ]=coatMat06
+  out+=panel(20,440,990,1430,oak)+
+    `<clipPath id="${uid}coats">${R(36,440,974,1414)}</clipPath><g clip-path="url(#${uid}coats)">`+
+    panel(36,440,974,1414,'#bf956a')+panel(36+dx*564,440+dy*564,974,1414,'#d1ac80')+
+    L(`M36 1854h974l${dx*564} ${dy*564}h-974Z`,outline,4,'#efd1a7')+
+    `<g data-coat-mat="" transform="matrix(1 0 ${dx} ${dy} ${6790-mX+dx*(my-3360)} ${2550-mZ+dy*(my-3360)})">`+
+    drawPart('coatMat',mX-mx,mY-my)+'</g>'+
+    `<g transform="translate(${scene?dx*290:0} ${scene?dy*290:0})">`+
+    line('M36 570H1010',outline,25)+line('M56 565H990','#dddcd1',6)+
+    panel(36,545,25,50,brass)+panel(985,545,25,50,brass)
+  if(!empty)for(const [x,c,len] of [[150,'#7d928e',980],[290,'#c98358',850],[430,'#667587',980],[570,'#e5c597',760],[710,'#678679',885],[860,'#bd9859',980]]){
+    out+=line(`M${x-20} 576a23 23 0 1 1 23 25v42`)+
+      L(`M${x} 628l-85 52 -23 496 28 5 -6 ${len-417}h172l-6 ${417-len} 27-5 -20-496Z`,outline,4,c)+
+      line(`M${x-47} 660l47 104 45-104m-45 104v${len}`,cream,6)
+  }
+  out+='</g></g>'+panel(36,440,974,1414,'none')
   const shelfTop=2550-shelf.top,dryerTop=2550-shelf.z
   out+=panel(20,shelfTop,540,shelf.top-shelf.z,oak)+bay(36,shelfTop,shelf,'daily')
   for(const [i,tray] of shoeTrays06.entries()){
@@ -387,7 +391,7 @@ function entryBlocks(plan){
   const item=name=>plan.find(o=>o.name===name)
   const block=(id,label,...parts)=>({id,label,parts,box:bounds(parts.flatMap(o=>o.parts))})
   return [
-    block('coats','Верхняя одежда',item('Встроенный шкаф · верхняя одежда'),item('Штанга для верхней одежды')),
+    block('coats','Верхняя одежда',item('Встроенный шкаф · верхняя одежда'),item('Штанга для верхней одежды'),item('Коврик под верхней одеждой')),
     block('loft','Антресоль',item('Антресоль · прихожая')),
     block('trays','Полки и уход',item('Подложка · полка 1'),item('Обувница · полка 2'),item('Обувница · ящик ухода'),item('Задник · полка 1')),
     block('shelf','Обувная полка',item('Обувница · полка над сушкой'),item('Стойки обувницы')),

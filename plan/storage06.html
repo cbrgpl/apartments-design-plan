@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>4С · Проект 06ca · квартира 4С</title>
+<link rel="icon" href="data:,"><title>4С · Проект 06cn · квартира 4С</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#1e3640;font:15px/1.5 system-ui,sans-serif}main{max-width:1210px;margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12px;font-weight:650;letter-spacing:.06em;color:#436260}
 section{background:#fffefb;margin:25px 0;padding:36px 42px;break-after:page}section:last-child{break-after:auto}
@@ -85,10 +85,10 @@ section{overflow-wrap:anywhere}section>div>div{min-width:0}
 </style>
 <nav id="bookNav" aria-label="Альбом чертежей"><a href="./viewer.html?v=6#schemes" title="Комнаты и схемы">‹ К плану</a><select aria-label="Лист альбома"></select><button type="button">Печать</button></nav>
 <main></main>
-<script src="room-drawing.js?v=06ce"></script><script src="model.js"></script><script src="proposal.js?v=06ca"></script><script src="geometry.js?v=06bu"></script><script src="rooms.js"></script><script src="drawing.js?v=06ca"></script>
-<script src="kitchen.js?v=06ck"></script><script src="plumbing.js?v=06cl"></script><script src="cats.js?v=06ca"></script><script src="entry.js?v=06ca"></script>
-<script src="furniture.js?v=06ck"></script><script src="furniture-drawing.js?v=06ci"></script>
-<script src="album.js?v=06ca"></script>
+<script src="room-drawing.js?v=06ce"></script><script src="model.js"></script><script src="proposal.js?v=06cn"></script><script src="geometry.js?v=06bu"></script><script src="rooms.js"></script><script src="drawing.js?v=06cn"></script>
+<script src="kitchen.js?v=06ck"></script><script src="plumbing.js?v=06cl"></script><script src="cats.js?v=06ca"></script><script src="entry.js?v=06cn"></script>
+<script src="furniture.js?v=06cn"></script><script src="furniture-drawing.js?v=06cn"></script>
+<script src="album.js?v=06cn"></script>
 <script>
 document.querySelector('main').append(makeAlbum(layout05(layout04(storagePlan(objects)))))
 const sheetId=new URLSearchParams(location.search).get('sheet')
@@ -97,7 +97,7 @@ if(sheet){
   sheet.classList.add('selected')
   document.body.classList.add('sheet')
   document.body.classList.toggle('embedded',window.parent!==window)
-  document.title=sheet.querySelector('h1').textContent+' · SVG 06ca'
+  document.title=sheet.querySelector('h1').textContent+' · SVG 06cn'
 }
 if(window.parent===window){
   const nav=document.getElementById('bookNav'),select=nav.querySelector('select')
