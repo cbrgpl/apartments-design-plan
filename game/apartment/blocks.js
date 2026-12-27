@@ -32,6 +32,35 @@ function roomFloor(points){
   }
   return strips
 }
+
+// Одна геометрия купе для статической прогулки и подвижных деталей воксельного вида.
+function loftBlocks(result,room,slide){
+  const add=(box,color,leaf)=>result.push({box,color,room,kind:'loftSlide',leaf})
+  const {front,rear,bottom,top,frontShift,rearShift}=slide
+  for(const rail of [bottom,top])add(rail,finish.slate)
+  for(const leaf of [{box:front,shift:-frontShift},{box:rear,shift:rearShift}]){
+    const [x,y,z,X,Y,Z]=leaf.box
+    const grip=leaf.box===front?X-35:x+15
+    const color=leaf.box===front?finish.mint:finish.sea
+    // Утопленный захват 20 × 76 мм у внешней кромки.
+    add([x,y,z,grip,Y,Z],color,leaf)
+    add([grip+20,y,z,X,Y,Z],color,leaf)
+    add([grip,y,z,grip+20,Y,z+22],color,leaf)
+    add([grip,y,z+98,grip+20,Y,Z],color,leaf)
+    add([grip,y+5,z+22,grip+20,Y,z+98],finish.ink,leaf)
+  }
+  const [x,,z,X,y]=bottom
+  const bin=(a,b,w,d,h)=>{
+    add([a,b,z,a+w,b+d,z+h],finish.ochre)
+    add([a+w/2-40,b-2,z+h-90,a+w/2+40,b,z+h-55],finish.linen)
+  }
+  if(room===8){
+    for(const a of [x+8,x+316,X-636,X-318])bin(a,y+24,300,510,285)
+  }else{
+    for(const a of [X-378,X-756])bin(a,y+37,330,390,220)
+    bin(x+44,y+20,580,240,165)
+  }
+}
 function apartmentBlocks(){
   const result=[]
   const add=(box,material,room,kind)=>result.push({box,color:finish[material],room,kind})
@@ -39,7 +68,22 @@ function apartmentBlocks(){
     for(const box of roomFloor(polygon))add(box,[6,7,10,11].includes(room)?'tile':'floor',room,'floor')
   }
   const items=layout06(layout05(layout04(storagePlan(objects))))
-  for(const {room,layer,kind,parts,name} of items){
+  for(const {room,layer,kind,parts,name,sliding} of items){
+    if(sliding||kind==='loftSlide'){
+      loftBlocks(result,room,sliding?corridorSlide06:entrySlide06)
+      if(!sliding)continue
+      const [x,,z,X,Y,Z]=parts[0],t=board06
+      const [a,b,c,A]=corridorSlide06.bottom
+      for(const board of [
+        [x,b,z,a,Y,Z],[A,b,z,X,Y,Z],[a,b,z,A,Y,c],
+        [a,b,Z-t,A,Y,Z],[a,Y-t,c,A,Y,Z-t]
+      ])add(board,'pale',room,'loftSlide')
+      continue
+    }
+    if(name==='Антресоль · прихожая'||name==='С3 · большой ящик для мелочей'){
+      for(const board of parts)add(board,'pale',room,'loftSlide')
+      continue
+    }
     for(const [i,box] of parts.entries()){
       const [x,y,z,X,Y,Z]=box
       const put=(material,b=box)=>add(b,material,room,kind)

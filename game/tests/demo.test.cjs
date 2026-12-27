@@ -20,7 +20,7 @@ test('На плане 06 все подходы связаны при обоих 
 })
 test('Каждое действие обратимо, не требует ресурсов и не запускает сценарий',()=>{
   const demo=newDemo(),initial=demo.state(),objects=demo.objects()
-  assert.equal(objects.length,95)
+  assert.equal(objects.length,93)
   assert.equal(new Set(objects.map(f=>f.id)).size,objects.length)
   for(const {id,active} of objects){
     assert(demo.use(id).ok,id)

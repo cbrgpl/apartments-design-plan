@@ -71,6 +71,43 @@ test('Лоток открыт в коридор, над ним пять поло
   assert.equal(shelves[0],950)
   assert.equal(shelves.length,5)
 })
+test('Вкладное купе · утопленные захваты и ход по двум дорожкам без вылета',()=>{
+  const demo=newDemo(),scene=new world.T.Scene(),fronts=world.createFronts(scene,fixtures)
+  const model=world.litVoxels(inside,true)
+  let time=0
+  function place(){
+    fronts.update(time+=300,demo.values,model)
+    fronts.update(time+=300,demo.values,model)
+  }
+  assert(!demo.catalog.has('entry-box-1-1'))
+  for(const [id,widths,travel,openings] of [
+    ['corridor-loft',[679,699],[-674,624],[654,624]],['entry-loft',[829,854],[-829,779],[804,779]]
+  ]){
+    const leaves=fixtures.list.filter(f=>f.unit.id===id)
+    assert.deepEqual(leaves.map(f=>f.type),['slide','slide'])
+    const [front,rear]=leaves.map(f=>f.box)
+    assert.equal(rear[3]-front[0],25)
+    assert.equal(rear[1]-front[1],50)
+    for(const [index,f] of leaves.entries()){
+      const [x,y,z,X,Y,Z]=f.box
+      assert.equal(X-x,widths[index])
+      const grip=f.pieces.find(p=>p.color===world.finish.ink).box
+      assert(grip[1]>y&&grip[4]<=Y&&grip[2]>z&&grip[5]<Z)
+      demo.reset()
+      place()
+      const start=fronts.anchors(f).at(-1)
+      assert(demo.use(f.id).ok)
+      place()
+      const delta=fronts.anchors(f).at(-1).sub(start).multiplyScalar(50)
+      assert(Math.abs(delta.x-travel[index])<1e-5&&delta.y===0&&delta.z===0)
+      const opening=index===0?front[3]-Math.max(rear[3],X+delta.x):Math.min(front[0],x+delta.x)-rear[0]
+      assert.equal(Math.round(opening),openings[index])
+      assert(x+delta.x>=rear[0]-.001&&X+delta.x<=front[3]+.001)
+      assert(demo.use(leaves[1-index].id).ok)
+      assert(!demo.values[f.id])
+    }
+  }
+})
 test('Прицел достаёт до каждого предмета до и после взаимодействия',()=>{
   const {T}=world,scene=new T.Scene(),demo=newDemo()
   const fronts=world.createFronts(scene,fixtures),model=world.litVoxels(inside,true)
@@ -102,6 +139,10 @@ test('Прицел достаёт до каждого предмета до и �
 test('Сборка по SVG · ракурсы и переходы главной страницы',()=>{
   const scene=world.sceneFromPlan()
   assert(scene.getObjectByName('Старт').isPerspectiveCamera)
+  for(const [room,id] of [['коридоре','Corridor'],['прихожей','Entry']]){
+    assert(scene.getObjectByName('Антресоль в '+room).isPerspectiveCamera)
+    for(const side of ['Front','Rear'])assert.equal(scene.getObjectByName('Loft'+id+side).children.length,5)
+  }
   for(const [id,name] of world.rooms)assert(scene.getObjectByName(id===4?'Кухня':name)?.isPerspectiveCamera,name)
   for(const file of ['library.html','walk/index.html','walk/voxel.html']){
     assert(read('plan/index.html').includes('href="'+file+'"'))

@@ -50,6 +50,24 @@ function apartmentFixtures(parts){
       base=row.to
     }
   }
+  // На сетке 50 мм стойки перекрыли бы утопленный захват задней створки.
+  const loftFrame=[]
+  for(const [room,id,label] of [[8,'corridor-loft','Антресоль в коридоре'],[9,'entry-loft','Антресоль прихожей']]){
+    const unit={room,id,face:'-z'}
+    const panels=new Map()
+    for(const p of parts){
+      if(p.room!==room||p.kind!=='loftSlide')continue
+      skip.add(p)
+      if(!p.leaf){loftFrame.push(p);continue}
+      if(!panels.has(p.leaf))panels.set(p.leaf,[])
+      panels.get(p.leaf).push(p)
+    }
+    for(const [{box,shift},pieces] of panels){
+      const front=shift<0
+      list.push({id:id+(front?'-1-1':'-1-2'),label:label+(front?' · левая':' · правая'),
+        type:'slide',unit,box,pieces,right:front,travel:Math.abs(shift)})
+    }
+  }
   for(const unit of lightSwitches()){
     list.push({id:unit.id,label:unit.label,unit,type:'switch',box:unit.box})
   }
@@ -96,7 +114,7 @@ function apartmentFixtures(parts){
     if(part.kind==='lamp')partIds.set(part,'light-'+part.room)
     if(part.kind==='workLight')partIds.set(part,'light-work')
   }
-  return {units,skip,list,surfaces,partIds}
+  return {units,skip,list,surfaces,partIds,loftFrame}
 }
 
 if(typeof module!=='undefined')module.exports={apartmentFixtures,fixturePoint,fixtureBox}

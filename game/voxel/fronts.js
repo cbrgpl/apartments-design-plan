@@ -33,7 +33,9 @@ function createFronts(scene,fixtures){
       byPiece.push(f)
     }
     const face=unit.color
-    if(type==='rollout'){
+    if(f.pieces){
+      for(const {box:[a,b,c,A,B,C],color} of f.pieces)block(a-x,c-y,b-z,A-x,C-y,B-z,color)
+    }else if(type==='rollout'){
       block(0,0,0,w,50,box[4]-box[1],iron)
       block(180,5,-24,w-180,40,0,brass)
       furnishRoom({id:8,kind:'sphere',bounds:f.tray.box,color:f.tray.color,add:([a,b,c,A,B,C],tint)=>{
@@ -191,11 +193,19 @@ function createFronts(scene,fixtures){
         gl_FragColor=vec4(rgb-bright+bright/(1.+3.*bright),1.);
       }`
   })
-  const mesh=new T.InstancedMesh(new T.BoxGeometry(),shader,pieces.length)
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),shader,pieces.length+fixtures.loftFrame.length)
   mesh.frustumCulled=false
   pieces.forEach(({color},i)=>mesh.setColorAt(i,new T.Color(color).convertLinearToSRGB()))
+  const zones=byPiece.map(f=>f.unit.room),matrix=mesh.matrix.clone()
+  for(const {box:[x,z,y,X,Z,Y],color,room} of fixtures.loftFrame){
+    const i=zones.length
+    mesh.setMatrixAt(i,matrix.makeScale((X-x)/cell,(Y-y)/cell,(Z-z)/cell)
+      .setPosition(((X+x)/2+500)/cell,((Y+y)/2+250)/cell,((Z+z)/2+3800)/cell))
+    mesh.setColorAt(i,new T.Color(color).convertLinearToSRGB())
+    zones.push(room)
+  }
   const InstancedAttribute=mesh.instanceColor.constructor
-  mesh.geometry.setAttribute('zone',new InstancedAttribute(Float32Array.from(byPiece,f=>f.unit.room),1))
+  mesh.geometry.setAttribute('zone',new InstancedAttribute(Float32Array.from(zones),1))
   scene.add(mesh)
   function update(now,state,model,layer='inside',room=0){
     shader.uniforms.dark.value=model.material.uniforms.off.value
@@ -217,7 +227,7 @@ function createFronts(scene,fixtures){
       if(t<1 && k!==next)moving=true
       if(f.type==='drawer'||f.type==='rollout')joint.position.z=-k*f.travel
       if(f.type==='partition'){joint.position.x=k*400;p.side.position.z=k*400}
-      if(f.type==='slide')joint.position.x=(f.right?-1:1)*sign*k*(f.size-65)
+      if(f.type==='slide')joint.position.x=(f.right?-1:1)*sign*k*(f.travel??f.size-65)
       if(f.type==='door')joint.rotation.y=(f.right?-1:1)*sign*k*Math.PI/2
       if(f.type==='oven'||f.type==='dish')joint.rotation.x=-k*Math.PI/2
       if(f.type==='switch')joint.rotation.x=(k-.5)*.29

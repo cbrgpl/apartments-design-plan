@@ -53,13 +53,10 @@ function storageUnits(parts){
     drawer('Уход за роботом',350,920),drawer('Мелочи',350)
   ],pale)
   unit(take(9,'shoeDrawer'),'shoes','Обувница','-z',[drawer('Уход за обувью',540)])
-  unit(take(9,'panelEntry',b=>b[2]>=2110),'entry-box','С3 · над нишей','-z',[drawer('Лёгкие вещи',350)])
   unit(take(9,'coatBay'),'entry-coats','Верхняя одежда','-z',[{count:2}],sea)
-  unit(take(9,'built',b=>b[2]>=2110),'entry-loft','Антресоль прихожей')
 
   unit(take(8,'built',b=>b[0]===6910 && b[5]===2110),'corridor-linen','Бельё в коридоре','-z',[{count:2}],sea)
   unit(take(8,'built',b=>b[0]===7600),'corridor-clothes','Одежда в коридоре','-z',[{count:2}],sea)
-  unit(take(8,'built',b=>b[2]===2110),'corridor-loft','Антресоль в коридоре','-z',[{count:4}])
 
   unit(take(1,'linen'),'linen','Бельевой шкаф','-z',[{type:'slide',count:2}])
   unit(take(1,'loft'),'bedroom-loft','Антресоль спальни','-z',[{count:3}],pale)
