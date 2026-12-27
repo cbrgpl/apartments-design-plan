@@ -567,6 +567,59 @@ test('Загрузка · запоздалое чтение и битый GLB н
     assert.deepEqual(result,[true,false,false,'Выберите двоичный файл GLB 2.0.',true])
   }finally{await browser.close()}
 })
+test('Антресоли · ссылки, обе дорожки, сенсорное и клавиатурное управление',async()=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  try{
+    const p=await browser.newPage({viewport:{width:320,height:640},hasTouch:true,isMobile:true})
+    await p.goto(url+'#loft-corridor')
+    await p.waitForFunction(()=>active && !fetching && !redraw)
+    for(const [name,prefix,left,right] of [
+      ['Антресоль в коридоре','LoftCorridor',674,624],['Антресоль в прихожей','LoftEntry',829,779]
+    ]){
+      assert.equal(await p.textContent('#places option:checked'),name)
+      const initial=await p.evaluate(prefix=>['Front','Rear'].map(side=>{
+        const root=active.scene.getObjectByName(prefix+side)
+        const meshes=[]
+        root.traverse(o=>{if(o.isMesh)meshes.push(o)})
+        if(!meshes.length||meshes.some(o=>!o.visible))throw Error('Створка скрыта или объединена с корпусом')
+        return Math.round(root.position.x*1000)
+      }),prefix)
+      const moved=(a,b)=>p.waitForFunction(([prefix,x,y])=>
+        ['Front','Rear'].every((side,i)=>Math.round(active.scene.getObjectByName(prefix+side).position.x*1000)===[x,y][i]),
+        [prefix,initial[0]+a,initial[1]+b])
+      for(const [width,height] of [[320,640],[640,320]]){
+        await p.setViewportSize({width,height})
+        await p.waitForFunction(()=>active.cam.aspect===innerWidth/innerHeight && !redraw)
+        assert(await p.evaluate(()=>{
+          const rect=loftDoors.getBoundingClientRect()
+          const {front,rear}=active.spots[point].loft
+          let fits=rect.width>0 && rect.left>=0 && rect.right<=innerWidth && rect.bottom<=innerHeight
+          for(const door of [front,rear])door.traverse(o=>{
+            if(!o.isMesh)return
+            const pos=o.geometry.attributes.position
+            for(let i=0;i<pos.count;i++){
+              const v=new V().fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).project(active.cam)
+              if(Math.abs(v.x)>1 || v.y>1 || (1-v.y)*innerHeight/2>=rect.top)fits=false
+            }
+          })
+          return fits
+        }))
+      }
+      await p.getByRole('button',{name:'Открыть слева'}).tap()
+      await moved(-left,0)
+      await p.getByRole('button',{name:'Открыть справа'}).press('Enter')
+      await moved(0,right)
+      await p.tap('#loftDoors [value="0"]')
+      await moved(0,0)
+      if(prefix==='LoftCorridor'){
+        await openRoom(p,'Прихожая')
+        assert(!await p.isVisible('#loftDoors'))
+        await p.evaluate(()=>location.hash='#loft-entry')
+        await p.waitForFunction(()=>active.spots[point].name==='Антресоль в прихожей')
+      }
+    }
+  }finally{await browser.close()}
+})
 test('Комнаты · взгляд с места, выбор точки на плане и возврат',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{

@@ -4,7 +4,12 @@ const { Vector3: V, Color } = T
 const canvas = $('view'), map = $('map'), places = $('places')
 const touchScreen=matchMedia('(pointer:coarse)')
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
-const fieldOfView = () => clamp(88*innerHeight/innerWidth,59,84)
+function fieldOfView() {
+  const ratio=innerHeight/innerWidth
+  const normal=clamp(88*ratio,59,84)
+  const loft=active?.spots[point]?.loft
+  return loft ? Math.max(normal,2*Math.atan(loft.halfWidth*ratio)*180/Math.PI) : normal
+}
 let post, engine, active, timer, pending = 0, local = false, version, fetching = false
 let point=0, redraw=true
 function notice(text, delay = 0) {
@@ -130,6 +135,56 @@ $('examples').onclick=e=>{
   $('timePanel').hidePopover()
   canvas.focus()
 }
+// Полуширина с полями на расстоянии метра от камеры. Ход створок задан в метрах по X.
+const loftViews=[
+  {name:'Антресоль в коридоре',hash:'#loft-corridor',prefix:'LoftCorridor',halfWidth:.70,left:.674,right:.624},
+  {name:'Антресоль в прихожей',hash:'#loft-entry',prefix:'LoftEntry',halfWidth:.84,left:.829,right:.779}
+]
+function findLofts(scene,spots){
+  const moving=new Set()
+  for(const view of loftViews){
+    const spot=spots.find(s=>s.name===view.name)
+    const front=scene.getObjectByName(view.prefix+'Front'),rear=scene.getObjectByName(view.prefix+'Rear')
+    if(!spot||!front||!rear)continue
+    for(const door of [front,rear])door.traverse(o=>moving.add(o))
+    spot.loft={...view,front,rear,x:front.position.x,X:rear.position.x,position:0,goal:0}
+  }
+  return moving
+}
+const loftDoors=$('loftDoors'),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function showLoft(loft){
+  loftDoors.hidden=!loft
+  if(loft)for(const button of loftDoors.children)button.setAttribute('aria-pressed',loft.goal===+button.value)
+}
+loftDoors.onclick=e=>{
+  const button=e.target.closest('button'),loft=active?.spots[point]?.loft
+  if(!button||!loft)return
+  loft.goal=+button.value
+  showLoft(loft)
+}
+function stepLofts(dt){
+  for(const {loft} of active.spots){
+    if(!loft||loft.position===loft.goal)continue
+    const step=reduceMotion.matches?2:dt/.45
+    loft.position+=clamp(loft.goal-loft.position,-step,step)
+    loft.front.position.x=loft.x+loft.left*Math.min(0,loft.position)
+    loft.rear.position.x=loft.X+loft.right*Math.max(0,loft.position)
+    movingUntil=performance.now()+100
+    engine.shadowMap.needsUpdate=true
+    redraw=true
+  }
+}
+function linkedLoft(spots){
+  return spots.findIndex(s=>s.loft?.hash===location.hash)
+}
+window.addEventListener('hashchange',()=>{
+  if(!active)return
+  const index=linkedLoft(active.spots)
+  if(index<0)return
+  resetScenario()
+  mode(false)
+  go(index)
+})
 // Группируем неподвижные детали 4С в пределах метра по плану для отсечения за экраном.
 // Исходные меши остаются для точного попадания луча и выбора центра вращения.
 function batchInterior(scene,meshes){
@@ -234,7 +289,8 @@ async function load(bytes,name,ticket,preserve=false) {
     cam.layers.enable(3)
     const lights=setupLighting(scene,meshes,nav,apartment,surfaces)
     const mirrors=setupMirrors(scene,meshes,spots,apartment)
-    if(apartment)batchInterior(scene,meshes)
+    const moving=findLofts(gltf.scene,spots)
+    if(apartment)batchInterior(scene,meshes.filter(mesh=>!moving.has(mesh)))
     const prev=active
     resetScenario()
     finishFlight()
@@ -256,7 +312,8 @@ async function load(bytes,name,ticket,preserve=false) {
     buildViewMenu()
     $('name').textContent=name
     $('name').title=name
-    let initial=spots.findIndex(s=>/^(старт|start)$/i.test(s.name))
+    let initial=linkedLoft(spots)
+    if(initial<0)initial=spots.findIndex(s=>/^(старт|start)$/i.test(s.name))
     if(initial<0) initial=spots.findIndex(s=>{
       if(Math.abs(s.p.y-nav.y-1.58)>.35) return false
       for(let d=0;d<=1.8;d+=.04){
@@ -295,6 +352,7 @@ function step(dt){
   if(simulation?.playing)setScenarioTime(scenarioElapsed())
   const {cam,mirrors}=active
   stepControls(dt)
+  stepLofts(dt)
   updatePreview(dt)
   if(overhead)return renderMap()
   if(redraw){
@@ -312,13 +370,13 @@ function step(dt){
 function groupViews(spots,apartment){
   const groups=apartment?[
     ['Кухня-гостиная',['Старт','Кухня','Гостиная','Стол у постирочной','Диван','Взгляд лёжа','ТВ 75','Окна'],'M3 14V8q0-3 3-3h12q3 0 3 3v6M6 15V12a2 2 0 0 0-4 0v6h20v-6a2 2 0 0 0-4 0v3H6M5 18v2m14-2v2M12 5v7'],
-    ['Прихожая',['Прихожая','Шкаф у входа','Выезд робота'],'M4 21h16M6 21V3h12v18M14 12h1'],
+    ['Прихожая',['Прихожая','Шкаф у входа','Антресоль в прихожей','Выезд робота'],'M4 21h16M6 21V3h12v18M14 12h1'],
     ['Спальня',['Спальня','Хранение спальни','Туалетный столик','Столик'],'M3 20V5h18v15M3 17h18M3 12h18M6 12V9h4v3m4 0V9h4v3'],
     ['Санузел',['Санузел','Раковина','Душ и ниши','Тумба и сифон'],'M3 12h18v2q0 5-5 5H8q-5 0-5-5zM5 12V6a3 3 0 0 1 6 0M9 6h4M7 19v2m10-2v2'],
     ['Кабинет',['Кабинет','Стол с ПК','Лоток в кабинете','Игры шпица'],'M3 4h18v11H3zM12 15v4m-5 0h10'],
     ['Офис',['Офис','Купе в офисе','Лоток в офисе'],'M3 11h18M5 11v10m14-10v10M8 6h8v5M5 15h14'],
     ['Постирочная',['Постирочная'],'M5 2h14v20H5zM5 7h14M8 4.5h1m2 0h1M16 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
-    ['Коридор',['Коридор','Коридор и вход','Ниша','Бельевой шкаф','Лоток в коридоре','Зеркало'],'M3 3h18v18H3zM9 7h6v10H9zM3 3l6 4m6 0 6-4M3 21l6-4m6 0 6 4'],
+    ['Коридор',['Коридор','Коридор и вход','Ниша','Бельевой шкаф','Антресоль в коридоре','Лоток в коридоре','Зеркало'],'M3 3h18v18H3zM9 7h6v10H9zM3 3l6 4m6 0 6-4M3 21l6-4m6 0 6 4'],
     ['Лоджия и балкон',['Лоджия','Балкон'],'M12 2v3m7 0-2 2M5 5l2 2m-5 6h20M6 17h12M9 21h6M7 13a5 5 0 0 1 10 0'],
     ['Кошкин порт',['Кошкин порт','Кошачья галерея','Миски кошки','Гамак','Окно над зеркалом'],'M12 11c-3 0-8 5-7 8s5 1 7 1 6 2 7-1-4-8-7-8ZM5 10a1.5 2 0 1 1-3 0 1.5 2 0 0 1 3 0m17 0a1.5 2 0 1 1-3 0 1.5 2 0 0 1 3 0M10 6a1.6 2.4 0 1 1-3 0 1.6 2.4 0 0 1 3 0m7 0a1.6 2.4 0 1 1-3 0 1.6 2.4 0 0 1 3 0']
   ]:[]
@@ -356,6 +414,7 @@ function buildViewMenu(){
 function viewLabel(free=false){
   const {groups,spots}=active
   const selected=spots[point],group=groups.find(g=>g.views.includes(selected))
+  showLoft(!free&&selected.loft)
   const options=group.views.map(s=>new Option(s.name==='Старт'?'Общий вид':s.name,spots.indexOf(s)))
   places.replaceChildren(...options)
   if(free)places.add(new Option('Выбрать ракурс','',true,true),0)
@@ -432,7 +491,7 @@ function project(preserve=false) {
   const ticket=++pending
   fetching=true
   if(planOnly){
-    load(null,'Эскиз по плану 06bx',ticket).then(ok=>{
+    load(null,'Эскиз по плану 06 · антресоли 06cp',ticket).then(ok=>{
       if(ticket!==pending)return
       if(ok){local=false;$('reset').hidden=true}
       fetching=false

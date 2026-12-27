@@ -38,6 +38,10 @@ nav{padding:4px;gap:2px;margin-left:auto}
 #places{appearance:none;padding:16px 25px 0 8px;width:100%;min-width:0;height:46px;font-size:16px;text-overflow:ellipsis;font-weight:620;letter-spacing:-.3px}
 #places:disabled{color:#203834;opacity:1;cursor:default}
 #places option{font-size:15px;font-weight:450}
+#loftDoors{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);display:flex;padding:4px;white-space:nowrap}
+#loftDoors button{display:block;padding:0 clamp(6px,2vw,12px);font-size:clamp(12px,3.4vw,14px)}
+#loftDoors button[aria-pressed=true]{background:var(--ink);color:white}
+#spots:has(#loftDoors:not([hidden]))+#hint{display:none}
 #toast,#hint,#mapHint{position:fixed;left:50%;transform:translateX(-50%);padding:9px 16px;background:#0f2925db;color:#fff;font-weight:500;font-size:13px;max-width:94vw;border-radius:22px;text-align:center;pointer-events:none;width:max-content}
 #toast{top:calc(var(--top) + 68px)}
 #hint,#mapHint{bottom:calc(var(--bottom) + 75px);transition:opacity .35s}
@@ -204,4 +208,14 @@ button:disabled{cursor:default;opacity:.6}
 }
 @media(max-height:500px) and (max-width:640px){
  #scale{bottom:auto;top:calc(var(--top) + 63px)}
+}
+@media(max-height:500px) and (min-width:640px){
+ #spots:has(#loftDoors:not([hidden])){width:min(740px,100vw - 2 * var(--side))}
+ #spots:has(#loftDoors:not([hidden])) .choose{flex:1}
+ #loftDoors{position:static;transform:none;padding:0;box-shadow:none;border:none}
+ #loftDoors button{padding:0 7px}
+}
+@media(max-height:500px) and (min-width:640px),(max-width:339px){
+ #loftDoors button span{display:none}
+ #loftDoors button::first-letter{text-transform:uppercase}
 }

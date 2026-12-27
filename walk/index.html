@@ -135,6 +135,11 @@
   <label class="choose"><small id="counter" aria-live="polite">Ракурс</small><select id="places" aria-label="Выбрать ракурс"></select><svg><use href="#chevron"/></svg></label>
   <button id="next" disabled title="Следующий ракурс" aria-label="Следующий ракурс"><svg><use href="#arr"/></svg></button>
   <button id="restoreView" disabled aria-label="Вернуть исходный ракурс" title="Вернуть исходный ракурс (Home)"><svg><use href="#returnIcon"/></svg></button>
+  <div id="loftDoors" class="panel" role="group" aria-label="Створки антресоли" hidden>
+    <button value="-1" aria-label="Открыть слева"><span>Открыть </span>слева</button>
+    <button value="0">Закрыть</button>
+    <button value="1" aria-label="Открыть справа"><span>Открыть </span>справа</button>
+  </div>
 </div>
 <div id="hint"><span>Потяните, чтобы осмотреться</span> · <span id="zoomHint">Колесо — масштаб</span></div>
 <dialog id="guide" aria-labelledby="guideTitle">
