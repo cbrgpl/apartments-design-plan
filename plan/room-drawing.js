@@ -1,6 +1,6 @@
 'use strict'
 // Ортогональный контур обмера. Рёбра идут по часовой стрелке, помещение справа.
-function roomModel(id,items=objects){
+function roomModel(id,items=objects,catalog=null){
   const [,name,,,outline]=rooms.find(r=>r[0]===+id)
   const polygon=outline.split(' ').map(s=>s.split(',').map(Number))
   const xs=polygon.map(p=>p[0]),ys=polygon.map(p=>p[1])
@@ -40,11 +40,11 @@ function roomModel(id,items=objects){
   }
   // Первый ракурс смотрит со стороны, где высокая мебель меньше закрывает центр.
   const corner=({1:2,2:3,3:2,4:3,6:1,7:2,8:2,9:2,10:3,11:2})[id]??0
-  return {id:+id,name,x,y,X,Y,area,polygon,walls,corner,items:pieces.map(o=>o.box?o:{...o,box:bounds(o.parts)})}
+  return {id:+id,name,x,y,X,Y,area,polygon,walls,corner,catalog,source:items,items:pieces.map(o=>o.box?o:{...o,box:bounds(o.parts)})}
 }
 
 let roomSheetId=0
-function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0}={}){
+function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0,open=false,pose=null}={}){
   const {x,y,X,Y,polygon,walls,items}=room
   const plan=view==='plan',axon=view==='axon',angle=plan?0:turn
   const W=angle%2?Y-y:X-x,D=angle%2?X-x:Y-y,H=typeof ceiling==='number'?ceiling:2550
@@ -56,9 +56,8 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0}={})
   const path=(points,fill,stroke=line,width=pen)=>'<polygon points="'+points.join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"/>'
   const face=(points,fill,stroke,width)=>path(points.map(p=>pt(...p)),fill,stroke,width)
   const floor=polygon.map(p=>pt(...xy(...p)))
-  const colors={furn:'#b6d3c9',pets:'#edb288',decor:'#e6dacc',tech:'#b6c9d6',light:'#f6d688',water:'#c6e2e6'}
   const visible=o=>slice(o.parts,lo,hi)
-  const clipped=([a,b,z,A,B,Z])=>[Math.max(x,a),Math.max(y,b),z,Math.min(X,A),Math.min(Y,B),Z]
+  const clipped=([a,b,z,A,B,Z])=>[Math.max(x,a),Math.max(y,b),z,Math.min(X,A),Math.min(Y,B),Math.min(H,Z)]
   const ground=path(floor,'#fffcf5',line,pen*1.6)
   const windowPane=(k,w,h)=>{
     if(k==='window')return R(0,0,w,h,'#d8edf3',0,line,pen)+L(`M${w/2} 0V${h}`,'#67868c',pen*2)+
@@ -116,83 +115,48 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,dims=true,turn=0}={})
     }
   }
   const solids=[]
+  const frame=furnitureFrame([x,y,0,X,Y,H],angle)
+  if(!plan)room.catalog??=furnitureCatalog(room.source)
   for(const [i,o] of items.entries()){
     if(o.layer==='open')continue
+    const moved=pose?.byItem.get(o)
     const parts=visible(o)
     if(!parts.length)continue
     if(plan){
       const [a,b,,A,B]=clipped(bounds(parts))
-      if(i===selected)highlight+=R(a-x,b-y,A-a,B-b,'#ed75401f',8,accent,pen*3)
+      if(i===selected&&!pose)highlight+=R(a-x,b-y,A-a,B-b,'#ed75401f',8,accent,pen*3)
       const order=['rug','doormat'].includes(o.kind)?-1:
         level===0&&o.name==='Платформа лотка'?1349:
         level===0&&['sphere','sphereFront','washerLeft','vacuum','stickVac','pouf'].includes(o.kind)?1350:Math.min(...parts.map(p=>p[2]))
-      solids.push({order,svg:group(i,symbol(o,parts).replaceAll('url(#hatch)','url(#'+uid+'H)'))})
+      const shown=moved&&['platform','vacuum'].includes(pose.part.kind)?moved.map(s=>s.box):parts
+      solids.push({order,svg:group(i,symbol(o,shown).replaceAll('url(#hatch)','url(#'+uid+'H)'))})
       continue
     }
-    const box=o.kind==='mealDeck'?[bounds(parts)]:parts
-    for(const [a,b,z,A,B,Z] of box.map(clipped)){
-      if(A<=a||B<=b)continue
-      const [l,t]=xy(a,b),[r,j]=xy(A,B)
-      const u=Math.min(l,r),v=Math.min(t,j),U=Math.max(l,r),V=Math.max(t,j),top=Math.min(H,Z)
-      if(!axon&&i!==selected&&v>Math.min(720,D*.48))continue
-      const fill=i===selected?'#ffbd91':o.kind==='tv'||o.kind==='monitor'?'#344556':o.kind==='pipe'?'#e7ada0':
-        /table|desk|cab|counter|shelf|Board|built|Top|night|vanity/i.test(o.kind)?'#ecd2ac':colors[o.layer]||'#edf0e8'
-      const border=i===selected?accent:line
-      let body=''
-      const round=/^(round|pouf|bowl|scratchPost|lamp|sphere|sphereFront|plant|sisal|robot)$/.test(o.kind)
-      if(round){
-        const [cx,cy]=pt((u+U)/2,(v+V)/2,top),bottom=pt(0,0,z)[1]-pt(0,0,top)[1]
-        const rx=axon?Math.hypot(.79*(U-u),.79*(V-v))/2:(U-u)/2,ry=axon?rx*.39/.79:0
-        if(o.kind==='sphere'||o.kind==='sphereFront'){
-          const front=o.kind==='sphere'?2:0
-          const radius=Math.hypot(ry,bottom/2)
-          body=`<ellipse cx="${cx}" cy="${cy+bottom/2}" rx="${rx}" ry="${radius}" fill="${fill}" stroke="${border}" stroke-width="${pen}"/>`
-          if(angle===front||axon&&angle===front+1)
-            body+=C(cx+(axon?(angle===front?-1:1)*rx*.28:0),cy+bottom*.57,rx*.5,'#9e6147',border,pen)
-        }else if(axon){
-          body=L(`M${cx-rx} ${cy}v${bottom}a${rx} ${ry} 0 0 0 ${2*rx} 0V${cy}Z`,border,pen,fill)+
-            `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${border}" stroke-width="${pen}"/>`
-        }else body=R(u,cy,U-u,bottom,fill,Math.min(22,bottom/2),border,pen)
-        solids.push({u,v,z,U,V,top,svg:group(i,body)})
-        if(i===selected)highlight+=R(cx-rx,cy-ry,2*rx,bottom+2*ry,'none',8,accent,pen*2)
-        continue
-      }
-      if(axon){
-        const right=[[U,v,z],[U,V,z],[U,V,top],[U,v,top]]
-        body+=face(right,fill,border)+face(right,'#1b324326','none')
-      }
-      const front=[[u,V,z],[U,V,z],[U,V,top],[u,V,top]]
-      body+=face(front,fill,border)
-      const w=U-u,h=top-z
-      if(w>290&&h>260){
-        const glass=o.kind==='oven'||o.kind==='micro06'||o.kind==='microwave'
-        const detail=glass?R(.08*w,.24*h,.84*w,.67*h,'#4e6270',15,line,pen)+R(w*.2,h*.12,w*.6,16,line,7,'none'):
-          /^(built|cab|linen|kBase|kGap|fridge|coupe|loft|petCab|leftCab)$/.test(o.kind)?
-          R(12,12,w-24,h-24,'none',4,'#748884',pen*.6)+R(w*.35,48,w*.3,13,line,6,'none'):''
-        if(detail)body+=plane([u,V,top],1,0,detail)
-      }
-      if(axon){
-        const lid=[[u,v,top],[U,v,top],[U,V,top],[u,V,top]]
-        body+=face(lid,fill,border)+face(lid,'#ffffff42','none')
-      }
-      if(axon&&['bed','hob','sink','kettle06','doormat'].includes(o.kind)&&A-a>270&&B-b>180){
-        const [ox,oy]=pt(...xy(a,b),top),[px,py]=pt(...xy(a+1,b),top),[qx,qy]=pt(...xy(a,b+1),top)
-        body+=`<g transform="matrix(${px-ox} ${py-oy} ${qx-ox} ${qy-oy} ${ox} ${oy})">${drawPart(o.kind,A-a,B-b,o.name)}</g>`
-      }
-      // Прозрачная створка оставляет видимыми поддон и сантехнику.
-      if(o.kind==='corner')body='<g opacity=".3">'+body+'</g>'
-      solids.push({u,v,z,U,V,top,svg:group(i,body)})
-      if(i===selected)highlight+=face(front,'none',accent,pen*2)
+    const item=room.catalog.byItem.get(o)
+    if(!item)continue
+    const [u,v,z,U,V,top]=frame.local(clipped(o.box))
+    if(!axon&&i!==selected&&D-V>Math.min(720,D*.48))continue
+    const model=moved?null:furnitureScene(item,{open})
+    for(const piece of moved||model.solids){
+      const b=clipped(moved?piece.box:model.frame.world(piece.box))
+      if(b[0]>=b[3]||b[1]>=b[4]||b[2]>=b[5]||!slice([b],lo,hi).length)continue
+      const active=pose?piece.node.id===pose.part.id||piece.node.id.startsWith(pose.part.id+'/'):i===selected
+      solids.push({...piece,box:frame.local(b),corners:piece.corners?.map(frame.local),piece:i,selected:active})
     }
+    if(i===selected&&!pose)highlight+=face([[u,D-v,z],[U,D-v,z],[U,D-v,top],[u,D-v,top]],'none',accent,pen*1.5)
   }
   if(plan){
+    if(pose){
+      const [a,b,,A,B]=pose.box
+      const shape=pose.corners?.map(([u,v])=>[u-x,v-y])||[[a-x,b-y],[A-x,b-y],[A-x,B-y],[a-x,B-y]]
+      highlight+=path(shape,'#ea882b4f',accent,pen*2)
+    }
     scene+=`<g clip-path="url(#${uid})"><g transform="translate(${-x} ${-y})">`+
       solids.sort((a,b)=>a.order-b.order).map(o=>o.svg).join('')+'</g></g>'
   }else{
-    // Рисуем от дальних граней к ближним. Детали, лежащие сверху, перекрывают опору.
-    solids.sort((a,b)=>!axon?a.V-b.V:
-      a.top<=b.z?-1:b.top<=a.z?1:a.U<=b.u?-1:b.U<=a.u?1:a.V<=b.v?-1:b.V<=a.v?1:a.v+a.u-b.v-b.u)
-    scene+=solids.map(o=>o.svg).join('')
+    const camera=axon?{c:.79,s:-.79,h:.55,k:.84,near:[.59,-.59,.55]}:furnitureProjection({projection:'front'})
+    camera.point=([u,v,z])=>pt(u,D-v,z)
+    scene+=furniturePaint({frame,solids,side:angle,group,guides:[]},camera,size*.45,Math.min(pen*.46,4),uid)
   }
   if(axon){
     measure(pt(0,D),pt(W,D),W,size*1.75)

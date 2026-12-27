@@ -11,9 +11,10 @@ const studioIcon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
 function studioButton(key,title,glyph,label=''){
   return '<button type="button" data-'+key+' title="'+title+'" aria-label="'+title+'">'+studioIcon(glyph)+(label?'<span>'+label+'</span>':'')+'</button>'
 }
-function studioVersion(){
+function studioVersion(root){
+  if(root?.sample)return 'Отдельный образец'
   const p=planCatalog.find(v=>location.pathname.endsWith('/'+v.commit+'.html'))||latestPlan('straight')
-  const mode=extended?'Диван разложен':'Диван собран'
+  const mode=(root?.dataset.unit==='sofa'?root.dataset.unfolded==='true':extended)?'Диван разложен':'Диван собран'
   return [p.label,mode,planDate(p),p.commit].filter(Boolean).join(' · ')
 }
 function studyDownload(content,name,type){
@@ -26,16 +27,14 @@ function outputDrawing(root,print){
   const original=root.querySelector('.kCanvas svg')
   if(!original)return
   const drawing=original.cloneNode(true)
-  const selectors='.kTabs button,.eProjections button,.hallAngles button,.hallDrawer button,.kPlanes button,.kScenes button'
+  const selectors='.kTabs button,.eProjections button,.kPlanes button'
   const details=[...root.querySelectorAll(selectors)].filter(b=>!b.closest('[hidden]')&&b.matches('[aria-pressed=true]')).map(b=>b.textContent)
-  const visible=[...root.querySelectorAll('.eSettings:not([hidden]) .eRow input:checked')]
-  const selected=visible.map(i=>i.getAttribute('aria-label')?.replace('Видимость · ',''))
   const flags=[...root.querySelectorAll('.eSwitches button[aria-pressed=true]')].filter(b=>!b.closest('[hidden]')).map(b=>b.textContent)
   const figure=root.querySelector('.figureStudy select,.kPicker:not([hidden]) select')?.selectedOptions[0]?.textContent
   const object=root.querySelector('.roomInfo b')?.textContent
-  const title=[$('title').textContent,...details,figure,object].filter(Boolean).join(' · ')
-  const sub=[original.getAttribute('aria-label'),root.querySelector('.kTools>span')?.textContent,root.querySelector('.roomInfo strong')?.textContent,flags.join(', '),selected.length?'Секции — '+selected.join(', '):''].filter(Boolean).join(' · ')
-  const revisionLine=studioVersion()
+  const title=[...new Set([$('title').textContent,...details,figure,object,root.dataset.figure].filter(Boolean))].join(' · ')
+  const sub=[root.dataset.selection,original.getAttribute('aria-label'),root.dataset.figure?'':root.querySelector('.kTools>span')?.textContent,root.querySelector('.roomInfo strong')?.textContent,flags.join(', ')].filter(Boolean).join(' · ')
+  const revisionLine=studioVersion(root)
   const note='Эскиз · размеры в мм · перед изготовлением проверить по месту'
   drawing.setAttribute('font-family',original.getAttribute('font-family')||'Arial, sans-serif')
   drawing.querySelectorAll('[data-module]:not(.chosen)').forEach(el=>el.remove())
@@ -58,7 +57,7 @@ function outputDrawing(root,print){
     if(box.width>0&&box.height>0){
       drawing.setAttribute('width',Math.round(box.width));drawing.setAttribute('height',Math.round(box.height))
     }
-    const file=('4С-'+revisionLine.split(' · ').at(-1)+'-'+title).replace(/[^\p{L}\d]+/gu,'-')
+    const file=((root.sample?'':'4С-')+revisionLine.split(' · ').at(-1)+'-'+(root.dataset.drawingId||title)).replace(/[^\p{L}\d]+/gu,'-').slice(0,108)
     return studyDownload(new XMLSerializer().serializeToString(drawing),file+'.svg','image/svg+xml;charset=utf-8')
   }
   printSheets(root,[{title,sub,body:drawing}])
@@ -92,7 +91,7 @@ function printSheets(root,pages){
   pages.forEach(({title,sub,body,scale},i)=>{
     const page=doc.createElement('section')
     page.innerHTML='<header><div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div><b>4С　 /　'+String(i+1).padStart(2,'0')+'　из　'+pages.length+'</b></header><main></main>'+
-      '<footer><span>'+esc(studioVersion())+'</span><b>'+(scale?'А3 · 1:'+scale+' при печати 100%':'А3 · без масштаба')+'</b><span>Эскиз · размеры в мм · проверить по месту</span></footer>'
+      '<footer><span>'+esc(studioVersion(root))+'</span><b>'+(scale?'А3 · 1:'+scale+' при печати 100%':'А3 · без масштаба')+'</b><span>Эскиз · размеры в мм · проверить по месту</span></footer>'
     const main=page.querySelector('main')
     if(typeof body==='string')main.innerHTML=body
     else main.append(doc.importNode(body,true))
@@ -157,6 +156,7 @@ function drawingViewport(root){
   actions.className='studyActions'
   actions.innerHTML=studioButton('print','Печать или PDF','print','Печать')+studioButton('export','Скачать вид в SVG','save','SVG')
   tabs.append(actions)
+  drawingSwitcher(root)
   const panel=find('[data-panel]'),compact=matchMedia('(max-width:960px)')
   function setPanel(open){
     root.classList.toggle('showPanel',open)
@@ -170,8 +170,6 @@ function drawingViewport(root){
   board.addEventListener('pointerdown',e=>{
     if(compact.matches&&!e.target.closest('[data-panel]')&&root.classList.contains('showPanel'))setPanel(false)
   })
-  const guide=find('.shoeGuide')
-  if(guide)side.querySelector('.sideTop').after(guide)
   const hint=find('.kHint')
   if(hint)side.append(hint)
   const tabsList=[...tabs.querySelectorAll(':scope>button:not([data-back])')]
@@ -277,11 +275,11 @@ function drawingViewport(root){
     if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
   },true)
   root.addEventListener('click',e=>{
-    if(e.target.closest('.kTabs>button,.hallAngles button,.kPlanes button,.eProjections button')){
+    if(e.target.closest('.kTabs>button,.kPlanes button,.eProjections button')){
       fit();side.scrollTop=0
       if(compact.matches)setPanel(false)
     }
-    if(compact.matches&&e.target.closest('.eRow button,.eHead [data-all],.shoeGrid button,.kSide .kPlanes button,.roomObjects button'))setPanel(false)
+    if(compact.matches&&e.target.closest('.kSide .kPlanes button,.roomObjects button'))setPanel(false)
     const control=e.target.closest('.kBoard button[aria-pressed]')
     if(control&&control.parentElement.scrollWidth>control.parentElement.clientWidth)
       control.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -296,6 +294,7 @@ function drawingViewport(root){
   modal.releaseStudy?.()
   modal.addEventListener('cancel',escape)
   modal.releaseStudy=()=>{
+    root.dispatchEvent(new Event('release-study'))
     compact.removeEventListener('change',mq)
     modal.removeEventListener('cancel',escape)
     modal.removeEventListener('close',modal.releaseStudy)
@@ -303,13 +302,22 @@ function drawingViewport(root){
   }
   modal.addEventListener('close',modal.releaseStudy)
   fit()
+  fit.panel=setPanel
   return fit
 }
 
 // Отдельные рисунки печатного альбома.
-function openFigures(title,figures,current=0,back=null){
+function openAlbumPage(id,title,current=0,back=null){
+  const sheet=makeAlbum(revisions[5]).getElementById(id)
+  const figures=Array.from(sheet.querySelectorAll('svg'),svg=>{
+    const block=svg.parentElement.parentElement
+    const heading=svg.parentElement.previousElementSibling
+    return {svg,name:heading?.matches('h2,h3')?heading.textContent:svg.getAttribute('aria-label')||title,
+      notes:[...block.querySelectorAll(':scope>p')].map(p=>p.textContent)}
+  })
+  const url=new URL('storage06.html?sheet='+id,$('book').href).href
   dialog(title,`<div class="kitchenStudy figureStudy">
-    <div class="kTabs">${back?'<button data-back>‹ К листу</button>':''}</div>
+    <div class="kTabs">${back?'<button data-back data-resume>‹ К чертежу</button>':''}<a class="fSheet" href="${esc(url)}" target="_blank" rel="noopener">Лист A3 ↗</a></div>
     <div class="kBody"><div class="kBoard">
       <div class="kTools"><span></span></div>
       <div class="kPicker"><button data-prev aria-label="Назад">‹</button>
@@ -333,44 +341,5 @@ function openFigures(title,figures,current=0,back=null){
   root.querySelector('[data-prev]').onclick=()=>render(current-1)
   root.querySelector('[data-next]').onclick=()=>render(current+1)
   if(back)root.querySelector('[data-back]').onclick=back
-  render(current)
-}
-function openAlbumPage(id,title,scroll=0,figure){
-  const url=new URL('storage06.html?sheet='+id,$('book').href).href
-  modal.releaseStudy?.()
-  dialog(title,'<div class="sheetHost"><div class="sheetLinks"><a href="'+esc(url)+'" target="_blank" rel="noopener">Отдельный лист ↗</a>'+
-    studioButton('sheet-print','Печать листа А3','print','Печать А3')+'</div><iframe class="drawingSheet" title="'+esc(title)+'"></iframe></div>')
-  const frame=modal.querySelector('iframe.drawingSheet')
-  frame.onload=()=>{
-    const doc=frame.contentDocument
-    if(!doc||!frame.isConnected)return
-    const figures=Array.from(doc.querySelectorAll('.selected svg'),svg=>{
-      const block=svg.parentElement.parentElement
-      const heading=svg.parentElement.previousElementSibling
-      return {svg,name:heading?.matches('h2,h3')?heading.textContent:svg.getAttribute('aria-label')||title,
-        notes:[...block.querySelectorAll(':scope>p')].map(p=>p.textContent)}
-    })
-    figures.forEach(({svg,name},i)=>{
-      const open=()=>{
-        const y=frame.contentWindow.scrollY
-        openFigures(title,figures,i,()=>openAlbumPage(id,title,y))
-      }
-      svg.tabIndex=0
-      svg.setAttribute('role','button')
-      svg.setAttribute('aria-label','Увеличить · '+name)
-      svg.style.cursor='zoom-in'
-      svg.onclick=open
-      svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}
-    })
-    if(figures.length){
-      const btn=document.createElement('button')
-      btn.textContent='Рисунки · '+figures.length
-      btn.onclick=figures[0].svg.onclick
-      modal.querySelector('.sheetLinks').prepend(btn)
-    }
-    frame.contentWindow.scrollTo(0,scroll)
-    if(figure!==undefined&&figures[+figure])figures[+figure].svg.onclick()
-  }
-  frame.src=url
-  modal.querySelector('[data-sheet-print]').onclick=()=>frame.contentWindow.print()
+  render(+current||0)
 }

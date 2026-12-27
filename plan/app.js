@@ -287,6 +287,7 @@ function spec(o){
     <h3>${esc(o.name)}</h3><small>${layers[o.layer][0]} · ${visible.includes(o)?'габариты в мм':'вне видимых слоёв'}</small>
     <div class="spec">${['По X','По Y','Высота'].map((s,i)=>'<div><small>'+s+'</small><b>'+mm([X-x,Y-y,Z-z][i])+'</b></div>').join('')}</div>
     ${row('Низ / верх',mm(z)+' / '+mm(Z))}${row(Z>ceiling?'Выше потолка':'До потолка',mm(Math.abs(ceiling-Z)))}
+    ${revision===6&&o.kind!=='custom'?'<button class="fOpen" data-action="detail">'+studioIcon('sheets')+'Чертёж объекта</button>':''}
     ${o.note?'<p class="projectNote">'+esc(o.note)+'</p>':''}
     <div class="row"><button class="link" data-action="focus">Приблизить</button><button class="link" data-action="level">По высоте</button></div>
     ${o.kind==='custom'?'<div class="row"><button class="link" data-action="edit">Изменить</button><button class="danger" data-action="remove">Удалить</button></div>':''}</section>`
@@ -376,6 +377,7 @@ pane.onclick=e=>{
     case 'all':hidden=hidden.size?new Set():new Set(Object.keys(layers));break
     case 'names':showNames=!showNames;break
     case 'dims':showDims=!showDims;break
+    case 'detail':return openFurniture(first)
     case 'focus':reveal(first);focus(first);break
     case 'level':hidden.delete(first.layer);range(first.box[2],first.box[5]);return
     case 'compare':second=null;mode('measure');return
@@ -592,6 +594,8 @@ $('percent').onclick=()=>magnify(1)
 $('fit').onclick=fit
 const modal=$('modal')
 function dialog(title,html){
+  modal.releaseStudy?.()
+  modal.querySelector('.drawingPick')?.remove()
   modal.querySelector('.roomChange')?.remove()
   $('title').textContent=title;$('content').innerHTML=html;modal.showModal()
 }

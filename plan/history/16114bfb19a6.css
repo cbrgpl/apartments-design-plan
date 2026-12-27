@@ -1,0 +1,44 @@
+#modal:has(.kitchenStudy){width:min(1160px,96vw);max-height:94dvh;max-width:96vw;padding:0;--leaf:#186453;--soft:#e4f1eb}
+#modal:has(.kitchenStudy)>.row{margin:0;padding:15px 22px 9px;position:sticky;top:0;background:white;z-index:1}
+.kitchenStudy{color:#253741}
+.kTabs,.kPlanes,.kPicker,.kTools{display:flex;align-items:center}
+.kTabs{padding:0 22px;gap:22px;border-bottom:1px solid var(--line)}
+.kTabs button,.kPlanes button,.kPicker button,.kTools button{font-size:13px;font-weight:600;border-radius:6px;color:#526478}
+.kTabs button{height:43px;border-radius:0;border-bottom:3px solid transparent;padding:1px 2px 0;font-size:14px}
+.kTabs button[aria-pressed=true]{background:none;border-color:var(--leaf);color:var(--leaf)}
+.kBody{display:grid;grid-template-columns:minmax(0,1fr) 296px}
+.kBoard{min-width:0;background:#f6f8f9;padding:14px 20px;display:flex;flex-direction:column}
+.kTools{justify-content:space-between;color:#586978;font-size:13px;font-weight:500}
+.kTools button{background:white;border:1px solid #dce3e7;gap:5px;font-size:12px}
+.kTools .ico{width:15px}
+.kPlanes{flex-wrap:wrap;gap:3px;margin:5px 0}
+.kPlanes button{padding:0 10px;font-size:12px}
+.kPlanes button[aria-pressed=true],.kPicker button:hover,.kTools button:hover{color:var(--leaf);background:var(--soft)}
+.kViewport{height:clamp(320px,52vh,490px);overflow:clip;margin:auto 0;overscroll-behavior:contain;cursor:grab;user-select:none}
+.kCanvas,.kCanvas svg{width:100%;height:100%;display:block}
+.kViewport .kCanvas{transform-origin:0 0}
+.kViewport.enlarged{touch-action:none}
+.kViewport.panning,.kViewport.panning *{cursor:grabbing!important}
+.kCanvas [data-module]{fill:transparent;cursor:pointer;stroke-width:12px}
+.kCanvas [data-module]:hover{fill:#16715f10;stroke:#16715f85}
+.kCanvas .chosen[data-module]{stroke:var(--leaf);fill:#26735c0b}
+.kHint{margin:8px 0 0;font-size:12px;color:#536773}
+.kSide{border-left:1px solid var(--line);padding:20px}
+.kPicker{border:1px solid #d3dfe1;border-radius:8px;overflow:hidden}
+.kPicker select{font-family:inherit;font-size:13px;font-weight:600;color:#235548;flex:1;min-width:0;height:38px;border:0;background:white;cursor:pointer}
+.kPicker button{font-size:22px;width:32px;font-weight:400;height:38px}
+.kNotes h3{font-size:16px;margin:21px 0 6px}
+.kNotes h3:first-child{margin-top:16px}
+.kNotes dl,.kNotes dd{margin:0}
+.kNotes dt{color:#516573}
+.kStats>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #e6ecec;font-size:13px}
+.kStats dd{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kNotes p{margin:16px 0 0;color:#425968;font-size:13px;line-height:1.55}
+.eProjections,.eSwitches,.eHead{display:flex;align-items:center}
+.eProjections,.eSwitches{gap:4px;margin:6px 0 11px}
+.eProjections{justify-content:center;flex-wrap:wrap}
+.eProjections button,.eSwitches button{font-size:13px;color:#486063;min-height:34px}
+.eSwitches button{flex:1 0 auto;padding:0 6px;gap:4px;background:#f1f4f7}
+@media(max-width:380px){.eSwitches button{font-size:12px;padding:0 3px}}
+.eProjections button[aria-pressed=true],.eSwitches button[aria-pressed=true]{background:#186453;color:white}
+.eHead{justify-content:space-between;margin-top:5px}

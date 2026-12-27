@@ -364,7 +364,7 @@ function kitchenFace(){
   let out=L('M0 0H4960V2550H0Z',line,8,'#fffcf6')+block(460,0,600,1990,'#d7e2e7')+
     L('M460 1760H1060M1000 1220v450m0 170v200',line,15)+text(760,1080,'Холод.')+
     L('M460 2575v205M1060 2575v205',line,6)+text(760,2750,'600')+text(1360,2750,'600')+
-    block(10,0,440,8,'#b9926b')+text(230,2300,'Миски',82)+text(230,2750,'460')
+    block(10,0,440,8,'#b9926b')+text(230,2300,'Миски',82)
   for(const x of [17,237])out+=kitchenBowl([x+103,2550-77],2550-8,103,0)
   const {sides,shelf,lid,face,base,upper}=microwave06
   for(const [part,fill] of [[base,sage],[upper,paper],[shelf,'#cf9854'],[lid,oak],
@@ -375,7 +375,7 @@ function kitchenFace(){
   out+=block(1156,1230,466,322,glass)+C(1108,1060,23,paper,'none')+
     text(1389,1204,'СВЧ',90,paper)+text(1360,660,'Пенал',85)+pull(1060,860,600)+
     L('M1078 1760H1642M1078 2160H1642',line,6)+
-    seq(3,i=>pull(1060,1430+395*i,600))+text(1360,1640,'+1 200',78)
+    seq(3,i=>pull(1060,1430+395*i,600))
   kitchen06.forEach(([x,w,label],i)=>{
     out+=text(x+w/2,2750,w,99)+L('M'+x+' 2575v205',line,6)
     if(i===2){
@@ -384,9 +384,7 @@ function kitchenFace(){
         out+=block(a,z,A-a,Z-z,kind==='hood06'?sage:'#d7e3e8')+
           text(mid,cy-14,ventilationLabels[kind],67)+text(mid,cy+65,kitchenSize(box),53,'#214f49')
       }
-      out+=block(x,1570,w,66,glass)+block(2920,1592,138,20,'#ffe6a5')+block(3262,1592,138,20,'#ffe6a5')+
-        L('M3160 1030V1584m-40-40 40 40 40-40 M3120 1070l40-40 40 40',line,8)+
-        R(2990,1210,340,160,'#fffcf6',12,'none')+text(3160,1323,'654',95)
+      out+=block(x,1570,w,66,glass)+block(2920,1592,138,20,'#ffe6a5')+block(3262,1592,138,20,'#ffe6a5')
     }else{
       out+=block(x,1480,w,ceiling06-1480,paper)+pull(x,1000,w)
       if(upperDishes06[i])out+=text(x+w/2,773,upperDishes06[i])
@@ -407,8 +405,7 @@ function kitchenFace(){
     block(1710,900,355,407,'#536462')+block(1760,930,255,228,glass)+
     block(1820,950,135,90,paper)+L('M1887 1392v85M1770 1325H2005','#c2d9cc',14)
   out+=block(1660,865,3300,35,oak)+block(2870,900,580,16,glass)+block(4360,900,600,25,'#c8dde4')+
-    L('M4660 1625v-220q0-95-85-95h-32v62',line,20)+L('M4960 2575v205',line,6)+
-    text(2620,1585,'+900',78)+text(3905,1450,'910 мм',90,'#246352')+L('M3450 1520H4360m0 -36v72M3450 1484v72','#246352',9)
+    L('M4660 1625v-220q0-95-85-95h-32v62',line,20)+L('M4960 2575v205',line,6)
   for(const [, [x,,z,X,,Z]] of workLights06)out+=block(x,z,X-x,Z-z,'#ffcf67')
   return '<g transform="translate(4960 0) scale(-1 1)">'+out+'</g>'
 }
@@ -428,7 +425,7 @@ function microwaveSection(){
     L('M140 2610v115m0-55h600m0-60v115',ink,4)+T(440,2770,'600 мм',70,ink,600)+
     call(690,2320,'Шкаф до потолка · 2 550')+call(690,1900,'Внутренняя полка')+
     call(610,1440,'Корпус печи · глубина 450')+call(680,1190,'Полка 20 · верх +1 200')+
-    call(706,970,'Резерв сзади · 50')+call(680,575,'Три выдвижных ящика')+'</svg>'
+    call(706,970,'Зона подключения')+call(680,575,'Три выдвижных ящика')+'</svg>'
 }
 
 // Условные пучки на фасаде. Координаты из плана зеркалим только по X.

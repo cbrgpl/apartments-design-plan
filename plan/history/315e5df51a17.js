@@ -1,0 +1,671 @@
+'use strict'
+
+const furnitureShort={rotate:'Поворот',dims:'Размеры',open:'Внутри',cut:'Срез',spread:'Сборка',marks:'Точки'}
+const furnitureIcons={
+  alert:'M12 3 2 21h20L12 3Zm0 6v5m0 3v1',
+  axon:'M12 2 2.5 7v10l9.5 5 9.5-5V7L12 2ZM2.5 7 12 12l9.5-5M12 12v10',
+  front:'M3 4h18v16H3zM12 4v16M9 10v3m6-3v3',
+  side:'M6 3h12v18H6zM6 9h12M6 15h12',
+  top:'M3 5h18v14H3zM3 8h18M9 8v11',
+  dissect:'M4 6h16v12H4zM13 3 8 21M8 6 5 17m12-11-3 12',
+  split:'M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+  doors:'M3 4h18v16H3zM9 4v16m6-16v16M9 12h6M3 4l6 4m12-4-6 4',
+  rotate:'M6 17C-4 13 3 7 12 7s16 6 6 10m-4-3 3 3-3 3m-4-17 3 4-3 3',
+  size:'M3 5v14m18-14v14M3 12h18m-14-4-4 4 4 4m10-8 4 4-4 4',
+  reset:'M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7',
+  link:'M9 15l6-6m-4-2 3-3a4 4 0 0 1 6 6l-3 3m-4 4-3 3a4 4 0 0 1-6-6l3-3',
+  turn:'M5 10 12 17 19 10',
+  guide:'M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+  shift:'M6 4h12v16H6zM2 12h20M5 9l-3 3 3 3m14-6 3 3-3 3',
+  slider:'M4 7h6m4 0h6M4 17h10m4 0h2M10 5h4v4h-4zM14 15h4v4h-4z'
+}
+function fIcon(name){
+  return furnitureIcons[name]?'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="'+furnitureIcons[name]+'"/></svg>':studioIcon(name)
+}
+function fButton(action,label,glyph,on=null,text=true){
+  return `<button type="button" ${action} title="${esc(label)}" aria-label="${esc(label)}"${on===null?'':' aria-pressed="'+!!on+'"'}>${glyph?fIcon(glyph):''}${text?'<span>'+esc(label)+'</span>':''}</button>`
+}
+const fSize=n=>furnitureSize(n).map(mm).join(' × ')
+const fNorm=t=>String(t).toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]+/g,' ').trim()
+function fWords(node){
+  return fNorm(furnitureLineage(node).map(o=>o.name).join(' ')+' '+roomName(node.room)+' '+furnitureSize(node).join(' '))
+}
+function fFind(list,query){
+  const terms=fNorm(query).split(' ')
+  return list.filter(n=>{
+    const words=fWords(n)
+    return terms.every(t=>words.includes(t))
+  }).sort((a,b)=>Number(fNorm(b.name).includes(terms.join(' ')))-Number(fNorm(a.name).includes(terms.join(' '))))
+}
+function furnitureLocate(item){
+  if(!item)return
+  modal.close()
+  mode('pick');select(null);reveal(item);focus(item);select(item)
+  main.classList.remove('show')
+}
+
+// Встроенный поиск открыт и на листах комнат, и на контекстных схемах.
+function drawingSwitcher(root){
+  const trigger=document.createElement('button')
+  trigger.className='drawingPick'
+  trigger.innerHTML=studioIcon('search')+'<span>Сменить объект</span>'
+  trigger.title='Найти и открыть чертёж'
+  trigger.setAttribute('aria-label','Сменить объект')
+  trigger.setAttribute('aria-haspopup','dialog')
+  $('close').before(trigger)
+  trigger.onclick=()=>{
+    const unfolded=root.dataset.unit==='sofa'?root.dataset.unfolded==='true':extended
+    const sample=root.sample
+    const catalog=sample?.catalog||furnitureCatalog(unfolded===extended?objects:layout06(revisions[5],unfolded))
+    const finder=document.createElement('dialog')
+    finder.className='fFinder'
+    finder.setAttribute('aria-label','Выбрать чертёж')
+    finder.innerHTML=`<div class="fFindHead">${studioIcon('search')}<input type="search" placeholder="Предмет, деталь или размер" aria-label="Найти объект" autocomplete="off">${fButton('data-cancel','Закрыть поиск','close',null,false)}</div>
+      <div class="fFindFilter"><select aria-label="Помещение"><option value="">Вся квартира</option>${rooms.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')}<option value="0">Стены и проёмы</option></select><small></small></div>
+      <div class="fFindScope" role="group" aria-label="Какие объекты искать">
+        <button data-scope="groups">Комплекты</button><button data-scope="items">Предметы</button><button data-scope="parts">Детали</button>
+      </div><div class="fResults"></div>`
+    document.body.append(finder)
+    const search=finder.querySelector('input'),filter=finder.querySelector('select'),results=finder.querySelector('.fResults')
+    if(sample){
+      filter.hidden=true
+      finder.querySelector('.fFindScope').hidden=true
+    }
+    let scope=sample?'':'groups'
+    function show(){
+      const q=search.value.trim()
+      const sets={groups:catalog.roots.filter(n=>!n.item),items:[...catalog.byItem.values()],parts:[...catalog.nodes.values()].filter(n=>n.parent&&!n.item)}
+      const source=scope?sets[scope]:[...catalog.nodes.values()]
+      for(const b of finder.querySelectorAll('[data-scope]'))b.setAttribute('aria-pressed',b.dataset.scope===scope)
+      const found=source.filter(n=>!filter.value||n.room===+filter.value)
+      const matches=q?fFind(found,q):found
+      finder.querySelector('small').textContent=(q?'Найдено':'Всего')+' · '+matches.length
+      results.innerHTML=matches.map(n=>{
+        const title=[sample?'Образец':roomName(n.room),...furnitureLineage(n).slice(0,-1).map(p=>p.name)].join(' / ')
+        return `<button data-jump="${n.id}">${fIcon(n.children?.length?'axon':'side')}<span><b>${esc(n.name)}</b><small>${esc(title)}</small></span><em>${fSize(n)}</em></button>`
+      }).join('')||'<p>Ничего не найдено. Измените запрос или выберите другую комнату.</p>'
+      results.scrollTop=0
+    }
+    search.oninput=()=>{scope=search.value||sample?'':'groups';show()}
+    filter.onchange=()=>{
+      if(!search.value&&filter.value&&!catalog.roots.some(n=>!n.item&&n.room===+filter.value))scope='items'
+      show()
+    }
+    finder.onkeydown=e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        if(e.target===filter)return
+        e.preventDefault()
+        const next=e.key==='ArrowDown'?e.target===search?results.firstElementChild:e.target.nextElementSibling:e.target.previousElementSibling
+        if(next?.matches('button[data-jump]'))next.focus()
+        else search.focus()
+      }else if(e.target===search&&e.key==='Enter')results.querySelector('button')?.click()
+    }
+    finder.onclick=e=>{
+      const b=e.target.closest('button')
+      if(b?.dataset.scope){scope=b.dataset.scope;show();return}
+      if(e.target===finder||b)finder.close()
+      if(sample&&b?.dataset.jump)return sample.choose(catalog.nodes.get(b.dataset.jump))
+      if(b?.dataset.jump)openFurniture(b.dataset.jump,{unfolded:b.dataset.jump.startsWith('sofa')?unfolded:extended})
+    }
+    finder.onclose=()=>finder.remove()
+    show();finder.showModal();search.focus()
+  }
+  root.querySelector('.kTabs').setAttribute('aria-label',root.querySelector('.kTabs').getAttribute('aria-label')||'Разделы')
+}
+function furnitureRows(nodes,visible,numbered){
+  return nodes.map((n,i)=>`<div class="fRow">
+    ${visible?'<input type="checkbox" aria-label="Показать '+esc(n.name)+'" data-visible="'+n.id+'" '+(visible.has(n.id)?'checked':'')+(visible.size===1&&visible.has(n.id)?' disabled':'')+'>':''}
+    <button type="button" data-pick="${n.id}">${numbered?'<em>'+(i+1)+'</em>':''}<span><b>${esc(n.name)}</b><small>${fSize(n)}</small></span>${fIcon(n.children?.length?'go':'fit')}</button>
+    </div>`).join('')
+}
+function furnitureExport(root,node,visible,csv){
+  const members=node.children?.length?node.children.filter(x=>visible.has(x.id)):[node]
+  const parts=members.flatMap(n=>furnitureLeaves(n).map(p=>[
+    node===n?1:node.children.indexOf(n)+1,furnitureLineage(p).slice(0,-1).map(a=>a.name).join(' / '),p.name,...furnitureSize(p)
+  ]))
+  const headers=['Поз.','Узел','Деталь','Ширина, мм','Глубина, мм','Высота, мм']
+  if(csv){
+    const rows=[headers,...parts].map(row=>row.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(';')).join('\r\n')
+    return studyDownload('\uFEFF'+rows,'4С-'+node.name+'.csv','text/csv;charset=utf-8')
+  }
+  const guide=furnitureGuide(node)
+  const clashes=members.flatMap(furnitureLeaves).filter(n=>n.conflicts?.length)
+  const warning=clashes.map(n=>n.parent.name+' — '+n.conflicts.map(hit=>hit.item.name).join(', ')).join('. ')
+  const titlePath=furnitureLineage(node).map(n=>n.name).join(' / ')
+  const pages=['Объём','Спереди','Сбоку','Сверху'].map((title,i)=>({
+    title:titlePath+' · '+title,sub:['Наружные размеры в сборе, мм. '+guide.why,guide.how,guide.check,'Ориентация как на общем плане квартиры. Наружные размеры в мм.'+(warning?' Проверить ход створок около светильников. '+warning:'')][i],
+    body:furnitureDrawing(node,{projection:['axon','front','side','top'][i],visible})
+  }))
+  if(members.length>1){
+    pages.push({title:titlePath+' · сборка',sub:'Номера соответствуют позициям ведомости. '+guide.how,
+      body:furnitureDrawing(node,{spread:true,visible})})
+  }
+  const tr=(row,tag='td')=>'<tr>'+row.map(c=>'<'+tag+'>'+esc(c)+'</'+tag+'>').join('')+'</tr>'
+  for(let i=0;i<parts.length;i+=16){
+    pages.push({title:titlePath+' · состав',sub:'Эскизная ведомость наружных размеров. Не использовать как карту раскроя. '+guide.check,
+      body:'<table>'+tr(headers,'th')+parts.slice(i,i+16).map(r=>tr(r)).join('')+'</table>'})
+  }
+  printSheets(root,pages)
+}
+
+
+function furnitureSwingPreview(door,progress){
+  const [w,d]=furnitureSize(door),unit=w/24
+  const left=door.hinge==='left',pivot=left?d/2:w-d/2
+  const turn=furnitureHinge(door,progress*90)
+  const arc=Array.from({length:31},(_,i)=>furnitureHinge(door,i*3).corners[left?1:0])
+  const minX=Math.min(-unit*2,...door.conflicts.map(c=>c.cx-c.radius-unit))
+  const maxX=Math.max(w+unit*2,...door.conflicts.map(c=>c.cx+c.radius+unit))
+  const front=Math.min(-w-unit,...door.conflicts.map(c=>c.cy-c.radius-unit))
+  const back=Math.max(unit*3,...door.conflicts.map(c=>c.cy+c.radius+unit))
+  const lamps=door.conflicts.map(({cx,cy,radius})=>C(cx,cy,radius,turn.hits(cx,cy,radius)?'#ee976d':'#ffe0a9','#a86b33',unit*.12))
+  const svg=kitchenSvg([minX,-back,maxX-minX,back-front].join(' '),'Условная траектория от планки до плафона',
+    `<g transform="scale(1 -1)">${R(0,d,w,unit*1.35,'#dae6e1',unit*.12,'#81968b',unit*.09)}
+    ${R(0,0,w,d,'#d2dcd9',0,'#677d76',unit*.08)}
+    ${L('M'+pivot+' '+d/2+'L'+arc.join(' ')+'Z','#48857e',unit*.11,'#e1f0ea',unit*.35+' '+unit*.18)}
+    ${lamps.join('')}<polygon points="${turn.corners.join(' ')}" stroke="#165e54" stroke-width="${unit*.14}" fill="#378779"/>${C(pivot,d/2,unit*.35,'#14544d','none',0)}</g>`)
+  return svg
+}
+
+function drawerMount(drawer){
+  const face=drawer.children[0],body=drawer.children[1]
+  const width=furnitureSize(face)[0],outer=furnitureSize(body)[0],t=board06
+  const origin=(width-outer)/2
+  const opening=drawer.parent?furnitureSize(drawer.parent)[0]:width
+  const margin=(opening-width)/2
+  const panel=margin>0&&margin<=40?margin:drawer.load?18:board06
+  const end=width-origin
+  const view=kitchenSvg([-panel-8,-5,width+2*panel+16,158].join(' '),'Монтаж короба · фрагмент сверху',
+    R(-panel,0,panel,142,'#dbbb8d',0,ink,2)+R(width,0,panel,142,'#dbbb8d',0,ink,2)+
+    R(origin,0,outer,130,'#f4e7cf',0,'none')+R(origin,0,t,130,wood,0,ink,2)+R(end-t,0,t,130,wood,0,ink,2)+
+    R(origin+t,130-t,outer-2*t,t,wood,0,ink,2)+R(0,130,width,t,green,0,ink,2)+
+    [0,end].map(u=>R(u,7,origin,112,'#cd7441',1,'#874720',1)+
+      L('M'+(u+origin/2)+' 15v96','#ffe9c4',3)).join('')+
+    T(width/2,69,'Короб',25,ink,640))
+  return '<div class="fMount">'+view+'<p>Рыжим показано место под направляющие, по '+mm(origin)+' мм с каждой стороны. Фасад внизу.</p></div>'
+}
+
+
+function openFurniture(id,initial={}){
+  const alternate=initial.unfolded!==undefined&&initial.unfolded!==extended
+  const sample=!!id?.children?.length
+  const catalog=sample?furnitureIndex([id]):furnitureCatalog(alternate?layout06(revisions[5],initial.unfolded):objects)
+  const target=sample?id:typeof id==='object'?catalog.byItem.get(id):catalog.nodes.get(id)
+  if(!target)return
+  const unit=furnitureLineage(target)[0]
+  const kitchen=unit.key==='kitchen',hall=unit.key==='entry',cats=unit.key==='cats'
+  const tabs={drawing:'Чертёж'}
+  if(kitchen||hall||cats)tabs.views='Ракурсы'
+  if(kitchen||hall)tabs.storage='Хранение'
+  if(kitchen)Object.assign(tabs,{plan:'Доступ',lighting:'Свет'})
+  if(hall)tabs.robot='Робот'
+  if(cats)Object.assign(tabs,{levels:'Уровни',tower:'Фасад',cabin:'Рубка',route:'Маршрут'})
+  if(unit.room&&!sample)tabs.room='В комнате'
+  const state={unfolded:extended,tab:'drawing',node:target,visible:new Set(),dims:true,projection:'axon',yaw:26,pitch:22,
+    open:false,spread:false,cut:null,travel:'',progress:1,tool:'',info:false,empty:false,marks:false,
+    camera:kitchen?1:0,level:0,plane:0,access:'all',module:catalog.modules.findIndex(o=>o.index===1),
+    drawer:0,place:0,lights:[100,100,100],deck:'',roomView:'plan',turn:0,...initial}
+  if(!tabs[state.tab])state.tab='drawing'
+  const tabBar=Object.entries(tabs).map(([k,name])=>fButton('data-fview="'+k+'"',name,null,k===state.tab)).join('')
+  dialog(unit.name,`<div class="kitchenStudy fStudy" data-unit="${unit.key}">
+    <div class="kTabs" role="group" aria-label="Раздел чертежа">${tabBar}</div>
+    <div class="kBody">
+      <div class="kBoard">
+        <div class="kTools"><span></span></div>
+        <div class="fCrumbs"></div>
+        <div class="fBar"></div>
+        <div class="fTune" hidden></div>
+        <div class="kViewport"><div class="kCanvas"></div><div class="fHover" hidden></div></div>
+        <div class="fMobile"></div>
+      </div>
+      <div class="kSide"><div class="fSideHead"></div><div class="fSideBody"></div></div>
+    </div></div>`)
+  const root=modal.querySelector('.fStudy'),get=s=>root.querySelector(s)
+  root.dataset.unfolded=state.unfolded
+  if(sample)root.sample={catalog,choose}
+  const fit=drawingViewport(root),canvas=get('.kCanvas'),side=get('.kSide')
+  const compact=()=>matchMedia('(max-width:960px)').matches
+  const panelLabel=get('[data-panel] span')
+  const all=()=>state.node.children?.length?state.node.children:[state.node]
+  const shown=()=>all().filter(n=>state.visible.has(n.id))
+  const firstItem=n=>n.item||n.children?.map(firstItem).find(Boolean)
+  const owner=n=>furnitureLineage(n).find(p=>p.item)?.item||firstItem(n)
+  const labels={axon:'Объём',front:'Спереди',side:'Сбоку',top:'Сверху'}
+  const note=get('.kTools>span')
+  const ctx={state,catalog,unit,owner,kitchen,hall,cats}
+  const hover=get('.fHover')
+  const markerList=kitchen?kitchenPoints.map(({x,y,z,name},i)=>({box:[x,y,z,x,y,z],label:name,number:i+1})):
+    hall?entryPoints.map(([name,label,,,edge],i)=>{
+      const b=objects.find(o=>o.name===name).box
+      const z=pointHeight(b,edge)
+      return {box:[b[0],b[1],z,b[3],b[4],z],label,number:i+1}
+    }):[]
+  const enabled=new Set(markerList.map(p=>p.number))
+  function availablePoints(){
+    return markerList.filter(({box})=>shown().some(({box:[x,,z,X,,Z]})=>x<=box[0]&&box[0]<X&&box[2]>=z-20&&box[2]<=Z+20))
+  }
+  function selectNode(n){
+    state.node=n
+    state.visible=new Set(all().map(p=>p.id))
+    state.travel='';state.open=false;state.spread=false;state.cut=null;state.tool='';state.progress=1;state.marks=false
+    state.info=!n.children?.length
+    const module=furnitureLineage(n).find(p=>p.module)?.module||
+      (kitchen&&n!==unit&&catalog.modules.find(m=>m.bodies.some(b=>b.item===owner(n))))
+    if(module){
+      state.module=catalog.modules.indexOf(module)
+      const drawer=furnitureLineage(n).find(p=>p.load)
+      state.opened=drawer?.load
+      state.place=drawer?module.spaces.indexOf(drawer.load):0
+    }
+    if(hall){
+      const item=owner(n)
+      state.drawer=item?.kind==='shoeDrawer'?3:item?.kind==='robotKit'?4:item?.name==='С3 · ящик для мелочей'?5:0
+    }
+  }
+  function choose(n){
+    if(!n)return
+    state.tab='drawing'
+    selectNode(n)
+    if(compact())fit.panel(false)
+    render(true)
+  }
+  function navigation(){
+    const path=furnitureLineage(state.node)
+    const siblings=state.node.parent?.children||[]
+    const end=path.length-1
+    if(!end){
+      get('.fCrumbs').innerHTML='<span class="fHelp">'+icon('pick')+(state.node.children?.length?'Нажмите на элемент, чтобы открыть его чертёж':'Потяните рисунок для перемещения. Колесо меняет масштаб.')+'</span>'
+      return
+    }
+    get('.fCrumbs').innerHTML=(end?fButton('data-up','На уровень выше','back',null,false):'')+
+      '<div>'+path.map((n,i)=>i===end?'<b>'+esc(n.name)+'</b>':fButton('data-pick="'+n.id+'"',n===unit?'Всё':n.name,null)+fIcon('go')).join('')+'</div>'+
+      (siblings.length>1?'<div class="fStep">'+fButton('data-step="-1"','Предыдущий объект','back',null,false)+
+        '<small>'+(siblings.indexOf(state.node)+1)+' / '+siblings.length+'</small>'+fButton('data-step="1"','Следующий объект','go',null,false)+'</div>':'')
+  }
+  function reach(o){
+    return o.kind==='slide'?Math.min(furnitureSize(o)[0],furnitureSize(o.parent)[0]-furnitureSize(o)[0]):o.travel
+  }
+  function motionText(o){
+    return o.hinge&&o.kind!=='slide'?'Створка · '+Math.round(state.progress*90)+'°':(o.hinge?'Сдвиг ':'Вылет ')+mm(reach(o)*state.progress)+' мм'
+  }
+  function cutLength(){
+    const [w,d,h]=furnitureSize({box:shown().length===all().length?state.node.box:bounds(shown().map(n=>n.box)),side:state.node.side})
+    return state.projection==='top'?h:state.projection==='side'?w:d
+  }
+  function adjust(){
+    const s=state
+    const tool=get('.fTune')
+    const slider=(name,label,value,min,max,suffix)=>`<label>${label}<input type="range" aria-label="${label}" data-adjust="${name}" min="${min}" max="${max}" value="${value}"><output>${value}${suffix}</output></label>`
+    let html=''
+    if(s.tool==='rotate'&&s.tab==='drawing')html=slider('yaw','Поворот',s.yaw,-180,180,'°')+slider('pitch','Наклон',s.pitch,4,78,'°')+fButton('data-neutral','Исходный угол','reset',null,false)
+    if(s.cut!==null){
+      const max=cutLength()
+      html+=slider('cut',s.projection==='top'?'Сверху':s.projection==='side'?'Справа':'От фасада',Math.min(max-1,Math.round(s.cut*max/100)),0,max-1,' мм')
+    }
+    if(s.travel){
+      const n=catalog.nodes.get(s.travel)
+      html+=(reach(n)?slider('travel',n.hinge?'Сдвиг':'Вылет',Math.round(reach(n)*s.progress),0,reach(n),' мм'):slider('travel',n.hinge==='left'?'Петли слева':'Петли справа',Math.round(s.progress*90),0,90,'°'))+fButton('data-motion=""','Закрыть',null)
+    }
+    if(s.tool==='points')html=availablePoints().map(({number,label})=>`<label><input type="checkbox" data-point="${number}" ${enabled.has(number)?'checked':''}>${number} · ${label}</label>`).join('')
+    tool.innerHTML=html
+    tool.hidden=!html
+  }
+  function geometryMenu(){
+    const s=state
+    const leaves=shown().flatMap(furnitureLeaves)
+    const doors=leaves.some(o=>['door','drawerFace','greenDoor','mirrorDoor','slide','service'].includes(o.kind))&&leaves.length>1
+    const switches=[
+      ['rotate','Поворот','rotate',s.tool==='rotate'],
+      ['dims','Размеры','size',s.dims&&!s.spread],
+      ...(doors?[['open','Снять фасады','doors',s.open]]:[]),
+      ['cut','Разрез','dissect',s.cut!==null],
+      ...(shown().length>1?[['spread','Разнести детали','split',s.spread]]:[]),
+      ...(availablePoints().length?[['marks','Точки','pin',s.marks]]:[])
+    ]
+    get('.fBar').innerHTML='<div class="fSegment">'+Object.entries(labels).map(([key,name])=>fButton('data-proj="'+key+'"',name,key,s.projection===key)).join('')+'</div>'+
+      '<div class="fModes">'+switches.map(([key,name,icon,on])=>fButton('data-mode="'+key+'" data-short="'+furnitureShort[key]+'"',name,icon,on)).join('')+'</div>'
+    adjust()
+  }
+  let narrow
+  function paint(){
+    const s=state
+    narrow=canvas.clientWidth<620
+    hover.hidden=true
+    const marks=s.marks?availablePoints().filter(p=>enabled.has(p.number)):[]
+    const sheet=furnitureDrawing(s.node,{...s,markers:marks,compact:narrow})
+    canvas.innerHTML=sheet
+    const pose=s.spread?'Детали разнесены':s.travel?motionText(catalog.nodes.get(s.travel)):
+      s.cut!==null?'Срез · '+mm(s.cut*cutLength()/100)+' мм':s.open?'Без фасадов':s.projection==='top'?'Как на плане':labels[s.projection]
+    const caption=[pose,s.projection==='axon'?s.yaw+'° / '+s.pitch+'°':'',s.dims&&!s.spread?'мм':''].filter(Boolean).join(' · ')
+    note.textContent=caption
+    root.dataset.drawingId=s.node.id+'-'+s.projection
+    root.dataset.figure=(s.node===unit?'':furnitureLineage(s.node).slice(1).map(p=>p.name).join(' / ')+' · ')+caption+(unit.key==='sofa'?s.unfolded?' · На двоих':' · Собран':'')
+    root.dataset.selection=shown().length===all().length?'':shown().map(n=>n.name).join(', ')
+  }
+  function sidePanel(){
+    const n=state.node
+    const nodes=shown(),partial=nodes.length!==all().length
+    const dimensions=partial?furnitureSize({box:bounds(nodes.map(n=>n.box)),side:n.side}):furnitureSize(n)
+    const current=partial?'Выбрано · '+nodes.length:n.name
+    const facts=furnitureGuide(n)
+    const summary=dimensions.map((d,i)=>'<div><small>'+['Ширина','Глубина','Высота'][i]+'</small><b>'+mm(d)+'</b></div>').join('')
+    const moving=[...catalog.nodes.values()].filter(p=>(p.travel||p.hinge)&&(p===n||n.id.startsWith(p.id+'/')||nodes.some(b=>p===b||p.id.startsWith(b.id+'/'))))
+    const openable=moving.filter(o=>o.travel),doors=moving.filter(o=>o.hinge)
+    const status=state.spread?'В сборе':state.travel?'В закрытом виде':partial?'По крайним граням':n===unit&&n.children?.length?'Габарит комплекта':n.kind==='drawer'?'Вместе с фасадом':'Внешний размер'
+    const context=n===unit?'':fButton('data-pick="'+unit.id+'"','Вернуть комплект','reset')
+    const control=state.info||!n.children?.length
+    get('.fSideHead').innerHTML=`<div class="fKicker">${status} · мм${facts.example?' · эскиз':''}</div><h3>${esc(current)}</h3><div class="fStats">${summary}</div>
+      ${n.children?.length?'<div class="fSeg">'+fButton('data-info="0"','Состав','items',!control)+fButton('data-info="1"','Как устроено','guide',control)+'</div>':n.parent?fButton('data-up','Состав узла','back'):''}`
+    const body=get('.fSideBody')
+    const drawer=furnitureLineage(n).find(o=>o.kind==='drawer')
+    const hinge=catalog.nodes.get(state.travel)
+    const warnings=moving.filter(o=>o.conflicts?.length)
+    const alerts=warnings.map(door=>{
+      const item=door.conflicts[0].item
+      const subject=door.parent.name
+      const aim=door.conflicts[0].from+door.conflicts[0].until
+      return `<button class="fAlert" data-test-door="${door.id}" data-angle="${Math.round(aim/2)}">
+        ${fIcon('alert')}<span><b>Проверить · ${esc(item.name)}</b><small>${esc(subject)} · возможное касание</small></span>${fIcon('go')}</button>`
+    }).join('')
+    const joints=furnitureJoints(n)
+    const contacts=joints.length?'<div class="fJoints"><h4>Соседние грани</h4><p>Выберите, чтобы увидеть две детали вместе.</p>'+
+      joints.map(({node,where})=>fButton('data-joint="'+node.id+'"',where+' · '+node.name,'layers')).join('')+'</div>':''
+    const tips=`<div class="fGuide"><h4>Назначение</h4><p>${esc(facts.why)}</p>
+      <h4>Как собрать и использовать</h4><p>${esc(facts.how)}</p>${drawer?drawerMount(drawer):''}${contacts}
+      <div class="fCheck"><b>До изготовления</b><p>${esc(facts.check)}</p></div></div>`
+    let rows=''
+    if(!control){
+      rows=`<div class="fCount"><b>Элементы · ${nodes.length} из ${all().length}</b><button data-all ${partial?'':'disabled'}>Показать все</button></div>
+      <div class="fList">${furnitureRows(all(),state.visible,state.spread)}</div>`
+    }
+    let action=''
+    for(const collection of [openable,doors]){
+      if(!collection.length)continue
+      const isDoor=collection===doors
+      const first=collection[0]
+      const options=collection.map(p=>{
+        const parent=furnitureLineage(p).find(b=>b.module)
+        const prefix=n===unit&&parent?kitchenInfo(parent.module)[0]+' · ':isDoor&&p.parent&&p.parent!==n?p.parent.name+' · ':''
+        return '<option value="'+p.id+'" '+(p.id===state.travel?'selected':'')+'>'+esc(prefix+p.name)+'</option>'
+      }).join('')
+      const verb=isDoor?first.kind==='slide'?'Сдвинуть':'Открыть':'Выдвинуть'
+      const label=isDoor?'Открыть фасад':openable.some(n=>n.kind==='drawer')?'Выдвинуть ящик':'Выдвинуть модуль'
+      action+=collection.length===1?fButton('data-motion="'+(state.travel===first.id?'':first.id)+'"',state.travel===first.id?'Закрыть':verb+(reach(first)?' · '+reach(first)+' мм':' створку'),isDoor?'doors':'shift',state.travel===first.id):
+        '<label class="fTravel">'+fIcon(isDoor?'doors':'shift')+'<select data-run aria-label="'+label+'"><option value="">'+label+'…</option>'+options+'</select></label>'
+    }
+    if(state.travel){
+      action+='<small>На чертеже показан габарит с открытой частью. Сверьте ход по выбранной фурнитуре.</small>'
+      if(tabs.room)action+=fButton('data-inspect','Проверить в комнате','rooms')
+    }
+    if(hinge?.conflicts){
+      const warning=hinge.conflicts.length?'Оранжевым показан плафон. Проверьте сторону открывания, ось петли и зазор при движении.':'Петли показаны условно. Сверьте дугу с соседними фасадами и стеной.'
+      action+='<div class="fSwing">'+furnitureSwingPreview(hinge,state.progress)+'</div><small>'+warning+'</small>'
+    }
+    body.innerHTML=`<div class="fButtons">${action}${unit.key==='sofa'?fButton('data-sofa',state.unfolded?'Собрать диван':'Разложить диван','shift'):''}</div>
+      ${alerts}${control?tips:rows}
+      <div class="fActions">${context}${sample?'':fButton('data-locate','На плане','pin')}
+      ${fButton('data-kit','Комплект А3','print')}${fButton('data-bill','Ведомость CSV','save')}
+      ${unit.sheet&&typeof planCatalog!=='undefined'&&!location.pathname.includes('/history/')?fButton('data-sheet','Лист альбома','sheets'):''}
+      ${unit.room===7?fButton('data-pipes','Трубы и доступ','slider'):''}</div>
+      <p class="fFoot">${control?(facts.example?'Деталировка внутри габарита условная. ':'')+'Эскиз. Сверить крепления и допуски на месте.':'Выберите название, чтобы открыть деталь. Галочки управляют видимостью.'}</p>`
+    get('.fMobile').innerHTML=`<button data-show-info><b>${esc(current)}</b><span>${dimensions.map(mm).join(' × ')} мм</span>${fIcon('go')}</button>`
+  }
+  function render(reset=false){
+    const drawing=state.tab==='drawing'
+    root.dataset.view=state.tab
+    panelLabel.textContent=drawing?'Детали':'Описание'
+    for(const button of root.querySelectorAll('[data-fview]'))button.setAttribute('aria-pressed',state.tab===button.dataset.fview)
+    get('.fCrumbs').hidden=get('.fMobile').hidden=!drawing
+    hover.hidden=true
+    get('.fSideHead').hidden=!drawing
+    if(drawing){
+      navigation();geometryMenu();sidePanel();paint()
+    }else{
+      const scene=furnitureContext(ctx)
+      if(state.tab==='room'&&state.travel)adjust()
+      else get('.fTune').hidden=true
+      get('.fBar').innerHTML=scene.controls
+      get('.fSideBody').innerHTML=scene.info+`<div class="fActions">${fButton('data-return','К чертежу','axon')}${fButton('data-locate','На плане','pin')}</div>`
+      canvas.innerHTML=scene.svg
+      note.textContent=scene.caption
+      root.dataset.drawingId=state.node.id+'-'+state.tab
+      root.dataset.figure=scene.caption
+      root.dataset.selection=''
+      ctx.locate=scene.locate
+    }
+    if(reset){fit();side.scrollTop=0}
+    get('.fCrumbs>div')?.lastElementChild?.scrollIntoView({block:'nearest',inline:'end'})
+  }
+
+
+  function syncMotion(){
+    const part=catalog.nodes.get(state.travel)
+    if(kitchen){
+      const module=part&&furnitureLineage(part).find(n=>n.module)?.module
+      if(module)state.module=catalog.modules.indexOf(module)
+      state.opened=part?.kind==='cargo'?{cargo:module,travel:part.travel}:part?.load
+      if(part?.load)state.place=module.spaces.indexOf(part.load)
+    }else if(hall){
+      state.drawer=part?Math.max(0,fEntryDrawers.indexOf(owner(part).name)):0
+    }
+  }
+  function move(id,progress=1){
+    const part=catalog.nodes.get(id)
+    if(part?.parent&&(state.node===part||state.node.id.startsWith(id+'/')))selectNode(part.parent)
+    Object.assign(state,{travel:id,progress,cut:null,spread:false,tool:'',open:false})
+    syncMotion()
+    if(id&&state.projection==='front')state.projection='axon'
+    render()
+    if(compact())fit.panel(false)
+    fit()
+  }
+  function changeMode(mode){
+    const s=state
+    if(mode==='rotate'){
+      s.tool=s.tool==='rotate'?'':'rotate'
+      s.projection='axon'
+    }
+    if(mode==='cut'||mode==='marks'||mode==='spread')s.tool=''
+    if(mode==='dims'){
+      s.dims=s.spread||!s.dims
+      s.spread=false
+    }
+    if(mode==='open')s.open=!s.open
+    if(mode==='spread'){
+      s.spread=!s.spread
+      if(s.spread){s.info=false;s.open=false;s.projection='axon';s.cut=null;s.travel='';s.marks=false}
+    }
+    if(mode==='cut'){
+      s.cut=s.cut===null?45:null
+      s.spread=false;s.travel=''
+    }
+    if(mode==='marks'){
+      s.marks=!s.marks
+      if(s.marks){s.tool='points';s.spread=false}
+    }
+    if(s.tool==='points'){s.cut=null;s.travel=''}
+    if(s.tool==='rotate'||mode==='cut'||mode==='spread')s.marks=false
+    if(s.travel&&s.open)s.travel=''
+    if(mode!=='dims')syncMotion()
+    render()
+  }
+  function showContext(tab){
+    state.tab=tab
+    if(compact())fit.panel(false)
+    render(true)
+  }
+  root.oninput=e=>{
+    const name=e.target.dataset.adjust
+    if(!name)return
+    const value=e.target.valueAsNumber
+    let suffix='°'
+    if(name==='cut'){
+      suffix=' мм'
+      state.cut=100*value/cutLength()
+    }else if(name==='travel'){
+      const part=catalog.nodes.get(state.travel)
+      const length=reach(part)
+      if(length)suffix=' мм'
+      state.progress=value/(length||90)
+      if(part.conflicts&&get('.fSwing'))get('.fSwing').innerHTML=furnitureSwingPreview(part,state.progress)
+    }else state[name]=value
+    e.target.nextElementSibling.textContent=value+suffix
+    if(state.tab==='room'){
+      const scene=furnitureContext(ctx)
+      canvas.innerHTML=scene.svg
+      get('.fSideBody p').textContent=scene.message
+    }else paint()
+  }
+  root.onchange=e=>{
+    const d=e.target.dataset
+    if(d.visible){
+      if(e.target.checked)state.visible.add(d.visible)
+      else if(state.visible.size>1)state.visible.delete(d.visible)
+      state.travel='';state.spread=false;state.open=false;syncMotion()
+      if(!availablePoints().length){state.marks=false;state.tool=''}
+      render();fit()
+      get('[data-visible="'+d.visible+'"]')?.focus({preventScroll:true})
+    }
+    if(d.point){
+      if(e.target.checked)enabled.add(+d.point)
+      else enabled.delete(+d.point)
+      paint()
+    }
+    if('run' in d)move(e.target.value)
+    if('extra' in d)changeExtra(e.target.dataset.extra,e.target.value)
+  }
+  function changeExtra(key,value){
+    const next=furnitureAction(ctx,key,value)
+    if(next)return furnitureLineage(next)[0]===unit?choose(next):openFurniture(next.id)
+    if(kitchen&&['module','box','place'].includes(key)){
+      const {opened,place,module}=state
+      selectNode(unit.children[module])
+      Object.assign(state,{opened,place})
+      const moving=opened?.cargo?o=>o.kind==='cargo':o=>o.load&&o.load===opened
+      const part=opened&&[...catalog.nodes.values()].find(moving)
+      state.travel=part?.id||''
+    }
+    if(hall&&key==='drawer'){
+      const drawer=state.drawer
+      const o=objects.find(o=>o.name===fEntryDrawers[drawer])
+      const item=catalog.byItem.get(o)
+      selectNode(item?.parent||unit)
+      state.drawer=drawer
+      state.travel=(item?.travel?item:item?.children.find(c=>c.travel))?.id||''
+    }
+    render(true)
+    if(compact()&&key!=='lamp')fit.panel(false)
+  }
+  root.onclick=e=>{
+    const button=e.target.closest('button,[data-part],[data-piece],[data-block],[data-module],[data-deck]')
+    if(!button)return
+    const d=button.dataset,s=state,n=s.node
+    if('inspect' in d)return showContext('room')
+    if(d.fview)return showContext(d.fview)
+    if('return' in d)return showContext('drawing')
+    if('locate' in d){
+      const source=s.tab==='drawing'?owner(shown()[0]):ctx.locate
+      if(alternate){
+        sofa(s.unfolded)
+        return furnitureLocate(objects.find(o=>o.name===source?.name&&o.room===source.room))
+      }
+      return furnitureLocate(source||owner(n))
+    }
+    if(s.tab==='room'&&'motion' in d)return move(d.motion)
+    if(s.tab!=='drawing'){
+      if(d.piece!==undefined){
+        const o=s.tab==='room'?ctx.room.items[d.piece]:objects.find(p=>p.name===d.piece)
+        const part=catalog.byItem.get(o)
+        if(!part)return
+        return furnitureLineage(part)[0]===unit?choose(part):openFurniture(part.id)
+      }
+      if(d.block)return changeExtra('module',catalog.modules.findIndex(m=>m.id===d.block))
+      if(d.module!==undefined)return changeExtra('module',d.module)
+      if(d.deck!==undefined)return changeExtra('deck',d.deck)
+      if(d.extra)return changeExtra(d.extra,button.value)
+      return
+    }
+    if('kit' in d||'bill' in d)return furnitureExport(root,n,state.visible,'bill' in d)
+    if('sheet' in d){
+      const {node,opened,...params}=s
+      const figure={sofa:s.unfolded?1:0,tv:2,bedroom:1,study:1,office:1,'study-closet':2,'office-closet':2,corridor:1,laundry:1,wc:1,shower:2,loggia:1}
+      return openAlbumPage(unit.sheet,unit.name,figure[unit.key]||0,()=>openFurniture(node.id,params))
+    }
+    if('pipes' in d)return openPlumbing()
+    if('sofa' in d)return openFurniture('sofa',{unfolded:!s.unfolded,projection:s.projection})
+    if('showInfo' in d){s.info=true;sidePanel();fit.panel(true);side.scrollTop=0;return}
+    if('info' in d){
+      s.info=!!+d.info;sidePanel();side.scrollTop=0;get('[data-info="'+d.info+'"]').focus({preventScroll:true});return
+    }
+    if('joint' in d){
+      const peer=catalog.nodes.get(d.joint)
+      selectNode(n.parent)
+      state.visible=new Set([n.id,peer.id])
+      state.tab='drawing'
+      state.projection='axon'
+      if(compact())fit.panel(false)
+      render(true)
+      return
+    }
+    if('testDoor' in d)return move(d.testDoor,+d.angle/90)
+    if('motion' in d)return move(d.motion)
+    if('up' in d)return choose(n.parent)
+    if('step' in d){
+      const peers=n.parent.children
+      return choose(peers[(peers.indexOf(n)+peers.length+Number(d.step))%peers.length])
+    }
+    if(d.part||d.pick){
+      const next=catalog.nodes.get(d.pick||(e.altKey?d.detail:d.part))
+      return choose(next===n?n.parent:next)
+    }
+    if('neutral' in d){s.yaw=26;s.pitch=22;adjust();paint();return}
+    if(d.mode)return changeMode(d.mode)
+    if(d.proj){s.projection=d.proj;if(s.tool==='rotate')s.tool='';s.spread=false;render(true);return}
+    if('all' in d)choose(n)
+  }
+  const preview=e=>{
+    if(state.tab!=='drawing'||e.pointerType==='touch'||e.buttons)return
+    const part=e.target.closest('[data-part],[data-pick]')
+    const key=part?.dataset.part||part?.dataset.pick
+    const n=catalog.nodes.get(key)
+    if(last===key)return
+    last=key
+    for(const b of canvas.querySelectorAll('[data-part]'))b.classList.toggle('fLit',b.dataset.part===key)
+    for(const b of root.querySelectorAll('.fRow button'))b.classList.toggle('fLit',b.dataset.pick===key)
+    hover.hidden=!n||n===state.node
+    if(n)hover.textContent=n.name+' · '+fSize(n)+' мм'
+  }
+  let last
+  root.onpointermove=preview
+  root.onpointerleave=()=>{
+    last=null
+    hover.hidden=true
+    for(const el of root.querySelectorAll('.fLit'))el.classList.remove('fLit')
+  }
+  const rotation={down:false}
+  const view=get('.kViewport')
+  view.addEventListener('pointerdown',e=>{
+    if(state.tab!=='drawing'||state.projection!=='axon'||!(e.shiftKey||state.tool==='rotate')||e.button!==0||e.pointerType==='touch')return
+    e.stopImmediatePropagation()
+    view.setPointerCapture(e.pointerId)
+    Object.assign(rotation,{down:true,x:e.clientX,y:e.clientY,yaw:state.yaw,pitch:state.pitch})
+  },true)
+  view.addEventListener('pointermove',e=>{
+    if(!rotation.down)return
+    state.yaw=Math.round((rotation.yaw+(e.clientX-rotation.x)*.45+540)%360-180)
+    state.pitch=clamp(Math.round(rotation.pitch-(e.clientY-rotation.y)*.25),4,78)
+    adjust();paint()
+  })
+  view.addEventListener('lostpointercapture',()=>{rotation.down=false})
+  const resize=new ResizeObserver(()=>{
+    if(state.tab==='drawing'&&canvas.clientWidth&&narrow!==(canvas.clientWidth<620))paint()
+  })
+  resize.observe(canvas)
+  root.addEventListener('release-study',()=>resize.disconnect(),{once:true})
+  selectNode(target)
+  Object.assign(state,initial)
+  if(state.travel)syncMotion()
+  if(!tabs[state.tab])state.tab='drawing'
+  render(true)
+}
+

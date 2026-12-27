@@ -20,7 +20,7 @@
 aside:has(#roomsTab[aria-pressed=true])>:not(.tabs,#roomList){display:none!important}
 aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 .studio aside:has(#roomsTab):has(#listTab[aria-pressed=false]):has(#layersTab[aria-pressed=false]) #height{display:none}
-.roomHead,.roomItem,.roomFoot,.roomChip,.toBook,.sheetLinks,.studyActions,.studyZoom,.sideTop{display:flex;align-items:center;gap:6px}
+.roomHead,.roomItem,.roomFoot,.roomChip,.toBook,.studyActions,.studyZoom,.sideTop{display:flex;align-items:center;gap:6px}
 .roomHead{padding:14px 4px 10px;justify-content:space-between}
 .roomHead button,.roomChip button{font-size:12px;color:var(--blue);font-weight:600}
 .roomItem{gap:3px;border-bottom:1px solid #edf0ee;min-height:51px}
@@ -112,31 +112,29 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
  .studio .current-plan{max-width:125px}
 }
 /* Полноразмерное полотно. Только правая панель прокручивается. */
-#modal:has(.kitchenStudy),#modal:has(.sheetHost){width:calc(100vw - 36px);height:calc(100dvh - 36px);max-width:none;max-height:none;--leaf:#146859;--soft:#e7f3ed;padding:0;overflow:hidden;border-radius:15px}
-#modal[open]:is(:has(.kitchenStudy),:has(.sheetHost)){display:flex;flex-direction:column}
-#modal:is(:has(.kitchenStudy),:has(.sheetHost))>.row{position:static;min-height:58px;padding:8px 20px;border-bottom:1px solid var(--line);margin:0}
-#modal:is(:has(.kitchenStudy),:has(.sheetHost)) #content{flex:1;min-height:0}
+#modal:has(.kitchenStudy){width:calc(100vw - 36px);height:calc(100dvh - 36px);max-width:none;max-height:none;--leaf:#146859;--soft:#e7f3ed;padding:0;overflow:hidden;border-radius:15px}
+#modal[open]:has(.kitchenStudy){display:flex;flex-direction:column}
+#modal:has(.kitchenStudy)>.row{position:static;min-height:58px;padding:8px 20px;border-bottom:1px solid var(--line);margin:0}
+#modal:has(.kitchenStudy) #content{flex:1;min-height:0}
 #modal #close{width:38px;height:38px;flex:none;background:#f3f6f4}
 #modal #close:hover{background:#e3eee8}
 #modal #title{font-size:19px}
-#modal .kitchenStudy,.sheetHost{height:100%;display:flex;flex-direction:column;min-width:0}
+#modal .kitchenStudy{height:100%;display:flex;flex-direction:column;min-width:0}
 #modal .kTabs{display:flex;flex-wrap:nowrap;align-items:center;justify-content:start;gap:18px;padding:0 20px;min-height:50px}
 #modal .kTabs>button{border-bottom:2px solid transparent;border-radius:0;font-size:14px;font-weight:550;height:50px;background:white;padding:0 2px;color:var(--gray);white-space:nowrap}
 #modal .kTabs>button[aria-pressed=true]{color:var(--leaf);border-color:var(--leaf);font-weight:650}
 #modal .kTabs>button:hover{color:var(--leaf)}
 #modal .studyActions{margin-left:auto;gap:7px}
 .studyTabSelect{display:none}
-.studyActions button,.sheetLinks button,.sheetLinks a,.kTools button,.eHead button{font:600 13px system-ui;color:var(--leaf);border-radius:8px;gap:6px;background:#f0f5f2;padding:0 10px}
-.studyActions [data-export],.sheetLinks button[data-sheet-print]{background:var(--leaf);color:white}
+.studyActions button,.kTools button,.eHead button{font:600 13px system-ui;color:var(--leaf);border-radius:8px;gap:6px;background:#f0f5f2;padding:0 10px}
+.studyActions [data-export]{background:var(--leaf);color:white}
 #modal .kBody{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #modal .showPanel:not(.focusSheet) .kBody{grid-template-columns:minmax(0,1fr) clamp(316px,24vw,380px)}
 #modal .kBoard{background:#f3f6f4;padding:12px 16px;min-height:0;gap:10px}
-#modal .kBoard>.hallStorage{display:contents}
-#modal .kBoard :is(.eProjections,.hallDrawer,.hallAngles,.kScenes,.kPlanes){margin:0;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:0;min-width:0}
-#modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes) button{font-size:13px;min-height:36px;padding:0 12px;color:#415961;font-weight:550;border:1px solid transparent;border-radius:8px}
-#modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes) button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #1b332b0c;border-color:#bcd2c9;color:#115b4e;font-weight:650}
+#modal .kBoard :is(.eProjections,.kPlanes){margin:0;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:0;min-width:0}
+#modal .kBoard :is(.eProjections,.kPlanes) button{font-size:13px;min-height:36px;padding:0 12px;color:#415961;font-weight:550;border:1px solid transparent;border-radius:8px}
+#modal .kBoard :is(.eProjections,.kPlanes) button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #1b332b0c;border-color:#bcd2c9;color:#115b4e;font-weight:650}
 #modal .kBoard .kPicker{background:white;align-self:center;max-width:100%}
-#modal .catLevels{display:flex}
 #modal .kTools{order:8;min-width:0;flex-wrap:nowrap;display:grid;grid-template-columns:1fr auto 1fr;gap:4px;padding:0}
 #modal .kTools>span{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #modal .kTools button{background:#fff;min-height:35px;color:#334b4c}
@@ -153,19 +151,13 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 #modal .kCanvas [data-piece]:hover{filter:brightness(.95)}
 #modal .kSide{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;max-height:none;padding:18px 17px;background:white;overscroll-behavior:contain}
 #modal .kitchenStudy:not(.showPanel) .kSide,#modal .focusSheet .kSide,.sideTop{display:none}
-#modal .focusSheet :is(.kTabs,.eProjections,.hallDrawer,.hallAngles,.kScenes,.kPlanes,[data-panel],.kPicker,[data-cut]){display:none}
+#modal .focusSheet :is(.kTabs,.eProjections,.kPlanes,[data-panel],.kPicker){display:none}
 #modal .focusSheet .kBoard{gap:5px;padding:4px}
 #modal:has(.focusSheet){width:100vw;height:100dvh;border-radius:0}
 #modal:has(.focusSheet)>.row{display:none}
-#modal .shoeGuide{margin-bottom:12px;padding:10px}
-#modal .shoeGrid svg{height:70px}
 #modal .eHead{gap:6px;margin:14px 0 8px}
 #modal .eHead b{font-size:14px}
 #modal .eHead button{font-size:12px;margin-left:auto;min-height:32px;padding:0 6px}
-#modal .eRow{gap:6px;min-height:40px;border-bottom:1px solid #eef2f0}
-#modal .eRow button{min-width:0;padding:4px 2px;white-space:normal;text-align:left;font-size:13px}
-#modal .eRow button small{white-space:nowrap;font-size:11px}
-#modal .eRow input,#modal .ePoints input{width:18px;height:18px}
 #modal .eSwitches{flex-wrap:wrap;gap:5px}
 #modal .eSwitches button{font-size:12px;background:#f3f6f5;min-height:37px}
 #modal .eSwitches button[aria-pressed=true]{background:var(--soft);color:#105f50}
@@ -185,12 +177,9 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 .roomObjects button{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left;white-space:normal;min-height:44px;border-bottom:1px solid var(--line);border-radius:0;font-size:13px}
 .roomObjects small{font-size:11px;white-space:nowrap}
 .roomObjects button[aria-pressed=true]{background:var(--soft)}
-.sheetLinks{flex:none;justify-content:flex-end;padding:6px 18px;border-bottom:1px solid var(--line)}
-.sheetLinks a{line-height:36px;text-decoration:none;background:none}
-#modal:has(.sheetHost) .drawingSheet{flex:1;min-height:0;width:100%;height:100%}
 @media(max-width:960px){
- #modal:has(.kitchenStudy),#modal:has(.sheetHost){width:100vw;height:100dvh;border-radius:0}
- #modal:is(:has(.kitchenStudy),:has(.sheetHost))>.row{min-height:49px;padding:5px 12px}
+ #modal:has(.kitchenStudy){width:100vw;height:100dvh;border-radius:0}
+ #modal:has(.kitchenStudy)>.row{min-height:49px;padding:5px 12px}
  #modal #title{font-size:16px}
  #modal .showPanel:not(.focusSheet) .kBody{grid-template-columns:minmax(0,1fr)}
  #modal .showPanel:not(.focusSheet) .kSide{position:absolute;inset:auto 0 0 auto;z-index:3;width:min(100%,400px);max-height:86%;border:1px solid var(--line);box-shadow:0 -10px 50px #1d362334;border-radius:15px 15px 0 0;padding:0 14px 20px}
@@ -205,25 +194,23 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 @media(max-width:820px){
  #modal .kTabs>button:not([data-back]){display:none}
  .studyTabSelect{display:block;min-width:0;max-width:75%;height:40px;color:var(--leaf);font:600 15px system-ui;background:white;border-radius:8px;border:1px solid var(--line);padding:0 8px}
- .studyActions button,.sheetLinks button{min-height:40px}
- #modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes,.hallDrawer){display:flex;flex-wrap:nowrap;overflow:auto;justify-content:safe center;max-width:100%;scrollbar-width:thin}
- #modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes,.hallDrawer) button{font-size:12px;padding:0 9px;min-height:39px;flex:none}
+ .studyActions button{min-height:40px}
+ #modal .kBoard :is(.eProjections,.kPlanes){display:flex;flex-wrap:nowrap;overflow:auto;justify-content:safe center;max-width:100%;scrollbar-width:thin}
+ #modal .kBoard :is(.eProjections,.kPlanes) button{font-size:12px;padding:0 9px;min-height:39px;flex:none}
 }
 @media(max-width:550px){
  #modal .kTabs{gap:4px}
- #modal .studyActions button span,.sheetLinks button[data-sheet-print] span{display:none}
+ #modal .studyActions button span{display:none}
  #modal .studyActions button{width:41px;padding:0}
  #modal .kTools{display:flex;justify-content:space-between;gap:4px;padding-bottom:env(safe-area-inset-bottom)}
  #modal .kTools>span{display:none}
  #modal .kTools [data-panel]{min-width:42px;padding:0 8px;gap:5px}
  #modal .studyZoom [data-reset]{width:48px}
- #modal .kBoard :is(.eProjections,.hallAngles,.kScenes,.kPlanes) button{padding:0 7px}
- .sheetLinks{gap:3px;padding:5px}
- .sheetLinks button,.sheetLinks a{font-size:12px;padding:0 6px}
+ #modal .kBoard :is(.eProjections,.kPlanes) button{padding:0 7px}
 }
 @media(max-height:540px){
  #modal .kBoard{padding:4px 8px;gap:3px}
- #modal .kBoard :is(.hallAngles,.kPlanes,.kScenes,.eProjections,.hallDrawer) button{min-height:30px}
+ #modal .kBoard :is(.kPlanes,.eProjections) button{min-height:30px}
  #modal .showPanel:not(.focusSheet) .kSide{max-height:100%}
  #modal .kTools button,#modal .studyZoom button{min-height:30px}
 }
@@ -233,7 +220,7 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 .studio .tabs:has(#roomsTab) button:before{display:none}
 .studio .tabs:has(#roomsTab) button .ico{display:block}
 .studio #height[hidden]{display:none!important}
-#modal .studyActions button,#modal .sheetLinks button{min-height:38px}
+#modal .studyActions button{min-height:38px}
 @media(max-width:960px){
  #modal .roomStudy .studyActions{min-width:0}
  .roomChange{height:40px;width:clamp(80px,35vw,210px)}
@@ -257,7 +244,6 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
  #modal .kTabs.shortTabs{gap:2px}
  #modal .roomStudy .search input{font-size:16px}
  #modal .kTabs.shortTabs .studyActions{gap:3px}
- #modal .kBoard .hallDrawer{justify-content:flex-start}
 }
 @media(max-height:480px) and (orientation:landscape){
  #modal:has(.kitchenStudy)>.row{height:40px;min-height:40px;margin:0}
@@ -267,18 +253,13 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 }
 
 .related{width:100%;border:1px solid #cfddd7;border-radius:8px;min-height:40px;color:#185f55;background:white;font:550 13px system-ui;padding:6px}
-#modal .kBoard [data-cut]{max-width:100%;min-height:38px}
-#modal .kTabs .studyActions [data-export]:hover,.sheetLinks button[data-sheet-print]:hover{background:#0a5145;color:white}
+#modal .kTabs .studyActions [data-export]:hover{background:#0a5145;color:white}
 @media(max-width:740px){
  .studio main:not(.show) aside>:not(.tabs){visibility:hidden}
  .studio .tabs:has(#roomsTab) button:not(#dismiss) svg{display:block}
  .studio .roomItem [data-room]{width:44px;height:44px}
 }
 @media(max-width:550px) and (min-height:570px){
- #modal .kBoard :is(.hallDrawer,.hallAngles,.kPlanes,.kScenes,.eProjections){flex-wrap:wrap;justify-content:center;gap:3px;overflow:visible}
- #modal .kBoard .catLevels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
- #modal .kBoard .catLevels button{min-width:0;padding-inline:2px}
- #modal .kBoard .hallDrawer button{padding-inline:7px}
  #modal .kBoard .eProjections button{font-size:12px;padding-inline:5px}
 }
 .pipeAssumption{font-size:13px;line-height:1.5;color:#864822;background:#fcf1df;padding:12px;border-radius:9px}

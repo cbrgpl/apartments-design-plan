@@ -14,6 +14,7 @@
 !/plan/*.css
 !/plan/*.js
 !/plan/plan.test.cjs
+!/plan/furniture.browser.cjs
 !/plan/covers/
 /plan/covers/*
 !/plan/covers/*.webp

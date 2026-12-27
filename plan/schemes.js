@@ -39,12 +39,27 @@
     8:[['corridor','Ниша и хранение','Кошачий лоток, выкат платформы и дверь санузла']],
     10:[['loggia','Лоджия и балкон','Выходы и скамья']],11:[['loggia','Лоджия и балкон','Выходы и скамья']]
   }
+  const products=furnitureCatalog()
+  // Печатные листы остаются доступны из карточки изделия и из альбома.
+  const sheets={
+    lounge:['sofa','sofa','tv'],pets:['cats','cats','cats','cats'],'laundry-room':['laundry','laundry'],
+    bathroom:['basin','wc','shower'],'kitchen-wall':['kitchen','kitchen'],storage:['kitchen','kitchen','kitchen'],
+    'kitchen-light':['kitchen','kitchen'],'entry-hall':['entry','entry','entry','entry'],
+    'entry-views':['entry','entry','entry'],'entry-heights':['entry','entry'],
+    bedroom:['bed','bedroom'],study:['study','study','study-closet'],office:['office','office','office-closet'],
+    corridor:['corridor','corridor'],loggia:['loggia','loggia']
+  }
   const specials=['kitchen','entry','cats','plumbing']
   const one=id=>index.find(r=>r.id===Number(id))
   const area=r=>r.area.toFixed(2).replace('.',',')+' м²'
   const label=id=>String(id).padStart(2,'0')
   const types={'plumbing':'water','kitchen':'furn','entry':'furn','cats':'pets'}
-  const sections=r=>(entries[r.id]||[]).filter(([key])=>album||specials.includes(key))
+  const sections=r=>[
+    ...(entries[r.id]||[]).filter(([key])=>specials.includes(key)),
+    ...products.roots.filter(n=>!n.item&&n.room===r.id&&!specials.includes(n.key))
+      .map(n=>['item-'+n.id,n.name,n.children.length>1?'Чертёж и детали':'Чертёж и устройство']),
+    ...(entries[r.id]||[]).filter(([key])=>album&&['water-lines','pipe-check'].includes(key))
+  ]
   const item=([key,name,caption])=>'<button data-open="'+key+'">'+(types[key]?badge(types[key]):studioIcon('sheets'))+
     '<span><b>'+name+'</b><small>'+caption+'</small></span>'+studioIcon('go')+'</button>'
   const roomRow=r=>'<div class="roomItem"><button data-focus="'+r.id+'" title="Приблизить на плане"><span class="roomNum">'+label(r.id)+'</span><b>'+r.name+'</b><small>'+area(r)+'</small></button>'+
@@ -97,7 +112,9 @@
       const match=norm(group.querySelector('summary').textContent).includes(q)
       const row=one(group.dataset.group)
       for(const b of group.querySelectorAll('button')){
-        const extra=b.dataset.open.startsWith('room-')?row.items.map(o=>o.name).join(' '):''
+        const node=products.nodes.get(b.dataset.open.replace(/^item-/,''))
+        const extra=node?furnitureLeaves(node).map(o=>furnitureLineage(o).map(n=>n.name).join(' ')).join(' '):
+          b.dataset.open.startsWith('room-')?row.items.map(o=>o.name).join(' '):''
         b.hidden=!match&&!norm(b.textContent+' '+extra).includes(q)
       }
       group.hidden=!group.querySelector('button:not([hidden])')
@@ -150,17 +167,40 @@
   for(const section of [chip,menu,roomsList])section.onclick=choose
   function openScheme(key,figure){
     if(key.startsWith('room-')&&one(key.slice(5)))return openRoom(+key.slice(5))
+    if(key.startsWith('item-'))return openFurniture(key.slice(5))
     const data=Object.values(entries).flat().find(row=>row[0]===key)
     if(!data)return
     if(key==='plumbing')return openPlumbing()
     if(key==='kitchen')return openKitchen()
     if(key==='entry')return openEntry()
     if(key==='cats')return openCats()
-    if(album)openAlbumPage(key==='kitchen-wall'?'kitchen':key,data[1],0,figure)
+    const n=Number(figure)||0
+    const target=sheets[key]?.[n]||sheets[key]?.[0]
+    if(target){
+      if(key==='lounge'&&n<2)return openFurniture('sofa',{unfolded:n===1,projection:'top'})
+      if(n===0){
+        const roomId={bedroom:1,office:2,study:3,'laundry-room':6,bathroom:7,corridor:8,loggia:10}[key]
+        if(roomId)return openRoom(roomId)
+        if(['kitchen-wall','entry-hall'].includes(key))return openFurniture(target,{projection:'front'})
+      }
+      if(key==='kitchen-wall'&&n===1)return openKitchen('plan')
+      if(key==='kitchen-light')return openKitchen(n?'lighting':'storage')
+      if(key==='entry-views')return openFurniture('entry',{tab:'views',camera:n})
+      if(key==='entry-hall'&&n>=2)return openFurniture('entry',{tab:'robot',points:n===2})
+      if(key==='entry-hall'&&n===1||key==='entry-heights'&&n===1)return openEntry(1)
+      if(key==='storage')return openFurniture('kitchen',{tab:'plan',plane:n?5:4,module:n===1?3:4})
+      if(key==='pets')return openCats([4,3,5,2][n]??3,0,3)
+      if(key==='entry-heights')return openFurniture(target,{projection:'side',cut:6})
+      if(key==='bathroom'&&n===2)return openRoom(7,'wall',1)
+      return openFurniture(target,{projection:'front',open:key==='bedroom'||key==='corridor'})
+    }
+    if(key==='water-lines')return openPlumbing([0,1,3][n]??0)
+    if(key==='pipe-check')return openPlumbing([2,4][n]??2)
+    if(album)openAlbumPage(key,data[1],n)
   }
-  function openRoom(id){
-    const room=roomModel(id,objects)
-    const options={view:'plan',turn:0,level:0,dims:true,selected:-1}
+  function openRoom(id,view='plan',turn=0){
+    const room=roomModel(id,objects,furnitureCatalog())
+    const options={view,turn,level:view==='plan'?0:2,dims:true,selected:-1,open:false}
     const titles=['План','Объём','Стены']
     const btns=(attr,texts)=>texts.map((t,i)=>'<button data-'+attr+'="'+i+'">'+t+'</button>').join('')
     dialog(room.name,`<div class="kitchenStudy roomStudy">
@@ -174,7 +214,7 @@
         <p class="kHint"></p>
       </div><div class="kSide">
         <div class="roomMeta"><h3>${area(room)}</h3><small>Габарит ${mm(room.X-room.x)} × ${mm(room.Y-room.y)} мм</small></div>
-        <div class="eSwitches"><button data-size aria-pressed="true">Размеры</button><button data-locate>На плане ↗</button></div>
+        <div class="eSwitches"><button data-size aria-pressed="true">Размеры</button><button data-open-doors hidden>Снять фасады</button><button data-locate>На плане ↗</button></div>
         <div class="roomInfo"></div>
         <button class="printRoom" data-package>${studioIcon('print')}Комплект комнаты · А3</button>
         <div class="eHead"><b>Объекты · ${room.items.length}</b><button data-csv title="Скачать ведомость комнаты">↓ CSV</button></div>
@@ -220,6 +260,8 @@
       for(const [key,value] of Object.entries({rv:plan?0:wall?2:1,turn,height:level,object:selected})){
         for(const b of root.querySelectorAll('[data-'+key+']'))b.setAttribute('aria-pressed',+b.dataset[key]===value)
       }
+      get('[data-open-doors]').hidden=plan
+      get('[data-open-doors]').setAttribute('aria-pressed',options.open)
       get('[data-size]').setAttribute('aria-pressed',dims)
       get('.kTools>span').textContent=['0–1 350','1 350–2 550','0–2 550','0–300'][level]+' мм'
       get('.kCanvas').innerHTML=roomDrawing(room,options)
@@ -231,6 +273,7 @@
       const shown=get('.kCanvas').querySelector('[data-piece="'+selected+'"]')
       get('.roomInfo').innerHTML=obj?'<div class="row"><b>'+esc(obj.name)+'</b>'+studioButton('clear-piece','Снять выделение','close')+'</div><strong>'+sizes(obj).map(mm).join(' × ')+' мм</strong><p>От пола '+mm(obj.box[2])+'–'+mm(obj.box[5])+' мм</p><p>От левого края '+mm(obj.box[0]-room.x)+' мм, от верхнего '+mm(obj.box[1]-room.y)+' мм</p>'+
         (!shown?'<p class="notInView">Вне текущего вида</p>':'')+(obj.note?'<p>'+esc(obj.note)+'</p>':''):''
+      if(obj)get('.roomInfo .row').insertAdjacentHTML('afterend',fButton('data-detail-object','Чертёж объекта','axon'))
       if(reset)fitRoom()
       if(proj.offsetWidth&&proj.scrollWidth>proj.clientWidth)proj.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'})
     }
@@ -238,7 +281,8 @@
       const b=e.target.closest('button,[data-piece]')
       if(!b)return
       const d=b.dataset
-      if(b.matches('.roomSelection'))return get('[data-panel]').click()
+      if(b.matches('.roomSelection'))return openFurniture(room.items[options.selected])
+      if('detailObject' in d)return openFurniture(room.items[options.selected])
       if('package' in d)return printRoom(root,room)
       if('csv' in d){
         const rows=roomSchedule(room).map((row,i)=>[i?studioVersion():'Редакция',i?room.name:'Комната',...row,i?room.items[i-1].note||'':'Примечание'])
@@ -257,6 +301,7 @@
         options.level=+d.rv?2:0
       }else if('turn' in d)options.turn=+d.turn
       else if('height' in d)options.level=+d.height
+      else if('openDoors' in d)options.open=!options.open
       else if('size' in d)options.dims=!options.dims
       else if('piece' in d||'object' in d||'clearPiece' in d){
         const i=Number(d.piece??d.object??-1)
@@ -274,6 +319,7 @@
   function route(){
     const hash=location.hash.slice(1)
     const serviceViews=['plumbing','plumbing-water','plumbing-height','plumbing-access','plumbing-cut']
+    if(hash.startsWith('item-'))return openFurniture(hash.slice(5))
     if(serviceViews.includes(hash))return openPlumbing(serviceViews.indexOf(hash))
     if(hash==='rooms'||hash==='schemes'){
       showPage(hash);if(mobile())main.classList.add('show')
