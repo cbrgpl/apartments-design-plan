@@ -299,9 +299,8 @@ function panel(){
     first?'<kbd>Shift</kbd> + клик закрепит расстояние':'Клик по объекту · размеры и расстояния'
   $('layersTab').setAttribute('aria-pressed',page==='layers')
   $('listTab').setAttribute('aria-pressed',page==='list')
-  $('roomsTab')?.setAttribute('aria-pressed',page==='rooms')
   $('schemesTab')?.setAttribute('aria-pressed',page==='schemes')
-  if(page==='schemes'||page==='rooms')return
+  if(page==='schemes')return
   $('height').hidden=page==='list'
   if(page==='list'){
     pane.innerHTML=`<label class="search">${icon('search')}<input id="search" type="search" placeholder="Найти объект" aria-label="Поиск объекта"></label><div id="results" class="results"></div>`
@@ -665,7 +664,7 @@ window.onkeydown=e=>{
     cancelDrag();mode('pick');select(null);return
   }
   if(e.target.tagName==='INPUT')return
-  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();space=true;svg.dataset.mode='hand';return}
+  if(e.code==='Space'&&!['BUTTON','SUMMARY'].includes(e.target.tagName)){e.preventDefault();space=true;svg.dataset.mode='hand';return}
   const key={KeyV:'pick',KeyM:'measure',KeyH:'hand',KeyR:'add'}[e.code]
   if(key)mode(key)
   if(e.key==='?')help()

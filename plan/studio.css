@@ -11,48 +11,46 @@
 .studio #plan{background:radial-gradient(#d1dad6 .7px,transparent .9px) 0 0/20px 20px,#f4f6f4}
 .studio #coach{bottom:15px;white-space:normal;max-width:42%;text-align:center;color:#576b70}
 .studio aside{scrollbar-width:thin;overscroll-behavior:contain}
-.studio .tabs:has(#roomsTab){padding:0 6px;height:64px;gap:0}
-.studio .tabs:has(#roomsTab) button{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:550;color:#53656f}
-.studio .tabs:has(#roomsTab) button[aria-pressed=true]{background:linear-gradient(0deg,#eff7f3,white);color:#105f52;font-weight:700}
-.studio .tabs:has(#roomsTab) .ico{width:19px;height:19px}
+.studio .tabs:has(#schemesTab){padding:0 6px;height:64px;gap:0}
+.studio .tabs:has(#schemesTab) button{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:550;color:#53656f}
+.studio .tabs button#schemesTab{flex:1.7}
+.studio .tabs:has(#schemesTab) button[aria-pressed=true]{background:linear-gradient(0deg,#eff7f3,white);color:#105f52;font-weight:700}
+.studio .tabs:has(#schemesTab) .ico{width:19px;height:19px}
 .studio #schemesTab:before{display:none}
-#roomList{display:none}
-aside:has(#roomsTab[aria-pressed=true])>:not(.tabs,#roomList){display:none!important}
-aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
-.studio aside:has(#roomsTab):has(#listTab[aria-pressed=false]):has(#layersTab[aria-pressed=false]) #height{display:none}
-.roomHead,.roomItem,.roomFoot,.roomChip,.toBook,.studyActions,.studyZoom,.sideTop{display:flex;align-items:center;gap:6px}
-.roomHead{padding:14px 4px 10px;justify-content:space-between}
-.roomHead button,.roomChip button{font-size:12px;color:var(--blue);font-weight:600}
-.roomItem{gap:3px;border-bottom:1px solid #edf0ee;min-height:51px}
-.roomItem [data-focus]{flex:1;justify-content:start;padding:7px 4px;gap:10px;min-height:43px}
-.roomNum{display:inline-grid;place-items:center;background:#edf3ef;border-radius:7px;color:#246858;font-size:11px;font-weight:650;width:28px;height:28px;font-variant-numeric:tabular-nums}
-.roomItem [aria-pressed=true] .roomNum{color:#fff;background:var(--blue)}
-.roomItem b{font-size:13px;font-weight:600}
-.roomItem small{margin-left:auto;font-variant-numeric:tabular-nums}
-.roomItem [data-room]{color:#516965;padding:0 9px;min-height:40px}
-.roomFoot{font-size:12px;margin:18px 5px;color:#657678}
+.studio aside:has(#schemesTab):has(#listTab[aria-pressed=false]):has(#layersTab[aria-pressed=false]) #height{display:none}
+.roomHead,.roomChip,.studyActions,.studyZoom,.sideTop{display:flex;align-items:center;gap:6px}
 .roomChip{position:absolute;z-index:1;top:16px;left:50%;transform:translateX(-50%);background:white;box-shadow:var(--shadow);border:1px solid var(--line);padding:3px;border-radius:10px}
+.roomChip button{font-size:12px;color:var(--blue);font-weight:600}
 .roomChip button+button{padding:0 7px;border-left:1px solid var(--line)}
-.studio #schemeList{padding:0 13px 25px}
-.catalogHead{position:sticky;top:64px;padding:14px 0 6px;background:white;z-index:1}
+.studio #schemeList{padding:0 12px 20px}
+.catalogHead{position:sticky;top:64px;padding:12px 0 8px;background:white;z-index:1;border-bottom:1px solid var(--line)}
 #schemeList .search{margin:0}
+#schemeList .search:focus-within{box-shadow:0 0 0 2px var(--pale)}
+#schemeList .search input:focus{outline:none}
 #schemeList .search input{font-size:13px;padding:11px 0}
-#schemeList a.toBook{display:flex;padding:12px 4px 6px;margin:0;border:none;gap:9px}
-#schemeList .toBook svg:last-child{margin-left:auto;width:15px}
-#schemeList details{border-bottom:1px solid var(--line);padding:5px 0}
-#schemeList summary{display:flex;align-items:center;font-size:14px;gap:10px;font-weight:600;list-style:none;padding:7px 5px;cursor:pointer;min-height:46px}
+#schemeList button:after{display:none}
+.roomHead{margin-top:8px}
+#schemeList .roomHead :is(button,a){display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-height:37px;margin:0;padding:4px;border:none;border-radius:8px;background:#f0f5f3;color:var(--blue);font:600 12px system-ui;text-decoration:none}
+#schemeList .roomHead :is(button,a):hover{background:#e3f0eb}
+#schemeList .roomHead .ico{width:16px;height:16px}
+.roomItem{position:relative;border-bottom:1px solid #e7edea}
+.roomNum{display:inline-grid;place-items:center;flex:none;background:#edf3ef;border-radius:8px;color:#246858;font-size:12px;font-weight:650;width:32px;height:32px;font-variant-numeric:tabular-nums}
+#schemeList summary{display:flex;align-items:center;gap:10px;list-style:none;padding:8px 72px 8px 3px;cursor:pointer;min-height:59px}
 #schemeList summary::-webkit-details-marker{display:none}
-#schemeList summary small{margin:0 9px 0 auto;font-weight:500}
-#schemeList summary:after{content:"";width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-4px 5px 0 0}
-#schemeList details[open] summary:after{transform:rotate(225deg);margin-top:3px}
+#schemeList summary small{font-variant-numeric:tabular-nums;font-size:11.5px;color:#657575}
+#schemeList summary:after{content:"";position:absolute;right:9px;top:24px;width:7px;height:7px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);color:#607571}
+#schemeList details[open] summary:after{transform:rotate(225deg);top:27px}
 #schemeList details[open] summary,#schemeList summary:hover{color:var(--blue)}
-#schemeList details button{padding:9px 6px;font-size:13px}
-#schemeList details button:after{display:none}
+#schemeList details[open] .roomNum{color:white;background:var(--blue)}
+#schemeList [data-focus]{position:absolute;right:30px;top:8px;justify-content:center;width:42px;height:42px;padding:0;color:#566d69}
+#schemeList [data-focus][aria-pressed=true]{color:var(--blue);background:var(--pale)}
+#schemeList details[open]{padding-bottom:7px}
+#schemeList details button{padding:8px 6px;min-height:44px;font-size:13px}
 #schemeList details button>.ico:first-child{width:26px;color:#627773}
 #schemeList details button>.ico:last-child{margin-left:auto;color:#647882;width:15px}
-#schemeList details button small{font-size:12px}
-.studio #schemeList [data-open^="room-"]{background:#f0f6f3;color:var(--blue);margin:3px 0}
+.studio #schemeList [data-open^="room-"]{background:#eff6f3;color:var(--blue);margin-bottom:3px}
 .studio #schemeList [data-open^="room-"]:hover{background:#e0eee8}
+#schemeList>p{font-size:13px;color:var(--gray);padding:8px 4px}
 .studio .search input{font-size:14px}
 .studio #quickFilters>section{padding-block:14px}
 .studio .projectNote{background:#f1f6f4;color:#264a43}
@@ -85,17 +83,18 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
  .studio main{padding-bottom:var(--dock)}
  .studio main aside{position:fixed;inset:auto 0 var(--dock);width:100%;height:auto;max-height:min(72dvh,calc(100dvh - var(--dock) - 54px));transform:none;border-radius:18px 18px 0 0;box-shadow:0 -5px 25px #17322426;border:0;z-index:4}
  .studio main:not(.show) aside{height:0;box-shadow:none}
- .studio .tabs:has(#roomsTab){position:fixed;inset:auto 0 0;height:var(--dock);z-index:5;padding:0 4px env(safe-area-inset-bottom);border-top:1px solid var(--line)}
- .studio .tabs:has(#roomsTab) button{border-top:2px solid transparent;border-bottom:none;font-size:12px}
- .studio .tabs:has(#roomsTab) button[aria-pressed=true]{border-top-color:var(--blue)}
- .studio main:not(.show) .tabs:has(#roomsTab) button[aria-pressed=true]{border-color:transparent;background:white;color:#53656f;font-weight:550}
+ .studio .tabs:has(#schemesTab){position:fixed;inset:auto 0 0;height:var(--dock);z-index:5;padding:0 4px env(safe-area-inset-bottom);border-top:1px solid var(--line)}
+ .studio .tabs:has(#schemesTab) button{border-top:2px solid transparent;border-bottom:none;font-size:12px}
+ .studio .tabs:has(#schemesTab) button[aria-pressed=true]{border-top-color:var(--blue)}
+ .studio main:not(.show) .tabs:has(#schemesTab) button[aria-pressed=true]{border-color:transparent;background:white;color:#53656f;font-weight:550}
  .studio main.show article:after{content:"";position:absolute;inset:0;background:#12272430;z-index:3}
  .catalogHead{top:0}
+ .studio main.show aside:has(#schemesTab[aria-pressed=true]){height:72dvh}
  .studio main.show aside:before{content:"";background:#d0dcd7;width:40px;min-height:4px;border-radius:4px;margin:8px auto 2px}
  .studio .search input,.studio #schemeList .search input,.studio .inputs input{font-size:16px}
- .roomItem{min-height:54px}
- .roomItem b{font-size:14px}
- .roomItem [data-room]{min-height:44px;min-width:44px}
+ #schemeList summary b{font-size:14px}
+ #schemeList [data-focus]{height:44px;width:44px}
+ #schemeList .roomHead :is(button,a){min-height:42px}
  .studio #north{top:12px}
  .studio #zoom{bottom:10px;right:9px}
  .studio #scale{bottom:14px;left:9px}
@@ -104,6 +103,12 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 @media(max-width:370px){
  .studio header nav button{font-size:11px}
  .studio header nav button .ico{display:none}
+}
+@media(min-width:500px) and (max-height:530px) and (max-width:740px){
+ .catalogHead{padding:6px 0;display:flex;gap:6px}
+ #schemeList .search{flex:1;min-width:0}
+ #schemeList .roomHead{margin:0}
+ #schemeList .roomHead :is(button,a){white-space:nowrap;padding:0 8px}
 }
 @media(max-height:530px) and (max-width:740px){
  .studio header nav{display:flex;order:0;width:auto}
@@ -217,8 +222,8 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 .roomChange{font:600 13px system-ui;border:1px solid var(--line);border-radius:8px;background:#fff;color:#294a4c;height:36px;min-width:0;padding:0 5px}
 .printRoom{width:100%;background:var(--soft);color:var(--leaf);min-height:42px;font-weight:600;font-size:13px;margin:10px 0}
 .roomSelection{display:none}
-.studio .tabs:has(#roomsTab) button:before{display:none}
-.studio .tabs:has(#roomsTab) button .ico{display:block}
+.studio .tabs:has(#schemesTab) button:before{display:none}
+.studio .tabs:has(#schemesTab) button .ico{display:block}
 .studio #height[hidden]{display:none!important}
 #modal .studyActions button{min-height:38px}
 @media(max-width:960px){
@@ -256,8 +261,7 @@ aside:has(#roomsTab[aria-pressed=true]) #roomList{display:block;padding:0 13px}
 #modal .kTabs .studyActions [data-export]:hover{background:#0a5145;color:white}
 @media(max-width:740px){
  .studio main:not(.show) aside>:not(.tabs){visibility:hidden}
- .studio .tabs:has(#roomsTab) button:not(#dismiss) svg{display:block}
- .studio .roomItem [data-room]{width:44px;height:44px}
+ .studio .tabs:has(#schemesTab) button:not(#dismiss) svg{display:block}
 }
 @media(max-width:550px) and (min-height:570px){
  #modal .kBoard .eProjections button{font-size:12px;padding-inline:5px}

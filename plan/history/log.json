@@ -1025,5 +1025,18 @@
     "parent": "26638960d87d",
     "source": "125ebf887cdc",
     "commit": "fd28bba00cc0"
+  },
+  {
+    "id": "r06",
+    "group": "straight",
+    "branch": "main",
+    "label": "SVG 06",
+    "title": "Комнаты и схемы",
+    "note": "Общий список десяти помещений с поиском, переходом к комнате на плане и её чертежами. Планировка без изменений.",
+    "updated": "2026-12-27T19:29+07:00",
+    "url": "viewer.html?v=6",
+    "parent": "fd28bba00cc0",
+    "source": "125ebf887cdc",
+    "commit": "e5f9e46fd4f6"
   }
 ]

@@ -1,4 +1,4 @@
-// Общий список для вкладок «Комнаты» и «Схемы». Снимки открывают свои локальные ресурсы.
+// Комнаты и их схемы в одном каталоге. Снимки открывают свои локальные ресурсы.
 ;(()=>{
   const direct=!!$('scenarios')
   const studio=typeof roomModel==='function'&&revision===6
@@ -57,71 +57,88 @@
   const sections=r=>[
     ...(entries[r.id]||[]).filter(([key])=>specials.includes(key)),
     ...products.roots.filter(n=>!n.item&&n.room===r.id&&!specials.includes(n.key))
-      .map(n=>['item-'+n.id,n.name,n.children.length>1?'Чертёж и детали':'Чертёж и устройство']),
+      .map(n=>['item-'+n.id,n.name]),
     ...(entries[r.id]||[]).filter(([key])=>album&&['water-lines','pipe-check'].includes(key))
   ]
   const item=([key,name,caption])=>'<button data-open="'+key+'">'+(types[key]?badge(types[key]):studioIcon('sheets'))+
-    '<span><b>'+name+'</b><small>'+caption+'</small></span>'+studioIcon('go')+'</button>'
-  const roomRow=r=>'<div class="roomItem"><button data-focus="'+r.id+'" title="Приблизить на плане"><span class="roomNum">'+label(r.id)+'</span><b>'+r.name+'</b><small>'+area(r)+'</small></button>'+
-    studioButton('room="'+r.id+'"','Чертёж · '+r.name,'sheets')+'</div>'
-  tabs.prepend(...['rooms','schemes'].map((key,i)=>{
-    const b=document.createElement('button')
-    b.id=key+'Tab';b.textContent=i?'Схемы':'Комнаты'
-    b.setAttribute('aria-controls',i?'schemeList':'roomList')
-    b.onclick=()=>showPage(key)
-    return b
-  }))
-  for(const [i,id] of ['rooms','schemes','layers','list'].entries()){
+    '<span><b>'+esc(name)+'</b>'+(caption?'<small>'+esc(caption)+'</small>':'')+'</span>'+studioIcon('go')+'</button>'
+  const schemeCount=n=>n+' '+(n===1?'схема':n>=2&&n<=4?'схемы':'схем')
+  const roomRow=r=>{
+    const links=[['room-'+r.id,'Чертёж комнаты','План, объём и стены'],...sections(r)]
+    return `<div class="roomItem">
+      <details data-group="${r.id}">
+        <summary><span class="roomNum">${label(r.id)}</span><span><b>${r.name}</b><small>${area(r)} · ${schemeCount(links.length)}</small></span></summary>
+        ${links.map(item).join('')}
+      </details>
+      ${studioButton('focus="'+r.id+'"','Показать на плане · '+r.name,'pin')}
+    </div>`
+  }
+  tabs.insertAdjacentHTML('afterbegin','<button id="schemesTab" aria-controls="schemeList">Комнаты и схемы</button>')
+  $('schemesTab').onclick=showCatalog
+  for(const [id,glyph] of [['schemes','rooms'],['layers','layers'],['list','items']]){
     const b=$(id+'Tab')
-    b.innerHTML=studioIcon(['rooms','sheets','layers','items'][i])+'<span>'+b.textContent+'</span>'
+    b.innerHTML=studioIcon(glyph)+'<span>'+b.textContent+'</span>'
     b.addEventListener('click',e=>{
       if(mobile()&&main.classList.contains('show')&&b.getAttribute('aria-pressed')==='true'){
         e.stopImmediatePropagation();main.classList.remove('show')
       }else if(mobile())main.classList.add('show')
     },true)
   }
-  tabs.insertAdjacentHTML('afterend','<div id="schemeList"></div><div id="roomList"></div>')
-  const menu=$('schemeList'),roomsList=$('roomList')
-  roomsList.innerHTML='<div class="roomHead"><b>Помещения</b><button data-whole>'+studioIcon('fit')+'Весь план</button></div>'+
-    index.map(roomRow).join('')+'<p class="roomFoot">'+studioIcon('sheets')+'Открыть чертёж комнаты</p>'
-  menu.innerHTML='<div class="catalogHead"><label class="search">'+studioIcon('search')+'<input type="search" placeholder="Комната, мебель, лист…" aria-label="Найти схему"></label>'+
-    (album?'<a class="toBook" target="_blank" rel="noopener" href="'+$('book').href+'">'+studioIcon('print')+'Альбом А3'+studioIcon('go')+'</a>':'')+'</div>'+
-    index.map(r=>'<details data-group="'+r.id+'" '+(r.id===4?'open':'')+'><summary><span class="roomNum">'+label(r.id)+'</span>'+r.name+
-      '<small>'+(sections(r).length+1)+'</small></summary>'+
-      item(['room-'+r.id,'Чертёж комнаты','План, объём и стены'])+sections(r).map(item).join('')+'</details>').join('')+
-    '<p hidden>Нет подходящих схем. Попробуйте другое название.</p>'
+  tabs.insertAdjacentHTML('afterend','<div id="schemeList"></div>')
+  const menu=$('schemeList')
+  menu.innerHTML='<div class="catalogHead"><label class="search">'+studioIcon('search')+'<input type="search" placeholder="Комната, мебель, схема…" aria-label="Поиск по комнатам и схемам"></label>'+
+    '<div class="roomHead"><button data-whole>'+studioIcon('fit')+'Весь план</button>'+
+    (album?'<a class="toBook" target="_blank" rel="noopener" href="'+$('book').href+'">'+studioIcon('print')+'Альбом А3</a>':'')+'</div></div>'+
+    index.map(roomRow).join('')+'<p role="status" hidden>Ничего не найдено. Попробуйте другое название.</p>'
   const field=menu.querySelector('input')
   const groups=Array.from(menu.querySelectorAll('details'))
-  // При раскрытии комнаты её заголовок остаётся под строкой поиска.
-  for(const group of groups)group.querySelector('summary').addEventListener('click',()=>{
-    if(group.open||field.value)return
-    for(const other of groups)if(other!==group)other.open=false
-    requestAnimationFrame(()=>{
-      const aside=menu.closest('aside')
-      const top=menu.querySelector('.catalogHead').getBoundingClientRect().bottom
-      const delta=group.getBoundingClientRect().top-top
-      if(delta<0||group.getBoundingClientRect().bottom>aside.getBoundingClientRect().bottom)aside.scrollTop+=delta
+  const aside=menu.closest('aside')
+  function showCatalog(){
+    showPage('schemes')
+    const active=menu.querySelector('details[open]')
+    if(active)revealGroup(active)
+  }
+  function revealGroup(group){
+    const top=menu.querySelector('.catalogHead').getBoundingClientRect().bottom
+    const rect=group.getBoundingClientRect()
+    if(rect.top<top||rect.bottom>aside.getBoundingClientRect().bottom)aside.scrollTop+=rect.top-top
+  }
+  const words=new Map()
+  for(const group of groups){
+    const room=one(group.dataset.group)
+    group.querySelector('summary').addEventListener('click',()=>{
+      if(group.open||fNorm(field.value))return
+      for(const other of groups)if(other!==group)other.open=false
+      requestAnimationFrame(()=>revealGroup(group))
     })
-  })
-  let saved=null
-  const norm=t=>t.toLowerCase().replaceAll('ё','е').trim()
-  field.oninput=()=>{
-    const q=norm(field.value)
-    if(q&&!saved)saved=groups.filter(g=>g.open)
-    for(const group of groups){
-      const match=norm(group.querySelector('summary').textContent).includes(q)
-      const row=one(group.dataset.group)
-      for(const b of group.querySelectorAll('button')){
-        const node=products.nodes.get(b.dataset.open.replace(/^item-/,''))
-        const extra=node?furnitureLeaves(node).map(o=>furnitureLineage(o).map(n=>n.name).join(' ')).join(' '):
-          b.dataset.open.startsWith('room-')?row.items.map(o=>o.name).join(' '):''
-        b.hidden=!match&&!norm(b.textContent+' '+extra).includes(q)
-      }
-      group.hidden=!group.querySelector('button:not([hidden])')
-      group.open=q?!group.hidden:saved?.includes(group)
+    for(const b of group.querySelectorAll('[data-open]')){
+      const node=products.nodes.get(b.dataset.open.replace(/^item-/,''))
+      const extra=node?furnitureLeaves(node).map(o=>furnitureLineage(o).map(n=>n.name).join(' ')).join(' '):
+        b.dataset.open.startsWith('room-')?room.items.map(o=>o.name).join(' '):''
+      words.set(b,fNorm([label(room.id),room.name,b.querySelector('b').textContent,b.querySelector('small')?.textContent,extra].join(' ')))
     }
-    if(!q)saved=null
-    menu.querySelector('p').hidden=groups.some(g=>!g.hidden)
+  }
+  let saved=null
+  field.oninput=()=>{
+    const q=fNorm(field.value),terms=q.split(' ')
+    if(q&&saved===null)saved=groups.find(g=>g.open)
+    for(const group of groups){
+      const links=group.querySelectorAll('[data-open]')
+      let count=0
+      for(const b of links){
+        b.hidden=!terms.every(term=>words.get(b).includes(term))
+        if(!b.hidden)count++
+      }
+      group.parentElement.hidden=!count
+      group.open=q?count>0:group===saved
+      group.querySelector('summary small').textContent=area(one(group.dataset.group))+' · '+schemeCount(count)
+    }
+    menu.querySelector('p').hidden=groups.some(g=>!g.parentElement.hidden)
+    aside.scrollTop=0
+    if(!q){
+      if(saved)revealGroup(saved)
+      saved=null
+    }
   }
   stage.addEventListener('pointerdown',e=>{
     if(mobile()&&main.classList.contains('show')){
@@ -141,19 +158,22 @@
     view()
     chip.innerHTML='<button data-room="'+r.id+'">'+studioIcon('sheets')+r.name+' · чертёж</button>'+studioButton('whole','Весь план','close')
     chip.hidden=false
-    for(const b of roomsList.querySelectorAll('[data-focus]'))b.setAttribute('aria-pressed',+b.dataset.focus===r.id)
+    for(const b of menu.querySelectorAll('[data-focus]'))b.setAttribute('aria-pressed',+b.dataset.focus===r.id)
     if(field.value){field.value='';field.oninput()}
     for(const g of groups)g.open=+g.dataset.group===r.id
-    showPage('rooms');main.classList.remove('show')
+    showCatalog();main.classList.remove('show')
   }
   function clearFocus(){
     chip.hidden=true
-    roomsList.querySelector('[data-focus][aria-pressed=true]')?.removeAttribute('aria-pressed')
+    menu.querySelector('[data-focus][aria-pressed=true]')?.removeAttribute('aria-pressed')
   }
   for(const id of ['fit','whole','twoSofa','daySofa','zone'])$(id)?.addEventListener('click',clearFocus)
   svg.addEventListener('pointerdown',clearFocus)
-  document.querySelector('aside').addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&mobile()){main.classList.remove('show');e.stopPropagation()}
+  aside.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return
+    if(e.target===field&&field.value){
+      field.value='';field.oninput();e.stopPropagation()
+    }else if(mobile()){main.classList.remove('show');e.stopPropagation()}
   })
   const choose=e=>{
     const b=e.target.closest('button')
@@ -164,7 +184,7 @@
     if(d.room)openRoom(+d.room)
     if(d.open)openScheme(d.open)
   }
-  for(const section of [chip,menu,roomsList])section.onclick=choose
+  chip.onclick=menu.onclick=choose
   function openScheme(key,figure){
     if(key.startsWith('room-')&&one(key.slice(5)))return openRoom(+key.slice(5))
     if(key.startsWith('item-'))return openFurniture(key.slice(5))
@@ -240,8 +260,8 @@
     }
     get('.eHead').insertAdjacentHTML('afterend','<label class="search">'+studioIcon('search')+'<input type="search" placeholder="Найти в комнате" aria-label="Фильтр ведомости"></label>')
     get('.search input').oninput=e=>{
-      const q=norm(e.target.value)
-      for(const b of list.querySelectorAll('button'))b.hidden=!norm(b.textContent).includes(q)
+      const q=fNorm(e.target.value)
+      for(const b of list.querySelectorAll('button'))b.hidden=!fNorm(b.textContent).includes(q)
       get('.eHead b').textContent='Объекты · '+list.querySelectorAll('button:not([hidden])').length
     }
     const sizes=o=>o.box.slice(3).map((v,i)=>v-o.box[i])
@@ -322,12 +342,12 @@
     if(hash.startsWith('item-'))return openFurniture(hash.slice(5))
     if(serviceViews.includes(hash))return openPlumbing(serviceViews.indexOf(hash))
     if(hash==='rooms'||hash==='schemes'){
-      showPage(hash);if(mobile())main.classList.add('show')
-      if(!mobile())main.classList.remove('show')
+      if(modal.open)modal.close()
+      main.classList.toggle('show',mobile());showCatalog()
     }else if(/^room-\d+$/.test(hash)&&one(hash.slice(5)))openRoom(+hash.slice(5))
     else if(hash.startsWith('sheet-'))openScheme(...hash.slice(6).split('~'))
   }
   window.addEventListener('hashchange',route)
-  showPage('rooms')
+  showCatalog()
   route()
 })()
