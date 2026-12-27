@@ -129,7 +129,9 @@
 #modal .showPanel:not(.focusSheet) .kBody{grid-template-columns:minmax(0,1fr) clamp(316px,24vw,380px)}
 #modal .kBoard{background:#f3f6f4;padding:12px 16px;min-height:0;gap:10px}
 #modal .studySurface{display:flex;position:relative;flex:1;min-height:0;min-width:0}
-#modal [data-canvas-back]{position:absolute;top:9px;left:9px;gap:4px;padding:0 12px 0 8px;min-height:38px;border:1px solid #bfd7cf;border-radius:9px;background:white;color:var(--leaf);font:620 13px system-ui;box-shadow:0 2px 6px #17393418}
+#modal .studyOverlay{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px;pointer-events:none}
+#modal .studyOverlay>*{pointer-events:auto;min-width:0;box-shadow:0 2px 6px #17393418}
+#modal [data-canvas-back]{flex:none;gap:4px;padding:0 12px 0 8px;min-height:38px;border:1px solid #bfd7cf;border-radius:9px;background:white;color:var(--leaf);font:620 13px system-ui}
 #modal [data-canvas-back]:hover{background:var(--soft);border-color:var(--leaf)}
 #modal .kViewport{margin:0;flex:1;min-height:0;height:auto;position:relative;touch-action:none;border-radius:10px;background:white;border:1px solid #d9e3de}
 #modal .kCanvas{border:0}

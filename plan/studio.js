@@ -193,8 +193,11 @@ function openStudy(title,{kind='',label='Разделы',views='',tools='',files
   dialog(title,`<div class="kitchenStudy ${esc(kind)}">
     <div class="kTabs" role="group" aria-label="${esc(label)}">${views}</div>
     <div class="kBody"><div class="kBoard">
-      <div class="kTools"><span></span></div>${board}
-      <div class="kViewport"><div class="kCanvas"></div></div>
+      <div class="kTools"><span></span></div>
+      <div class="studySurface">
+        <div class="kViewport"><div class="kCanvas"></div></div>
+        <div class="studyOverlay">${studioButton('canvas-back','Назад по схеме','back','Назад')}${board}</div>
+      </div>
     </div><div class="kSide">${side}</div></div>
   </div>`)
   const root=modal.querySelector('.kitchenStudy')
@@ -433,12 +436,6 @@ function drawingViewport(root,returnTo,closeMenu){
   })
   const mq=()=>setPanel(!compact.matches)
   compact.addEventListener('change',mq)
-  // Кнопка в поле чертежа остаётся вне SVG и области жестов.
-  const surface=document.createElement('div')
-  surface.className='studySurface'
-  view.before(surface)
-  surface.append(view)
-  surface.insertAdjacentHTML('beforeend',studioButton('canvas-back','Назад по схеме','back','Назад'))
   const canvasBack=find('[data-canvas-back]')
   canvasBack.onpointerdown=e=>e.stopPropagation()
   btn('canvas-back',back)

@@ -30,6 +30,13 @@ async function download(p,selector){
   const [file]=await Promise.all([p.waitForEvent('download'),p.locator(selector).click()])
   return fs.readFile(await file.path(),'utf8')
 }
+async function checkOverlay(p,selector='.fTune'){
+  const view=await p.locator('.kViewport').boundingBox()
+  const back=await p.locator('[data-canvas-back]').boundingBox()
+  const panel=await p.locator(selector).boundingBox()
+  assert(panel.x>=back.x+back.width&&panel.x+panel.width<=view.x+view.width)
+  assert(panel.y>=view.y&&panel.y+panel.height<=view.y+view.height)
+}
 test('Выбор, монтаж ящика, визуализация хода, проекции, SVG и печатная ведомость',async t=>{
   const {p,open}=await viewer(t)
   await open('kitchen')
@@ -205,6 +212,7 @@ test('Телефон · доступность чертежей и перехо�
   await p.fill('.roomObjects input','кофемашина')
   await p.locator('[data-object]').filter({hasText:'Кофемашина'}).first().tap()
   await p.tap('[data-room-action=highlight]')
+  await checkOverlay(p,'.roomSelection')
   await p.tap('.roomSelection')
   assert.equal(await p.textContent('.fTrail b'),'Кофемашина')
   await p.tap('.drawingPick')
@@ -525,10 +533,14 @@ test('Открывание · несколько независимых меха
   const base='kitchen/m2260/kBase-2260-3400-0'
   await open('item-'+base)
   await p.click('[data-info=opening]')
+  const canvas=p.locator('.kCanvas'),initial=await canvas.boundingBox()
   const motion=i=>'[data-motion="'+base+'/drawer'+i+'"]'
   await p.click(motion(2))
+  assert.deepEqual(await canvas.boundingBox(),initial)
   await p.locator('[data-adjust=travel]').press('ArrowLeft')
   await p.click(motion(1))
+  assert.deepEqual(await canvas.boundingBox(),initial)
+  await checkOverlay(p)
   assert.equal(await p.locator('[data-motion][aria-pressed=true]').count(),2)
   await p.selectOption('[data-active-motion]',base+'/drawer2')
   assert.equal(await p.inputValue('[data-adjust=travel]'),'449')
@@ -545,6 +557,7 @@ test('Открывание · несколько независимых меха
   await p.click('[data-close-all]')
   assert.equal(await p.locator('[data-motion][aria-pressed=true]').count(),0)
   assert(!await p.isVisible('[data-adjust=travel]'))
+  assert.deepEqual(await canvas.boundingBox(),initial)
 })
 
 test('Дерево · независимые группы, выделение и переход к модулю комнаты',async t=>{
@@ -583,6 +596,7 @@ test('Линзы · телефон с двумя ящиками и поворо�
     await p.setViewportSize({width,height})
     const view=await p.locator('.kViewport').boundingBox()
     assert(view.height>=100&&view.width>=260,JSON.stringify(view))
+    await checkOverlay(p)
     assert.equal(await p.locator('.kCanvas [data-index]').count(),5)
     assert(await p.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   }
