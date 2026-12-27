@@ -396,12 +396,11 @@ function kitchenFace(){
     else{
       out+=block(x,0,w,865,i===3?'#89bda5':sage)
       if(i===5)out+=L('M'+(x+w/2)+' 1685V2550',line,6)
-      else if(i===0)out+=L('M'+x+' 1885h'+w+'M'+x+' 2090h'+w,line,6)
-      else if(i!==3)out+=L('M'+x+' 1930h'+w+'M'+x+' 2210h'+w,line,6)
+      else if(i===0||i===1)for(const z of baseDrawerCuts06.slice(1,-1))out+=L('M'+x+' '+(2550-z)+'h'+w,line,6)
       if(i===0)out+=text(x+w/2,2340,'Доски',80)
       if(i===1)out+=text(x+w/2,1868,'Приборы и ножи',64)
       if(i===3)out+=text(x+w/2,2225,'для ПММ',57)
-      out+=pull(x,1750,w)+text(x+w/2,i===0?2025:2110,label,88)
+      out+=pull(x,1750,w)+text(x+w/2,i===0||i===1?2040:2110,label,88)
     }
   })
   out+='<g transform="translate(2385 1370) scale(-1 1)">'+kettleFace()+'</g>'+

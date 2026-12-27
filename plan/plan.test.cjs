@@ -923,7 +923,13 @@ assert.equal(JSON.stringify(ceilingPlan),original)
   assert.match(front,/#a74e26/)
   assert.match(front,/4\s?500/)
   const clear=kitchen.kitchenDrawing(kitchens,{projection:'front',dims:false,axis:true})
-  assert.match(clear,/506 × 213/)
+  assert.equal(drinks.length,2)
+  for(const m of drinks){
+    assert.deepEqual(Array.from(m.drawers,d=>[d.box[2],d.box[5],d.box[3]-d.box[0],d.box[4]-d.box[1]]),
+      [[16,357,506,480],[389,649,506,480],[681,849,506,480]])
+    assert(m.drawers.every(d=>kitchen.kitchenLoad(d).fits))
+  }
+  for(const h of [168,260,341])assert.equal(clear.split('506 × '+h+'<').length-1,2)
   assert.match(clear,/>\+2\s?550/)
   assert.doesNotMatch(clear,/>4\s?500<|#a74e26/)
   assert.equal(kitchen.kitchenSlice(kitchens,4).length,7)

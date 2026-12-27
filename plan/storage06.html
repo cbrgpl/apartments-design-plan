@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>4С · Проект 06bx · квартира 4С</title>
+<link rel="icon" href="data:,"><title>4С · Проект 06bz · квартира 4С</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#1e3640;font:15px/1.5 system-ui,sans-serif}main{max-width:1210px;margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12px;font-weight:650;letter-spacing:.06em;color:#436260}
 section{background:#fffefb;margin:25px 0;padding:36px 42px;break-after:page}section:last-child{break-after:auto}
@@ -290,12 +290,12 @@ section{overflow-wrap:anywhere}section>div>div{min-width:0}
 <div class="note warm">Не заказывать стекло и поддон по этому расчёту. 52 мм — высота корпуса в базовой схеме. Уточнить отметку дна, зазор под лейкой и расположение опор. Плиту перекрытия не затрагивать.</div>
 </section>
 </main>
-<script src="room-drawing.js?v=06bx"></script><script src="model.js"></script><script src="proposal.js?v=06bx"></script><script src="geometry.js?v=06bu"></script><script src="rooms.js"></script><script src="drawing.js?v=06bx"></script>
-<script src="kitchen.js?v=06bv"></script><script src="plumbing.js?v=06bw"></script><script src="cats.js?v=06bv"></script><script src="entry.js?v=06bv"></script>
+<script src="room-drawing.js?v=06bx"></script><script src="model.js"></script><script src="proposal.js?v=06bz"></script><script src="geometry.js?v=06bu"></script><script src="rooms.js"></script><script src="drawing.js?v=06bz"></script>
+<script src="kitchen.js?v=06bz"></script><script src="plumbing.js?v=06bw"></script><script src="cats.js?v=06bv"></script><script src="entry.js?v=06bv"></script>
 <script>
 document.querySelectorAll('section').forEach((s,i,all)=>{
   s.insertAdjacentHTML('afterbegin','<header><span>4С　 /　 SVG 06　·　ЛИСТ '+String(i+1).padStart(2,'0')+'　·　РАЗМЕРЫ В ММ　·　НА СОГЛАСОВАНИИ</span><a href="./viewer.html?v=6">Открыть план</a></header>')
-  s.insertAdjacentHTML('beforeend','<footer><span>27.12.2026　·　06bx　·　ЭСКИЗ　 /　ВЫСОТЫ ОТ ПОЛА　 /　МАСШТАБ УСЛОВНЫЙ</span><span>'+String(i+1).padStart(2,'0')+'　 /　'+all.length+'</span></footer>')
+  s.insertAdjacentHTML('beforeend','<footer><span>27.12.2026　·　06bz　·　ЭСКИЗ　 /　ВЫСОТЫ ОТ ПОЛА　 /　МАСШТАБ УСЛОВНЫЙ</span><span>'+String(i+1).padStart(2,'0')+'　 /　'+all.length+'</span></footer>')
 })
 const base=layout05(layout04(storagePlan(objects)))
 const dayPlan=layout06(base), openPlan=layout06(base,true)
@@ -479,7 +479,7 @@ if(sheet){
   sheet.classList.add('selected')
   document.body.classList.add('sheet')
   document.body.classList.toggle('embedded',window.parent!==window)
-  document.title=sheet.querySelector('h1').textContent+' · SVG 06bx'
+  document.title=sheet.querySelector('h1').textContent+' · SVG 06bz'
 }
 if(window.parent===window){
   const nav=document.getElementById('bookNav'),select=nav.querySelector('select')
