@@ -42,4 +42,5 @@ const loft=source.find(s=>s.startsWith('Антресоль имеет собст
 assert.match(english(loft),/Do not support .*mirror frame.*fastening method .*substrate/)
 for(const s of source){
   if(s.includes('по основанию'))assert.match(english(s),/substrate/i,s)
+  if(s.includes('ограничители хода'))assert.match(english(s),/travel stops/i,s)
 }
