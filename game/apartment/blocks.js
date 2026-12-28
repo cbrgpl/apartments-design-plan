@@ -69,6 +69,24 @@ function apartmentBlocks(){
   }
   const items=layout06(layout05(layout04(storagePlan(objects))))
   for(const {room,layer,kind,parts,name,sliding} of items){
+    if(kind==='coatBay'){
+      for(const panel of parts)add(panel,'wood',room,kind)
+      // Плечики и одежда из примера наполнения entryFace, центр на штанге.
+      for(const [u,mat,length] of [[150,'sea',980],[290,'clay',850],[430,'slate',980],[570,'pale',760],[710,'pine',885],[860,'ochre',980]]){
+        const x=6790-u
+        add([x-5,3645,1920,x+5,3655,1965],'slate',room,'coat')
+        add([x-55,3430,1920-length,x+55,3870,1920],mat,room,'coat')
+      }
+      continue
+    }
+    if(kind==='coatMat'){
+      add(parts[0],'pine',room,kind)
+      continue
+    }
+    if(kind==='kBase'&&parts[0][0]<2860){
+      result.push({box:parts[0],room,kind,color:finish.pine,cuts:baseDrawerCuts06})
+      continue
+    }
     if(sliding||kind==='loftSlide'){
       loftBlocks(result,room,sliding?corridorSlide06:entrySlide06)
       if(!sliding)continue

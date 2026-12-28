@@ -34,7 +34,7 @@ function furnishKitchen({kind,bounds,color,add,light}){
       if(!upper)metal([x,z+100,0,X,Z,100],ink)
       add([x,z+50,start,X,Z,Y],0x724530)
       add([x,z,start,X,z+50,Y],color)
-      const pulls=kind==='kBase'&&x<4300?[350,600,Y]:[upper?start+100:Y]
+      const pulls=kind==='kBase'&&x<2860?baseDrawerCuts06.slice(1):[upper?start+100:Y]
       for(const h of pulls){
         metal([x,z,h-50,X,z+50,h],0x382d2d)
         metal([x+100,z-50,h-50,X-100,z,h],brass)

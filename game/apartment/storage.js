@@ -34,12 +34,13 @@ function storageUnits(parts){
     unit(take(4,'micro06'),'microwave','Микроволновая печь','-z',[{hinge:'right'}],0x3b3944,[x,z,1180,X,Z,1620])
     unit(kitchen('cab',1078).filter(p=>p.box[2]>0),'pantry-top','Шкаф над СВЧ','-z',[{}],pale,[x,z,1620,X,Z,2550])
   }
-  unit(kitchen('kBase',1660),'boards','Хранение','-z',[
-    drawer('Доски и противни',450,460),drawer('Хранение',450,665),drawer('Мелочи',450)
-  ])
-  unit(kitchen('kBase',2260),'cookware','Рабочие ящики','-z',[
-    drawer('Сковороды',450,340),drawer('Кастрюли',450,620),drawer('Приборы и ножи',450)
-  ])
+  for(const [x,id,title,labels] of [
+    [1660,'boards','Хранение',['Доски и противни','Хранение','Мелочи']],
+    [2260,'cookware','Рабочие ящики',['Сковороды','Кастрюли','Приборы и ножи']]
+  ]){
+    const parts=kitchen('kBase',x)
+    unit(parts,id,title,'-z',labels.map((label,i)=>drawer(label,450,parts[0].cuts[i+1])))
+  }
   unit(take(4,'kGap'),'cargo','Корзина для ПММ','-z',[drawer('Средства для ПММ',470)])
   unit(kitchen('kBase',4360),'sink','Тумба под мойкой','-z',[{hinge:'left'}])
   for(const [x,id,label] of [[1660,'cups','Кружки'],[2260,'cooking','Для готовки'],[3460,'spices','Специи'],
@@ -53,7 +54,6 @@ function storageUnits(parts){
     drawer('Уход за роботом',350,920),drawer('Мелочи',350)
   ],pale)
   unit(take(9,'shoeDrawer'),'shoes','Обувница','-z',[drawer('Уход за обувью',540)])
-  unit(take(9,'coatBay'),'entry-coats','Верхняя одежда','-z',[{count:2}],sea)
 
   unit(take(8,'built',b=>b[0]===6910 && b[5]===2110),'corridor-linen','Бельё в коридоре','-z',[{count:2}],sea)
   unit(take(8,'built',b=>b[0]===7600),'corridor-clothes','Одежда в коридоре','-z',[{count:2}],sea)

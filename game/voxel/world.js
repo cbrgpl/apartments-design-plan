@@ -84,7 +84,7 @@ function voxelize(parts,room,layer,fixtures){
     if(!inside && kind==='lamp' && y>1500)continue
     // При ручном срезе макета убираем настенные предметы выше опорной стены.
     if(cut && (['glass','strip','petCab'].includes(kind) || id===1 && ['lamp','tv'].includes(kind)
-      || kind==='rail' && y>700))continue
+      || kind==='coat'||kind==='rail' && y>700))continue
     if(id===4 && furnishKitchen({kind,bounds,color,add,light}))continue
     if(id>0 && id!==4 && furnishRoom({id,kind,bounds,color,add,light}))continue
     if(kind==='lamp'){

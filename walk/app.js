@@ -491,7 +491,7 @@ function project(preserve=false) {
   const ticket=++pending
   fetching=true
   if(planOnly){
-    load(null,'Эскиз по плану 06 · антресоли 06cp',ticket).then(ok=>{
+    load(null,'Эскиз по плану 06cp',ticket).then(ok=>{
       if(ticket!==pending)return
       if(ok){local=false;$('reset').hidden=true}
       fetching=false

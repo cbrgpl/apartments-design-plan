@@ -36,8 +36,9 @@ function createFronts(scene,fixtures){
     if(f.pieces){
       for(const {box:[a,b,c,A,B,C],color} of f.pieces)block(a-x,c-y,b-z,A-x,C-y,B-z,color)
     }else if(type==='rollout'){
-      block(0,0,0,w,50,box[4]-box[1],iron)
-      block(180,5,-24,w-180,40,0,brass)
+      const depth=box[4]-box[1]
+      block(0,14,0,w,30,depth,iron)
+      for(const a of [30,w-60])for(const b of [30,depth-70])block(a,0,b,a+30,14,b+40,ink)
       furnishRoom({id:8,kind:'sphere',bounds:f.tray.box,color:f.tray.color,add:([a,b,c,A,B,C],tint)=>{
         // Вход должен оставаться перед оболочкой, без совпадающих граней.
         block(a-x,c,b-z-(tint===finish.ink?3:0),A-x,C,B-z,tint)
@@ -102,14 +103,21 @@ function createFronts(scene,fixtures){
           block(a,b,-18,a+85,b+85,0,color)
       }
       if(unit.id==='mirror')block(15,16,-6,w-15,h-16,0,0x99bfd4)
-      if(type==='drawer'){
+      if(unit.id==='cargo'){
+        for(const base of [140,560]){
+          block(basketInset06,base,40,w-basketInset06,base+40,480,iron)
+          for(let i=0;i<3;i++)block(100,base+40,80+i*110,200,base+210,160+i*110,i===1?iron:0x89b8c3)
+        }
+      }else if(type==='drawer'){
         const d=unit.depth-50
         const low=unit.box[2]===f.base && unit.box[5]-f.base>150?52:6
         const top=h-(unit.box[5]===f.top?52:7)
         const rim=Math.min(top-4,low+110)
-        block(52,low,40,w-52,low+15,d,wood)
-        for(const a of [52,w-70])block(a,low,40,a+18,rim,d,wood)
-        block(70,low,d-15,w-70,rim,d,wood)
+        const inset=unit.id==='vacuum'?52:unit.id==='shoes'?runner06:
+          (unit.room===4?18:unit.id==='vanity'?20:board06)+runner06
+        block(inset,low,40,w-inset,low+board06,d,wood)
+        for(const a of [inset,w-inset-board06])block(a,low+board06,40,a+board06,rim,d,wood)
+        block(inset+board06,low+board06,d-board06,w-inset-board06,rim,d,wood)
         if(unit.id==='vacuum'){
           block(74,low+15,80,w-74,low+105,d,iron)
           block(115,low+105,130,w-115,top-120,185,0xadb3b5)
@@ -136,10 +144,6 @@ function createFronts(scene,fixtures){
             const height=Math.min(top-2,low+38+i%3*23)
             block(a,low+15,65,a+step-10,height,d-35,[0x478480,0xd0744e,0xeee1c4,iron][i%4])
             block(a+7,height,82,a+step-16,Math.min(height+10,top),d-60,0xe6c182)
-          }
-          if(unit.id==='cargo'){
-            block(55,400,40,w-55,425,d,wood)
-            for(let i=0;i<3;i++)block(100,425,80+i*110,200,620,160+i*110,i===1?iron:0x89b8c3)
           }
         }
       }
@@ -193,11 +197,11 @@ function createFronts(scene,fixtures){
         gl_FragColor=vec4(rgb-bright+bright/(1.+3.*bright),1.);
       }`
   })
-  const mesh=new T.InstancedMesh(new T.BoxGeometry(),shader,pieces.length+fixtures.loftFrame.length)
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),shader,pieces.length+fixtures.fixedPanels.length)
   mesh.frustumCulled=false
   pieces.forEach(({color},i)=>mesh.setColorAt(i,new T.Color(color).convertLinearToSRGB()))
   const zones=byPiece.map(f=>f.unit.room),matrix=mesh.matrix.clone()
-  for(const {box:[x,z,y,X,Z,Y],color,room} of fixtures.loftFrame){
+  for(const {box:[x,z,y,X,Z,Y],color,room} of fixtures.fixedPanels){
     const i=zones.length
     mesh.setMatrixAt(i,matrix.makeScale((X-x)/cell,(Y-y)/cell,(Z-z)/cell)
       .setPosition(((X+x)/2+500)/cell,((Y+y)/2+250)/cell,((Z+z)/2+3800)/cell))

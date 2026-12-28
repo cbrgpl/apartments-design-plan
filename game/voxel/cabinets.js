@@ -70,7 +70,7 @@ function furnishCabinet({id,span:w,depth:d,box,rows},add){
     }
     return
   }
-  if(['entry-coats','corridor-clothes','office'].includes(id)){
+  if(['corridor-clothes','office'].includes(id)){
     const rail=id==='office'?1950:top-150
     const z=Math.round(d/100)*50
     add([50,rail,z,right,rail+50,z+50],metal,'metal')

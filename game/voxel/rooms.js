@@ -141,9 +141,6 @@ function furnishRoom({id,kind,bounds,color,add,light}){
       }
       doors(id===7 && z===0?'back':'front',w>24?4:2,id===8 && w<=24?sea:pale)
       return true
-    case 'coatBay':
-      if(d===1 && h>5){doors('front',1,sea);return true}
-      return false
     case 'portal':
       if(w>5 && d===1){
         body(0x39495b)

@@ -4,6 +4,10 @@
 function sceneFromPlan(){
   const scene=new T.Scene(),cube=new T.BoxGeometry(),materials=new Map()
   const blocks=apartmentBlocks()
+  for(const {box:[x,z,,X],cuts} of blocks){
+    if(cuts)for(const y of cuts.slice(1))
+      blocks.push({box:[x+18,z-1,y-19,X-18,z,y-2],kind:'grip',color:finish.ink})
+  }
   for(const [room,,,,polygon] of rooms){
     if(room===11)continue
     for(const [x,y,,X,Y] of roomFloor(polygon)){

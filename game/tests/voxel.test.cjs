@@ -14,6 +14,14 @@ const world=compileFunction([planSource,...scripts.map(read)].join('\n;\n')+
 const parts=world.apartmentBlocks()
 const fixtures=apartmentFixtures(parts)
 const inside=world.voxelize(parts,0,'inside',fixtures)
+test('06cp · открытая штанга, коврик, полка лотка и два одинаковых ряда ящиков',()=>{
+  assert(!fixtures.list.some(f=>f.unit.id==='entry-coats'))
+  for(const box of [[5787,3367,696,6747,3917,701],[5780,3635,1965,6754,3665,1995],[6927,1250,772,7583,1550,788]]){
+    assert(fixtures.fixedPanels.some(p=>p.box.every((v,i)=>v===box[i])))
+  }
+  for(const id of ['boards','cookware'])
+    assert.deepEqual(fixtures.list.filter(f=>f.unit.id===id).map(f=>f.top-f.base),[373,292,200])
+})
 test('Воксели · десять комнат, непрерывные полы и три вида макета',()=>{
   assert.equal(world.rooms.length,10)
   assert(parts.every(({box,color})=>color && box.slice(0,3).every((v,i)=>v<box[i+3])))
