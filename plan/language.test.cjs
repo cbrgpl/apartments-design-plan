@@ -33,4 +33,13 @@ for(const file of ['index.html','viewer.html','library.html','../walk/index.html
   for(const m of html.matchAll(/data-i18n="([^"]+)"/g))check(t(m[1]))
   for(const m of html.matchAll(/>([^<>]*[а-яё][^<>]*)<|(?:aria-label|title|placeholder|alt)="([^"]*?[а-яё][^"]*)"/gi))check((m[1]||m[2]).trim())
 }
-console.log('RU/EN · main pages, catalog, models, hardware and assembly steps')
+
+// Количество цифр не выявляет инверсию направления или потерю монтажного условия.
+const source=Object.keys(context.window.apartmentEnglish)
+const doors=source.find(s=>s.includes('слева передняя дверца, справа задняя'))
+assert.match(english(doors),/front door is on the left and the rear door is on the right/)
+const loft=source.find(s=>s.startsWith('Антресоль имеет собственные боковины, дно'))
+assert.match(english(loft),/Do not support .*mirror frame.*fastening method .*substrate/)
+for(const s of source){
+  if(s.includes('по основанию'))assert.match(english(s),/substrate/i,s)
+}
