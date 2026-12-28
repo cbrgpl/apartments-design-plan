@@ -75,11 +75,9 @@ export async function productDrawing(unit,state,shown,sample){
     }else model=standalone(node)
     partId=model.root.id
   }
-  return (host,onBack,onProgress)=>{
-    const motion=state.travel&&model.fastenings.find(f=>f.partRef===partKey(state.travel))
+  return host=>{
     const viewer=mountViewer(host,model,{
-      drawing:true,partId,steps:item?.id==='entry'&&model===original?steps:undefined,
-      fasteningId:motion?.id,onBack,onProgress:motion?onProgress:null,initialProgress:state.progress
+      drawing:true,partId,steps:item?.id==='entry'&&model===original?steps:undefined
     })
     return {dispose:()=>viewer.dispose(),select:id=>viewer.selectPart(id?partKey(id):null)}
   }

@@ -174,24 +174,6 @@ function furnitureExport(root,node,visible,csv){
 }
 
 
-function furnitureSwingPreview(door,progress){
-  const [w,d]=furnitureSize(door),unit=w/24
-  const left=door.hinge==='left',pivot=left?d/2:w-d/2
-  const turn=furnitureHinge(door,progress*90)
-  const arc=Array.from({length:31},(_,i)=>furnitureHinge(door,i*3).corners[left?1:0])
-  const minX=Math.min(-unit*2,...door.conflicts.map(c=>c.cx-c.radius-unit))
-  const maxX=Math.max(w+unit*2,...door.conflicts.map(c=>c.cx+c.radius+unit))
-  const front=Math.min(-w-unit,...door.conflicts.map(c=>c.cy-c.radius-unit))
-  const back=Math.max(unit*3,...door.conflicts.map(c=>c.cy+c.radius+unit))
-  const lamps=door.conflicts.map(({cx,cy,radius})=>C(cx,cy,radius,turn.hits(cx,cy,radius)?'#ee976d':'#ffe0a9','#a86b33',unit*.12))
-  const svg=kitchenSvg([minX,-back,maxX-minX,back-front].join(' '),'Условная траектория от планки до плафона',
-    `<g transform="scale(1 -1)">${R(0,d,w,unit*1.35,'#dae6e1',unit*.12,'#81968b',unit*.09)}
-    ${R(0,0,w,d,'#d2dcd9',0,'#677d76',unit*.08)}
-    ${L('M'+pivot+' '+d/2+'L'+arc.join(' ')+'Z','#48857e',unit*.11,'#e1f0ea',unit*.35+' '+unit*.18)}
-    ${lamps.join('')}<polygon points="${turn.corners.join(' ')}" stroke="#165e54" stroke-width="${unit*.14}" fill="#378779"/>${C(pivot,d/2,unit*.35,'#14544d','none',0)}</g>`)
-  return svg
-}
-
 function drawerMount(drawer){
   const face=drawer.children[0],body=drawer.children[1]
   const width=furnitureSize(face)[0],outer=furnitureSize(body)[0],t=board06
@@ -333,7 +315,6 @@ function openFurniture(id,initial={},origin=null){
   function reach(o){
     return o.kind==='slide'?furnitureSlideReach(o):o.travel
   }
-  const openCount=()=>Object.values(state.motions).filter(Boolean).length
   function showBranch(id){
     const branch=all().find(n=>id===n.id||id.startsWith(n.id+'/'))
     if(branch)state.visible.add(branch.id)
@@ -342,10 +323,6 @@ function openFurniture(id,initial={},origin=null){
     const path=furnitureLineage(o)
     const group=o.hinge?o.parent:path.find(n=>n.module)||o.parent
     return (group&&group!==state.node&&group!==unit?group.name+' · ':'')+o.name
-  }
-  function motionText(part){
-    const travel=reach(part)
-    return Math.round((travel||90)*state.progress)+(travel?' мм':'°')
   }
   function adjust(){
     const s=state
@@ -371,7 +348,7 @@ function openFurniture(id,initial={},origin=null){
     host.replaceChildren()
   }
   async function paint(){
-    const key=JSON.stringify([state.node.id,...state.visible,state.travel])
+    const key=JSON.stringify([state.node.id,...state.visible])
     if(request===key){
       if(selection!==state.highlight)widget?.select(state.highlight)
       selection=state.highlight
@@ -387,13 +364,7 @@ function openFurniture(id,initial={},origin=null){
       const mount=await productDrawing(unit,state,shown(),sample)
       if(ticket!==version||!host.isConnected)return
       host.replaceChildren()
-      widget=mount(host,()=>move(''),fraction=>{
-        state.progress=state.motions[state.travel]=fraction
-        const part=catalog.nodes.get(state.travel)
-        const readout=get('[data-motion="'+state.travel+'"] small')
-        if(readout)readout.textContent=motionText(part)
-        if(part.conflicts&&get('.fSwing'))get('.fSwing').innerHTML=furnitureSwingPreview(part,fraction)
-      })
+      widget=mount(host)
       if(selection)widget.select(selection)
     }catch(error){
       if(ticket!==version)return
@@ -405,13 +376,10 @@ function openFurniture(id,initial={},origin=null){
     const n=state.node
     const nodes=shown(),partial=nodes.length!==all().length
     const dimensions=partial?furnitureSize({box:bounds(nodes.map(n=>n.box)),side:n.side}):furnitureSize(n)
-    const current=partial?'Выбрано · '+nodes.length:n.name
-    const moving=[...catalog.nodes.values()].filter(p=>(p.travel||p.hinge)&&(p===n||n.id.startsWith(p.id+'/')||nodes.some(b=>p===b||p.id.startsWith(b.id+'/'))))
     const items=remarks.list(n)
     const sections=[]
     if(n.children?.length)sections.push(['parts','Состав','items'])
     sections.push(['facts','Характеристики','guide'])
-    if(moving.length)sections.push(['opening','Открывание','doors'])
     sections.push(['remarks','Замечания','remark'])
     if(!sections.some(([key])=>key===state.section))state.section=sections[0][0]
     const section=state.section
@@ -427,8 +395,6 @@ function openFurniture(id,initial={},origin=null){
         <div class="fList">${furnitureRows(all(),state)}</div>`+
         (n.key==='corridor'?fButton('data-load-view','Посмотреть наполнение','layers')+fButton('data-rollout','Проверить выкат лотка','shift'):'')+
         (nodes.flatMap(furnitureLeaves).some(p=>p.shift)?fButton('data-loft-study','Купе · проверить доступ','doors'):'')
-    }else if(section==='opening'){
-      body.innerHTML=openingPanel(moving)
     }else{
       const status=n===unit&&hall&&!partial?'С наполнением на плане':state.travel?'В закрытом виде':partial?'По крайним граням':n===unit&&n.children?.length?'Габарит комплекта':n.kind==='drawer'?'Вместе с фасадом':'Внешний размер'
       const summary=dimensions.map((d,i)=>'<div><small>'+['Ширина','Глубина','Высота'][i]+'</small><b>'+mm(d)+'</b></div>').join('')
@@ -445,29 +411,6 @@ function openFurniture(id,initial={},origin=null){
       joints.map(({node,where})=>fButton('data-joint="'+node.id+'"',where+' · '+node.name,'layers')).join('')+'</div>':''
     return `<div class="fGuide"><h4>Назначение</h4><p>${esc(facts.why)}</p>
       <h4>Как собрать и использовать</h4><p>${esc(facts.how)}</p>${drawer?drawerMount(drawer):''}${contacts}</div>`
-  }
-  function openingPanel(moving){
-    const hinge=catalog.nodes.get(state.travel)
-    const total=openCount()
-    let action=`<div class="fMechanisms"><div class="fCount"><b>Открыто · ${total} из ${moving.length}</b>
-        <button data-close-all ${total?'':'disabled'}>Закрыть все</button></div>
-        <p>Выберите узел для просмотра механизма. Открытые элементы видны вместе в комнате.</p>
-        ${moving.map(part=>{
-          const active=!!state.motions[part.id]
-          const length=reach(part)
-          const value=Math.round((length||90)*(state.motions[part.id]??1))+(length?' мм':'°')
-          return `<button data-motion="${part.id}" aria-pressed="${active}">${fIcon(part.hinge?'doors':'shift')}
-            <span>${esc(motionName(part))}<small>${value}</small></span><i></i></button>`
-        }).join('')}</div>`
-    if(state.travel){
-      action+='<small>Виджет показывает выбранное крепление. Совместное открывание проверяйте в комнате.</small>'
-      if(tabs.room)action+=fButton('data-inspect','Проверить в комнате','rooms')
-    }
-    if(hinge?.conflicts){
-      const warning=hinge.conflicts.length?'Оранжевым показан плафон. Проверьте сторону открывания, ось петли и зазор при движении.':'Петли показаны условно. Сверьте дугу с соседними фасадами и стеной.'
-      action+='<div class="fSwing">'+furnitureSwingPreview(hinge,state.progress)+'</div><small>'+warning+'</small>'
-    }
-    return '<div class="fButtons">'+action+'</div>'
   }
   function showPassage({remaining,hit,travel}){
     let status=get('[data-passage]')
@@ -563,7 +506,7 @@ function openFurniture(id,initial={},origin=null){
     Object.assign(state,{cut:null,spread:false,tool:'',marks:false,open:false})
     if(id&&state.projection==='front')state.projection='axon'
     render()
-    if(compact()&&state.section!=='opening')fit.panel(false)
+    if(compact())fit.panel(false)
     fit()
   }
   function showContext(tab){
@@ -689,9 +632,7 @@ function openFurniture(id,initial={},origin=null){
     const button=e.target.closest('button,[data-remark],[data-part],[data-piece],[data-block],[data-module],[data-deck]')
     if(!button)return
     const d=button.dataset,s=state,n=s.node
-    if('closeAll' in d)return move('')
     if('closeActive' in d)return move(s.travel,0)
-    if('inspect' in d)return showContext('room')
     if('loadView' in d)return showContext('storage')
     if('loftStudy' in d){
       const {node,...params}=s
@@ -778,15 +719,10 @@ function openFurniture(id,initial={},origin=null){
       return
     }
     if('testDoor' in d){
-      s.lens='normal';s.section='opening';s.highlight=''
+      s.tab='room'
+      s.roomView='plan'
+      s.roomFocus=''
       move(d.testDoor,+d.angle/90)
-      if(compact())fit.panel(false)
-      else get('.fSwing')?.scrollIntoView({block:'center'})
-      return
-    }
-    if('motion' in d){
-      move(d.motion)
-      if(!compact()||s.section==='opening')get('[data-motion="'+d.motion+'"]')?.focus({preventScroll:true})
       return
     }
     if('step' in d){

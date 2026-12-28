@@ -136,18 +136,6 @@
  #modal .fTune{padding:2px}
  #modal .fStudy.showPanel:not(.focusSheet) .kSide{max-height:100%}
 }
-#modal .fMechanisms{width:100%}
-#modal .fMechanisms .fCount button{width:auto;background:none;padding:0}
-#modal .fMechanisms p{font-size:12px;color:#516764;margin-bottom:10px}
-#modal .fMechanisms [data-motion]{text-align:left;background:none;border-bottom:1px solid var(--stroke);border-radius:0;min-height:54px;justify-content:start;white-space:normal;gap:9px;color:var(--ink)}
-#modal .fMechanisms [data-motion] span{flex:1}
-#modal .fMechanisms [data-motion] small{display:block;font-weight:450}
-#modal .fMechanisms [data-motion]:hover{background:var(--wash)}
-#modal .fMechanisms [data-motion][aria-pressed=true]{background:var(--soft);color:var(--leaf)}
-#modal .fMechanisms i{width:32px;padding:3px;border-radius:12px;background:#c5d3cf}
-#modal .fMechanisms i:before{content:'';display:block;width:14px;height:14px;background:white;border-radius:50%}
-#modal .fMechanisms [aria-pressed=true] i{background:var(--leaf)}
-#modal .fMechanisms [aria-pressed=true] i:before{margin-left:auto}
 #modal .fTune [data-active-motion]{flex:1 1 132px;width:260px;max-width:min(100%,260px);font-size:13px;min-height:34px}
 @media(max-width:550px){
  #modal .fTune [data-active-motion]{flex-basis:100%;max-width:none}
@@ -159,8 +147,7 @@
 }
 #modal .fButtons small{font-size:12px;line-height:1.5;color:#4c625f}
 #modal .fMount{padding:11px;border:1px solid var(--stroke);border-radius:9px}
-#modal .fMount svg,#modal .fSwing svg{width:100%;max-height:150px;display:block}
-#modal .fSwing{width:100%;border-radius:9px;background:#f4f7f5;padding:8px}
+#modal .fMount svg{width:100%;max-height:150px;display:block}
 #modal .fMount p{font-size:12px;margin:9px 0 0}
 #modal .roomInfo [data-detail-object]{background:#165d54;color:white;font-size:13px;margin:6px 0;width:100%}
 #modal .roomInfo [data-detail-object]:hover{background:#0e5047}
