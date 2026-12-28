@@ -7,7 +7,7 @@ test('Смена линзы сохраняет выбор и открытую с
   const browser = await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   t.after(()=>browser.close())
   for(const width of [320,1120]){
-    const page=await browser.newPage({viewport:{width,height:width===320?568:800},hasTouch:true})
+    const page=await browser.newPage({locale:'ru-RU',viewport:{width,height:width===320?568:800},hasTouch:true})
     page.setDefaultTimeout(4000)
     await page.goto('http://127.0.0.1:8768/')
     const tap=selector=>page.locator(selector)[width===320?'tap':'click']()
@@ -15,7 +15,7 @@ test('Смена линзы сохраняет выбор и открытую с
       await tap('#lens')
       await tap('[data-lens="'+key+'"]')
     }
-    const picker=page.locator('select')
+    const picker=page.locator('main select')
     const ids=()=>page.locator('textarea').inputValue()
     await lens('drawing')
     await picker.selectOption('careLeft')
@@ -61,7 +61,7 @@ test('Разнесение одним жестом и сдвиг чертежа 
   t.after(()=>browser.close())
   for(const mobile of [true,false]){
     const viewport=mobile?{width:320,height:568}:{width:1120,height:800}
-    const page=await browser.newPage({viewport,hasTouch:mobile,isMobile:mobile})
+    const page=await browser.newPage({locale:'ru-RU',viewport,hasTouch:mobile,isMobile:mobile})
     page.setDefaultTimeout(4000)
     await page.goto('http://127.0.0.1:8768/')
     const tap=selector=>page.locator(selector)[mobile?'tap':'click']()
@@ -124,7 +124,7 @@ test('Линзы и первый поворот сохраняют масшта�
   t.after(()=>browser.close())
   for(const mobile of [false,true]){
     const viewport=mobile?{width:360,height:780}:{width:1120,height:820}
-    const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile})
+    const page=await browser.newPage({locale:'ru-RU',viewport,isMobile:mobile,hasTouch:mobile})
     page.setDefaultTimeout(5000)
     await page.goto('http://127.0.0.1:8768/')
     const tap=s=>page.locator(s)[mobile?'tap':'click']()
@@ -197,16 +197,16 @@ test('Линзы и первый поворот сохраняют масшта�
     await tap('#angle')
     await tap('#views button:nth-child(2)')
     await rotate()
-    await page.locator('select').selectOption('careBox')
+    await page.locator('main select').selectOption('careBox')
     await page.locator('canvas').press('+')
     const nested=await state()
     await lens('hardware')
     assert.deepEqual(await state(),nested)
-    await page.locator('select').selectOption({index:1})
+    await page.locator('main select').selectOption({index:1})
     await tap('#back')
     assert.deepEqual(await state(),nested)
     await lens('drawing')
-    assert.equal(await page.locator('select').inputValue(),'careBox')
+    assert.equal(await page.locator('main select').inputValue(),'careBox')
     assert.deepEqual(await state(),nested)
     await tap('#reset')
     await lens('drawing')
@@ -218,7 +218,7 @@ test('Линзы и первый поворот сохраняют масшта�
 test('Коды скрыты в подписях, копируются только выбранные ID',async t=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   t.after(()=>browser.close())
-  const page=await browser.newPage()
+  const page=await browser.newPage({locale:'ru-RU'})
   page.setDefaultTimeout(4000)
   await page.goto('http://127.0.0.1:8768/')
   await page.evaluate(()=>{navigator.clipboard.writeText=async text=>{window.copied=text}})
@@ -237,10 +237,10 @@ test('Коды скрыты в подписях, копируются тольк
   await page.locator('#filter').click()
   await check()
   await page.locator('#done').click()
-  await page.locator('select').selectOption('careLeft')
+  await page.locator('main select').selectOption('careLeft')
   await check()
   await lens('ids')
-  await page.locator('select').selectOption('coatBack')
+  await page.locator('main select').selectOption('coatBack')
   await check()
   await page.locator('#copy').click()
   assert.equal(await page.evaluate(()=>window.copied),'careLeft\ncoatBack')
@@ -248,7 +248,7 @@ test('Коды скрыты в подписях, копируются тольк
   await check()
   await lens('hardware')
   await check()
-  await page.locator('select').selectOption('1')
+  await page.locator('main select').selectOption('1')
   await check()
 })
 
@@ -256,7 +256,7 @@ test('Без линзы · подсветка, открывание и закр�
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   t.after(()=>browser.close())
   for(const mobile of [false,true]){
-    const page=await browser.newPage({viewport:mobile?{width:360,height:780}:{width:1120,height:800},isMobile:mobile,hasTouch:mobile})
+    const page=await browser.newPage({locale:'ru-RU',viewport:mobile?{width:360,height:780}:{width:1120,height:800},isMobile:mobile,hasTouch:mobile})
     page.setDefaultTimeout(4500)
     const errors=[]
     page.on('pageerror',error=>errors.push(error.message))

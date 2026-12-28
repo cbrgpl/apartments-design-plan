@@ -48,3 +48,13 @@ html = page.read_text().replace('../plan/', '../')
 html = html.replace('<script src="app.js">', f'<script src="app.js?v={loader}" data-model="{model.name}?v={version}">')
 assert 'data-model="apartment.glb?' in html and not (app/'model.js').exists()
 page.write_text(html)
+
+# Обновляем словарь, интерфейс и его загрузчики одновременно, даже при тёплом кеше.
+for file in [*site.glob('*.html'),app/'index.html',app/'voxel.html']:
+    html = file.read_text()
+    for src in ('english.js','language.js','home.js','home-link.js','../english.js','../language.js','../game/ui/viewer.js'):
+        tag = f'src="{src}"'
+        if tag in html:
+            digest = hashlib.sha256((file.parent/src).read_bytes()).hexdigest()[:12]
+            html = html.replace(tag, f'src="{src}?v={digest}"')
+    file.write_text(html)

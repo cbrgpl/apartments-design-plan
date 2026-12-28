@@ -14,7 +14,8 @@ let post, engine, active, timer, pending = 0, local = false, version, fetching =
 let point=0, redraw=true
 function notice(text, delay = 0) {
   clearTimeout(timer)
-  $('toast').textContent = text
+  if(typeof text==='object')window.apartmentLanguage.bind($('toast'),text.id,text.values)
+  else window.apartmentLanguage.bind($('toast'),null,text)
   $('toast').hidden = !text
   if (delay) timer = setTimeout(() => notice(''), delay)
 }
@@ -236,7 +237,7 @@ function parseGLB(bytes){
 async function load(bytes,name,ticket,preserve=false) {
   let scene
   try {
-    notice('Открываю '+name+'…')
+    notice({id:'opening',values:{name}})
     if(!engine) throw Error('Для просмотра нужен WebGL 2. Включите аппаратное ускорение браузера.')
     const gltf=await parseGLB(bytes)
     scene=new T.Scene()
@@ -488,7 +489,7 @@ async function openFile(f) {
     const bytes=new Uint8Array(await f.arrayBuffer())
     if(ticket===pending && await load(bytes,f.name,ticket)){local=true;$('reset').hidden=false}
   } catch {
-    if(ticket===pending)notice('Не удалось прочитать файл.',4500)
+    if(ticket===pending)notice({id:'fileError'},4500)
   } finally {
     if(ticket===pending)fetching=false
   }
@@ -500,7 +501,7 @@ async function project(preserve=false) {
   fetching=true
   if(publishedModel){
     try{
-      notice('Загрузка модели…')
+      notice({id:'loading'})
       const response=await fetch(publishedModel)
       if(!response.ok)throw Error(response.status)
       const bytes=new Uint8Array(await response.arrayBuffer())
@@ -509,7 +510,7 @@ async function project(preserve=false) {
         $('reset').hidden=true
       }
     }catch{
-      if(ticket===pending)notice('Не удалось загрузить модель. Обновите страницу.',active?6500:0)
+      if(ticket===pending)notice({id:'modelError'},active?6500:0)
     }finally{if(ticket===pending)fetching=false}
     return
   }
@@ -535,14 +536,14 @@ async function project(preserve=false) {
         $('reset').hidden=true
       }
     } catch {
-      notice('Снимок проекта повреждён. Проверьте model.js или откройте GLB.',active?6500:0)
+      notice({id:'invalidSnapshot'},active?6500:0)
     } finally {if(ticket===pending)fetching=false}
   }
   el.onerror=()=>{
     el.remove()
     if(ticket!==pending)return
     fetching=false
-    notice('Нет снимка проекта. Откройте GLB или запустите walk/start.py.')
+    notice({id:'noSnapshot'})
   }
   if(embedded)el.onload()
   else document.head.append(el)
@@ -558,7 +559,7 @@ try {
   resize()
   canvas.addEventListener('webglcontextlost',()=>{
     suspendView()
-    notice('Ожидаю восстановления 3D…')
+    notice({id:'restoring'})
   })
   canvas.addEventListener('webglcontextrestored',()=>{
     engine.shadowMap.needsUpdate=true
@@ -582,6 +583,6 @@ try {
   },3000)
 }catch(e) {
   console.error(e)
-  notice('Нет доступа к WebGL. Проверьте аппаратное ускорение браузера.')
+  notice({id:'webgl'})
 }
 setTimeout(()=>$('hint').style.opacity=0,7200)

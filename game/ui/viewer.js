@@ -305,7 +305,8 @@ function startVoxels(){
     }
     hint.hidden=!target
     if(!target)return
-    const label=actionName(target,demo.values[target.id])+' · '+target.label
+    const {t,text}=window.apartmentLanguage
+    const label=t('action',{action:text(actionName(target,demo.values[target.id])),target:text(target.label)})
     if(hint.textContent!==label)hint.textContent=label
   }
   function use(id){
@@ -428,6 +429,7 @@ function startVoxels(){
   function clearInput(){keys.clear();pointers.clear();tap=null}
   function stop(){clearInput();mouse.release()}
   window.onblur=stop
+  window.addEventListener('languagechange',change)
   window.onresize=resize
   for(const dialog of document.querySelectorAll('dialog'))dialog.onclose=change
   document.onvisibilitychange=()=>{if(document.hidden)stop();else change()}

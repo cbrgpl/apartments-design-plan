@@ -281,7 +281,7 @@ function results(){
     return [...labels,...labels.map(s=>window.apartmentLanguage?.english(s)??s)].join(' ').toLowerCase().includes(q)
   })
     .sort((a,b)=>Number(visible.includes(b))-Number(visible.includes(a))||a.name.localeCompare(b.name,'ru'))
-  $('results').innerHTML=rows.map(o=>`<button data-index="${objects.indexOf(o)}" title="${esc(o.name)} · ${pos(o)}">${badge(o.layer)}<span>${esc(o.name)}<small>${roomName(o.room)} · ${pos(o)}</small></span>${visible.includes(o)?'':icon('off')}</button>`).join('')||'<p>Ничего не найдено</p>'
+  $('results').innerHTML=rows.map(o=>`<button data-index="${objects.indexOf(o)}" title="${esc(o.name)} · ${pos(o)}">${badge(o.layer)}<span translate="${o.kind==='custom'?'no':'yes'}">${esc(o.name)}<small>${roomName(o.room)} · ${pos(o)}</small></span>${visible.includes(o)?'':icon('off')}</button>`).join('')||'<p>Ничего не найдено</p>'
 }
 const row=(label,val)=>`<div class="row"><small>${label}</small><b>${val}</b></div>`
 function spec(o){

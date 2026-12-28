@@ -24,9 +24,7 @@ def inline(match):
 
 
 html = html.replace('<link rel="stylesheet" href="project.css">', '')
-html = html.replace('<link rel="stylesheet" href="../plan/language.css">', '')
-for name in ('english','language'):
-    html = html.replace(f'<script src="../plan/{name}.js"></script>', '')
+html = html.replace('<link rel="stylesheet" href="../plan/language.css">', '<style>' + (root.parent/'plan/language.css').read_text() + '</style>')
 html = html.replace('<link rel="stylesheet" href="style.css">', '<style>' + (root / 'style.css').read_text() + '</style>')
 html = html.replace('<script src="vendor/three.js">', '<script type="application/json" id="snapshot">' + data + '</script>\n<script src="vendor/three.js">')
 html = re.sub(r'<script src="([\w./-]+\.js)"></script>', inline, html)

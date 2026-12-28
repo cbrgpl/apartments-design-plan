@@ -240,3 +240,37 @@ test('Язык браузера, английский по умолчанию и
     await p.close()
   }
 })
+
+test('English pages, history, drawings and model loading errors',async t=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
+  t.after(()=>browser.close())
+  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  const page=await browser.newPage({locale:'en-US'})
+  page.setDefaultTimeout(15000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  for(const [path,ready] of [
+    ['','#map .target'],['library.html','article.card'],['viewer.html?v=6&history=1','.commitCard'],
+    ['storage06.html','main section'],['?page=furniture&model=kitchen&drawing=1','#widget canvas'],
+    ['?page=hardware&model=runner','#widget #progress'],['viewer.html?v=6#item-kitchen','.productWidget canvas']
+  ]){
+    await page.goto(base+path)
+    await page.locator(ready).first().waitFor({state:'attached'})
+    const untranslated=await page.evaluate(()=>{
+      const nodes=[...document.querySelectorAll('*')]
+      for(const node of nodes)if(node.shadowRoot)nodes.push(...node.shadowRoot.querySelectorAll('*'))
+      return nodes.filter(n=>!n.matches('script,style,textarea,[translate=no]')).flatMap(n=>[
+        ...[...n.childNodes].filter(c=>c.nodeType===3).map(c=>c.data),
+        ...['aria-label','placeholder','title','alt','data-compact'].map(attr=>n.getAttribute(attr))
+      ]).filter(s=>s&&/\p{Script=Cyrillic}/u.test(s))
+    })
+    assert.deepEqual(untranslated,[],path)
+  }
+  await page.route(/\/walk\/(model\.js|apartment\.glb)(\?|$)/,route=>route.abort())
+  await page.goto(base+'walk/')
+  await page.waitForFunction(()=>/Project snapshot unavailable|Could not load the model/.test(document.querySelector('#toast').textContent))
+  await page.locator('#home').click()
+  await page.locator('#language').selectOption('ru')
+  assert.match(await page.locator('#toast').textContent(),/Нет снимка|Не удалось загрузить/)
+  assert.deepEqual(errors,[])
+})

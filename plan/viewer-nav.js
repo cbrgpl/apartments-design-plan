@@ -4,6 +4,19 @@
   const folder=location.pathname.split('/').at(-2)
   const params=new URLSearchParams(location.search)
   const frozen=folder==='history'
+  // Подключаем локализацию из общей навигации, не переписывая снимки.
+  if(!window.apartmentLanguage){
+    const style=document.createElement('link')
+    style.rel='stylesheet'
+    style.href=new URL('language.css',home)
+    document.head.append(style)
+    for(const file of ['english.js','language.js']){
+      const script=document.createElement('script')
+      script.async=false
+      script.src=new URL(file,home)
+      document.head.append(script)
+    }
+  }
   const mainViewer=!!document.getElementById('revision')
   const hash=location.pathname.split('/').pop().split('.')[0]
   const id=mainViewer?'r0'+(Number(params.get('v'))||6):folder
@@ -96,7 +109,8 @@
       (mark?'<span>'+mark+'</span>':'')+'<code>'+version.commit.slice(0,7)+'</code></div>'+
       '<b>'+escText(version.title)+'</b><p>'+escText(version.note)+'</p>'+
       '<time datetime="'+version.updated+'">'+planDate(version)+'</time></div>'
-    link.dataset.terms=normal([version.label,version.title,version.note,version.commit,planDate(version),mark].join(' '))
+    const terms=[version.label,version.title,version.note,version.commit,planDate(version),mark]
+    link.dataset.terms=normal([...terms,...terms.map(s=>window.apartmentLanguage?.english(s)??s)].join(' '))
     list.append(link)
   }
   const empty=document.createElement('p')

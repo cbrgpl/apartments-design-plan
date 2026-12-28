@@ -320,7 +320,7 @@
       if('csv' in d){
         const rows=roomSchedule(room).map((row,i)=>[i?studioVersion():'Редакция',i?room.name:'Комната',...row,i?room.items[i-1].note||'':'Примечание'])
         rows[0]=rows[0].map((text,i)=>i>=4&&i<=10?text+' (мм)':text)
-        return studyDownload('\uFEFF'+rows.map(row=>row.map(t=>'"'+String(t).replaceAll('"','""')+'"').join(';')).join('\r\n'),'4С-'+room.name+'.csv','text/csv;charset=utf-8')
+        return studyDownload('\uFEFF'+rows.map(row=>row.map(t=>'"'+(window.apartmentLanguage?.text(String(t))??String(t)).replaceAll('"','""')+'"').join(';')).join('\r\n'),'4С-'+room.name+'.csv','text/csv;charset=utf-8')
       }
       if('locate' in d){
         modal.close();focusRoom(id)

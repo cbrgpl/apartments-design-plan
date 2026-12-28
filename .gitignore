@@ -57,6 +57,7 @@
 !/plan/plan.test.cjs
 !/plan/furniture.browser.cjs
 !/plan/site.browser.cjs
+!/plan/language.test.cjs
 !/plan/products.json
 !/plan/modules/
 !/plan/covers/

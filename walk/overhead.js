@@ -4,6 +4,7 @@
 const aerial=new T.OrthographicCamera(-1,1,1,-1,.1,400)
 aerial.layers.enable(2)
 let overhead=false, metres=0, rotation=0, labelsDirty=false, fittedMap=null
+window.addEventListener('languagechange',()=>{if(overhead)labelsDirty=true})
 function mode(enabled) {
   if(!active)return
   finishFlight()

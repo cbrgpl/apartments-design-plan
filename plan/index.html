@@ -15,15 +15,15 @@
 </head>
 <body>
 <header>
-  <a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#12665c"/><path d="M15 28H8V8h20v20h-6M8 19h6m6 0h8M20 8v11m-5 9v-4" stroke="white" stroke-width="2.3" fill="none"/></svg>Квартира 4С</a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#12665c"/><path d="M15 28H8V8h20v20h-6M8 19h6m6 0h8M20 8v11m-5 9v-4" stroke="white" stroke-width="2.3" fill="none"/></svg><span data-i18n="project">Квартира 4С</span></a>
   <nav aria-label="Разделы проекта">
-    <a href="index.html" data-icon="plan">Планировка</a>
-    <a href="?page=furniture" data-icon="chair">Мебель</a>
-    <a href="?page=hardware" data-icon="book">Справочник</a>
-    <a href="walk/index.html" data-icon="cube">Прогулка</a>
-    <a href="walk/voxel.html" data-icon="blocks">Воксели</a>
+    <a href="index.html" data-icon="plan"><span data-i18n="plan">Планировка</span></a>
+    <a href="?page=furniture" data-icon="chair"><span data-i18n="furniture">Мебель</span></a>
+    <a href="?page=hardware" data-icon="book"><span data-i18n="hardware">Справочник</span></a>
+    <a href="walk/index.html" data-icon="cube"><span data-i18n="walkthrough">Прогулка</span></a>
+    <a href="walk/voxel.html" data-icon="blocks"><span data-i18n="voxels">Воксели</span></a>
   </nav>
-  <a class="archive" href="library.html" data-icon="history" title="Библиотека планировок и история"><span>Версии</span></a>
+  <a class="archive" href="library.html" data-icon="history" title="Библиотека планировок и история"><span data-i18n="versions">Версии</span></a>
 </header>
 <main>
   <aside>
@@ -31,15 +31,15 @@
     <div class="intro"><small id="eyebrow"></small><h1></h1><div id="summary"></div></div>
     <div id="filters"></div>
     <div id="resources">
-      <a href="viewer.html?v=6" data-icon="layers">Слои и измерения</a>
-      <a href="storage06.html" data-icon="file">Альбом чертежей</a>
+      <a href="viewer.html?v=6" data-icon="layers"><span data-i18n="layers">Слои и измерения</span></a>
+      <a href="storage06.html" data-icon="file"><span data-i18n="album">Альбом чертежей</span></a>
     </div>
   </aside>
   <section id="work">
     <div id="modes" role="group" aria-label="Отображение плана">
-      <button data-mode="furnished" data-icon="chair">Мебель</button>
-      <button data-mode="zones" data-icon="plan">Зоны</button>
-      <button data-mode="sizes" data-icon="ruler">Размеры</button>
+      <button data-mode="furnished" data-icon="chair"><span data-i18n="furniture">Мебель</span></button>
+      <button data-mode="zones" data-icon="plan"><span data-i18n="zones">Зоны</span></button>
+      <button data-mode="sizes" data-icon="ruler"><span data-i18n="dimensions">Размеры</span></button>
     </div>
     <svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="Выбор комнаты или предмета на плане квартиры"></svg>
     <div id="compass" aria-label="Север"><b>С</b><svg viewBox="0 0 32 32"><path fill="#254340" d="M16 1 26 30 16 24 6 30Z"/><path fill="#95aaa7" d="M16 1 26 30 16 24Z"/></svg></div>
@@ -56,7 +56,7 @@
     <div id="cards"></div>
   </section>
 </main>
-<dialog id="model" aria-label="3D-модель"><a id="study" hidden>Состав и схемы ↗</a><button id="closeModel" data-icon="close" aria-label="Закрыть модель"></button><div id="widget"></div></dialog>
+<dialog id="model" aria-label="3D-модель"><a id="study" hidden><span data-i18n="study">Состав и схемы ↗</span></a><button id="closeModel" data-icon="close" aria-label="Закрыть модель"></button><div id="widget"></div></dialog>
 <script src="model.js"></script>
 <script src="proposal.js"></script>
 <script src="rooms.js"></script>

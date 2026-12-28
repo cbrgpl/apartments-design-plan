@@ -141,7 +141,7 @@ function furnitureExport(root,node,visible,csv){
   ]))
   const headers=['Поз.','Узел','Деталь','Ширина, мм','Глубина, мм','Высота, мм']
   if(csv){
-    const rows=[headers,...parts].map(row=>row.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(';')).join('\r\n')
+    const rows=[headers,...parts].map(row=>row.map(c=>'"'+(window.apartmentLanguage?.text(String(c))??String(c)).replaceAll('"','""')+'"').join(';')).join('\r\n')
     return studyDownload('\uFEFF'+rows,'4С-'+node.name+'.csv','text/csv;charset=utf-8')
   }
   const guide=furnitureGuide(node)

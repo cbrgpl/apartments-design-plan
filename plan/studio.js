@@ -59,6 +59,7 @@ function outputDrawing(root,print){
   const desc=document.createElementNS('http://www.w3.org/2000/svg','desc')
   desc.textContent=[title,sub,revisionLine,note].join('\n')
   drawing.prepend(desc)
+  window.apartmentLanguage?.localize(drawing)
   if(!print){
     const box=drawing.viewBox.baseVal
     if(box.width>0&&box.height>0){
@@ -76,7 +77,7 @@ function printSheets(root,pages){
   frame.style='position:fixed;inset:0;width:1px;height:1px;border:0;opacity:0'
   root.append(frame)
   const doc=frame.contentDocument
-  doc.documentElement.lang='ru'
+  doc.documentElement.lang=document.documentElement.lang
   doc.title=pages[0].title
   doc.body.innerHTML=`<style>
     @page{size:A3 landscape;margin:0}
@@ -108,6 +109,7 @@ function printSheets(root,pages){
     }
     doc.body.append(page)
   })
+  window.apartmentLanguage?.localize(doc.documentElement)
   frame.contentWindow.onafterprint=()=>setTimeout(()=>frame.remove(),0)
   frame.contentWindow.print()
 }

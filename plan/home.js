@@ -48,11 +48,17 @@ async function start(){
   products=await fetch('products.json').then(response=>response.json())
   current=roomList.find(r=>r.id===Number(params.get('room'))&&(!library||products.some(p=>p.room===r.id)))
   const allArea=area(roomList.reduce((sum,r)=>sum+r.area,0))
-  const title=hardware?'Справочник':library?'Мебель':'Планировка'
-  document.title=title+' · Квартира 4С'
-  document.querySelector('h1').textContent=title
-  $('eyebrow').textContent=hardware?'Фурнитура':library?'Библиотека':'Эскиз'
-  $('summary').textContent=hardware?'Способы крепления':library?products.length+' комплекта':roomList.length+' помещений · '+allArea
+  const {bind,t}=window.apartmentLanguage
+  const title=hardware?'hardware':library?'furniture':'plan'
+  bind(document.querySelector('h1'),title)
+  bind($('eyebrow'),hardware?'fittings':library?'library':'draft')
+  function heading(){
+    document.title=t(title)+' · '+t('project')
+    $('summary').textContent=hardware?t('methods'):library?t('sets',{count:products.length}):
+      t('rooms',{count:roomList.length})+' · '+window.apartmentLanguage.text(allArea)
+  }
+  heading()
+  window.addEventListener('languagechange',heading)
   $('work').hidden=library
   $('library').hidden=!library
   document.body.classList.toggle('catalog',library)
@@ -95,7 +101,7 @@ async function start(){
         card.hidden=!card.dataset.search.includes(q)&&card.dataset.code?.toLowerCase()!==q
         if(!card.hidden)shown++
       }
-      $('count').textContent=shown?'Найдено · '+shown:'Ничего не найдено'
+      bind($('count'),shown?'results':'empty',{count:shown})
     }
     search.oninput=filter
     if(location.protocol==='file:'){
@@ -125,7 +131,7 @@ async function start(){
       url.searchParams.set('model',key)
       if(drawing)url.searchParams.set('drawing','1')
       history.replaceState(null,'',url)
-      $('widget').textContent='Загрузка модели…'
+      $('widget').textContent=t('loading')
       try{
         const {show,loadProduct}=await import('./models.js')
         const product=hardware?null:await loadProduct(key)
@@ -133,7 +139,7 @@ async function start(){
         $('widget').replaceChildren()
         instance=show($('widget'),key,()=>modal.close(),product,drawing,url.searchParams.get('part'))
       }catch(error){
-        $('widget').textContent='Не удалось открыть модель. Проверьте поддержку WebGL 2.'
+        $('widget').textContent=t('modelUnavailable')
         console.error(error)
       }
     }
@@ -154,5 +160,5 @@ async function start(){
 }
 start().catch(error=>{
   console.error(error)
-  $(library?'cards':'work').textContent='Не удалось загрузить данные проекта. Откройте сайт через локальный сервер.'
+  $(library?'cards':'work').textContent=window.apartmentLanguage.t('projectUnavailable')
 })
