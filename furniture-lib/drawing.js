@@ -96,7 +96,7 @@ function positionLabels(camera,w,h,parts,project,section,labels,{top=0,bottom=0,
   for(const {part,x,y,lengths} of candidates){
     const selected=selectedPart(part)
     if(hidden?.has(part.name) || (!numbers && !selected)) continue
-    const name=part.userData.label
+    const name=globalThis.apartmentLanguage?.text(part.userData.label)??part.userData.label
     const size=[lengths[0],lengths[2],lengths[1]].map(mm).join('×')
     const limit=Math.max(9,Math.floor(size.length*font*.62/7.3))
     const title=name.length>limit?name.slice(0,limit-1).trimEnd()+'…':name

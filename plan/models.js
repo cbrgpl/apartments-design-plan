@@ -110,6 +110,11 @@ export function directory(cards,filters,link,mark,filter){
 }
 
 function previews(cards,items){
+  // Индексируем обе локали до перевода видимых подписей.
+  for(const card of cards.children){
+    const fields=[...card.querySelectorAll('small,h3,p')].map(el=>el.textContent)
+    card.dataset.search=[...fields,...fields.map(window.apartmentLanguage.english)].join(' ').toLowerCase()
+  }
   try{thumbnails(cards,items)}catch(error){
     console.error(error)
     cards.querySelectorAll('canvas').forEach(c=>c.replaceWith('Нужен WebGL 2'))

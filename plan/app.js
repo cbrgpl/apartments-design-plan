@@ -276,7 +276,10 @@ function showPage(p){
 }
 function results(){
   const q=query.toLowerCase().trim()
-  const rows=objects.filter(o=>(o.name+' '+roomName(o.room)+' '+layers[o.layer][0]).toLowerCase().includes(q))
+  const rows=objects.filter(o=>{
+    const labels=[o.name,roomName(o.room),layers[o.layer][0]]
+    return [...labels,...labels.map(s=>window.apartmentLanguage?.english(s)??s)].join(' ').toLowerCase().includes(q)
+  })
     .sort((a,b)=>Number(visible.includes(b))-Number(visible.includes(a))||a.name.localeCompare(b.name,'ru'))
   $('results').innerHTML=rows.map(o=>`<button data-index="${objects.indexOf(o)}" title="${esc(o.name)} · ${pos(o)}">${badge(o.layer)}<span>${esc(o.name)}<small>${roomName(o.room)} · ${pos(o)}</small></span>${visible.includes(o)?'':icon('off')}</button>`).join('')||'<p>Ничего не найдено</p>'
 }
@@ -284,7 +287,7 @@ const row=(label,val)=>`<div class="row"><small>${label}</small><b>${val}</b></d
 function spec(o){
   const [x,y,z,X,Y,Z]=o.box
   return `<section><div class="row">${badge(o.layer)} <small>${roomName(o.room)}</small><button data-action="clear" aria-label="Снять выбор">${icon('close')}</button></div>
-    <h3>${esc(o.name)}</h3><small>${layers[o.layer][0]} · ${visible.includes(o)?'габариты в мм':'вне видимых слоёв'}</small>
+    <h3 translate="${o.kind==='custom'?'no':'yes'}">${esc(o.name)}</h3><small>${layers[o.layer][0]} · ${visible.includes(o)?'габариты в мм':'вне видимых слоёв'}</small>
     <div class="spec">${['По X','По Y','Высота'].map((s,i)=>'<div><small>'+s+'</small><b>'+mm([X-x,Y-y,Z-z][i])+'</b></div>').join('')}</div>
     ${row('Низ / верх',mm(z)+' / '+mm(Z))}${row(Z>ceiling?'Выше потолка':'До потолка',mm(Math.abs(ceiling-Z)))}
     ${revision===6&&o.kind!=='custom'?'<button class="fOpen" data-action="detail">'+studioIcon('sheets')+'Чертёж объекта</button>':''}

@@ -35,7 +35,7 @@ function fWords(node){
 function fFind(list,query){
   const terms=fNorm(query).split(' ')
   return list.filter(n=>{
-    const words=fWords(n)
+    const words=fWords(n)+' '+fNorm(window.apartmentLanguage?.english(n.name)??'')
     return terms.every(t=>words.includes(t))
   }).sort((a,b)=>Number(fNorm(b.name).includes(terms.join(' ')))-Number(fNorm(a.name).includes(terms.join(' '))))
 }

@@ -9,7 +9,7 @@ test('Планировка, обе 3D-сцены, параметрический
   const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
   for(const mobile of [true,false]){
     const viewport=mobile?{width:360,height:780}:{width:1280,height:820}
-    const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile})
+    const page=await browser.newPage({locale:'ru-RU',viewport,isMobile:mobile,hasTouch:mobile})
     page.setDefaultTimeout(10000)
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
@@ -78,7 +78,7 @@ test('Планировка, обе 3D-сцены, параметрический
 test('Чертежи всех изделий в библиотеке и со страницы помещений используют один виджет', async t=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
   t.after(()=>browser.close())
-  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  const page=await browser.newPage({locale:'ru-RU',viewport:{width:390,height:844},hasTouch:true,isMobile:true})
   page.setDefaultTimeout(6000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -124,7 +124,7 @@ test('Повторные нажатия на плане идут по одной
   const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
   for(const mobile of [false,true]){
     const viewport=mobile?{width:320,height:568}:{width:1280,height:800}
-    const p=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile})
+    const p=await browser.newPage({locale:'ru-RU',viewport,isMobile:mobile,hasTouch:mobile})
     p.setDefaultTimeout(5000)
     const errors=[]
     p.on('pageerror',err=>errors.push(err.message))
@@ -179,6 +179,63 @@ test('Повторные нажатия на плане идут по одной
     await p.locator('#detail a').click()
     await p.locator('#widget #sheet').waitFor()
     assert.equal(await p.locator('#widget select').inputValue(),'mat')
+    assert.deepEqual(errors,[])
+    await p.close()
+  }
+})
+
+test('Язык браузера, английский по умолчанию и ручной выбор между страницами',async t=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
+  t.after(()=>browser.close())
+  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  for(const [locale,expected] of [['en-GB','en'],['fr-FR','en'],['ru-RU','ru']]){
+    const p=await browser.newPage({locale,viewport:{width:360,height:780},isMobile:true,hasTouch:true})
+    p.setDefaultTimeout(10000)
+    const el=s=>p.locator(s)
+    const errors=[]
+    p.on('pageerror',e=>errors.push(e.message))
+    await p.goto(base)
+    await el('.target').first().waitFor()
+    assert.equal(await el('html').getAttribute('lang'),expected)
+    assert.equal(await el('h1').innerText(),expected==='ru'?'Планировка':'Floor plan')
+    if(locale==='ru-RU'){
+      await el('#language').selectOption('en')
+      assert.equal(await el('h1').innerText(),'Floor plan')
+      await el('nav a[href*="furniture"]').tap()
+      await el('[data-drawing=kitchen]').waitFor()
+      assert.equal(await el('#language').inputValue(),'en')
+      await el('input[type=search]').fill('kitchen cabinets')
+      assert.equal(await el('.card:visible').count(),1)
+      await el('#language').selectOption('ru')
+      assert.equal(await el('.card:visible h3').innerText(),'Кухонный гарнитур')
+      await el('input[type=search]').fill('кухонный гарнитур')
+      await el('#language').selectOption('en')
+      assert.equal(await el('.card:visible h3').innerText(),'Kitchen cabinets')
+      await el('[data-drawing=kitchen]').tap()
+      await el('#widget #sheet').waitFor()
+      assert.equal(await el('#widget h2').innerText(),'Kitchen cabinets')
+      await el('#widget #lens').tap()
+      assert.equal(await el('[data-lens=hardware]').innerText(),'Fastenings')
+      await el('#closeModel').tap()
+      await p.goto(base+'?page=hardware')
+      await el('[data-model=runner]').waitFor()
+      assert.match(await el('[data-model=runner]').innerText(),/Side-mounted slide/)
+      await el('input[type=search]').fill('side-mounted slide')
+      await el('#language').selectOption('ru')
+      assert.equal(await el('.card:visible h3').innerText(),'Боковая направляющая')
+      await p.reload()
+      assert.equal(await el('#language').inputValue(),'ru')
+      await el('#language').selectOption('en')
+      for(const url of ['walk/','walk/voxel.html']){
+        await p.goto(base+url)
+        await el('#home').tap()
+        assert.equal(await el('#language').inputValue(),'en')
+        assert.equal(await el('#sections a').first().innerText(),'Floor plan')
+        await el('#language').selectOption('ru')
+        assert.equal(await el('#sections a').first().innerText(),'Планировка')
+        await el('#language').selectOption('en')
+      }
+    }
     assert.deepEqual(errors,[])
     await p.close()
   }

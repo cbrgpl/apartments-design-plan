@@ -7,7 +7,7 @@ const {chromium}=require('playwright')
 async function viewer(t,{mobile=false}={}){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   t.after(()=>browser.close())
-  const p=await browser.newPage({viewport:mobile?{width:360,height:720}:{width:1366,height:850},hasTouch:mobile})
+  const p=await browser.newPage({locale:'ru-RU',viewport:mobile?{width:360,height:720}:{width:1366,height:850},hasTouch:mobile})
   const errors=[]
   p.on('pageerror',err=>errors.push(err.message))
   p.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})

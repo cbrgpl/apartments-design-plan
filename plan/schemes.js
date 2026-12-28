@@ -120,7 +120,8 @@
       const node=products.nodes.get(b.dataset.open.replace(/^item-/,''))
       const extra=node?furnitureLeaves(node).map(o=>furnitureLineage(o).map(n=>n.name).join(' ')).join(' '):
         b.dataset.open.startsWith('room-')?room.items.map(o=>o.name).join(' '):''
-      words.set(b,fNorm([label(room.id),room.name,b.querySelector('b').textContent,b.querySelector('small')?.textContent,extra].join(' ')))
+      const labels=[label(room.id),room.name,b.querySelector('b').textContent,b.querySelector('small')?.textContent,extra].filter(Boolean)
+      words.set(b,fNorm([...labels,...labels.map(s=>window.apartmentLanguage?.english(s)??s)].join(' ')))
     }
   }
   let saved=null

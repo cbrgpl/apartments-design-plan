@@ -92,7 +92,7 @@ async function start(){
       const q=search.value.toLowerCase().trim()
       let shown=0
       for(const card of $('cards').children){
-        card.hidden=!card.textContent.toLowerCase().includes(q)&&card.dataset.code?.toLowerCase()!==q
+        card.hidden=!card.dataset.search.includes(q)&&card.dataset.code?.toLowerCase()!==q
         if(!card.hidden)shown++
       }
       $('count').textContent=shown?'Найдено · '+shown:'Ничего не найдено'

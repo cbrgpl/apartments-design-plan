@@ -425,6 +425,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
   canvas.setAttribute('aria-label',model.root.name+cameraHelp)
   find('section').prepend(canvas)
   host.append(wrap)
+  const stopLanguage=window.apartmentLanguage?.observe(ui)
   const scene = new T.Scene()
   const light = new T.DirectionalLight(0xfff8ed,2.05)
   light.position.set(-4,7,4)
@@ -1555,6 +1556,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     layout()
     if(drawing)draw()
   })
+  window.addEventListener('languagechange',draw)
   observer.observe(wrap)
   observer.observe(find('footer'))
   setLens(fasteningId?'hardware':'')
@@ -1611,6 +1613,8 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       ghost.dispose()
       assembly.dispose()
       renderer.dispose()
+      window.removeEventListener('languagechange',draw)
+      stopLanguage?.()
       wrap.remove()
     }
   }

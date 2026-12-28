@@ -50,7 +50,7 @@ function furnitureRemarks(unit,catalog,sample){
       const actions=check?fButton('data-test-door="'+part.id+'" data-angle="'+angle+'"','Проверить ход','doors'):
         fButton('data-edit-note="'+index+'"','Изменить')+fButton('data-remove-note="'+index+'"','Удалить')
       return `<div class="fRemark${number===activeRemark?' current':''}" role="group" aria-label="${check?'Проверка':'Запись'} № ${number}">
-        <button data-note="${number}" aria-pressed="${number===activeRemark}"><em>${number}</em><span><small>${esc(path(part))}</small><b>${esc(text)}</b></span></button>
+        <button data-note="${number}" aria-pressed="${number===activeRemark}"><em>${number}</em><span><small>${esc(path(part))}</small><b translate="${check?'yes':'no'}">${esc(text)}</b></span></button>
         <div>${actions}</div></div>`
     }
     const checks=items.filter(r=>r.index===undefined),personal=items.filter(r=>r.index!==undefined)

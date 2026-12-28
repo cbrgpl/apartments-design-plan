@@ -88,7 +88,7 @@ function renderMap() {
       if(a<length/2+4 || a>w-length/2-4 || b<92 || b>h-93)continue
       ctx.beginPath();ctx.roundRect(a-length/2,b-12,length,24,8)
       ctx.fillStyle=name==='4С'?'#bf4824':'#173832de'
-      ctx.fill();ctx.fillStyle='white';ctx.fillText(name,a,b)
+      ctx.fill();ctx.fillStyle='white';ctx.fillText(window.apartmentLanguage?.text(name)??name,a,b)
     }
   }else{
     const p=active.cam.position

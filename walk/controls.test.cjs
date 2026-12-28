@@ -12,7 +12,7 @@ async function openRoom(p,name){
 test('Полёт · группы быстрых поворотов и обратный ход у вертикального упора',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:760,height:480}})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:760,height:480}})
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching && !redraw)
     await p.keyboard.press('Shift+Backquote')
@@ -53,7 +53,7 @@ test('Firefox · повороты в полёте при скрытом курс
     firefoxUserPrefs:{'webgl.force-enabled':true,'webgl.disabled':false}
   })
   try{
-    const p=await browser.newPage({viewport:{width:800,height:540}})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:800,height:540}})
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching && !redraw)
     const pose=()=>p.evaluate(()=>[...active.cam.position.toArray(),yaw,pitch])
@@ -139,7 +139,7 @@ test('Firefox · повороты в полёте при скрытом курс
 test('Орбита, панорама, свободный полёт, карта и свайп', async () => {
   const browser = await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try {
-    const p = await browser.newPage({hasTouch:true, viewport:{width:900,height:620}})
+    const p = await browser.newPage({locale:'ru-RU',hasTouch:true, viewport:{width:900,height:620}})
     p.setDefaultTimeout(20000)
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching)
@@ -267,7 +267,7 @@ test('Орбита, панорама, свободный полёт, карта 
 test('4С · подсветка фартука остаётся на месте при переходе через гостиную',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:480,height:320}})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:480,height:320}})
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching && !redraw)
     const samples=await p.evaluate(()=>{
@@ -295,7 +295,7 @@ test('4С · подсветка фартука остаётся на месте 
 test('4С · июньский свет и полосы сентября в гостиной и кабинете', async () => {
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try {
-    const p=await browser.newPage({viewport:{width:840,height:600}})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:840,height:600}})
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching)
     const june=[[4.55,1.51,-1.93],[4.9,1.02,2.07]]
@@ -334,7 +334,7 @@ test('4С · июньский свет и полосы сентября в го�
 test('Сценарий 4С · препятствия, ручные шаги, смена даты и возврат',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:480,height:320}})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:480,height:320}})
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
     await p.goto(url)
@@ -392,7 +392,7 @@ test('Сценарий 4С · препятствия, ручные шаги, с�
 test('Смена ориентации, ракурсы 4С и неверный азимут',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:960,height:540}})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:960,height:540}})
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching)
     for(const label of ['Кухня','Офис','Кошачья галерея']){
@@ -414,7 +414,7 @@ test('Смена ориентации, ракурсы 4С и неверный а
 test('Телефон · управление двумя пальцами, прерывание касания и смена ориентации',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:3,viewport:{width:390,height:844}})
+    const p=await browser.newPage({locale:'ru-RU',isMobile:true,hasTouch:true,deviceScaleFactor:3,viewport:{width:390,height:844}})
     const session=await p.context().newCDPSession(p)
     const touch=(type,...points)=>session.send('Input.dispatchTouchEvent',{
       type:'touch'+type,touchPoints:points.map(([x,y],id)=>({x,y,id}))
@@ -483,7 +483,7 @@ test('Телефон · управление двумя пальцами, пре
 test('Полёт · смена источника мыши, короткий шаг между кадрами и фокус кнопок',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:720,height:500}})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:720,height:500}})
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching && !redraw)
     const pose=()=>p.evaluate(()=>[...active.cam.position.toArray(),yaw,pitch])
@@ -551,7 +551,7 @@ test('Полёт · смена источника мыши, короткий ш�
 test('Загрузка · запоздалое чтение и битый GLB не заменяют рабочую сцену',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage()
+    const p=await browser.newPage({locale:'ru-RU'})
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching && !redraw)
     const result=await p.evaluate(async()=>{
@@ -570,7 +570,7 @@ test('Загрузка · запоздалое чтение и битый GLB н
 test('Антресоли · ссылки, обе дорожки, сенсорное и клавиатурное управление',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:320,height:640},hasTouch:true,isMobile:true})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:320,height:640},hasTouch:true,isMobile:true})
     await p.goto(url+'#loft-corridor')
     await p.waitForFunction(()=>active && !fetching && !redraw)
     for(const [name,prefix,left,right] of [
@@ -623,7 +623,7 @@ test('Антресоли · ссылки, обе дорожки, сенсорн�
 test('Комнаты · взгляд с места, выбор точки на плане и возврат',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:375,height:800},hasTouch:true,isMobile:true})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:375,height:800},hasTouch:true,isMobile:true})
     await p.goto(url)
     await p.waitForFunction(()=>active && !fetching && !redraw)
     assert(await p.evaluate(()=>new Set(active.groups.flatMap(g=>g.views)).size===active.spots.length))

@@ -24,7 +24,7 @@ for(const engine of [chromium,firefox]){
   test(engine.name()+' · демо квартиры, центр прицела и управление предметами',async()=>{
     const browser=await engine.launch(engine===chromium?{channel:'chrome',args:['--enable-unsafe-swiftshader']}:{})
     try{
-      const p=await browser.newPage({viewport:{width:320,height:568}})
+      const p=await browser.newPage({locale:'ru-RU',viewport:{width:320,height:568}})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       await p.goto(url)
@@ -105,7 +105,7 @@ for(const engine of [chromium,firefox]){
 test('При отказе захвата можно навести прицел перетаскиванием и повторить вход',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:1070,height:680}})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:1070,height:680}})
     p.setDefaultTimeout(6000)
     await p.goto(url)
     await p.waitForSelector('#scene[data-faces]')
@@ -137,7 +137,7 @@ test('При отказе захвата можно навести прицел 
 test('Телефон · свайп для поворота, касание для действия строго по центру',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844}})
+    const p=await browser.newPage({locale:'ru-RU',isMobile:true,hasTouch:true,viewport:{width:390,height:844}})
     p.setDefaultTimeout(6000)
     await p.goto(url)
     await p.waitForSelector('#scene[data-faces]')
@@ -161,7 +161,7 @@ test('Телефон · свайп для поворота, касание дл�
 test('Каталог · подсветка предметов, свободная посадка и переключение комнат',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    const p=await browser.newPage({viewport:{width:844,height:390},hasTouch:true})
+    const p=await browser.newPage({locale:'ru-RU',viewport:{width:844,height:390},hasTouch:true})
     p.setDefaultTimeout(8000)
     await p.goto(url)
     await p.waitForSelector('#scene[data-faces]')
