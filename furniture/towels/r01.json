@@ -1,0 +1,198 @@
+{
+  "format": "furniture-4c",
+  "version": "1",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Пенал и полотенцесушитель",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Санузел · towels",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 965,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 220,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 2030,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t16": {
+      "value": 16,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {
+    "spanDepth16": ["-", "$depth", "$t16"],
+    "spanHeight32": [
+      "-",
+      "$height",
+      ["*", 2, "$t16"]
+    ]
+  },
+  "materials": {
+    "1": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "oak"
+    },
+    "2": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "white"
+    }
+  },
+  "root": {
+    "id": "towels",
+    "name": "Пенал и полотенцесушитель",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "towels__rail-8640-50-850",
+        "name": "Полотенцесушитель",
+        "at": [0, 132, 500],
+        "kind": "component",
+        "role": "other",
+        "size": [485, 38, 584],
+        "textureRef": "steel",
+        "number": "K1"
+      },
+      {
+        "id": "towels__built-9205-0-350",
+        "name": "Пенал для полотенец",
+        "at": [
+          ["-", "$width", 400],
+          0,
+          0
+        ],
+        "kind": "module",
+        "role": "cabinet",
+        "size": [400, "$depth", "$height"],
+        "children": [
+          {
+            "id": "towels__built-9205-0-350__left",
+            "name": "Левая боковина",
+            "at": [0, 16, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": ["$spanDepth16", "$height"],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "towels__built-9205-0-350__right",
+            "name": "Правая боковина",
+            "at": [384, 16, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": ["$spanDepth16", "$height"],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "towels__built-9205-0-350__base",
+            "name": "Дно корпуса",
+            "at": [16, 16, 0],
+            "kind": "panel",
+            "role": "bottom",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [368, "$spanDepth16"],
+            "textureDirection": "along:1",
+            "number": "D1"
+          },
+          {
+            "id": "towels__built-9205-0-350__lid",
+            "name": "Крышка",
+            "at": [16, 16, 2014],
+            "kind": "panel",
+            "role": "top",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [368, "$spanDepth16"],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "towels__built-9205-0-350__back",
+            "name": "Задняя стенка",
+            "at": [16, 204, 16],
+            "kind": "panel",
+            "role": "back",
+            "material": 1,
+            "plane": "uz",
+            "dimensions": [368, "$spanHeight32"],
+            "textureDirection": "along:1",
+            "number": "Z1"
+          },
+          {
+            "id": "towels__built-9205-0-350__face0",
+            "name": "Фасад",
+            "at": [0, 0, 0],
+            "opening": {
+              "methodRef": "swing",
+              "pivot": [0, 16, 0],
+              "angleDeg": -90
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 2,
+            "plane": "uz",
+            "dimensions": [400, "$height"],
+            "number": "F1"
+          }
+        ],
+        "number": "A2"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": [
+    {
+      "id": "tie_towels__built-9205-0-350__base_to_towels__built-9205-0-350__left",
+      "methodRef": "tie",
+      "partRef": "towels__built-9205-0-350__base",
+      "supportRef": "towels__built-9205-0-350__left"
+    },
+    {
+      "id": "tie_towels__built-9205-0-350__base_to_towels__built-9205-0-350__right",
+      "methodRef": "tie",
+      "partRef": "towels__built-9205-0-350__base",
+      "supportRef": "towels__built-9205-0-350__right"
+    },
+    {
+      "id": "tie_towels__built-9205-0-350__lid_to_towels__built-9205-0-350__left",
+      "methodRef": "tie",
+      "partRef": "towels__built-9205-0-350__lid",
+      "supportRef": "towels__built-9205-0-350__left"
+    },
+    {
+      "id": "tie_towels__built-9205-0-350__lid_to_towels__built-9205-0-350__right",
+      "methodRef": "tie",
+      "partRef": "towels__built-9205-0-350__lid",
+      "supportRef": "towels__built-9205-0-350__right"
+    },
+    {
+      "id": "hinge_towels__built-9205-0-350__face0_to_towels__built-9205-0-350__left",
+      "methodRef": "hinge",
+      "partRef": "towels__built-9205-0-350__face0",
+      "supportRef": "towels__built-9205-0-350__left"
+    }
+  ]
+}

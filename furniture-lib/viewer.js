@@ -20,17 +20,20 @@ export function buildAssembly(model) {
   const [w,d,h] = nodes.get(model.root.id).size
   const group = new T.Group()
   const spread = new T.Vector3(1,1,1)
-  const colors = {white:0xf5f2e9, oak:0xd6a36b, steel:0x82969b, clear:0xb0dede}
+  const colors = {sage:0x75a69a,linen:0xd8ccb9,graphite:0x465465,white:0xf5f2e9, oak:0xd6a36b, steel:0x82969b, clear:0xb0dede}
   const materials = new Map()
   const lines = new T.LineBasicMaterial({color:0x283c41, transparent:true, opacity:0.72})
-  for (const [id, {origin, size, texture, kind, number}] of nodes) {
+  for (const [id, {origin, size, texture, kind, number, shape}] of nodes) {
     if (kind === 'module') continue
     if (!materials.has(texture)) materials.set(texture, new T.MeshLambertMaterial({
       color:colors[texture], transparent:texture==='clear', opacity:texture==='clear'?0.45:1,
       polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1
     }))
     const [x,y,z] = origin, [a,b,c] = size
-    const geometry = new T.BoxGeometry(a,c,b)
+    const geometry = shape==='cylinder'?new T.CylinderGeometry(.5,.5,1,32).scale(a,c,b):
+      shape==='ellipsoid'?new T.SphereGeometry(.5,32,20).scale(a,c,b):new T.BoxGeometry(a,c,b)
+    // Сечение, расчёт хода и выноски используют наружный габарит любой формы.
+    if(shape)Object.assign(geometry.parameters,{width:a,height:c,depth:b})
     const mesh = new T.Mesh(geometry, materials.get(texture))
     mesh.name = id
     mesh.userData.kind=kind
@@ -74,7 +77,7 @@ export function buildAssembly(model) {
   }
 }
 
-export function mountViewer(host, model, {steps,fasteningId,onBack}={}) {
+export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initialDrawing=false,partId,initialProgress=0,onProgress}={}) {
   if(fasteningId && !model.fastenings.some(f=>f.id===fasteningId)) throw new RangeError('Нет крепления '+fasteningId)
   const recipe=assemblySteps(model,steps)
   const assembly = buildAssembly(model)
@@ -1214,7 +1217,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack}={}) {
     demo.link=link
     demo.saved={position:camera.position.clone(),zoom:camera.zoom,pan:pan.clone(),view:buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')}
     for(const obj of scene.children) if(obj.isLight) demo.scene.add(obj.clone())
-    progress.value=0
+    progress.value=fasteningId?initialProgress*100:0
     content.hidden=true
     detail.hidden=false
     exampleMode.hidden=false
@@ -1252,7 +1255,11 @@ export function mountViewer(host, model, {steps,fasteningId,onBack}={}) {
     picker.focus({preventScroll:true})
   }
   back.onclick=leaveDetail
-  progress.oninput=()=>{renderProgress();fit()}
+  progress.oninput=()=>{
+    renderProgress()
+    onProgress?.(progress.valueAsNumber/100)
+    fit()
+  }
   function showHardware(enabled) {
     showLinks.checked=enabled && !panel.hidden
     note.hidden = !enabled || !panel.hidden
@@ -1300,7 +1307,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack}={}) {
   })
   reset.onclick=()=>{
     setLens('')
-    if(demo) { progress.value=0; renderProgress(); fit() }
+    if(demo) { progress.value=0; progress.oninput() }
     else {
       chosen.clear()
       savedSteps.clear()
@@ -1405,7 +1412,23 @@ export function mountViewer(host, model, {steps,fasteningId,onBack}={}) {
   view(0)
   explode(0)
   if(fasteningId) enterDetail(scope.links.find(link=>link.userData.id===fasteningId))
+  else if(initialDrawing){
+    setLens('drawing')
+    if(partId && drawing.items.has(partId) && partId!==model.root.id){
+      picker.value=partId
+      chooseDrawing()
+    }
+  }
   return {
+    selectPart(id){
+      if(demo)return
+      if(!drawing)setLens('drawing')
+      if(!id)return focusPart(null)
+      const item=drawing.items.get(id)
+      if(!item)return
+      const ids=leafIds(item)
+      if(drawing.parts.some(part=>ids.has(part.name)))focusPart(id)
+    },
     get showFastenings(){return assembly.fastenings.visible},
     set showFastenings(value){
       if(demo) leaveDetail()

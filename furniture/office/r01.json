@@ -1,0 +1,331 @@
+{
+  "format": "furniture-4c",
+  "version": "1",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Рабочее место",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Офис · office",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки.", "Силуэты составных предметов упрощены по 06cp. Условные части не предназначены для раскроя."]
+  },
+  "parameters": {
+    "width": {
+      "value": 1405,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 1306,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 1599,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t34": {
+      "value": 34,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    },
+    "t29": {
+      "value": 29,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {
+    "spanWidth5": ["-", "$width", 5],
+    "spanWidth121": ["-", "$width", 121]
+  },
+  "materials": {
+    "1": {
+      "name": "Плита · 34 мм",
+      "thickness": "$t34",
+      "textureRef": "oak"
+    },
+    "2": {
+      "name": "Плита · 29 мм",
+      "thickness": "$t29",
+      "textureRef": "oak"
+    }
+  },
+  "root": {
+    "id": "office",
+    "name": "Рабочее место",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "office__desk-6400--2920-0",
+        "name": "Рабочий стол · Офис",
+        "at": [
+          0,
+          ["-", "$depth", 650],
+          0
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [1400, 650, 750],
+        "children": [
+          {
+            "id": "office__desk-6400--2920-0__p0",
+            "name": "Столешница",
+            "at": [0, 0, 716],
+            "kind": "panel",
+            "role": "countertop",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": ["$spanWidth5", 650],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "office__desk-6400--2920-0__p1",
+            "name": "Передняя левая опора",
+            "at": [31, 31, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [38, 38, 716],
+            "textureRef": "steel",
+            "number": "K4"
+          },
+          {
+            "id": "office__desk-6400--2920-0__p2",
+            "name": "Передняя правая опора",
+            "at": [1331, 31, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [38, 38, 716],
+            "textureRef": "steel",
+            "number": "K5"
+          },
+          {
+            "id": "office__desk-6400--2920-0__p3",
+            "name": "Задняя левая опора",
+            "at": [31, 581, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [38, 38, 716],
+            "textureRef": "steel",
+            "number": "K6"
+          },
+          {
+            "id": "office__desk-6400--2920-0__p4",
+            "name": "Задняя правая опора",
+            "at": [1331, 581, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [38, 38, 716],
+            "textureRef": "steel",
+            "number": "K7"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "office__chair-5744--2504-60",
+        "name": "Рабочее кресло · Офис",
+        "at": [416, 0, 60],
+        "kind": "module",
+        "role": "section",
+        "size": [568, 549, 1009],
+        "children": [
+          {
+            "id": "office__chair-5744--2504-60__p0",
+            "name": "Сиденье и спинка",
+            "at": [0, 0, 362],
+            "kind": "module",
+            "role": "section",
+            "size": [568, 549, 647],
+            "children": [
+              {
+                "id": "office__chair-5744--2504-60__p0_seatPad1",
+                "kind": "component",
+                "role": "other",
+                "name": "Мягкая секция 1",
+                "at": [0, 82.35, 0],
+                "size": [568, 466.65, 155.58],
+                "textureRef": "sage",
+                "number": "K14"
+              },
+              {
+                "id": "office__chair-5744--2504-60__p0_seatPad2",
+                "kind": "component",
+                "role": "other",
+                "name": "Мягкая секция 2",
+                "at": [0, 0, 0],
+                "size": [568, 82.35, 647],
+                "textureRef": "sage",
+                "number": "K15"
+              },
+              {
+                "id": "office__chair-5744--2504-60__p0_sofaBase3",
+                "kind": "component",
+                "role": "other",
+                "name": "Основание 3",
+                "at": [505.52, 82.35, 155.58],
+                "size": [62.48, 356.85, 120],
+                "textureRef": "graphite",
+                "number": "K16"
+              },
+              {
+                "id": "office__chair-5744--2504-60__p0_sofaBase4",
+                "kind": "component",
+                "role": "other",
+                "name": "Основание 4",
+                "at": [0, 82.35, 155.58],
+                "size": [62.48, 356.85, 120],
+                "textureRef": "graphite",
+                "number": "K17"
+              }
+            ],
+            "number": "S5"
+          },
+          {
+            "id": "office__chair-5744--2504-60__p1",
+            "name": "Стойка",
+            "at": [245, 265, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [78, 78, 375],
+            "textureRef": "steel",
+            "number": "K3"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "office__keyboard-6480--2430-750",
+        "name": "Клавиатура · Офис",
+        "at": [490, 736, 750],
+        "kind": "component",
+        "role": "other",
+        "size": [420, 154, 19],
+        "textureRef": "graphite",
+        "number": "K1"
+      },
+      {
+        "id": "office__mouse-6511--1920-750",
+        "name": "Мышь · Офис",
+        "at": [1000, 767, 750],
+        "kind": "component",
+        "role": "other",
+        "size": [61, 90, 34],
+        "textureRef": "graphite",
+        "number": "K2"
+      },
+      {
+        "id": "office__lamp-6503--1713-750",
+        "name": "Лампа · Офис",
+        "at": [
+          ["-", "$width", 198],
+          759,
+          750
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [198, 198, 494],
+        "children": [
+          {
+            "id": "office__lamp-6503--1713-750_pedestal1",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 1",
+            "at": [0, 0, 0],
+            "size": [198, 198, 16],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K9"
+          },
+          {
+            "id": "office__lamp-6503--1713-750_pedestal2",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 2",
+            "at": [89.1, 89.1, 16],
+            "size": [19.8, 19.8, 354.5],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K10"
+          },
+          {
+            "id": "office__lamp-6503--1713-750_lamp3",
+            "kind": "component",
+            "role": "other",
+            "name": "Плафон 3",
+            "at": [0, 0, 370.5],
+            "size": [198, 198, 123.5],
+            "textureRef": "white",
+            "shape": "cylinder",
+            "number": "K8"
+          }
+        ],
+        "number": "S3"
+      },
+      {
+        "id": "office__shelf-6824--2862-1570",
+        "name": "Настенная полка · Офис",
+        "at": [
+          58,
+          1080,
+          ["-", "$height", 29]
+        ],
+        "kind": "panel",
+        "role": "shelf",
+        "material": 2,
+        "plane": "uv",
+        "dimensions": ["$spanWidth121", 218],
+        "textureDirection": "along:1",
+        "number": "P1"
+      },
+      {
+        "id": "office__monitor-6787--2516-750",
+        "name": "Монитор 3",
+        "at": [404, 1043, 750],
+        "kind": "module",
+        "role": "section",
+        "size": [592, 194, 489],
+        "children": [
+          {
+            "id": "office__monitor-6787--2516-750__p0",
+            "name": "Экран",
+            "at": [0, 36, 140],
+            "kind": "component",
+            "role": "other",
+            "size": [592, 41, 349],
+            "textureRef": "graphite",
+            "number": "K11"
+          },
+          {
+            "id": "office__monitor-6787--2516-750__p1",
+            "name": "Подставка",
+            "at": [199, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [194, 194, 12],
+            "textureRef": "steel",
+            "number": "K12"
+          },
+          {
+            "id": "office__monitor-6787--2516-750__p2",
+            "name": "Кронштейн",
+            "at": [281, 82, 12],
+            "kind": "component",
+            "role": "other",
+            "size": [30, 30, 246],
+            "textureRef": "steel",
+            "number": "K13"
+          }
+        ],
+        "number": "S4"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": []
+}

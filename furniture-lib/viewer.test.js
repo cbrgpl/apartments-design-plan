@@ -388,3 +388,51 @@ test('Порядок сборки проверяет полноту, дубли 
   assert.throws(()=>assemblySteps(entry,[{name:'Узел',parts:['missing']}]),/Неизвестная/)
   assert.throws(()=>assemblySteps(entry,[{name:'Узел',parts:[]}]),/Пустой/)
 })
+
+test('Все карточки 06cp открывают свои редакции JSON с геометрией, вложениями и ходами плана', async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {runInNewContext}=await import('node:vm')
+  const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')
+  const products=JSON.parse(read('plan/products.json'))
+  const context={}
+  for(const name of ['model','geometry','proposal','rooms','drawing','kitchen','entry','cats','furniture']){
+    runInNewContext(read('plan/'+name+'.js'),context)
+  }
+  for(const unfolded of [false,true]){
+    const catalog=runInNewContext('furnitureCatalog(layout06(layout05(layout04(storagePlan(objects))),'+unfolded+'))',context)
+    assert.deepEqual(products.map(p=>p.id),Array.from(catalog.roots.filter(n=>!n.item),n=>n.id))
+    for(const product of products){
+      if(unfolded&&!product.unfolded)continue
+      const model=JSON.parse(read('furniture/'+(unfolded?product.unfolded:product.file)))
+      const root=catalog.nodes.get(product.id)
+      assert.equal(root.room,product.room)
+      assert.equal(model.root.id,root.id)
+      const assembly=buildAssembly(model)
+      const frame=context.furnitureFrame(root.box,root.side)
+      if(product.id==='entry'){
+        // Съёмная ложка на плане выступает за корпус шкафа на 30 мм.
+        assert.deepEqual(assembly.size,[1690,580,2510])
+      }else{
+        for(const n of catalog.nodes.values()){
+          if(n!==root&&!n.id.startsWith(root.id+'/'))continue
+          const item=assembly.nodes.get(n.id.replaceAll('/','__'))
+          assert(item,n.id)
+          assert.deepEqual([...item.origin,...item.size.map((s,i)=>s+item.origin[i])],Array.from(frame.local(n.box)),n.id)
+          if(n.travel)assert.equal(item.motion.travel,n.travel,n.id)
+          if(n.kind==='slide')assert.equal(item.motion.travel,context.furnitureSlideReach(n)*(n.hinge==='left'?1:-1))
+          else if(n.hinge)assert.equal(item.motion.angleDeg,n.hinge==='left'?-90:90)
+        }
+      }
+      for(const link of assembly.fastenings.children){
+        const demo=mechanismScene(link)
+        for(const progress of [0,.5,1])assert(demo.update(progress,true).every(x=>Number.isFinite(x)&&x>0),link.name)
+        if(link.userData.motion?.front==='-u'&&link.userData.methodRef==='roller')
+          assert.equal(demo.scene.getObjectByName('moving').position.x,-360)
+        demo.dispose()
+      }
+      assembly.explode(1)
+      assembly.explode(0)
+      assembly.dispose()
+    }
+  }
+})

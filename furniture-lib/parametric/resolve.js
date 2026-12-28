@@ -51,7 +51,7 @@ export function inspect(model) {
     assert(Object.hasOwn(table,role), 'Неизвестная роль ' + id)
     const prefix=table[role]
     const edges=[1,2,3,4].map(i=>node.edging?.[i])
-    const key=JSON.stringify([kind,role,entry.size,node.plane,node.material,entry.texture,
+    const key=JSON.stringify([kind,role,entry.size,node.plane,node.material,entry.texture,node.shape,
       node.textureDirection,edges,kind==='module'?id:role==='other'?node.name:null])
     if(!positions.has(key)) positions.set(key,{prefix,items:[],depth,id})
     const position=positions.get(key)
@@ -98,7 +98,8 @@ export function inspect(model) {
     const origin = at.map((n, i) => n + (parent?.origin[i] ?? 0))
     const texture = node.kind === 'panel' ? materials[node.material].textureRef : node.textureRef
     if (node.kind !== 'module') assert(Object.hasOwn(catalog.textures, texture), 'Нет текстуры ' + id)
-    const entry = { origin, size, opening, texture, kind: node.kind }
+    if(node.shape!==undefined)assert(node.kind==='component' && ['cylinder','ellipsoid'].includes(node.shape),'Неверная форма '+id)
+    const entry = { origin, size, opening, texture, kind: node.kind, shape:node.shape }
     groupPosition(node,entry,depth)
     nodes.set(id, entry)
     for (const child of node.children || []) visit(child, entry,depth+1)
@@ -139,6 +140,8 @@ export function inspect(model) {
   }
   for (const [id, { opening }] of nodes) if (opening) {
     access(id)
+    assert(opening.front===undefined || opening.front==='-v' ||
+      opening.front==='-u' && ['swing','rollOut'].includes(opening.methodRef),'Неверное направление фасада '+id)
     const method = catalog.openings[opening.methodRef].fasteningRef
     assert(fastenings.some(f => f.partRef === id && f.methodRef === method), 'Нет крепления ' + id)
     if (opening.pivot) {
@@ -151,6 +154,7 @@ export function inspect(model) {
       assert(opening.methodRef === 'slide' ? travel !== 0 : travel > 0, id)
       nodes.get(id).motion={travel,methodRef:opening.methodRef}
     }
+    if(opening.front)nodes.get(id).motion.front=opening.front
   }
   return nodes
 }

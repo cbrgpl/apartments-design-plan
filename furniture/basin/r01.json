@@ -1,0 +1,649 @@
+{
+  "format": "furniture-4c",
+  "version": "1",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Тумба и зеркало",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Санузел · basin",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 620,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 420,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 1680,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t16": {
+      "value": 16,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {
+    "spanDepth40": ["-", "$depth", 40],
+    "spanWidth52": ["-", "$width", 52],
+    "spanWidth82": ["-", "$width", 82],
+    "spanDepth98": ["-", "$depth", 98],
+    "spanWidth114": ["-", "$width", 114],
+    "spanWidth32": [
+      "-",
+      "$width",
+      ["*", 2, "$t16"]
+    ]
+  },
+  "materials": {
+    "1": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "oak"
+    },
+    "2": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "sage"
+    },
+    "3": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "clear"
+    }
+  },
+  "root": {
+    "id": "basin",
+    "name": "Тумба и зеркало",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "basin__basinLeft-9675-230-820",
+        "name": "Раковина",
+        "at": [0, 0, 540],
+        "kind": "component",
+        "role": "other",
+        "size": ["$width", 400, 90],
+        "textureRef": "white",
+        "number": "K1"
+      },
+      {
+        "id": "basin__tap-9895-525-910",
+        "name": "Кран раковины",
+        "at": [295, 220, 630],
+        "kind": "module",
+        "role": "section",
+        "size": [30, 160, 200],
+        "children": [
+          {
+            "id": "basin__tap-9895-525-910_metal1",
+            "kind": "component",
+            "role": "other",
+            "name": "Металлическая часть 1",
+            "at": [0, 130, 0],
+            "size": [30, 30, 195],
+            "textureRef": "steel",
+            "number": "K3"
+          },
+          {
+            "id": "basin__tap-9895-525-910_metal2",
+            "kind": "component",
+            "role": "other",
+            "name": "Металлическая часть 2",
+            "at": [5.4, 0, 180.2],
+            "size": [19.2, 160, 19.8],
+            "textureRef": "steel",
+            "number": "K4"
+          },
+          {
+            "id": "basin__tap-9895-525-910_metal3",
+            "kind": "component",
+            "role": "other",
+            "name": "Металлическая часть 3",
+            "at": [5.4, 0, 152],
+            "size": [19.2, 20.4, 28.2],
+            "textureRef": "steel",
+            "number": "K5"
+          }
+        ],
+        "number": "S3"
+      },
+      {
+        "id": "basin__leftCab-9695-240-280",
+        "name": "Тумба раковины",
+        "at": [10, 20, 0],
+        "kind": "module",
+        "role": "section",
+        "size": [600, 380, 540],
+        "children": [
+          {
+            "id": "basin__leftCab-9695-240-280__left",
+            "name": "Левая боковина",
+            "at": [0, 0, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": ["$spanDepth40", 540],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "basin__leftCab-9695-240-280__right",
+            "name": "Правая боковина",
+            "at": [584, 0, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": ["$spanDepth40", 540],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "basin__leftCab-9695-240-280__upper",
+            "name": "Верхний ящик",
+            "at": [16, 0, 270],
+            "opening": {
+              "methodRef": "pullOut",
+              "travel": 320
+            },
+            "kind": "module",
+            "role": "drawer",
+            "size": [568, 338, 270],
+            "children": [
+              {
+                "id": "basin__leftCab-9695-240-280__upper__face",
+                "name": "Фасад",
+                "at": [0, 0, 0],
+                "kind": "panel",
+                "role": "drawer_front",
+                "material": 2,
+                "plane": "uz",
+                "dimensions": ["$spanWidth52", 270],
+                "number": "F2"
+              },
+              {
+                "id": "basin__leftCab-9695-240-280__upper__box",
+                "name": "Короб",
+                "at": [15, 16, 0],
+                "kind": "module",
+                "role": "box",
+                "size": [538, 322, 254],
+                "children": [
+                  {
+                    "id": "basin__leftCab-9695-240-280__upper__box__base",
+                    "name": "Дно",
+                    "at": [0, 0, 0],
+                    "kind": "panel",
+                    "role": "drawer_bottom",
+                    "material": 1,
+                    "plane": "uv",
+                    "dimensions": ["$spanWidth82", "$spanDepth98"],
+                    "textureDirection": "along:1",
+                    "number": "D2"
+                  },
+                  {
+                    "id": "basin__leftCab-9695-240-280__upper__box__left",
+                    "name": "Левая стенка",
+                    "at": [0, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_side",
+                    "material": 1,
+                    "plane": "vz",
+                    "dimensions": ["$spanDepth98", 238],
+                    "textureDirection": "along:1",
+                    "number": "G4"
+                  },
+                  {
+                    "id": "basin__leftCab-9695-240-280__upper__box__right",
+                    "name": "Правая стенка",
+                    "at": [522, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_side",
+                    "material": 1,
+                    "plane": "vz",
+                    "dimensions": ["$spanDepth98", 238],
+                    "textureDirection": "along:1",
+                    "number": "G4"
+                  },
+                  {
+                    "id": "basin__leftCab-9695-240-280__upper__box__inner",
+                    "name": "Передняя стенка",
+                    "at": [16, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_inner",
+                    "material": 1,
+                    "plane": "uz",
+                    "dimensions": ["$spanWidth114", 238],
+                    "textureDirection": "along:1",
+                    "number": "G3"
+                  },
+                  {
+                    "id": "basin__leftCab-9695-240-280__upper__box__back",
+                    "name": "Задняя стенка",
+                    "at": [16, 306, 16],
+                    "kind": "panel",
+                    "role": "back",
+                    "material": 1,
+                    "plane": "uz",
+                    "dimensions": ["$spanWidth114", 238],
+                    "textureDirection": "along:1",
+                    "number": "Z2"
+                  }
+                ],
+                "number": "J4"
+              }
+            ],
+            "number": "J2"
+          },
+          {
+            "id": "basin__leftCab-9695-240-280__lower",
+            "name": "Нижний ящик",
+            "at": [16, 0, 0],
+            "opening": {
+              "methodRef": "pullOut",
+              "travel": 320
+            },
+            "kind": "module",
+            "role": "drawer",
+            "size": [568, 338, 270],
+            "children": [
+              {
+                "id": "basin__leftCab-9695-240-280__lower__face",
+                "name": "Фасад",
+                "at": [0, 0, 0],
+                "kind": "panel",
+                "role": "drawer_front",
+                "material": 2,
+                "plane": "uz",
+                "dimensions": ["$spanWidth52", 270],
+                "number": "F2"
+              },
+              {
+                "id": "basin__leftCab-9695-240-280__lower__box",
+                "name": "Короб",
+                "at": [15, 16, 0],
+                "kind": "module",
+                "role": "box",
+                "size": [538, 322, 254],
+                "children": [
+                  {
+                    "id": "basin__leftCab-9695-240-280__lower__box__base",
+                    "name": "Дно",
+                    "at": [0, 0, 0],
+                    "kind": "panel",
+                    "role": "drawer_bottom",
+                    "material": 1,
+                    "plane": "uv",
+                    "dimensions": ["$spanWidth82", "$spanDepth98"],
+                    "textureDirection": "along:1",
+                    "number": "D2"
+                  },
+                  {
+                    "id": "basin__leftCab-9695-240-280__lower__box__left",
+                    "name": "Левая стенка",
+                    "at": [0, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_side",
+                    "material": 1,
+                    "plane": "vz",
+                    "dimensions": ["$spanDepth98", 238],
+                    "textureDirection": "along:1",
+                    "number": "G4"
+                  },
+                  {
+                    "id": "basin__leftCab-9695-240-280__lower__box__right",
+                    "name": "Правая стенка",
+                    "at": [522, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_side",
+                    "material": 1,
+                    "plane": "vz",
+                    "dimensions": ["$spanDepth98", 238],
+                    "textureDirection": "along:1",
+                    "number": "G4"
+                  },
+                  {
+                    "id": "basin__leftCab-9695-240-280__lower__box__inner",
+                    "name": "Передняя стенка",
+                    "at": [16, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_inner",
+                    "material": 1,
+                    "plane": "uz",
+                    "dimensions": ["$spanWidth114", 238],
+                    "textureDirection": "along:1",
+                    "number": "G3"
+                  },
+                  {
+                    "id": "basin__leftCab-9695-240-280__lower__box__back",
+                    "name": "Задняя стенка",
+                    "at": [16, 306, 16],
+                    "kind": "panel",
+                    "role": "back",
+                    "material": 1,
+                    "plane": "uz",
+                    "dimensions": ["$spanWidth114", 238],
+                    "textureDirection": "along:1",
+                    "number": "Z2"
+                  }
+                ],
+                "number": "J3"
+              }
+            ],
+            "number": "J1"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "basin__leftCab-9930-230-1160",
+        "name": "Зеркальный шкаф",
+        "at": [
+          0,
+          255,
+          ["-", "$height", 800]
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": ["$width", 145, 800],
+        "children": [
+          {
+            "id": "basin__leftCab-9930-230-1160__left",
+            "name": "Левая боковина",
+            "at": [0, 16, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": [129, 800],
+            "textureDirection": "along:1",
+            "number": "G2"
+          },
+          {
+            "id": "basin__leftCab-9930-230-1160__right",
+            "name": "Правая боковина",
+            "at": [604, 16, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": [129, 800],
+            "textureDirection": "along:1",
+            "number": "G2"
+          },
+          {
+            "id": "basin__leftCab-9930-230-1160__base",
+            "name": "Дно корпуса",
+            "at": [16, 16, 0],
+            "kind": "panel",
+            "role": "bottom",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": ["$spanWidth32", 129],
+            "textureDirection": "along:1",
+            "number": "D1"
+          },
+          {
+            "id": "basin__leftCab-9930-230-1160__lid",
+            "name": "Крышка",
+            "at": [16, 16, 784],
+            "kind": "panel",
+            "role": "top",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": ["$spanWidth32", 129],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "basin__leftCab-9930-230-1160__back",
+            "name": "Задняя стенка",
+            "at": [16, 129, 16],
+            "kind": "panel",
+            "role": "back",
+            "material": 1,
+            "plane": "uz",
+            "dimensions": ["$spanWidth32", 768],
+            "textureDirection": "along:1",
+            "number": "Z1"
+          },
+          {
+            "id": "basin__leftCab-9930-230-1160__face0",
+            "name": "Фасад 1",
+            "at": [0, 0, 0],
+            "opening": {
+              "methodRef": "swing",
+              "pivot": [0, 16, 0],
+              "angleDeg": -90
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 3,
+            "plane": "uz",
+            "dimensions": [310, 800],
+            "number": "F1"
+          },
+          {
+            "id": "basin__leftCab-9930-230-1160__face1",
+            "name": "Фасад 2",
+            "at": [310, 0, 0],
+            "opening": {
+              "methodRef": "swing",
+              "pivot": [310, 16, 0],
+              "angleDeg": 90
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 3,
+            "plane": "uz",
+            "dimensions": [310, 800],
+            "number": "F1"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "basin__hatch-10075-290-365",
+        "name": "Ревизия под раковиной",
+        "at": [
+          60,
+          ["-", "$depth", 20],
+          85
+        ],
+        "kind": "component",
+        "role": "other",
+        "size": [500, 20, 360],
+        "textureRef": "white",
+        "number": "K2"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": [
+    {
+      "id": "runner_basin__leftCab-9695-240-280__upper_to_basin__leftCab-9695-240-280__left",
+      "methodRef": "runner",
+      "partRef": "basin__leftCab-9695-240-280__upper",
+      "supportRef": "basin__leftCab-9695-240-280__left",
+      "qty": 1
+    },
+    {
+      "id": "runner_basin__leftCab-9695-240-280__upper_to_basin__leftCab-9695-240-280__right",
+      "methodRef": "runner",
+      "partRef": "basin__leftCab-9695-240-280__upper",
+      "supportRef": "basin__leftCab-9695-240-280__right",
+      "qty": 1
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__upper__face_to_basin__leftCab-9695-240-280__upper__box__inner",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__upper__face",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__inner"
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__upper__box__base_to_basin__leftCab-9695-240-280__upper__box__left",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__upper__box__base",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__left"
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__upper__box__base_to_basin__leftCab-9695-240-280__upper__box__right",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__upper__box__base",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__right"
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__upper__box__base_to_basin__leftCab-9695-240-280__upper__box__inner",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__upper__box__base",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__inner"
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__upper__box__base_to_basin__leftCab-9695-240-280__upper__box__back",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__upper__box__base",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__back"
+    },
+    {
+      "id": "confirmat_basin__leftCab-9695-240-280__upper__box__inner_to_basin__leftCab-9695-240-280__upper__box__left",
+      "methodRef": "confirmat",
+      "partRef": "basin__leftCab-9695-240-280__upper__box__inner",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__left"
+    },
+    {
+      "id": "confirmat_basin__leftCab-9695-240-280__upper__box__inner_to_basin__leftCab-9695-240-280__upper__box__right",
+      "methodRef": "confirmat",
+      "partRef": "basin__leftCab-9695-240-280__upper__box__inner",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__right"
+    },
+    {
+      "id": "confirmat_basin__leftCab-9695-240-280__upper__box__back_to_basin__leftCab-9695-240-280__upper__box__left",
+      "methodRef": "confirmat",
+      "partRef": "basin__leftCab-9695-240-280__upper__box__back",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__left"
+    },
+    {
+      "id": "confirmat_basin__leftCab-9695-240-280__upper__box__back_to_basin__leftCab-9695-240-280__upper__box__right",
+      "methodRef": "confirmat",
+      "partRef": "basin__leftCab-9695-240-280__upper__box__back",
+      "supportRef": "basin__leftCab-9695-240-280__upper__box__right"
+    },
+    {
+      "id": "runner_basin__leftCab-9695-240-280__lower_to_basin__leftCab-9695-240-280__left",
+      "methodRef": "runner",
+      "partRef": "basin__leftCab-9695-240-280__lower",
+      "supportRef": "basin__leftCab-9695-240-280__left",
+      "qty": 1
+    },
+    {
+      "id": "runner_basin__leftCab-9695-240-280__lower_to_basin__leftCab-9695-240-280__right",
+      "methodRef": "runner",
+      "partRef": "basin__leftCab-9695-240-280__lower",
+      "supportRef": "basin__leftCab-9695-240-280__right",
+      "qty": 1
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__lower__face_to_basin__leftCab-9695-240-280__lower__box__inner",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__lower__face",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__inner"
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__lower__box__base_to_basin__leftCab-9695-240-280__lower__box__left",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__lower__box__base",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__left"
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__lower__box__base_to_basin__leftCab-9695-240-280__lower__box__right",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__lower__box__base",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__right"
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__lower__box__base_to_basin__leftCab-9695-240-280__lower__box__inner",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__lower__box__base",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__inner"
+    },
+    {
+      "id": "woodScrew_basin__leftCab-9695-240-280__lower__box__base_to_basin__leftCab-9695-240-280__lower__box__back",
+      "methodRef": "woodScrew",
+      "partRef": "basin__leftCab-9695-240-280__lower__box__base",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__back"
+    },
+    {
+      "id": "confirmat_basin__leftCab-9695-240-280__lower__box__inner_to_basin__leftCab-9695-240-280__lower__box__left",
+      "methodRef": "confirmat",
+      "partRef": "basin__leftCab-9695-240-280__lower__box__inner",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__left"
+    },
+    {
+      "id": "confirmat_basin__leftCab-9695-240-280__lower__box__inner_to_basin__leftCab-9695-240-280__lower__box__right",
+      "methodRef": "confirmat",
+      "partRef": "basin__leftCab-9695-240-280__lower__box__inner",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__right"
+    },
+    {
+      "id": "confirmat_basin__leftCab-9695-240-280__lower__box__back_to_basin__leftCab-9695-240-280__lower__box__left",
+      "methodRef": "confirmat",
+      "partRef": "basin__leftCab-9695-240-280__lower__box__back",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__left"
+    },
+    {
+      "id": "confirmat_basin__leftCab-9695-240-280__lower__box__back_to_basin__leftCab-9695-240-280__lower__box__right",
+      "methodRef": "confirmat",
+      "partRef": "basin__leftCab-9695-240-280__lower__box__back",
+      "supportRef": "basin__leftCab-9695-240-280__lower__box__right"
+    },
+    {
+      "id": "tie_basin__leftCab-9930-230-1160__base_to_basin__leftCab-9930-230-1160__left",
+      "methodRef": "tie",
+      "partRef": "basin__leftCab-9930-230-1160__base",
+      "supportRef": "basin__leftCab-9930-230-1160__left"
+    },
+    {
+      "id": "tie_basin__leftCab-9930-230-1160__base_to_basin__leftCab-9930-230-1160__right",
+      "methodRef": "tie",
+      "partRef": "basin__leftCab-9930-230-1160__base",
+      "supportRef": "basin__leftCab-9930-230-1160__right"
+    },
+    {
+      "id": "tie_basin__leftCab-9930-230-1160__lid_to_basin__leftCab-9930-230-1160__left",
+      "methodRef": "tie",
+      "partRef": "basin__leftCab-9930-230-1160__lid",
+      "supportRef": "basin__leftCab-9930-230-1160__left"
+    },
+    {
+      "id": "tie_basin__leftCab-9930-230-1160__lid_to_basin__leftCab-9930-230-1160__right",
+      "methodRef": "tie",
+      "partRef": "basin__leftCab-9930-230-1160__lid",
+      "supportRef": "basin__leftCab-9930-230-1160__right"
+    },
+    {
+      "id": "hinge_basin__leftCab-9930-230-1160__face0_to_basin__leftCab-9930-230-1160__left",
+      "methodRef": "hinge",
+      "partRef": "basin__leftCab-9930-230-1160__face0",
+      "supportRef": "basin__leftCab-9930-230-1160__left"
+    },
+    {
+      "id": "hinge_basin__leftCab-9930-230-1160__face1_to_basin__leftCab-9930-230-1160__right",
+      "methodRef": "hinge",
+      "partRef": "basin__leftCab-9930-230-1160__face1",
+      "supportRef": "basin__leftCab-9930-230-1160__right"
+    }
+  ]
+}

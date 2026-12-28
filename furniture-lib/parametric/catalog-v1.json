@@ -13,6 +13,9 @@
     }
   },
   "textures": {
+    "sage": { "name": "Шалфей", "pattern": "solid", "finish": "matte", "directional": false },
+    "linen": { "name": "Льняной", "pattern": "solid", "finish": "matte", "directional": false },
+    "graphite": { "name": "Графит", "pattern": "solid", "finish": "matte", "directional": false },
     "white": { "name": "Молочный белый", "pattern": "solid", "finish": "matte", "directional": false },
     "oak": { "name": "Светлый дуб", "pattern": "wood", "finish": "matte", "directional": true },
     "steel": { "name": "Серая сталь", "pattern": "metal", "finish": "satin", "directional": false },

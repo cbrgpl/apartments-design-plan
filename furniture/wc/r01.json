@@ -1,0 +1,297 @@
+{
+  "format": "furniture-4c",
+  "version": "1",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Шкаф и ревизии у С2",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Санузел · wc",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 810,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 838,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 2550,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t16": {
+      "value": 16,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {},
+  "materials": {
+    "1": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "oak"
+    },
+    "2": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "white"
+    }
+  },
+  "root": {
+    "id": "wc",
+    "name": "Шкаф и ревизии у С2",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "wc__chase-8415-1740-0",
+        "name": "Короб · от С2 за унитазом",
+        "at": [
+          0,
+          ["-", "$depth", 200],
+          0
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": ["$width", 200, "$height"],
+        "children": [
+          {
+            "id": "wc__chase-8415-1740-0__p0",
+            "name": "Элемент 1",
+            "at": [660, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [150, 50, "$height"],
+            "textureRef": "white",
+            "number": "K3"
+          },
+          {
+            "id": "wc__chase-8415-1740-0__p1",
+            "name": "Элемент 2",
+            "at": [0, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [660, 200, "$height"],
+            "textureRef": "white",
+            "number": "K4"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "wc__wc-8610-1102-0",
+        "name": "Умный унитаз",
+        "at": [217, 0, 0],
+        "kind": "module",
+        "role": "section",
+        "size": [398, 631, 559],
+        "children": [
+          {
+            "id": "wc__wc-8610-1102-0_pedestal1",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 1",
+            "at": [47.76, 113.58, 0],
+            "size": [302.48, 492.18, 324.22],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K7"
+          },
+          {
+            "id": "wc__wc-8610-1102-0_bowlWC2",
+            "kind": "component",
+            "role": "other",
+            "name": "Чаша 2",
+            "at": [0, 0, 257.14],
+            "size": [398, 631, 195.65],
+            "textureRef": "white",
+            "shape": "cylinder",
+            "number": "K5"
+          },
+          {
+            "id": "wc__wc-8610-1102-0_cream3",
+            "kind": "component",
+            "role": "other",
+            "name": "Бачок 3",
+            "at": [0, 479.56, 452.79],
+            "size": [398, 151.44, 106.21],
+            "textureRef": "white",
+            "number": "K6"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "wc__built-8470-1580-1500",
+        "name": "Шкаф над унитазом",
+        "at": [85, 478, 1500],
+        "kind": "module",
+        "role": "cabinet",
+        "size": [670, 160, 1010],
+        "children": [
+          {
+            "id": "wc__built-8470-1580-1500__left",
+            "name": "Левая боковина",
+            "at": [0, 16, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": [144, 1010],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "wc__built-8470-1580-1500__right",
+            "name": "Правая боковина",
+            "at": [654, 16, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": [144, 1010],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "wc__built-8470-1580-1500__base",
+            "name": "Дно корпуса",
+            "at": [16, 16, 0],
+            "kind": "panel",
+            "role": "bottom",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [638, 144],
+            "textureDirection": "along:1",
+            "number": "D1"
+          },
+          {
+            "id": "wc__built-8470-1580-1500__lid",
+            "name": "Крышка",
+            "at": [16, 16, 994],
+            "kind": "panel",
+            "role": "top",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [638, 144],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "wc__built-8470-1580-1500__back",
+            "name": "Задняя стенка",
+            "at": [16, 144, 16],
+            "kind": "panel",
+            "role": "back",
+            "material": 1,
+            "plane": "uz",
+            "dimensions": [638, 978],
+            "textureDirection": "along:1",
+            "number": "Z1"
+          },
+          {
+            "id": "wc__built-8470-1580-1500__face0",
+            "name": "Фасад 1",
+            "at": [0, 0, 0],
+            "opening": {
+              "methodRef": "swing",
+              "pivot": [0, 16, 0],
+              "angleDeg": -90
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 2,
+            "plane": "uz",
+            "dimensions": [335, 1010],
+            "number": "F1"
+          },
+          {
+            "id": "wc__built-8470-1580-1500__face1",
+            "name": "Фасад 2",
+            "at": [335, 0, 0],
+            "opening": {
+              "methodRef": "swing",
+              "pivot": [335, 16, 0],
+              "angleDeg": 90
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 2,
+            "plane": "uz",
+            "dimensions": [335, 1010],
+            "number": "F1"
+          }
+        ],
+        "number": "A2"
+      },
+      {
+        "id": "wc__hatch-8425-1740-780",
+        "name": "Люк к С2",
+        "at": [200, 638, 780],
+        "kind": "component",
+        "role": "other",
+        "size": [600, 20, 650],
+        "textureRef": "white",
+        "number": "K2"
+      },
+      {
+        "id": "wc__hatch-8425-1740-20",
+        "name": "Панель за унитазом",
+        "at": [60, 638, 20],
+        "kind": "component",
+        "role": "other",
+        "size": [740, 20, 720],
+        "textureRef": "white",
+        "number": "K1"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": [
+    {
+      "id": "tie_wc__built-8470-1580-1500__base_to_wc__built-8470-1580-1500__left",
+      "methodRef": "tie",
+      "partRef": "wc__built-8470-1580-1500__base",
+      "supportRef": "wc__built-8470-1580-1500__left"
+    },
+    {
+      "id": "tie_wc__built-8470-1580-1500__base_to_wc__built-8470-1580-1500__right",
+      "methodRef": "tie",
+      "partRef": "wc__built-8470-1580-1500__base",
+      "supportRef": "wc__built-8470-1580-1500__right"
+    },
+    {
+      "id": "tie_wc__built-8470-1580-1500__lid_to_wc__built-8470-1580-1500__left",
+      "methodRef": "tie",
+      "partRef": "wc__built-8470-1580-1500__lid",
+      "supportRef": "wc__built-8470-1580-1500__left"
+    },
+    {
+      "id": "tie_wc__built-8470-1580-1500__lid_to_wc__built-8470-1580-1500__right",
+      "methodRef": "tie",
+      "partRef": "wc__built-8470-1580-1500__lid",
+      "supportRef": "wc__built-8470-1580-1500__right"
+    },
+    {
+      "id": "hinge_wc__built-8470-1580-1500__face0_to_wc__built-8470-1580-1500__left",
+      "methodRef": "hinge",
+      "partRef": "wc__built-8470-1580-1500__face0",
+      "supportRef": "wc__built-8470-1580-1500__left"
+    },
+    {
+      "id": "hinge_wc__built-8470-1580-1500__face1_to_wc__built-8470-1580-1500__right",
+      "methodRef": "hinge",
+      "partRef": "wc__built-8470-1580-1500__face1",
+      "supportRef": "wc__built-8470-1580-1500__right"
+    }
+  ]
+}

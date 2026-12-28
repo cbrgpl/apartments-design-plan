@@ -110,7 +110,8 @@ export function buildFastenings(model, nodes, parts) {
       }
     }
     const base=bases[0]
-    const side=base && base.position.x<center.x ? -1 : 1
+    const lateral=motion?.front==='-u'
+    const side=lateral ? (motion.angleDeg<0?-1:1) : base && base.position.x<center.x ? -1 : 1
     const {x,y}=center, depth=center.z
     if (methodRef==='runner') {
       link.userData.viewSide=-side
@@ -172,6 +173,9 @@ export function buildFastenings(model, nodes, parts) {
           if(motion?.methodRef==='flap'){
             unit.position.set(f*a,motion.pivot[2]-c/2,b/2-motion.pivot[1])
             unit.rotation.z=side*(motion.pivot[2]>c/2?1:-1)*half
+          } else if(lateral){
+            unit.rotation.y=-half
+            unit.position.set(a/2,f*c,side*b/2)
           } else unit.position.set(side*a/2,f*c,-b/2)
           block(unit,fixed,side*2,0,-28,6,54,34).name='plate'
           block(unit,moving,-side*14,0,-14,28,12,36)
@@ -188,7 +192,10 @@ export function buildFastenings(model, nodes, parts) {
           block(unit,moving,0,25,-5,20,5,20)
           for(const dx of [-27,27])pin(unit,ink,dx,0,-6,7,6,'z')
         } else if(methodRef==='roller'){
-          unit.position.set(f*a,-c/2,0)
+          if(lateral){
+            unit.rotation.y=-half
+            unit.position.set(0,-c/2,f*b)
+          }else unit.position.set(f*a,-c/2,0)
           block(unit,fixed,0,-3,0,45,6,32)
           for(const dx of [-11,11])block(unit,steel,dx,-13,0,4,24,15)
           pin(unit,moving,0,-24,0,32,17,'x').name='wheel'
@@ -412,7 +419,8 @@ export function mechanismScene(link) {
       moving.position.x=distance
       wheels[0].rotation.z=up*distance/9
     } else {
-      moving.position.z=distance
+      if(motion?.front==='-u')moving.position.x=-distance
+      else moving.position.z=distance
       middle.position.z=distance/2
       for(const wheel of wheels) wheel.rotation.y=-distance/16
     }

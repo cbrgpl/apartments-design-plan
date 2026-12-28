@@ -1,0 +1,53 @@
+{
+  "format": "furniture-4c",
+  "version": "1",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Скамья на лоджии",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Лоджия · loggia",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 880,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 310,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 460,
+      "basis": "design",
+      "source": "06cp · высота"
+    }
+  },
+  "formulas": {},
+  "materials": {},
+  "root": {
+    "id": "loggia",
+    "name": "Скамья на лоджии",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "loggia__seat--20--645-0",
+        "name": "Скамья",
+        "at": [0, 0, 0],
+        "kind": "component",
+        "role": "other",
+        "size": ["$width", "$depth", "$height"],
+        "textureRef": "oak",
+        "number": "K1"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": []
+}

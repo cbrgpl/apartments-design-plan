@@ -1,0 +1,281 @@
+{
+  "format": "furniture-4c",
+  "version": "1",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Стол, табуреты и подвесы",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Кухня-гостиная · dining",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки.", "Силуэты составных предметов упрощены по 06cp. Условные части не предназначены для раскроя."]
+  },
+  "parameters": {
+    "width": {
+      "value": 1200,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 1100,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 2550,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t35": {
+      "value": 35,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {},
+  "materials": {
+    "1": {
+      "name": "Плита · 35 мм",
+      "thickness": "$t35",
+      "textureRef": "oak"
+    }
+  },
+  "root": {
+    "id": "dining",
+    "name": "Стол, табуреты и подвесы",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "dining__lamp-4458-1148-1621",
+        "name": "Подвес 1",
+        "at": [
+          148,
+          598,
+          ["-", "$height", 929]
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [304, 304, 929],
+        "children": [
+          {
+            "id": "dining__lamp-4458-1148-1621__p0",
+            "name": "Плафон",
+            "at": [0, 0, 0],
+            "shape": "cylinder",
+            "kind": "component",
+            "role": "light",
+            "size": [304, 304, 213],
+            "textureRef": "white",
+            "number": "E1"
+          },
+          {
+            "id": "dining__lamp-4458-1148-1621__p1",
+            "name": "Трос",
+            "at": [146, 146, 204],
+            "kind": "component",
+            "role": "other",
+            "size": [12, 12, 725],
+            "textureRef": "steel",
+            "number": "K1"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "dining__lamp-4458-1748-1621",
+        "name": "Подвес 2",
+        "at": [
+          748,
+          598,
+          ["-", "$height", 929]
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [304, 304, 929],
+        "children": [
+          {
+            "id": "dining__lamp-4458-1748-1621__p0",
+            "name": "Плафон",
+            "at": [0, 0, 0],
+            "shape": "cylinder",
+            "kind": "component",
+            "role": "light",
+            "size": [304, 304, 213],
+            "textureRef": "white",
+            "number": "E1"
+          },
+          {
+            "id": "dining__lamp-4458-1748-1621__p1",
+            "name": "Трос",
+            "at": [146, 146, 204],
+            "kind": "component",
+            "role": "other",
+            "size": [12, 12, 725],
+            "textureRef": "steel",
+            "number": "K1"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "dining__table-4260-1000-0",
+        "name": "Обеденный стол",
+        "at": [
+          0,
+          ["-", "$depth", 700],
+          0
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": ["$width", 700, 900],
+        "children": [
+          {
+            "id": "dining__table-4260-1000-0__p0",
+            "name": "Столешница",
+            "at": [0, 0, 865],
+            "kind": "panel",
+            "role": "countertop",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": ["$width", 700],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "dining__table-4260-1000-0__p1",
+            "name": "Левая стойка",
+            "at": [40, 310, 13],
+            "kind": "component",
+            "role": "other",
+            "size": [80, 80, 852],
+            "textureRef": "steel",
+            "number": "K5"
+          },
+          {
+            "id": "dining__table-4260-1000-0__p2",
+            "name": "Левая опора",
+            "at": [40, 30, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [80, 640, 13],
+            "textureRef": "steel",
+            "number": "K6"
+          },
+          {
+            "id": "dining__table-4260-1000-0__p3",
+            "name": "Правая стойка",
+            "at": [1080, 310, 13],
+            "kind": "component",
+            "role": "other",
+            "size": [80, 80, 852],
+            "textureRef": "steel",
+            "number": "K7"
+          },
+          {
+            "id": "dining__table-4260-1000-0__p4",
+            "name": "Правая опора",
+            "at": [1080, 30, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [80, 640, 13],
+            "textureRef": "steel",
+            "number": "K8"
+          }
+        ],
+        "number": "S5"
+      },
+      {
+        "id": "dining__round-3860-1110-0",
+        "name": "Табурет 1",
+        "at": [110, 0, 0],
+        "kind": "module",
+        "role": "section",
+        "size": [380, 380, 675],
+        "children": [
+          {
+            "id": "dining__round-3860-1110-0_pedestal1",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 1",
+            "at": [19, 19, 0],
+            "size": [342, 342, 25],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K2"
+          },
+          {
+            "id": "dining__round-3860-1110-0_pedestal2",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 2",
+            "at": [152, 152, 25],
+            "size": [76, 76, 577],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K3"
+          },
+          {
+            "id": "dining__round-3860-1110-0_round3",
+            "kind": "component",
+            "role": "other",
+            "name": "Сиденье 3",
+            "at": [0, 0, 602],
+            "size": [380, 380, 73],
+            "textureRef": "oak",
+            "shape": "cylinder",
+            "number": "K4"
+          }
+        ],
+        "number": "S3"
+      },
+      {
+        "id": "dining__round-3860-1710-0",
+        "name": "Табурет 2",
+        "at": [710, 0, 0],
+        "kind": "module",
+        "role": "section",
+        "size": [380, 380, 675],
+        "children": [
+          {
+            "id": "dining__round-3860-1710-0_pedestal1",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 1",
+            "at": [19, 19, 0],
+            "size": [342, 342, 25],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K2"
+          },
+          {
+            "id": "dining__round-3860-1710-0_pedestal2",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 2",
+            "at": [152, 152, 25],
+            "size": [76, 76, 577],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K3"
+          },
+          {
+            "id": "dining__round-3860-1710-0_round3",
+            "kind": "component",
+            "role": "other",
+            "name": "Сиденье 3",
+            "at": [0, 0, 602],
+            "size": [380, 380, 73],
+            "textureRef": "oak",
+            "shape": "cylinder",
+            "number": "K4"
+          }
+        ],
+        "number": "S4"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": []
+}
