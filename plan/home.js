@@ -113,6 +113,7 @@ async function start(){
       if(url.searchParams.has('model')){
         url.searchParams.delete('model')
         url.searchParams.delete('drawing')
+        url.searchParams.delete('part')
         history.replaceState(null,'',url)
       }
     }
@@ -130,7 +131,7 @@ async function start(){
         const product=hardware?null:await loadProduct(key)
         if(!modal.open||new URL(location.href).searchParams.get('model')!==key)return
         $('widget').replaceChildren()
-        instance=show($('widget'),key,()=>modal.close(),product,drawing)
+        instance=show($('widget'),key,()=>modal.close(),product,drawing,url.searchParams.get('part'))
       }catch(error){
         $('widget').textContent='Не удалось открыть модель. Проверьте поддержку WebGL 2.'
         console.error(error)
@@ -147,6 +148,7 @@ async function start(){
     const key=params.get('model')
     if(key&&[...$('cards').querySelectorAll('[data-model]')].some(b=>b.dataset.model===key))showModel(key,params.get('drawing')==='1')
   }else{
+    const {startMap}=await import('./map.js')
     startMap(linkRooms,markFilter)
   }
 }

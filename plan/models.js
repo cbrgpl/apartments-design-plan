@@ -1,3 +1,5 @@
+import {loadProduct} from './product-data.js'
+export {loadProduct}
 import {inspect} from './modules/parametric/resolve.js'
 import * as Three from 'three'
 import {buildAssembly,mountViewer} from './modules/viewer.js'
@@ -32,19 +34,8 @@ const methods=Object.entries(catalog.fastenings).map(([key,{name,number}])=>{
   return {key,name,number,model,fasteningId,used:!!uses.length}
 }).sort((a,b)=>Number(a.number.slice(1))-Number(b.number.slice(1)))
 
-const loaded=new Map([['entry',Promise.resolve(entry)]])
-export function loadProduct(key){
-  if(!loaded.has(key)){
-    loaded.set(key,fetch(new URL('./modules/products/'+encodeURIComponent(key)+'.json',import.meta.url)).then(response=>{
-      if(!response.ok)throw Error('Не найдена модель '+key)
-      return response.json()
-    }).catch(error=>{loaded.delete(key);throw error}))
-  }
-  return loaded.get(key)
-}
-
-export function show(host,key,onBack,product,drawing){
-  if(product)return mountViewer(host,product,{steps:key==='entry'?steps:undefined,drawing})
+export function show(host,key,onBack,product,drawing,partId){
+  if(product)return mountViewer(host,product,{steps:key==='entry'?steps:undefined,drawing,partId})
   const {model,fasteningId}=methods.find(m=>m.key===key)
   return mountViewer(host,model,{fasteningId,onBack})
 }

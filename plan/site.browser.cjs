@@ -27,6 +27,7 @@ test('Планировка, обе 3D-сцены, параметрический
     await tap('[data-icon=plus]')
     assert.equal(await el('#percent').innerText(),'125%')
     await tap('[data-icon=fit]')
+    await tap('[data-mode=zones]')
     await tap('.target[data-id="9"]')
     assert.match(await el('#detail h2').innerText(),/Прихожая/)
     await tap('#detail a[href*="furniture"]')
@@ -115,4 +116,70 @@ test('Чертежи всех изделий в библиотеке и со с�
   await el('#widget #progress').waitFor()
   assert.equal(new URL(page.url()).origin,new URL(base).origin)
   assert.deepEqual(errors,[])
+})
+
+test('Повторные нажатия на плане идут по одной ветви до детали',async t=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
+  t.after(()=>browser.close())
+  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  for(const mobile of [false,true]){
+    const viewport=mobile?{width:320,height:568}:{width:1280,height:800}
+    const p=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile})
+    p.setDefaultTimeout(5000)
+    const errors=[]
+    p.on('pageerror',err=>errors.push(err.message))
+    await p.goto(base)
+    const svg=p.locator('#map')
+    await svg.locator('.target').first().waitFor()
+    const point=(x,y)=>svg.evaluate((map,[x,y])=>{
+      const p=new DOMPoint(x,y).matrixTransform(map.getScreenCTM())
+      return [p.x,p.y]
+    },[x,y])
+    const tap=([x,y])=>mobile?p.touchscreen.tap(x,y):p.mouse.click(x,y)
+    const picked=id=>svg.locator('#picked [data-node="'+id+'"]').waitFor()
+    const seat=await point(1250,1930)
+    const pair='sofa__pairSeat-650-1550-0',module=pair+'__seat1',pad=module+'_seatPad2'
+    for(const id of ['sofa',pair,module,pad,pad]){
+      await tap(seat)
+      await picked(id)
+      assert.deepEqual(await point(1250,1930),seat)
+    }
+    assert.equal(await p.locator('#deeper').count(),0)
+    await p.locator('#up').click()
+    await picked(module)
+    await tap(seat)
+    await picked(pad)
+    await tap(await point(1700,1930))
+    await picked('sofa')
+    await p.locator('[data-mode=sizes]').click()
+    const table=await point(2400,3710)
+    await tap(table)
+    await picked('kitchen')
+    await tap(table)
+    await picked('kitchen__kTop-1660-3360-865')
+    await p.locator('[data-mode=zones]').click()
+    await tap(await point(1250,1930))
+    assert(await p.locator('#detail').isVisible())
+    assert.equal(await p.locator('#detail h2').innerText(),'Кухня-гостиная')
+    assert.equal(await svg.locator('#picked rect').count(),0)
+    await p.locator('[data-mode=furnished]').click()
+    await p.locator('#percent').click()
+    const dragStart=await point(1250,1930)
+    await p.mouse.move(...dragStart)
+    await p.mouse.down()
+    await p.mouse.move(dragStart[0]+35,dragStart[1]-40,{steps:4})
+    await p.mouse.up()
+    assert.equal(await svg.locator('#picked rect').count(),0)
+    await p.locator('[data-icon=plus]').click()
+    const mat=await point(6090,3610)
+    for(const id of ['entry','coats','mat']){
+      await tap(mat)
+      await picked(id)
+    }
+    await p.locator('#detail a').click()
+    await p.locator('#widget #sheet').waitFor()
+    assert.equal(await p.locator('#widget select').inputValue(),'mat')
+    assert.deepEqual(errors,[])
+    await p.close()
+  }
 })

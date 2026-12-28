@@ -34,7 +34,7 @@ h1{font-size:clamp(24px,2vw,32px);letter-spacing:-1.15px;line-height:1.24;margin
 #resources{border-top:1px solid var(--line);padding:12px;margin-top:auto;color:#475b59}
 #resources a:after,#detail a:after{content:'↗';margin-left:auto;color:#738884}
 #work{position:relative;background:radial-gradient(#cbd6d588 .85px,transparent 1px) center / 21px 21px,#f5f8f7;overflow:hidden}
-#map{position:absolute;inset:82px 0 74px;width:100%;height:calc(100% - 156px);touch-action:none;cursor:grab;outline:none;overflow:visible}
+#map{position:absolute;inset:82px 0 74px;width:100%;height:calc(100% - 156px);touch-action:none;cursor:grab;outline:none;overflow:visible;-webkit-tap-highlight-color:transparent}
 #map:active{cursor:grabbing}
 #map .target{cursor:pointer;fill:transparent;stroke:none}
 #map .target:hover,#map .target:focus-visible,#map .target.selected{fill:#19928026;stroke:#14796e;stroke-width:32;outline:none}
@@ -101,7 +101,7 @@ h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
   .intro{padding:15px 20px;display:flex;align-items:baseline;justify-content:space-between}
   #eyebrow{display:none}h1{font-size:21px;margin:0}
   #filters a{min-height:46px}
-  #work{flex:none;height:clamp(345px,58dvh,84vw + 130px)}
+  #work{flex:none;height:clamp(312px,100dvh - 256px,min(58dvh,84vw + 130px))}
   #map{inset:64px 0 62px;height:calc(100% - 126px)}
   #modes{top:12px;padding:4px;gap:0}
   #modes button{font-size:13px;min-height:39px;padding:0 10px;gap:6px}
@@ -113,7 +113,6 @@ h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
   #zoom button{min-width:38px}
   #detail{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px}
   #detail>div{grid-column:span 2;margin:0}
-  main:has(#detail:not([hidden])) #work{height:clamp(294px,100dvh - 268px,84vw + 130px)}
   #detail h2{display:inline;margin-right:10px}
   #detail a{font-size:13px;gap:5px;padding:0 6px}
   .catalog aside{order:0}.catalog #filters{display:flex;gap:6px;overflow:auto;padding:0 12px 12px}
@@ -134,3 +133,14 @@ h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
 
 #study{position:absolute;top:9px;left:12px;padding:8px 10px;border-radius:10px;background:white;color:var(--ink);font-size:14px;z-index:2;box-shadow:var(--shadow)}
 #model:has(#study:not([hidden])){padding-top:48px;background:#f4f7f6}
+#map.hasPiece .target:not(:focus-visible){fill:transparent;stroke:none}
+#picked{pointer-events:none;fill:#0ca99040;stroke:#036c5e;stroke-width:2px}
+#picked rect{vector-effect:non-scaling-stroke}
+#detail.object>div{align-items:flex-start}
+#detail.object h2{margin:3px 0;display:block;line-height:1.2}
+#detail.object small{font-size:13px}
+#detail.object #up{justify-content:flex-start;color:var(--ink);padding:0 10px;font-size:14px}
+#detail.object #up:hover{background:var(--pale)}
+#detail.object #deeper{grid-column:1/-1;width:100%;height:auto;min-height:40px;color:var(--sub);font-size:13px;justify-content:flex-start;padding:4px 10px;text-align:left}
+#detail.object #deeper:hover{background:#eff5f3;color:var(--ink)}
+@media(max-width:740px){#detail.object #up{font-size:12px;gap:4px;padding:0 3px}}
