@@ -87,3 +87,64 @@ export function poseStep(steps, position) {
   }
   return {index,eased}
 }
+
+// Геометрия плоская, а движение родителя переносится на все детали его ветви.
+export function openingParts(assembly,root){
+  const {nodes,group,spread,size:[w,d,h]}=assembly
+  const meshes=new Map(group.children.map(mesh=>[mesh.name,mesh]))
+  const actions=new Map(),owners=new Map()
+  function visit(item,parent){
+    const {origin:[u,v,z],motion,opening}=nodes.get(item.id)
+    let action=parent
+    if(motion){
+      const {pivot,methodRef,angleDeg,travel,front}=motion
+      const anchor=pivot&&new Vector3(u+pivot[0]-w/2,z+pivot[2]-h/2,d/2-v-pivot[1])
+      const axis=methodRef==='flap'?new Vector3(1,0,0):new Vector3(0,1,0)
+      const offset=pivot?null:methodRef==='slide'?new Vector3(travel,0,0):
+        front==='-u'?new Vector3(-travel,0,0):new Vector3(0,0,travel)
+      action={item,parent,parts:[],requires:opening.requiresOpen||[],value:0,goal:0,
+        apply(mesh){
+          const t=this.value*this.value*(3-2*this.value)
+          if(offset)mesh.position.addScaledVector(offset,t)
+          else{
+            const center=anchor.clone().multiply(spread)
+            const angle=t*angleDeg*Math.PI/180
+            mesh.position.sub(center).applyAxisAngle(axis,angle).add(center)
+            mesh.rotateOnWorldAxis(axis,angle)
+          }
+        }}
+      actions.set(item.id,action)
+    }
+    if(item.children)item.children.forEach(child=>visit(child,action))
+    else if(action){
+      const mesh=meshes.get(item.id)
+      owners.set(mesh,action)
+      for(let a=action;a;a=a.parent)a.parts.push(mesh)
+      if(item.role==='drawer_front'||item.role==='facade')action.face=mesh
+    }
+  }
+  visit(root)
+  const all=[...actions.values()]
+  function available(action){
+    if(!action||!action.parts.every(p=>p.visible))return false
+    if(action.goal)return !all.some(a=>a.requires.includes(action.item.id)&&(a.value||a.goal))
+    return action.requires.every(id=>actions.get(id).value===1&&actions.get(id).goal===1)
+  }
+  function pose(){
+    for(const [mesh,owner] of owners){
+      mesh.quaternion.identity()
+      mesh.position.copy(mesh.userData.closed).multiply(spread)
+      for(let a=owner;a;a=a.parent)if(a.value)a.apply(mesh)
+    }
+  }
+  function advance(delta){
+    let moving=false
+    for(const a of all){
+      a.value=a.goal?Math.min(1,a.value+delta):Math.max(0,a.value-delta)
+      if(a.value!==a.goal)moving=true
+    }
+    pose()
+    return moving
+  }
+  return {all,owners,available,advance}
+}

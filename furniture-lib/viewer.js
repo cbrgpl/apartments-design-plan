@@ -2,7 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildFastenings, mechanismScene } from './fastenings.js'
 import { drawingMarkup, mm } from './drawing.js'
-import { assemblySteps, sequence, poseStep } from './assembly.js'
+import { assemblySteps, sequence, poseStep, openingParts } from './assembly.js'
 import { inspect } from './parametric/resolve.js'
 import catalog from './parametric/catalog-v1.json' with {type:'json'}
 
@@ -97,12 +97,20 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
         background:radial-gradient(#b6c7c685 .8px,transparent 1px) center/22px 22px,#f4f7f6;container-type:size}
       canvas{display:block;width:100%;height:100%;cursor:grab;outline-offset:-3px}
       canvas:active{cursor:grabbing}
+      canvas:focus:not(:focus-visible){outline:none}
       section.paper{background:white}
       .paper #content,#drawingTools{grid-template-columns:minmax(0,1fr)}
       .paper header>div{min-width:0;max-width:100%}
       .paper h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .paper header small{overflow-wrap:anywhere}
       .paper canvas{outline:1px solid #a4b1b5;outline-offset:-5px}
+      .handle{position:absolute;transform:translate(-50%,-50%);width:18px;min-height:18px;padding:0;pointer-events:none;opacity:0}
+      .handle:focus-visible{opacity:1}
+      @media(any-pointer:coarse){.handle{opacity:1}}
+      .handle:after{content:'';width:5px;height:5px;background:#125f56dd;border:1px solid white;border-radius:50%;box-shadow:0 1px 3px #173b3566}
+      .handle[aria-pressed=true]{background:none}
+      .handle[aria-pressed=true]:after{background:#fff;border-color:#12685e}
+      #shut{position:absolute;bottom:calc(100% + 7px);right:0;background:white;color:#165f58;font-size:13px;min-height:36px}
       #mark{position:absolute;pointer-events:none;background:#173738;color:white;padding:6px 10px;border-radius:7px;max-width:80%;overflow-wrap:anywhere;font-size:13px}
       #sheet{pointer-events:none;position:absolute;left:0;top:0;color:#172b34;stroke:currentColor;fill:none;stroke-width:.9}
       #sheet text{font:500 14px system-ui;fill:currentColor;stroke:white;stroke-width:3;paint-order:stroke;text-anchor:middle;dominant-baseline:central}
@@ -240,6 +248,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     </style>
     <section>
       <svg id="sheet" role="img" hidden></svg>
+      <div id="handles"></div>
       <div id="mark" hidden></div>
       <header>
         <div><h2></h2><small></small></div>
@@ -323,6 +332,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
           <small id="static" hidden>Неподвижное соединение</small>
         </div>
         <nav class="card bar" aria-label="Управление видом">
+          <button id="shut" type="button" class="card" hidden>Закрыть всё</button>
           <button id="lens" type="button" aria-controls="choices" aria-expanded="false">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
             Линза
@@ -453,6 +463,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     }
     if(!demo)subject.position.set(...(drawing||scope).center).negate().multiply(assembly.spread)
     renderer.render(demo?.scene ?? scene,camera)
+    drawHandles()
     if(!drawing) return
     const index=drawingView()
     if(index!==drawing.projection){
@@ -479,6 +490,8 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
   })
   const select = i => buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
   controls.addEventListener('start',()=>{
+    mouse=null
+    hoverPart(null)
     canvas.focus({preventScroll:true})
     tooltip.hidden=true
     hover(null)
@@ -528,7 +541,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     const frame=drawing || ((building || scope.item!==model.root) && !demo ? scope : null)
     for (const part of demo || frame ? [] : scope.parts) {
       const {width,height,depth} = part.geometry.parameters
-      const {x,y,z} = part.position
+      const {x,y,z} = part.userData.closed.clone().multiply(assembly.spread)
       const span = Math.hypot(2*Math.abs(x)+width,2*Math.abs(z)+depth)
       wide = Math.max(wide,span)
       tall = Math.max(tall,Math.hypot(span,2*Math.abs(y)+height))
@@ -567,7 +580,10 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
   function explode(value) {
     if(building) {
       if(!Number.isFinite(value) || value<0 || value>1) throw new RangeError('Разнесение от 0 до 1')
-    } else assembly.explode(value)
+    } else {
+      assembly.explode(value)
+      clearOpenings()
+    }
     fraction = value
     slider.value = Math.round(value*100)
     const percent=slider.value+'%'
@@ -1060,6 +1076,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     closeMenu()
     if(!current || current.hidden || current===activeLens) return
     hover(null)
+    if(interactive())clearOpenings()
     if(building) leaveAssembly()
     if(drawing) drawingLens(false)
     activeLens=current
@@ -1162,14 +1179,118 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     }
     return null
   }
+  const openings=openingParts(assembly,model.root)
+  const handles=find('#handles'),shut=find('#shut')
+  const soft=new Map()
+  let hot=null,openFrame,mouse
+  const interactive=()=>!demo&&activeLens?.dataset.lens===''&&openings.all.length>0
+  function hoverPart(action){
+    if(action===hot)return
+    if(hot)for(const [mesh,material] of hot.saved)mesh.material=material
+    hot=action
+    if(action){
+      action.saved=action.parts.map(mesh=>[mesh,mesh.material])
+      for(const [mesh,material] of action.saved){
+        if(!soft.has(material)){
+          const tint=material.clone()
+          tint.color.lerp(new T.Color(0x82e6ce),.28)
+          tint.emissive.setHex(0x103a34)
+          soft.set(material,tint)
+        }
+        mesh.material=soft.get(material)
+      }
+    }
+    canvas.style.cursor=action?'pointer':''
+    draw()
+  }
+  function actionAt(e){
+    aim(e)
+    const hit=ray.intersectObjects(scope.parts,false)[0]
+    const action=openings.owners.get(hit?.object)
+    if(openings.available(action))return action
+    // Торец открытой дверцы на телефоне иногда уже пикселя.
+    if(e.pointerType==='touch'){
+      const rect=canvas.getBoundingClientRect()
+      return openings.all.find(a=>!a.button.hidden&&a.goal&&
+        Math.hypot(e.clientX-rect.left-a.x,e.clientY-rect.top-a.y)<8)
+    }
+    return null
+  }
+  function clearOpenings(){
+    mouse=null
+    hoverPart(null)
+    cancelAnimationFrame(openFrame)
+    for(const action of openings.all)action.goal=0
+    openings.advance(1)
+  }
+  function animateOpenings(){
+    cancelAnimationFrame(openFrame)
+    let lastOpen=performance.now()
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+    function tick(now){
+      const moving=openings.advance(reduced?1:Math.max(0,now-lastOpen)/460)
+      lastOpen=now
+      draw()
+      if(moving)openFrame=requestAnimationFrame(tick)
+      else if(mouse)hoverPart(actionAt(mouse))
+    }
+    tick(lastOpen)
+  }
+  function toggleOpening(action){
+    if(!openings.available(action))return
+    hoverPart(null)
+    action.goal=1-action.goal
+    animateOpenings()
+  }
+  shut.onclick=()=>{
+    hoverPart(null)
+    for(const action of openings.all)action.goal=0
+    animateOpenings()
+  }
+  for(const action of openings.all){
+    const button=document.createElement('button')
+    button.type='button'
+    button.className='handle'
+    button.setAttribute('aria-label',names.get(action.item.id))
+    button.onclick=()=>toggleOpening(action)
+    handles.append(button)
+    action.button=button
+  }
+  function drawHandles(){
+    handles.hidden=!interactive()
+    shut.hidden=handles.hidden||!openings.all.some(a=>a.goal)
+    if(handles.hidden)return
+    const placed=[]
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    for(const action of openings.all){
+      const {button,parts}=action
+      if(!openings.available(action)){button.hidden=true;continue}
+      const face=action.face||parts[0]
+      const p=face.getWorldPosition(new T.Vector3()).project(camera)
+      const x=(p.x+1)*w/2,y=(1-p.y)*h/2
+      ray.setFromCamera(p,camera)
+      const hidden=x<0||y<0||x>w||y>h||placed.some(pt=>Math.hypot(x-pt.x,y-pt.y)<14)||
+        openings.owners.get(ray.intersectObjects(scope.parts,false)[0]?.object)!==action
+      button.hidden=hidden
+      if(hidden)continue
+      action.x=x
+      action.y=y
+      placed.push(action)
+      button.style.left=x+'px'
+      button.style.top=y+'px'
+      button.setAttribute('aria-pressed',String(!!action.goal))
+    }
+  }
+
   // Вращение, щипок и отмена касания не должны выбирать объект.
   let press
   canvas.addEventListener('pointerdown',e=>{
-    press=!demo && (!panel.hidden || assembly.fastenings.visible || (drawing && !cut.checked)) && e.isPrimary && e.button===0 ? e : null
+    press=!demo && (interactive() || !panel.hidden || assembly.fastenings.visible || (drawing && !cut.checked)) && e.isPrimary && e.button===0 ? e : null
   })
   canvas.addEventListener('pointermove',e=>{
     if(press && Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)>5) press=null
     if(e.buttons || e.pointerType==='touch') return
+    if(interactive()){mouse=e;return hoverPart(actionAt(e))}
     if(drawing && !cut.checked && !numbers.checked && !drawing.active){
       aim(e)
       const hit=ray.intersectObjects(drawing.parts,false)[0]
@@ -1182,13 +1303,17 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     }
     if(!demo && panel.hidden && assembly.fastenings.visible) hover(hitLink(e))
   })
-  canvas.addEventListener('pointerleave',()=>{tooltip.hidden=true;hover(null)})
-  canvas.addEventListener('pointercancel',()=>{press=null;hover(null)})
+  canvas.addEventListener('pointerleave',()=>{mouse=null;tooltip.hidden=true;hover(null);hoverPart(null)})
+  canvas.addEventListener('pointercancel',()=>{mouse=null;press=null;hover(null);hoverPart(null)})
   canvas.addEventListener('pointerup',e=>{
     const start=press
     press=null
     if(!start || demo || start.pointerId!==e.pointerId ||
         Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>5) return
+    if(interactive()){
+      if(e.pointerType==='mouse')mouse=e
+      return toggleOpening(actionAt(e))
+    }
     const link=hitLink(e)
     if(link) {
       if(panel.hidden) enterDetail(link)
@@ -1462,6 +1587,8 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     get explosion(){return fraction},
     set explosion(value){explode(value)},
     dispose(){
+      cancelAnimationFrame(openFrame)
+      for(const material of soft.values())material.dispose()
       stopPan()
       document.removeEventListener('keydown',panKey)
       document.removeEventListener('keyup',panKey)

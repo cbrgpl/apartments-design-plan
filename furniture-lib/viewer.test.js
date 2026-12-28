@@ -1,4 +1,4 @@
-import {assemblySteps, sequence, poseStep} from './assembly.js'
+import {assemblySteps, sequence, poseStep, openingParts} from './assembly.js'
 import recipe from '../furniture/entry-wardrobe/assembly-r02.json' with {type:'json'}
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -436,5 +436,52 @@ test('Все карточки 06cp открывают свои редакции 
       assembly.explode(0)
       assembly.dispose()
     }
+  }
+})
+
+test('Свободный вид · общая дверь, внутренний ящик и реверс на полпути',()=>{
+  const assembly=buildAssembly(wardrobe)
+  const {all,owners,advance,available}=openingParts(assembly,wardrobe.root)
+  const [door,drawer]=['door','drawer'].map(id=>all.find(a=>a.item.id===id))
+  assert(!available(drawer))
+  door.goal=1
+  assert(advance(.5))
+  assert(Math.abs(door.face.rotation.y+Math.PI/4)<1e-8)
+  assert(!available(drawer))
+  assert(!advance(.5))
+  assert(available(drawer))
+  drawer.goal=1
+  advance(.5)
+  assert(!available(door))
+  for(const mesh of drawer.parts){
+    assert.equal(owners.get(mesh),drawer)
+    assert.equal(mesh.position.z-mesh.userData.closed.z,225)
+  }
+  drawer.goal=0
+  advance(.25)
+  assert.equal(drawer.value,.25)
+  advance(.25)
+  assert(available(door))
+  door.goal=0
+  advance(1)
+  for(const mesh of assembly.group.children){
+    assert.deepEqual(mesh.position,mesh.userData.closed)
+    assert.equal(mesh.quaternion.w,1)
+  }
+  assembly.dispose()
+})
+
+test('Свободный вид · сдвиг по двум дорожкам и выкат поперёк фасада',async()=>{
+  const {default:laundry}=await import('../furniture/laundry/r01.json',{with:{type:'json'}})
+  for(const [model,key,axis,distance] of [[entry,'frontLeaf','x',829],[entry,'rearLeaf','x',-779],[laundry,'laundry__vacuum','x',-360]]){
+    const assembly=buildAssembly(model)
+    const {all,advance}=openingParts(assembly,model.root)
+    const action=all.find(a=>a.item.id===key)
+    action.goal=1
+    advance(1)
+    for(const mesh of assembly.group.children){
+      assert.equal(mesh.position[axis]-mesh.userData.closed[axis],action.parts.includes(mesh)?distance:0)
+    }
+    assembly.dispose()
   }
 })
