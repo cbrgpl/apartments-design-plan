@@ -7,6 +7,8 @@ on:
       - 'plan/**'
       - 'walk/**'
       - 'game/**'
+      - 'furniture/**'
+      - 'furniture-lib/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -26,12 +28,18 @@ jobs:
           persist-credentials: false
       - name: Check layouts and history
         run: node plan/plan.test.cjs
-      - name: Check the three sections and collect the site
+      - name: Install and check the furniture viewer
+        run: |
+          npm ci --prefix furniture-lib --ignore-scripts
+          npm test --prefix furniture-lib
+      - name: Check the sections and collect the site
         run: |
           node --test game/tests/*.test.cjs walk/simulation.test.cjs walk/solar.test.cjs
           python3 walk/site.py _site
           test -s _site/index.html
           test -s _site/library.html
+          test -s _site/modules/viewer.js
+          test -s _site/modules/entry.json
           test -s _site/walk/index.html
           test -s _site/walk/voxel.html
           test -s _site/viewer.html

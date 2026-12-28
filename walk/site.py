@@ -1,12 +1,19 @@
 """Собрать статический сайт из планировки, без Blender и локального снимка."""
 import shutil
 import sys
+import modules
 from pathlib import Path
 
 walk = Path(__file__).resolve().parent
 plan = walk.parent / 'plan'
 site = Path(sys.argv[1])
+if not all(path.is_file() for path in modules.files.values()):
+    sys.exit('Нужны зависимости виджета. Выполните npm ci --prefix furniture-lib')
 site.mkdir()
+for name, source in modules.files.items():
+    target = site/'modules'/name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
 
 
 def copy(source, target, patterns):

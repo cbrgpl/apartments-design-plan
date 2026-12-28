@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import modules
 import os
 import subprocess
 import tempfile
@@ -94,13 +95,18 @@ class Local(BaseHTTPRequestHandler):
                 self.send_header('Location','/walk/')
                 self.end_headers()
                 return
-            if path.startswith('/game/'):
+            if path.startswith('/modules/'):
+                asset = modules.files.get(path[9:])
+                if not asset:
+                    return self.send_error(404)
+                root, name = asset.parent, asset.name
+            elif path.startswith('/game/'):
                 root, name = ROOT.parent/'game', path[6:]
                 if '/' not in name or name.split('/')[0] not in {'apartment','core','voxel','ui'}:
                     return self.send_error(404)
             elif path.startswith('/walk/'):
                 root, name = ROOT, path[6:] or 'index.html'
-                if name not in {'index.html','style.css','model.js','vendor/three.js','app.js',
+                if name not in {'index.html','style.css','project.css','model.js','vendor/three.js','app.js',
                                 'controls.js','navigation.js','simulation.js','solar.js','light.js',
                                 'windows.js','outside.js','overhead.js','home-link.js',
                                 'voxel.html'}:
@@ -112,6 +118,8 @@ class Local(BaseHTTPRequestHandler):
             file = (root / name).resolve()
             types = {'.html':'text/html','.css':'text/css','.js':'text/javascript',
                      '.svg':'image/svg+xml','.webp':'image/webp'}
+            if path.startswith('/modules/'):
+                types.update({'.json':'application/json','.LICENSE':'text/plain'})
             if not file.is_relative_to(root) or file.suffix not in types or not file.is_file():
                 return self.send_error(404)
             try:
