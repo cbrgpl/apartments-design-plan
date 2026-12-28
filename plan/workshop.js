@@ -217,7 +217,7 @@ function openFurniture(id,initial={},origin=null){
   const catalog=sample?furnitureIndex([id]):furnitureCatalog(alternate?layout06(revisions[5],initial.unfolded):objects)
   const target=sample?id:typeof id==='object'?catalog.byItem.get(id):furnitureNode(catalog,id)
   if(!target)return
-  if((location.port==='8766'&&['127.0.0.1','localhost'].includes(location.hostname)||location.protocol==='file:')&&(!initial.tab||initial.tab==='drawing')){
+  if(location.protocol==='file:'&&(!initial.tab||initial.tab==='drawing')){
     location.href='http://127.0.0.1:8765/viewer.html?v=6#item-'+target.id
     return
   }

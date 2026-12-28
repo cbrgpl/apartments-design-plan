@@ -84,6 +84,12 @@ test('Чертежи всех изделий в библиотеке и со с�
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
   const el=s=>page.locator(s)
+  await page.route('**/*', route=>{
+    const url=new URL(route.request().url())
+    if(url.origin===new URL(base).origin)return route.continue()
+    errors.push(url.href)
+    return route.abort()
+  })
   await page.goto(base+'?page=furniture')
   await el('[data-drawing]').first().waitFor()
   const keys=await el('[data-drawing]').evaluateAll(buttons=>buttons.map(b=>b.dataset.drawing))
@@ -105,5 +111,8 @@ test('Чертежи всех изделий в библиотеке и со с�
     assert.equal(await el('.productWidget select').inputValue(),key)
     assert.equal(await el('.fStudy .kCanvas svg').count(),0)
   }
+  await page.goto(base+'?page=hardware&model=runner')
+  await el('#widget #progress').waitFor()
+  assert.equal(new URL(page.url()).origin,new URL(base).origin)
   assert.deepEqual(errors,[])
 })

@@ -1,5 +1,6 @@
 """Явный список ресурсов виджета, общий для локального сервера и Pages."""
 import json
+import os
 from pathlib import Path
 
 project = Path(__file__).resolve().parents[1]
@@ -24,3 +25,15 @@ for item in json.loads((project/'plan/products.json').read_text()):
     files['products/'+item['id']+'.json'] = project/'furniture'/item['file']
     if 'unfolded' in item:
         files['products/'+item['id']+'-open.json'] = project/'furniture'/item['unfolded']
+
+
+if __name__ == '__main__':
+    # http.server обслуживает только plan/. Ссылаемся на файлы по одному, без доступа к соседним каталогам.
+    for name, source in files.items():
+        link = project/'plan/modules'/name
+        link.parent.mkdir(parents=True, exist_ok=True)
+        if link.is_symlink() and link.resolve() == source.resolve():
+            continue
+        if link.is_symlink():
+            link.unlink()
+        link.symlink_to(os.path.relpath(source, link.parent))

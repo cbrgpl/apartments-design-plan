@@ -4,9 +4,6 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs/promises')
 const {chromium}=require('playwright')
 
-const assets=JSON.parse(require('node:child_process').execFileSync('python3',['-c',
-  'import modules,json;print(json.dumps(modules.files,default=str))'],{cwd:__dirname+'/../walk'}))
-
 async function viewer(t,{mobile=false}={}){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   t.after(()=>browser.close())
@@ -19,11 +16,7 @@ async function viewer(t,{mobile=false}={}){
   // Подаём реальные файлы и альбом из одного origin без отдельного сервера.
   await p.route('**/*',route=>{
     const url=new URL(route.request().url())
-    if(url.hostname==='4c.test'&&url.pathname.startsWith('/modules/')){
-      const file=assets[url.pathname.slice(9)]
-      return file?route.fulfill({path:file}):route.abort()
-    }
-    if(url.hostname!=='4c.test'||!/^\/(?:history\/)?[\w.-]+\.(html|js|css|webp|svg|json)$/.test(url.pathname))return route.abort()
+    if(url.hostname!=='4c.test'||!/^\/(?:history\/|modules\/(?:products\/|parametric\/(?:examples\/)?)?)?[\w.-]+\.(html|js|css|webp|svg|json)$/.test(url.pathname))return route.abort()
     return route.fulfill({path:__dirname+url.pathname})
   })
   const open=async hash=>{

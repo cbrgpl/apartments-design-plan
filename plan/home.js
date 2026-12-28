@@ -98,7 +98,7 @@ async function start(){
       $('count').textContent=shown?'Найдено · '+shown:'Ничего не найдено'
     }
     search.oninput=filter
-    if(localPlan||location.protocol==='file:'){
+    if(location.protocol==='file:'){
       location.replace('http://127.0.0.1:8765/'+location.search)
       return
     }

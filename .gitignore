@@ -58,6 +58,7 @@
 !/plan/furniture.browser.cjs
 !/plan/site.browser.cjs
 !/plan/products.json
+!/plan/modules/
 !/plan/covers/
 /plan/covers/*
 !/plan/covers/*.webp
