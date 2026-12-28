@@ -23,6 +23,7 @@ def inline(match):
     return '<script>' + script + '</script>'
 
 
+html = html.replace('<link rel="stylesheet" href="project.css">', '')
 html = html.replace('<link rel="stylesheet" href="style.css">', '<style>' + (root / 'style.css').read_text() + '</style>')
 html = html.replace('<script src="vendor/three.js">', '<script type="application/json" id="snapshot">' + data + '</script>\n<script src="vendor/three.js">')
 html = re.sub(r'<script src="([\w./-]+\.js)"></script>', inline, html)

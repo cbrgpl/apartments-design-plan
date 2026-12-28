@@ -444,6 +444,8 @@ function startVoxels(){
   window.apartmentLife={state:demo.state,objects:demo.objects,use,focus,preview:demo.preview,
     reset(){demo.reset();roomId=4;room.value='4';if(!inside())switchView();go(4)}}
   build()
+  const requested=Number(new URLSearchParams(location.search).get('room'))
+  if(spots[requested])go(requested)
   resize()
   mouseHint()
   $('loading').hidden=true

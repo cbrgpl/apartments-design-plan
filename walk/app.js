@@ -244,6 +244,7 @@ async function load(bytes,name,ticket,preserve=false) {
     if(ticket!==pending){disposeScene(scene);return false}
     scene.updateMatrixWorld(true)
     const meshes=[],spots=[]
+    const requested=Number(new URLSearchParams(location.search).get('room'))
     let apartment=!bytes
     gltf.scene.traverse(o=>{
       if(o.isLight)o.visible=false
@@ -265,6 +266,10 @@ async function load(bytes,name,ticket,preserve=false) {
     const nav=buildPlan(meshes,surfaces)
     // В r05 камера офиса внутри купе, кухню от исходной камеры закрывают рейки.
     if(apartment){
+      // В снимке 06cp нет камеры балкона. Для прямой ссылки берём ракурс из plan-scene.js.
+      if(requested===11 && !spots.some(s=>s.name==='Балкон')){
+        spots.push({name:'Балкон',p:new V(.64,nav.y+1.5,-2.55),yaw:-1.1,pitch:-.24})
+      }
       const office=spots.find(s=>s.name==='Офис')
       if(office && !nav.can(office.p.x,office.p.z)){
         office.p=nav.near(nav.px(office.p.x),nav.pz(office.p.z))
@@ -313,6 +318,9 @@ async function load(bytes,name,ticket,preserve=false) {
     $('name').textContent=name
     $('name').title=name
     let initial=linkedLoft(spots)
+    const roomView={1:'Спальня',2:'Офис',3:'Кабинет',4:'Старт',6:'Постирочная',7:'Санузел',8:'Коридор',9:'Прихожая',10:'Лоджия',11:'Балкон'}
+    if(initial<0 && requested && apartment)initial=spots.findIndex(s=>s.name===roomView[requested] ||
+      (requested===8 && s.name==='Коридор и вход'))
     if(initial<0)initial=spots.findIndex(s=>/^(старт|start)$/i.test(s.name))
     if(initial<0) initial=spots.findIndex(s=>{
       if(Math.abs(s.p.y-nav.y-1.58)>.35) return false
