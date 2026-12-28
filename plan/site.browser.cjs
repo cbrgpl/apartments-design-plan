@@ -1,0 +1,75 @@
+// Запуск после сборки сайта. SITE_URL может включать подпапку Pages.
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+
+test('Планировка, обе 3D-сцены, параметрический шкаф и справочник',async t=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
+  t.after(()=>browser.close())
+  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  for(const mobile of [true,false]){
+    const viewport=mobile?{width:360,height:780}:{width:1280,height:820}
+    const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile})
+    page.setDefaultTimeout(10000)
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('response',r=>{if(!r.ok()&&r.status()>=400)errors.push(r.url())})
+    const el=s=>page.locator(s)
+    const tap=s=>el(s)[mobile?'tap':'click']()
+    await page.goto(base)
+    await el('.target').first().waitFor()
+    assert.equal(await el('.target').count(),10)
+    await tap('[data-mode=zones]')
+    assert.equal(await el('.fittings').count(),0)
+    await tap('[data-mode=sizes]')
+    assert.match(await el('#map').textContent(),/3\s?035/)
+    await tap('[data-mode=furnished]')
+    await tap('[data-icon=plus]')
+    assert.equal(await el('#percent').innerText(),'125%')
+    await tap('[data-icon=fit]')
+    await tap('.target[data-id="9"]')
+    assert.match(await el('#detail h2').innerText(),/Прихожая/)
+    await tap('#detail a[href*="furniture"]')
+    await tap('[data-model=entry]')
+    await tap('#lens')
+    await tap('[data-lens=assembly]')
+    assert.equal(await el('#step').getAttribute('max'),'36')
+    await tap('#closeModel')
+    await tap('nav a[href*="hardware"]')
+    await el('[data-model=runner]').waitFor()
+    assert.equal(await el('#cards canvas').count(),18)
+    await el('input[type=search]').fill('шкант')
+    assert.equal(await el('#cards .card:visible').count(),1)
+    await el('input[type=search]').fill('')
+    await tap('[data-filter=entry]')
+    assert.equal(await el('#cards .card').count(),12)
+    await tap('[data-filter=""]')
+    const methods=await el('[data-model]').evaluateAll(nodes=>nodes.map(n=>n.dataset.model))
+    for(const key of mobile?['roller','runner']:methods){
+      await tap('[data-model="'+key+'"]')
+      await el('#widget #detail strong').waitFor()
+      if(['runner','track','hinge','roller'].includes(key))await el('#progress').fill('50')
+      await tap('#lens')
+      await tap('[data-lens=example]')
+      await tap('#back')
+      await el('#model').waitFor({state:'hidden'})
+    }
+    await page.goto(base+'?room=1')
+    await tap('#detail a[href*="walk/index"]')
+    await page.waitForFunction(()=>document.querySelector('#places')?.selectedOptions[0]?.textContent==='Спальня')
+    await tap('#home')
+    await tap('#sections a[href*="voxel"]')
+    await page.waitForFunction(()=>document.querySelector('#room')?.value==='1')
+    await tap('#home')
+    await tap('#sections a:first-child')
+    await el('.target.selected[data-id="1"]').waitFor()
+    if(!mobile){
+      for(const [id,name] of [[8,'Коридор'],[11,'Балкон']]){
+        await page.goto(base+'walk/?room='+id)
+        await page.waitForFunction(label=>document.querySelector('#places')?.selectedOptions[0]?.textContent.startsWith(label),name)
+      }
+    }
+    assert.deepEqual(errors,[])
+    await page.close()
+  }
+})
