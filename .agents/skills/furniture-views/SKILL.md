@@ -5,7 +5,7 @@ description: Виды мебели 4С из комнаты, интерактив
 
 # Пространственные виды
 
-Основные правила — [furniture-svg](../furniture-svg/SKILL.md) и [чертёж](../furniture-drawing/SKILL.md). В plan/ используй существующие furnitureScene, furnitureProjection, furnitureOrder, furniturePaint и roomDrawing. Посмотри их вызовы в furniture-drawing.js, room-drawing.js и workshop.js.
+Основные правила — [furniture-svg](../furniture-svg/SKILL.md) и [чертёж](../furniture-drawing/SKILL.md). В plan/ используй существующие furnitureScene, furnitureProjection, furnitureOrder, furniturePaint и roomDrawing. Посмотри их вызовы в furniture-print.js, room-drawing.js и workshop.js.
 
 - Сверь стороны предмета по двум разным ориентирам. На фасаде кухни мойка слева, холодильник справа. На плане оси исходные. Для каждой части сохраняй родную ориентацию даже при другом угле комнаты. Проверь левую и правую стороны короба на повёрнутой тумбе.
 - Габарит предмета, видимые грани и иллюстративная форма различаются. Модель плиты или створки задавай в furnitureParts. Для условного силуэта прибора внутри известного габарита используй furnitureShapes и furnitureSymbol. Декоративный штрих не становится строкой раскроя. Характерная деталь должна читаться и сбоку. Не рисуй скрытые части поверх фасада. Основания, подложки и вещи соприкасаются по высоте.
