@@ -110,9 +110,10 @@
 .tabs:has(#schemesTab) svg{width:15px}
 #schemesTab::before{content:"";width:14px;height:14px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:2px;background:linear-gradient(currentColor,currentColor) 4px 0/1.5px 100% no-repeat,linear-gradient(currentColor,currentColor) right 5px/7px 1.5px no-repeat}
 aside:has(#schemesTab) #revision{display:none}
-aside:has(#schemesTab[aria-pressed=true])>:not(.tabs,#schemeList){display:none!important}
+aside:has(#schemesTab[aria-pressed=true])>:not(.tabs,.sideScroll,#schemeList),
+aside:has(#schemesTab[aria-pressed=true])>.sideScroll>:not(#schemeList){display:none!important}
 #schemeList{display:none;padding:0 10px 16px}
-.tabs:has(#schemesTab[aria-pressed=true])+#schemeList{display:block}
+aside:has(#schemesTab[aria-pressed=true]) #schemeList{display:block}
 #schemeList h3{margin:18px 7px 6px;font-size:12px;font-weight:600;color:#61716e}
 #schemeList button{width:100%;padding:10px 7px;justify-content:flex-start;gap:9px;text-align:left;white-space:normal}
 #schemeList b{display:block;font-size:13px;font-weight:600}

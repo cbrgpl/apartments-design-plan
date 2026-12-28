@@ -271,7 +271,7 @@ document.querySelector('.slider').onclick=e=>{
   if(v<(lo+hi)/2)range(v,hi);else range(lo,v)
 }
 function showPage(p){
-  page=p;panel();document.querySelector('aside').scrollTop=0
+  page=p;panel();pane.closest('.sideScroll,aside').scrollTop=0
   if(p==='list')$('search').focus()
 }
 function results(){

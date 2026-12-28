@@ -93,17 +93,21 @@
   const field=menu.querySelector('input')
   const groups=Array.from(menu.querySelectorAll('details'))
   const aside=menu.closest('aside')
+  const scroll=document.createElement('div')
+  scroll.className='sideScroll'
+  scroll.append(...Array.from(aside.children).filter(el=>el!==tabs))
+  aside.append(scroll)
   let catalogTop=0
-  aside.addEventListener('scroll',()=>{if(page==='schemes')catalogTop=aside.scrollTop})
+  scroll.addEventListener('scroll',()=>{if(page==='schemes')catalogTop=scroll.scrollTop})
   function showCatalog(){
     if(page==='schemes')return
     showPage('schemes')
-    aside.scrollTop=catalogTop
+    scroll.scrollTop=catalogTop
   }
   function revealGroup(group){
     const top=menu.querySelector('.catalogHead').getBoundingClientRect().bottom
     const rect=group.getBoundingClientRect()
-    if(rect.top<top||rect.bottom>aside.getBoundingClientRect().bottom)aside.scrollTop+=rect.top-top
+    if(rect.top<top||rect.bottom>scroll.getBoundingClientRect().bottom)scroll.scrollTop+=rect.top-top
   }
   const words=new Map()
   for(const group of groups){
@@ -122,7 +126,7 @@
   let saved=null
   field.oninput=()=>{
     const q=fNorm(field.value),terms=q.split(' ')
-    if(q&&!saved)saved={open:groups.filter(g=>g.open),top:aside.scrollTop}
+    if(q&&!saved)saved={open:groups.filter(g=>g.open),top:scroll.scrollTop}
     for(const group of groups){
       const links=group.querySelectorAll('[data-open]')
       let count=0
@@ -135,8 +139,8 @@
       group.querySelector('summary small').textContent=area(one(group.dataset.group))+' · '+schemeCount(count)
     }
     menu.querySelector('p').hidden=groups.some(g=>!g.parentElement.hidden)
-    if(q)aside.scrollTop=0
-    else if(saved){aside.scrollTop=saved.top;saved=null}
+    if(q)scroll.scrollTop=0
+    else if(saved){scroll.scrollTop=saved.top;saved=null}
   }
   stage.addEventListener('pointerdown',e=>{
     if(mobile()&&main.classList.contains('show')){
