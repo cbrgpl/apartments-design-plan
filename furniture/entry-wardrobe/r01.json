@@ -1,0 +1,512 @@
+{
+  "format": "furniture-4c",
+  "version": "1",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Встроенный шкаф прихожей · помещение 9",
+    "revision": "r01",
+    "units": "mm",
+    "source": "SVG 06cp · 269e0d06d3d5 · plan/proposal.js (entry06, drawerBox, loftSlide06), plan/furniture.js. Фасад со стороны малого Y, начало на плане [6770, 3360, 0].",
+    "assumptions": ["Пример по эскизу 4С. Проём по листу 02 — 1710 мм. У стены оставлено 20 мм, сверху 40 мм. Проверить по чистовой отделке.", "В составе только шкаф и его оснащение. Робот, станция, обувь, ложка и настенный домофон исключены. Ниша станции открыта до пола.", "ЛДСП 16 мм принято по эскизу. Дуб в открытой нише, направление рисунка, остальные декоры и отделка комплектующих условны. Кромки и присадки не определены.", "Штанга, подложки, профили, свет, розетки и съёмные кассеты показаны габаритами. Ходы и монтажные резервы нужно проверить по паспортам.", "С3 не служит опорой. Для доступа вынуть станцию, снять экран, щёку, ящики и задник. Проверить снятие профилей и стык плит. Кассета высотой 380 мм выше проёма 368 мм.", "При изменении ширины меняются секция сушки, пролёт одежды и антресоль. Повторно проверить привязку к стенам и С3, длину штанги и створок."]
+  },
+  "parameters": {
+    "width": {"value": 1690, "basis": "design", "source": "entry06 · грани X 5080 и 6770"},
+    "depth": {"value": 580, "basis": "design", "source": "entry06 · Y 3360–3940"},
+    "height": {"value": 2510, "basis": "design", "source": "entry06 · верх антресоли"},
+    "shallow": {"value": 396, "basis": "design", "source": "entry06 · глубина секции перед С3"},
+    "rightWidth": {"value": 700, "basis": "design", "source": "entry06 · блок у С3"},
+    "t": {"value": 16, "basis": "design", "source": "board06"},
+    "gap": {"value": 15, "basis": "design", "source": "runner06 · с каждой стороны короба"},
+    "shoeWidth": {"value": 450, "basis": "design", "source": "shoeTrays06"},
+    "shoeHeight": {"value": 680, "basis": "design", "source": "shoeLevels06"},
+    "loftZ": {"value": 2110, "basis": "design", "source": "entry06 · низ антресоли"},
+    "shortTravel": {"value": 350, "basis": "assumed", "source": "furnitureParts · два ящика у С3"},
+    "overlap": {"value": 25, "basis": "assumed", "source": "loftSlide06 · нахлёст"},
+    "grip": {"value": 50, "basis": "assumed", "source": "loftSlide06 · резерв захвата"}
+  },
+  "formulas": {
+    "leftWidth": ["-", "$width", "$rightWidth"],
+    "bay": ["-", "$rightWidth", ["*", 2, "$t"]],
+    "dryWidth": ["-", "$leftWidth", "$shoeWidth"],
+    "dryClear": ["-", "$dryWidth", ["*", 2, "$t"]],
+    "coatWidth": ["-", "$leftWidth", "$t"],
+    "extension": ["-", "$depth", "$shallow"],
+    "careWidth": ["-", "$shoeWidth", ["*", 2, "$gap"]],
+    "careDepth": ["+", 500, ["*", 2, "$t"]],
+    "careWall": ["-", ["-", "$shoeHeight", 569], ["*", 2, "$t"]],
+    "careInside": ["-", "$careWidth", ["*", 2, "$t"]],
+    "coatHeight": ["-", "$loftZ", "$shoeHeight"],
+    "portalZ": ["+", 1120, "$t"],
+    "portalHeight": ["-", "$loftZ", "$portalZ"],
+    "serviceBoxWidth": ["-", "$bay", ["*", 2, "$gap"]],
+    "serviceBoxDepth": ["+", 330, ["*", 2, "$t"]],
+    "robotKitWall": ["-", 190, ["*", 2, "$t"]],
+    "serviceBoxInside": ["-", "$serviceBoxWidth", ["*", 2, "$t"]],
+    "smallWall": ["-", 200, ["*", 2, "$t"]],
+    "loftHeight": ["-", "$height", "$loftZ"],
+    "loftClear": ["-", "$loftHeight", ["*", 2, "$t"]],
+    "trackWidth": ["-", "$width", ["*", 2, "$t"]],
+    "half": ["/", "$trackWidth", 2],
+    "leafHeight": ["-", "$loftClear", 39]
+  },
+  "materials": {
+    "1": {"name": "ЛДСП корпуса и ящиков", "thickness": "$t", "textureRef": "white"},
+    "2": {"name": "ЛДСП ниши", "thickness": "$t", "textureRef": "oak"}
+  },
+  "root": {
+    "id": "entry", "number": "A1", "kind": "module", "role": "cabinet", "name": "Шкаф в прихожей",
+    "at": [0, 0, 0],
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "shoes", "number": "S1", "kind": "module", "role": "section", "name": "Обувница и сушка",
+        "at": [0, 0, 0],
+        "size": ["$leftWidth", "$depth", "$shoeHeight"],
+        "children": [
+          {
+            "id": "drying", "number": "S2", "kind": "module", "role": "section", "name": "Сушка и полка над ней",
+            "at": [0, 0, 0],
+            "size": ["$dryWidth", "$depth", "$shoeHeight"],
+            "children": [
+              {
+                "id": "dryLeft", "number": "G1", "kind": "panel", "role": "side", "name": "Левая стойка сушки",
+                "at": [0, 0, 0], "plane": "vz", "dimensions": ["$depth", 360], "material": 1
+              },
+              {
+                "id": "dryRight", "number": "G1", "kind": "panel", "role": "side", "name": "Правая стойка сушки",
+                "at": [["-", "$dryWidth", "$t"], 0, 0], "plane": "vz", "dimensions": ["$depth", 360], "material": 1
+              },
+              {
+                "id": "tray", "number": "M1", "kind": "component", "role": "tray", "name": "Поддон с бортиком",
+                "at": [["/", ["-", "$dryWidth", 490], 2], 30, 0],
+                "size": [490, 420, 30],
+                "textureRef": "white"
+              },
+              {
+                "id": "drySockets", "number": "E1", "kind": "component", "role": "socket", "name": "Двойная розетка сушилок",
+                "at": ["$t", 70, 270],
+                "size": [30, 160, 80],
+                "textureRef": "white"
+              },
+              {
+                "id": "upperLeft", "number": "G2", "kind": "panel", "role": "side", "name": "Левая стойка полки",
+                "at": [0, 0, 360], "plane": "vz", "dimensions": ["$depth", ["-", "$shoeHeight", 360]], "material": 1
+              },
+              {
+                "id": "upperRight", "number": "G2", "kind": "panel", "role": "side", "name": "Правая стойка полки",
+                "at": [["-", "$dryWidth", "$t"], 0, 360], "plane": "vz", "dimensions": ["$depth", ["-", "$shoeHeight", 360]],
+                "material": 1
+              },
+              {
+                "id": "dryShelf", "number": "P1", "kind": "panel", "role": "shelf", "name": "Полка над сушкой",
+                "at": ["$t", 0, 360], "plane": "uv", "dimensions": ["$dryClear", 350], "material": 1
+              },
+              {
+                "id": "dryBack", "number": "Z1", "kind": "panel", "role": "back", "name": "Задник полки",
+                "at": ["$t", 350, ["+", 360, "$t"]], "plane": "uz",
+                "dimensions": ["$dryClear", ["-", "$shoeHeight", ["+", 360, "$t"]]], "material": 1
+              }
+            ]
+          },
+          {
+            "id": "shoeBay", "number": "S3", "kind": "module", "role": "section", "name": "Открытые полки и ящик ухода",
+            "at": ["$dryWidth", 0, 0],
+            "size": ["$shoeWidth", "$depth", "$shoeHeight"],
+            "children": [
+              {
+                "id": "pad", "number": "M2", "kind": "component", "role": "mat", "name": "Съёмная подложка на полу",
+                "at": [0, 0, 0],
+                "size": ["$shoeWidth", 500, 5],
+                "textureRef": "white"
+              },
+              {
+                "id": "lowerBack", "number": "Z2", "kind": "panel", "role": "back", "name": "Задник нижней полки",
+                "at": [0, 500, 5], "plane": "uz", "dimensions": ["$shoeWidth", 304], "material": 1
+              },
+              {
+                "id": "shoeShelf", "number": "P2", "kind": "panel", "role": "shelf", "name": "Вторая полка",
+                "at": [0, 0, 309], "plane": "uv", "dimensions": ["$shoeWidth", 500], "material": 1
+              },
+              {
+                "id": "shoeBack", "number": "Z3", "kind": "panel", "role": "back", "name": "Задник второй полки",
+                "at": [0, 500, ["+", 309, "$t"]], "plane": "uz", "dimensions": ["$shoeWidth", ["-", 260, "$t"]], "material": 1
+              },
+              {
+                "id": "care", "number": "J1", "kind": "module", "role": "drawer", "name": "Ящик ухода",
+                "at": [0, 0, 569],
+                "size": ["$shoeWidth", ["+", "$careDepth", "$t"], ["-", "$shoeHeight", 569]],
+                "opening": {"methodRef": "pullOut", "travel": 540},
+                "children": [
+                  {
+                    "id": "careFront", "number": "F1", "kind": "panel", "role": "drawer_front", "name": "Вкладной фасад",
+                    "at": [0, 0, 0], "plane": "uz", "dimensions": ["$shoeWidth", ["-", "$shoeHeight", 569]], "material": 1
+                  },
+                  {
+                    "id": "careBox", "number": "J2", "kind": "module", "role": "box", "name": "Короб",
+                    "at": ["$gap", "$t", 0],
+                    "size": ["$careWidth", "$careDepth", ["-", ["-", "$shoeHeight", 569], "$t"]],
+                    "children": [
+                      {
+                        "id": "careBottom", "number": "D1", "kind": "panel", "role": "drawer_bottom", "name": "Дно",
+                        "at": [0, 0, 0], "plane": "uv", "dimensions": ["$careWidth", "$careDepth"], "material": 1
+                      },
+                      {
+                        "id": "careLeft", "number": "G3", "kind": "panel", "role": "drawer_side", "name": "Левая стенка",
+                        "at": [0, 0, "$t"], "plane": "vz", "dimensions": ["$careDepth", "$careWall"], "material": 1
+                      },
+                      {
+                        "id": "careRight", "number": "G3", "kind": "panel", "role": "drawer_side", "name": "Правая стенка",
+                        "at": [["-", "$careWidth", "$t"], 0, "$t"], "plane": "vz", "dimensions": ["$careDepth", "$careWall"],
+                        "material": 1
+                      },
+                      {
+                        "id": "careInner", "number": "G4", "kind": "panel", "role": "drawer_inner", "name": "Передняя стенка",
+                        "at": ["$t", 0, "$t"], "plane": "uz", "dimensions": ["$careInside", "$careWall"], "material": 1
+                      },
+                      {
+                        "id": "careBack", "number": "Z4", "kind": "panel", "role": "back", "name": "Задняя стенка",
+                        "at": ["$t", ["-", "$careDepth", "$t"], "$t"], "plane": "uz", "dimensions": ["$careInside", "$careWall"],
+                        "material": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "coats", "number": "S4", "kind": "module", "role": "section", "name": "Открытая секция верхней одежды",
+        "at": [0, 0, "$shoeHeight"],
+        "size": ["$leftWidth", "$depth", "$coatHeight"],
+        "children": [
+          {
+            "id": "coatLeft", "number": "G5", "kind": "panel", "role": "side", "name": "Левая стойка",
+            "at": [0, 0, 0], "plane": "vz", "dimensions": ["$depth", "$coatHeight"], "material": 1
+          },
+          {
+            "id": "coatBase", "number": "D2", "kind": "panel", "role": "bottom", "name": "Дно над обувницей",
+            "at": ["$t", 0, 0], "plane": "uv", "dimensions": ["$coatWidth", "$depth"], "material": 1
+          },
+          {
+            "id": "coatBack", "number": "Z5", "kind": "panel", "role": "back", "name": "Задник",
+            "at": ["$t", ["-", "$depth", "$t"], "$t"], "plane": "uz", "dimensions": ["$coatWidth", ["-", "$coatHeight", "$t"]],
+            "material": 1
+          },
+          {
+            "id": "rod", "number": "L1", "kind": "component", "role": "rod", "name": "Штанга",
+            "at": ["$t", ["-", ["/", "$depth", 2], 15], ["-", 1965, "$shoeHeight"]],
+            "size": ["$coatWidth", 30, 30],
+            "textureRef": "steel"
+          },
+          {
+            "id": "mat", "number": "M3", "kind": "component", "role": "mat", "name": "Съёмный моющийся коврик",
+            "at": [["+", "$t", 7], 7, "$t"],
+            "size": [["-", "$coatWidth", 14], 550, 5],
+            "textureRef": "white"
+          }
+        ]
+      },
+      {
+        "id": "service", "number": "S5", "kind": "module", "role": "section", "name": "Ниша робота и секция перед стояком С3",
+        "at": ["$leftWidth", 0, 0],
+        "size": ["$rightWidth", "$depth", "$loftZ"],
+        "children": [
+          {
+            "id": "dock", "number": "S6", "kind": "module", "role": "section", "name": "Ниша станции и экран С3",
+            "at": [0, 0, 0],
+            "size": ["$rightWidth", "$depth", 730],
+            "children": [
+              {
+                "id": "dockLeft", "number": "G6", "kind": "panel", "role": "side", "name": "Общая боковина с обувницей",
+                "at": [0, 0, 0], "plane": "vz", "dimensions": ["$depth", 730], "material": 1
+              },
+              {
+                "id": "cheek", "number": "G7", "kind": "panel", "role": "side", "name": "Съёмная щека С3",
+                "at": [514, 0, 0], "plane": "vz", "dimensions": ["$shallow", 730], "material": 1
+              },
+              {
+                "id": "screen", "number": "F2", "kind": "panel", "role": "facade", "name": "Съёмный экран С3",
+                "at": [530, 0, 0], "plane": "uz", "dimensions": [["-", ["-", "$rightWidth", "$t"], 530], 730], "material": 1
+              },
+              {
+                "id": "dockRight", "number": "G7", "kind": "panel", "role": "side", "name": "Правая опора шкафа",
+                "at": [["-", "$rightWidth", "$t"], 0, 0], "plane": "vz", "dimensions": ["$shallow", 730], "material": 1
+              },
+              {
+                "id": "socket", "number": "E2", "kind": "component", "role": "socket", "name": "Розетка станции",
+                "at": ["$t", 180, 515],
+                "size": [30, 80, 80],
+                "textureRef": "white"
+              }
+            ]
+          },
+          {
+            "id": "robotKitUnit", "number": "S7", "kind": "module", "role": "section", "name": "Расходники робота",
+            "at": [0, 0, 730],
+            "size": ["$rightWidth", "$shallow", 190],
+            "children": [
+              {
+                "id": "robotKitSupportL", "number": "G8", "kind": "panel", "role": "side", "name": "Левая стойка",
+                "at": [0, 0, 0], "plane": "vz", "dimensions": ["$shallow", 190], "material": 1
+              },
+              {
+                "id": "robotKitSupportR", "number": "G8", "kind": "panel", "role": "side", "name": "Правая стойка",
+                "at": [["-", "$rightWidth", "$t"], 0, 0], "plane": "vz", "dimensions": ["$shallow", 190], "material": 1
+              },
+              {
+                "id": "robotKit", "number": "J3", "kind": "module", "role": "drawer", "name": "Расходники робота",
+                "at": ["$t", 0, 0],
+                "size": ["$bay", ["+", "$serviceBoxDepth", "$t"], 190],
+                "opening": {"methodRef": "pullOut", "travel": "$shortTravel"},
+                "children": [
+                  {
+                    "id": "robotKitFront", "number": "F3", "kind": "panel", "role": "drawer_front", "name": "Вкладной фасад",
+                    "at": [0, 0, 0], "plane": "uz", "dimensions": ["$bay", 190], "material": 1
+                  },
+                  {
+                    "id": "robotKitBox", "number": "J4", "kind": "module", "role": "box", "name": "Короб",
+                    "at": ["$gap", "$t", 0],
+                    "size": ["$serviceBoxWidth", "$serviceBoxDepth", ["-", 190, "$t"]],
+                    "children": [
+                      {
+                        "id": "robotKitBottom", "number": "D3", "kind": "panel", "role": "drawer_bottom", "name": "Дно",
+                        "at": [0, 0, 0], "plane": "uv", "dimensions": ["$serviceBoxWidth", "$serviceBoxDepth"], "material": 1
+                      },
+                      {
+                        "id": "robotKitLeft", "number": "G9", "kind": "panel", "role": "drawer_side", "name": "Левая стенка",
+                        "at": [0, 0, "$t"], "plane": "vz", "dimensions": ["$serviceBoxDepth", "$robotKitWall"], "material": 1
+                      },
+                      {
+                        "id": "robotKitRight", "number": "G9", "kind": "panel", "role": "drawer_side", "name": "Правая стенка",
+                        "at": [["-", "$serviceBoxWidth", "$t"], 0, "$t"], "plane": "vz",
+                        "dimensions": ["$serviceBoxDepth", "$robotKitWall"], "material": 1
+                      },
+                      {
+                        "id": "robotKitInner", "number": "G10", "kind": "panel", "role": "drawer_inner", "name": "Передняя стенка",
+                        "at": ["$t", 0, "$t"], "plane": "uz", "dimensions": ["$serviceBoxInside", "$robotKitWall"], "material": 1
+                      },
+                      {
+                        "id": "robotKitBack", "number": "Z6", "kind": "panel", "role": "back", "name": "Задняя стенка",
+                        "at": ["$t", ["-", "$serviceBoxDepth", "$t"], "$t"], "plane": "uz",
+                        "dimensions": ["$serviceBoxInside", "$robotKitWall"], "material": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "smallUnit", "number": "S8", "kind": "module", "role": "section", "name": "Ящик для мелочей",
+            "at": [0, 0, 920],
+            "size": ["$rightWidth", "$shallow", 200],
+            "children": [
+              {
+                "id": "smallSupportL", "number": "G11", "kind": "panel", "role": "side", "name": "Левая стойка",
+                "at": [0, 0, 0], "plane": "vz", "dimensions": ["$shallow", 200], "material": 1
+              },
+              {
+                "id": "smallSupportR", "number": "G11", "kind": "panel", "role": "side", "name": "Правая стойка",
+                "at": [["-", "$rightWidth", "$t"], 0, 0], "plane": "vz", "dimensions": ["$shallow", 200], "material": 1
+              },
+              {
+                "id": "small", "number": "J5", "kind": "module", "role": "drawer", "name": "Ящик для мелочей",
+                "at": ["$t", 0, 0],
+                "size": ["$bay", ["+", "$serviceBoxDepth", "$t"], 200],
+                "opening": {"methodRef": "pullOut", "travel": "$shortTravel"},
+                "children": [
+                  {
+                    "id": "smallFront", "number": "F4", "kind": "panel", "role": "drawer_front", "name": "Вкладной фасад",
+                    "at": [0, 0, 0], "plane": "uz", "dimensions": ["$bay", 200], "material": 1
+                  },
+                  {
+                    "id": "smallBox", "number": "J6", "kind": "module", "role": "box", "name": "Короб",
+                    "at": ["$gap", "$t", 0],
+                    "size": ["$serviceBoxWidth", "$serviceBoxDepth", ["-", 200, "$t"]],
+                    "children": [
+                      {
+                        "id": "smallBottom", "number": "D3", "kind": "panel", "role": "drawer_bottom", "name": "Дно",
+                        "at": [0, 0, 0], "plane": "uv", "dimensions": ["$serviceBoxWidth", "$serviceBoxDepth"], "material": 1
+                      },
+                      {
+                        "id": "smallLeft", "number": "G12", "kind": "panel", "role": "drawer_side", "name": "Левая стенка",
+                        "at": [0, 0, "$t"], "plane": "vz", "dimensions": ["$serviceBoxDepth", "$smallWall"], "material": 1
+                      },
+                      {
+                        "id": "smallRight", "number": "G12", "kind": "panel", "role": "drawer_side", "name": "Правая стенка",
+                        "at": [["-", "$serviceBoxWidth", "$t"], 0, "$t"], "plane": "vz",
+                        "dimensions": ["$serviceBoxDepth", "$smallWall"], "material": 1
+                      },
+                      {
+                        "id": "smallInner", "number": "G13", "kind": "panel", "role": "drawer_inner", "name": "Передняя стенка",
+                        "at": ["$t", 0, "$t"], "plane": "uz", "dimensions": ["$serviceBoxInside", "$smallWall"], "material": 1
+                      },
+                      {
+                        "id": "smallBack", "number": "Z7", "kind": "panel", "role": "back", "name": "Задняя стенка",
+                        "at": ["$t", ["-", "$serviceBoxDepth", "$t"], "$t"], "plane": "uz",
+                        "dimensions": ["$serviceBoxInside", "$smallWall"], "material": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "keys", "number": "P3", "kind": "panel", "role": "shelf", "name": "Полка для ключей",
+            "at": [0, 0, 1120], "plane": "uv", "dimensions": ["$rightWidth", "$shallow"], "material": 2,
+            "textureDirection": "along:1"
+          },
+          {
+            "id": "portal", "number": "S9", "kind": "module", "role": "section", "name": "Открытая ниша у входа",
+            "at": [0, 0, "$portalZ"],
+            "size": ["$rightWidth", "$shallow", "$portalHeight"],
+            "children": [
+              {
+                "id": "portalLeft", "number": "G14", "kind": "panel", "role": "side", "name": "Левая стойка",
+                "at": [0, 0, 0], "plane": "vz", "dimensions": ["$shallow", "$portalHeight"], "material": 2,
+                "textureDirection": "along:1"
+              },
+              {
+                "id": "portalRight", "number": "G14", "kind": "panel", "role": "side", "name": "Правая стойка",
+                "at": [["-", "$rightWidth", "$t"], 0, 0], "plane": "vz", "dimensions": ["$shallow", "$portalHeight"], "material": 2,
+                "textureDirection": "along:1"
+              },
+              {
+                "id": "portalBack", "number": "Z8", "kind": "panel", "role": "back", "name": "Съёмное панно",
+                "at": ["$t", ["-", "$shallow", "$t"], 0], "plane": "uz", "dimensions": ["$bay", "$portalHeight"], "material": 2,
+                "textureDirection": "along:1"
+              },
+              {
+                "id": "nicheLow", "number": "P4", "kind": "panel", "role": "shelf", "name": "Нижняя боковая полка",
+                "at": [["-", ["-", "$rightWidth", "$t"], 120], 0, 228], "plane": "uv", "dimensions": [120, ["-", "$shallow", "$t"]],
+                "material": 2, "textureDirection": "along:1"
+              },
+              {
+                "id": "nicheHigh", "number": "P4", "kind": "panel", "role": "shelf", "name": "Верхняя боковая полка",
+                "at": [["-", ["-", "$rightWidth", "$t"], 120], 0, 468], "plane": "uv", "dimensions": [120, ["-", "$shallow", "$t"]],
+                "material": 2, "textureDirection": "along:1"
+              },
+              {
+                "id": "hats", "number": "P5", "kind": "panel", "role": "shelf", "name": "Съёмная полка для шапок",
+                "at": ["$t", 120, 708], "plane": "uv", "dimensions": ["$bay", ["-", ["-", "$shallow", "$t"], 120]], "material": 2,
+                "textureDirection": "along:1"
+              },
+              {
+                "id": "light", "number": "E3", "kind": "component", "role": "light", "name": "Тёплая подсветка",
+                "at": [50, 50, ["-", "$portalHeight", 40]],
+                "size": [600, 16, 10],
+                "textureRef": "white"
+              }
+            ]
+          },
+          {
+            "id": "pocket", "number": "K1", "kind": "component", "role": "cassette", "name": "Съёмная кассета для мелочей",
+            "at": [296, "$shallow", "$portalZ"],
+            "size": [224, "$extension", ["-", "$portalHeight", 40]],
+            "textureRef": "white"
+          }
+        ]
+      },
+      {
+        "id": "extensionPanel", "number": "G15", "kind": "panel", "role": "side", "name": "Продолжение общей стойки",
+        "at": ["$leftWidth", "$shallow", 730], "plane": "vz", "dimensions": ["$extension", ["-", "$height", 730]], "material": 1
+      },
+      {
+        "id": "loft", "number": "S10", "kind": "module", "role": "section", "name": "Антресоль с общими створками",
+        "at": [0, 0, "$loftZ"],
+        "size": ["$width", "$depth", "$loftHeight"],
+        "children": [
+          {
+            "id": "loftLeft", "number": "G16", "kind": "panel", "role": "side", "name": "Левая стойка",
+            "at": [0, 0, 0], "plane": "vz", "dimensions": ["$depth", "$loftHeight"], "material": 1
+          },
+          {
+            "id": "leftBottom", "number": "D2", "kind": "panel", "role": "bottom", "name": "Дно над одеждой",
+            "at": ["$t", 0, 0], "plane": "uv", "dimensions": ["$coatWidth", "$depth"], "material": 1
+          },
+          {
+            "id": "leftTop", "number": "T1", "kind": "panel", "role": "top", "name": "Крышка над одеждой",
+            "at": ["$t", 0, ["-", "$loftHeight", "$t"]], "plane": "uv", "dimensions": ["$coatWidth", "$depth"], "material": 1
+          },
+          {
+            "id": "leftBack", "number": "Z9", "kind": "panel", "role": "back", "name": "Задник над одеждой",
+            "at": ["$t", ["-", "$depth", "$t"], "$t"], "plane": "uz", "dimensions": ["$coatWidth", "$loftClear"], "material": 1
+          },
+          {
+            "id": "loftRight", "number": "G17", "kind": "panel", "role": "side", "name": "Правая стойка",
+            "at": [["-", "$width", "$t"], 0, 0], "plane": "vz", "dimensions": ["$shallow", "$loftHeight"], "material": 1
+          },
+          {
+            "id": "divider", "number": "G18", "kind": "panel", "role": "divider", "name": "Утопленная средняя стойка",
+            "at": ["$leftWidth", 100, "$t"], "plane": "vz", "dimensions": [["-", "$shallow", 100], "$loftClear"], "material": 1
+          },
+          {
+            "id": "rightBottom", "number": "D4", "kind": "panel", "role": "bottom", "name": "Дно над нишей",
+            "at": ["$leftWidth", 0, 0], "plane": "uv", "dimensions": [["-", "$rightWidth", "$t"], "$shallow"], "material": 1
+          },
+          {
+            "id": "rightTop", "number": "T2", "kind": "panel", "role": "top", "name": "Крышка над нишей",
+            "at": ["$leftWidth", 0, ["-", "$loftHeight", "$t"]], "plane": "uv",
+            "dimensions": [["-", "$rightWidth", "$t"], "$shallow"], "material": 1
+          },
+          {
+            "id": "rightBack", "number": "Z10", "kind": "panel", "role": "back", "name": "Съёмный задник над нишей",
+            "at": [["+", "$leftWidth", "$t"], ["-", "$shallow", "$t"], "$t"], "plane": "uz", "dimensions": ["$bay", "$loftClear"],
+            "material": 1
+          },
+          {
+            "id": "reserve", "number": "K2", "kind": "component", "role": "cassette", "name": "Съёмная кассета запаса",
+            "at": [["+", "$leftWidth", 296], "$shallow", 0],
+            "size": [224, "$extension", 380],
+            "textureRef": "white"
+          },
+          {
+            "id": "coupe", "number": "S11", "kind": "module", "role": "section", "name": "Вкладные створки и профили",
+            "at": ["$t", 0, "$t"],
+            "size": ["$trackWidth", 100, "$loftClear"],
+            "children": [
+              {
+                "id": "lowerTrack", "number": "L2", "kind": "component", "role": "track", "name": "Нижний профиль",
+                "at": [0, 0, 0],
+                "size": ["$trackWidth", 100, 19],
+                "textureRef": "steel"
+              },
+              {
+                "id": "upperTrack", "number": "L3", "kind": "component", "role": "track", "name": "Верхний профиль",
+                "at": [0, 0, ["-", "$loftClear", 20]],
+                "size": ["$trackWidth", 100, 20],
+                "textureRef": "steel"
+              },
+              {
+                "id": "frontLeaf", "number": "F5", "kind": "panel", "role": "facade", "name": "Левая створка на передней дорожке",
+                "at": [0, 17, 19], "plane": "uz", "dimensions": ["$half", "$leafHeight"], "material": 1,
+                "opening": {"methodRef": "slide", "travel": "$half"}
+              },
+              {
+                "id": "rearLeaf", "number": "F6", "kind": "panel", "role": "facade", "name": "Правая створка на задней дорожке",
+                "at": [["-", "$half", "$overlap"], 67, 19], "plane": "uz", "dimensions": [["+", "$half", "$overlap"], "$leafHeight"],
+                "material": 1,
+                "opening": {"methodRef": "slide", "travel": ["-", "$grip", "$half"]}
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fastenings": [
+    {"id": "runnerCareL", "methodRef": "runner", "partRef": "care", "supportRef": "upperRight", "qty": 1},
+    {"id": "runnerCareR", "methodRef": "runner", "partRef": "care", "supportRef": "dockLeft", "qty": 1},
+    {"id": "runnerRobotKitL", "methodRef": "runner", "partRef": "robotKit", "supportRef": "robotKitSupportL", "qty": 1},
+    {"id": "runnerRobotKitR", "methodRef": "runner", "partRef": "robotKit", "supportRef": "robotKitSupportR", "qty": 1},
+    {"id": "runnerSmallL", "methodRef": "runner", "partRef": "small", "supportRef": "smallSupportL", "qty": 1},
+    {"id": "runnerSmallR", "methodRef": "runner", "partRef": "small", "supportRef": "smallSupportR", "qty": 1},
+    {"id": "trackFrontLower", "methodRef": "track", "partRef": "frontLeaf", "supportRef": "lowerTrack"},
+    {"id": "trackFrontUpper", "methodRef": "track", "partRef": "frontLeaf", "supportRef": "upperTrack"},
+    {"id": "trackRearLower", "methodRef": "track", "partRef": "rearLeaf", "supportRef": "lowerTrack"},
+    {"id": "trackRearUpper", "methodRef": "track", "partRef": "rearLeaf", "supportRef": "upperTrack"}
+  ]
+}
