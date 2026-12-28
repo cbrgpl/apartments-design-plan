@@ -377,7 +377,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
   const paper=new T.MeshBasicMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})
   const ink=new T.LineBasicMaterial({color:0x172b34})
   const edges=assembly.group.children[0].children[0].material
-  let drawing, previous, suspended
+  let drawing, suspended
   const panel=find('#ids'), preview=find('textarea')
   const copy=find('#copy'), clear=find('#clear'), message=find('#message')
   const chosen=new Set()
@@ -442,8 +442,15 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       const pixel=(camera.right-camera.left)/(canvas.clientWidth*camera.zoom)
       for(const dot of dots) dot.scale.setScalar(Math.min(32,2.8*pixel))
     }
+    if(!demo)subject.position.set(...(drawing||scope).center).negate().multiply(assembly.spread)
     renderer.render(demo?.scene ?? scene,camera)
     if(!drawing) return
+    const index=drawingView()
+    if(index!==drawing.projection){
+      drawing.projection=index
+      updateDrawingTitle()
+      select(index)
+    }
     const {clientWidth:w,clientHeight:h}=canvas
     sheet.setAttribute('viewBox','0 0 '+w+' '+h)
     sheet.setAttribute('width',w)
@@ -455,13 +462,20 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     const direction=camera.position.clone().normalize()
     return direction.z>.99999999 ? 1 : direction.y>.99999999 ? 2 : direction.x>.99999999 ? 3 : 0
   }
+  // При вращении меняются видимые грани, но не масштаб ортографической камеры.
+  let autoFrame=true
   controls.addEventListener('change',()=>{
-    if(drawing && drawing.projection!==drawingView()) fit()
-    else draw()
+    autoFrame=false
+    draw()
   })
   const select = i => buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
-  controls.addEventListener('start',()=>{ tooltip.hidden=true; hover(null); if(!drawing) select(-1) })
-  function view(i) {
+  controls.addEventListener('start',()=>{
+    canvas.focus({preventScroll:true})
+    tooltip.hidden=true
+    hover(null)
+    if(!drawing)select(-1)
+  })
+  function view(i,automatic=false) {
     const oblique = demo?.link.userData.methodRef==='runner' ? [demo.link.userData.viewSide,.33,.46] : [.48,.32,1]
     if(drawing && i!==1 && cut.checked) {
       cut.checked=false
@@ -473,20 +487,23 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     pan.set(0,0)
     camera.zoom = 1
     controls.update()
+    autoFrame=automatic
     select(i)
-    if(drawing) fit()
-    else draw()
+    fit()
   }
   let fraction = 0
-  function bottomInset() {
+  function layout() {
+    const top=find('header').offsetTop+find('header').offsetHeight+8
     const bottom=canvas.clientWidth<wrap.clientWidth ? 8 : canvas.clientHeight-find('footer').offsetTop+8
     const y=(canvas.clientHeight-bottom)/2
     panPad.style.top=y+'px'
     if(drawing){
+      drawing.top=top
+      drawing.bottom=bottom
       const rx=panPad.offsetWidth/2
       drawing.obstacle=rx ? {x:panPad.offsetLeft+rx,y,rx,ry:panPad.offsetHeight/2} : null
     }
-    return bottom
+    return {top,bottom}
   }
   function fit() {
     tooltip.hidden=true
@@ -496,8 +513,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     const ratio=Math.min(devicePixelRatio,2)
     if(renderer.getPixelRatio()!==ratio) renderer.setPixelRatio(ratio)
     if(canvas.width!==Math.floor(w*ratio) || canvas.height!==Math.floor(h*ratio)) renderer.setSize(w,h,false)
-    const top = find('header').offsetTop+find('header').offsetHeight+8
-    const bottom = bottomInset()
+    const {top,bottom}=layout()
     // Огибающая при вращении позволяет держать один масштаб для всех ракурсов.
     let wide = 0, tall = 0
     const frame=drawing || ((building || scope.item!==model.root) && !demo ? scope : null)
@@ -512,21 +528,12 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     let margin=0
     if(frame) {
       const [a,b,c]=frame.size
-      const [sx,sy,sz]=frame.center
       const spread=assembly.spread
-      subject.position.set(-sx,-sy,-sz).multiply(spread)
       const width=a*spread.x,depth=b*spread.z,height=c*spread.y
       const side=Math.hypot(width,depth)
       const index=drawing ? drawingView() : 0
       wide=[side,width,width,depth][index]
       tall=[Math.hypot(height,side),height,depth,height][index]
-      if(drawing){
-        drawing.top=top
-        drawing.bottom=bottom
-        drawing.projection=index
-        updateDrawingTitle()
-        select(index)
-      }
       if(drawing && !fraction && !cut.checked && dims.checked) margin=80
     }
     if(building){
@@ -718,7 +725,6 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
   function setScope(item) {
     scope=assembly.branch(item)
     displayBranch(scope)
-    subject.position.set(0,0,0)
     for(const link of assembly.fastenings.children) link.visible=scope.links.includes(link)
   }
   function chooseDrawing(enteringLens=false) {
@@ -730,11 +736,14 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     displayBranch(drawing)
     depth.max=Math.max(0,Math.ceil(drawing.size[1])-1)
     depth.value=Math.floor(drawing.size[1]/2)
-    stopPan()
-    pan.set(0,0)
-    camera.zoom=1
     sheetOptions()
-    fit()
+    if(!enteringLens){
+      stopPan()
+      pan.set(0,0)
+      camera.zoom=1
+      autoFrame=true
+      fit()
+    }
   }
   function restorePart(previousId) {
     // Одна карточка показывает последний подходящий узел, сохраняя остальные ID.
@@ -765,11 +774,9 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
         drawing.active=null
         drawing.focused=null
         sheetOptions()
-        fit()
         restorePart(selected)
         return
       }
-      previous={position:camera.position.clone(),zoom:camera.zoom,pan:pan.clone(),index:buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')}
       drawing={items:new Map(),parents:new Map(),hidden}
       picker.replaceChildren()
       picker.setAttribute('aria-label','Объект чертежа')
@@ -784,7 +791,6 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       add(model.root,0)
       drawing.options=[...picker.options]
       chooseDrawing(true)
-      view(1)
       restorePart()
     } else {
       // Линзы меняют отображение открытой ветви. Выделение остаётся в карточке.
@@ -798,13 +804,6 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       find('#title').removeAttribute('title')
       sheet.replaceChildren()
       setScope(item)
-      if(!suspended){
-        camera.position.copy(previous.position)
-        pan.copy(previous.pan)
-        camera.zoom=previous.zoom
-        controls.update()
-        select(previous.index)
-      }
     }
   }
   parentButton.onclick=()=>{
@@ -1038,7 +1037,6 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     steps.forEach((step,i)=>picker.add(new Option((i+1)+' · '+step.name,String(i+1))))
     const saved=savedSteps.get(scope.item.id)
     renderStep(saved??0)
-    fit()
     if(saved===undefined) moveTo(1)
   }
   function leaveAssembly() {
@@ -1061,7 +1059,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     if(demo){
       detail.classList.toggle('active',current===exampleMode)
       renderProgress()
-      fit()
+      refreshLens()
       return
     }
     stages.hidden=key!=='assembly'
@@ -1074,8 +1072,18 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     canvas.style.cursor=panel.hidden?'':'crosshair'
     if(key==='ids' || key==='hardware') fillPicker()
     showHardware(key==='hardware' || (key==='ids' && scope.links.some(link=>chosen.has(link.userData.id))))
-    if(key==='drawing') drawingLens(true)
+    if(key==='drawing'){
+      drawingLens(true)
+      if(autoFrame)return view(1,true)
+    }
     if(key==='assembly') startAssembly()
+    refreshLens()
+  }
+  function refreshLens(){
+    // Пока пользователь не настроил камеру, оставляем место под панель линзы.
+    if(autoFrame)return fit()
+    layout()
+    draw()
   }
   for(const option of modes) option.onclick=()=>{
     setLens(option.dataset.lens)
@@ -1215,7 +1223,9 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     paintLink(link,null)
     demo=mechanismScene(link)
     demo.link=link
-    demo.saved={position:camera.position.clone(),zoom:camera.zoom,pan:pan.clone(),view:buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')}
+    // У крупного плана механизма собственный масштаб. Вернём всю проекцию изделия.
+    demo.saved={camera:camera.clone(),autoFrame,pan:pan.clone(),viewport:viewport.clone(),modelSpan:modelSpan.clone(),
+      width:canvas.clientWidth,height:canvas.clientHeight,view:buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')}
     for(const obj of scene.children) if(obj.isLight) demo.scene.add(obj.clone())
     progress.value=fasteningId?initialProgress*100:0
     content.hidden=true
@@ -1230,7 +1240,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     reset.title='Сбросить ракурс и ход'
     reset.setAttribute('aria-label',reset.title)
     setLens('')
-    view(0)
+    view(0,true)
     back.focus({preventScroll:true})
   }
   function leaveDetail() {
@@ -1246,19 +1256,22 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     reset.title='Сбросить вид и разнесение'
     reset.setAttribute('aria-label',reset.title)
     setLens('hardware')
-    camera.position.copy(saved.position)
+    camera.copy(saved.camera)
     pan.copy(saved.pan)
-    camera.zoom=saved.zoom
+    viewport.copy(saved.viewport)
+    modelSpan.copy(saved.modelSpan)
     controls.update()
+    autoFrame=saved.autoFrame
     select(saved.view)
-    fit()
+    if(saved.width!==canvas.clientWidth||saved.height!==canvas.clientHeight)fit()
+    else draw()
     picker.focus({preventScroll:true})
   }
   back.onclick=leaveDetail
   progress.oninput=()=>{
     renderProgress()
     onProgress?.(progress.valueAsNumber/100)
-    fit()
+    refreshLens()
   }
   function showHardware(enabled) {
     showLinks.checked=enabled && !panel.hidden
@@ -1269,7 +1282,6 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     picker.disabled=enabled && !scope.links.length
     note.textContent=!scope.links.length?'Для выбранного объекта крепления не заданы.':'Нажмите на крепление в чертеже или выберите его в списке, чтобы увидеть, как оно работает.'
     paintSelection()
-    fit()
   }
   showLinks.onchange=()=>showHardware(showLinks.checked)
   picker.onchange=()=>{
@@ -1318,7 +1330,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       paintSelection()
       explode(0)
     }
-    view(0)
+    view(0,true)
   }
   const directions={
     KeyW:new T.Vector2(0,1), KeyS:new T.Vector2(0,-1),
@@ -1342,6 +1354,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     draw()
   }
   function startPan(code,source) {
+    autoFrame=false
     tooltip.hidden=true
     hover(null)
     const direction=directions[code]
@@ -1367,8 +1380,10 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     if(e.type==='keyup') return releasePan(e.code)
     if(!directions[e.code] || e.altKey || e.ctrlKey || e.metaKey || dialog.open) return
     if(!ui.activeElement){
-      if(document.activeElement!==document.body) return
-      if(!wrap.matches(':hover') && (wrap.clientWidth!==innerWidth || wrap.clientHeight!==innerHeight)) return
+      const focus=document.activeElement
+      if(focus===document.body){
+        if(!wrap.matches(':hover') && (wrap.clientWidth!==innerWidth || wrap.clientHeight!==innerHeight))return
+      }else if(!wrap.closest('dialog[open]')?.contains(focus) || !focus.matches('a,button'))return
     }
     if(ui.activeElement===preview) return
     e.preventDefault()
@@ -1391,6 +1406,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       default: return
     }
     e.preventDefault()
+    autoFrame=false
     hover(null)
     tooltip.hidden=true
     if(!drawing) select(-1)
@@ -1400,16 +1416,15 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     draw()
   }
   const observer = new ResizeObserver(entries=>{
-    // Смена карточки меняет место для выносок, но не проекцию чертежа.
-    if(drawing && entries.every(entry=>entry.target!==wrap)){
-      drawing.bottom=bottomInset()
-      draw()
-    } else fit()
+    if(entries.some(entry=>entry.target===wrap))return fit()
+    // Панель линзы влияет на место для выносок и кнопок, но не на камеру.
+    layout()
+    if(drawing)draw()
   })
   observer.observe(wrap)
   observer.observe(find('footer'))
   setLens(fasteningId?'hardware':'')
-  view(0)
+  view(0,true)
   explode(0)
   if(fasteningId) enterDetail(scope.links.find(link=>link.userData.id===fasteningId))
   else if(initialDrawing){

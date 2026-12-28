@@ -118,3 +118,99 @@ test('Разнесение одним жестом и сдвиг чертежа 
     await page.close()
   }
 })
+
+test('Линзы и первый поворот сохраняют масштаб и сдвиг камеры',async t=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  t.after(()=>browser.close())
+  for(const mobile of [false,true]){
+    const viewport=mobile?{width:360,height:780}:{width:1120,height:820}
+    const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile})
+    page.setDefaultTimeout(5000)
+    await page.goto('http://127.0.0.1:8768/')
+    const tap=s=>page.locator(s)[mobile?'tap':'click']()
+    const lens=async key=>{
+      await tap('#lens')
+      await tap('[data-lens="'+key+'"]')
+    }
+    // Важна вся проекция: повторное вписывание меняет масштаб даже при одинаковом zoom.
+    await page.evaluate(async()=>{
+      const {OrthographicCamera}=await import('three')
+      const update=OrthographicCamera.prototype.updateProjectionMatrix
+      OrthographicCamera.prototype.updateProjectionMatrix=function(){
+        update.call(this)
+        window.camera=this
+      }
+    })
+    const state=()=>page.evaluate(async()=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+      const c=window.camera
+      const round=n=>Number(n.toFixed(10))
+      return {zoom:c.zoom,projection:c.projectionMatrix.elements.map(round),angle:c.quaternion.toArray().map(round)}
+    })
+    const cdp=await page.context().newCDPSession(page)
+    const touch=(type,...points)=>cdp.send('Input.dispatchTouchEvent',{
+      type:'touch'+type,touchPoints:points.map(([x,y],id)=>({x,y,id}))
+    })
+    async function rotate(){
+      const before=await state()
+      if(mobile){
+        await touch('Start',[160,230])
+        await touch('Move',[185,244])
+        await page.waitForTimeout(140)
+        await touch('End')
+      }else{
+        await page.mouse.move(480,295)
+        await page.mouse.down()
+        await page.mouse.move(495,301,{steps:3})
+        await page.mouse.up()
+      }
+      const after=await state()
+      assert.notDeepEqual(after.angle,before.angle)
+      assert.deepEqual(after.projection,before.projection)
+      return after
+    }
+    await lens('drawing')
+    const initial=await state()
+    if(mobile){
+      await touch('Start',[110,230],[210,230])
+      await touch('Move',[90,230],[230,230])
+      await touch('End')
+    }else{
+      await page.mouse.move(480,295)
+      await page.mouse.wheel(0,-480)
+    }
+    await page.waitForFunction(zoom=>window.camera.zoom>zoom,initial.zoom)
+    const zoomed=await state()
+    for(const key of ['W','D']){
+      if(mobile)await tap('[data-pan="Key'+key+'"]')
+      else await page.keyboard.press('Key'+key)
+    }
+    const moved=await state()
+    for(const i of [12,13])assert.notEqual(moved.projection[i],zoomed.projection[i])
+    await lens('ids')
+    assert.deepEqual(await state(),moved)
+    const rotated=await rotate()
+    for(const key of ['hardware','assembly','','drawing']){
+      await lens(key)
+      assert.deepEqual(await state(),rotated,key)
+    }
+    await tap('#angle')
+    await tap('#views button:nth-child(2)')
+    await rotate()
+    await page.locator('select').selectOption('careBox')
+    await page.locator('canvas').press('+')
+    const nested=await state()
+    await lens('hardware')
+    assert.deepEqual(await state(),nested)
+    await page.locator('select').selectOption({index:1})
+    await tap('#back')
+    assert.deepEqual(await state(),nested)
+    await lens('drawing')
+    assert.equal(await page.locator('select').inputValue(),'careBox')
+    assert.deepEqual(await state(),nested)
+    await tap('#reset')
+    await lens('drawing')
+    assert.deepEqual(await state(),initial)
+    await page.close()
+  }
+})
