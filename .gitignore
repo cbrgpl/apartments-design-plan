@@ -1,4 +1,4 @@
-# Исходники сайтов. Модели, обмеры и локальные документы остаются вне Git.
+# Исходники сайтов и параметрической мебели. Обмеры, 3D и выгрузки остаются локально.
 /*
 !/.gitignore
 !/README.md
@@ -8,8 +8,49 @@
 /.github/workflows/*
 !/.github/workflows/pages.yml
 
+!/docs/
+/docs/*
+!/docs/technical/
+/docs/technical/*
+!/docs/technical/????-??-??-furniture-model-r*.md
+!/docs/technical/????-??-??-furniture-drawing-r*.md
+
+!/furniture-lib/
+/furniture-lib/*
+!/furniture-lib/package.json
+!/furniture-lib/package-lock.json
+!/furniture-lib/README.md
+!/furniture-lib/viewer.js
+!/furniture-lib/assembly.js
+!/furniture-lib/drawing.js
+!/furniture-lib/fastenings.js
+!/furniture-lib/viewer.test.js
+!/furniture-lib/demo/
+/furniture-lib/demo/*
+!/furniture-lib/demo/index.html
+!/furniture-lib/demo/server.js
+!/furniture-lib/demo/selection.browser.cjs
+!/furniture-lib/parametric/
+/furniture-lib/parametric/*
+!/furniture-lib/parametric/resolve.js
+!/furniture-lib/parametric/model.ts
+!/furniture-lib/parametric/model.test.cjs
+!/furniture-lib/parametric/catalog-v*.json
+!/furniture-lib/parametric/examples/
+/furniture-lib/parametric/examples/*
+!/furniture-lib/parametric/examples/*.json
+
+!/furniture/
+/furniture/**
+!/furniture/README.md
+!/furniture/*/
+!/furniture/*/*.json
+
 !/plan/
 /plan/*
+!/plan/proposals/
+/plan/proposals/*
+!/plan/proposals/entry-fastenings.html
 !/plan/*.html
 !/plan/*.css
 !/plan/*.js
