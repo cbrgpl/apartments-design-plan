@@ -4,6 +4,9 @@ import { buildFastenings, mechanismScene } from './fastenings.js'
 import { drawingMarkup, mm } from './drawing.js'
 import { assemblySteps, sequence, poseStep } from './assembly.js'
 import { inspect } from './parametric/resolve.js'
+import catalog from './parametric/catalog-v1.json' with {type:'json'}
+
+const methodNames=new Map(Object.values(catalog.fastenings).map(m=>[m.number,m.name]))
 
 function leafIds(item) {
   const leaves=new Set()
@@ -23,7 +26,7 @@ export function buildAssembly(model) {
   const colors = {sage:0x75a69a,linen:0xd8ccb9,graphite:0x465465,white:0xf5f2e9, oak:0xd6a36b, steel:0x82969b, clear:0xb0dede}
   const materials = new Map()
   const lines = new T.LineBasicMaterial({color:0x283c41, transparent:true, opacity:0.72})
-  for (const [id, {origin, size, texture, kind, number, shape}] of nodes) {
+  for (const [id, {origin, size, texture, kind, number, shape, name}] of nodes) {
     if (kind === 'module') continue
     if (!materials.has(texture)) materials.set(texture, new T.MeshLambertMaterial({
       color:colors[texture], transparent:texture==='clear', opacity:texture==='clear'?0.45:1,
@@ -38,6 +41,7 @@ export function buildAssembly(model) {
     mesh.name = id
     mesh.userData.kind=kind
     mesh.userData.number=number
+    mesh.userData.label=name
     mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry), lines))
     mesh.position.set(x+(a-w)/2,z+(c-h)/2,(d-b)/2-y)
     mesh.userData.closed = mesh.position.clone()
@@ -113,7 +117,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       #sheet .leader circle{fill:#075f59;stroke:white;stroke-width:.6}
       #sheet .callout rect{fill:#f5fbfa;stroke:#9cc5bc}
       #sheet .callout text{stroke:none;font-family:monospace}
-      #sheet .callout text.position{font:700 13px system-ui;fill:#075f59}
+      #sheet .callout text.position{font:600 12px monospace;fill:#075f59}
       #sheet .callout.active text{fill:white}
       #sheet.section{background:white}
       #sheet.section text{font-size:13px}
@@ -247,8 +251,8 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
         <button type="button" aria-label="Камера вправо" data-pan="KeyD">→</button>
       </div>
       <aside>Перетащите для поворота<br>Колесо или щипок для масштаба<br>W A S D · перемещение камеры</aside>
-      <dialog aria-label="Видимость обозначений">
-        <div class="row"><strong>Обозначения деталей</strong><button id="done">Готово</button></div>
+      <dialog aria-label="Видимость подписей">
+        <div class="row"><strong>Подписи деталей</strong><button id="done">Готово</button></div>
         <div class="row"><button id="all">Показать все</button><button id="none">Скрыть все</button></div>
         <div id="list"></div>
       </dialog>
@@ -267,7 +271,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
           <div hidden id="partPanel">
             <small></small>
             <div class="row">
-              <label><input type="checkbox" id="partMark"><span>Обозначение</span></label>
+              <label><input type="checkbox" id="partMark"><span>Подпись</span></label>
               <button id="enter">Перейти →</button>
             </div>
           </div>
@@ -275,7 +279,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
             <small></small>
             <div class="row">
               <label><input type="checkbox" id="dims" checked>Размеры</label>
-              <label><input type="checkbox" id="numbers">Обозначения</label>
+              <label><input type="checkbox" id="numbers">Подписи</label>
               <label><input type="checkbox" id="cut">Сечение</label>
             </div>
             <label class="scale" id="depthRow" hidden>
@@ -354,7 +358,12 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       </footer>
     </section>`
   const find = selector => ui.querySelector(selector)
-  const label=item=>assembly.nodes.get(item.id).number+' · '+item.name
+  const names=new Map()
+  function remember(item,path=[]){
+    names.set(item.id,[...path,item.name].join(' › '))
+    item.children?.forEach(child=>remember(child,item===model.root?[]:[...path,item.name]))
+  }
+  remember(model.root)
   find('h2').textContent = model.root.name
   find('small').textContent = assembly.size.join(' × ')+' мм  ·  '+assembly.group.children.length+' дет.'
   const tooltip=find('#mark')
@@ -580,9 +589,10 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     find('output[for=depth]').value=depth.value+' мм'
     const status=fraction?'Разнесено · без размеров':cut.checked?'Глубина от фасада':drawing.size.map(mm).join(' × ')+' мм'
     const {quantity}=assembly.nodes.get(drawing.item.id)
-    const meta='Эскиз · '+model.project.revision+' · '+status+(quantity>1?' · '+quantity+' шт. в изделии':'')
+    const meta='Эскиз · '+status+(quantity>1?' · '+quantity+' шт. в изделии':'')
     find('#drawingTools small').textContent=meta
-    sheet.setAttribute('aria-label',label(drawing.item)+' · '+meta)
+    sheet.setAttribute('aria-label',drawing.item.name+' · '+meta)
+    if(drawing.projection!==undefined)updateDrawingTitle()
   }
   const parentButton=find('#parent')
   function updateParent(id) {
@@ -590,7 +600,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     parentButton.hidden=!parent
     if(parent){
       parentButton.textContent=drawing.active?'↑ '+drawing.items.get(parent).name:'↑'
-      const title=(drawing.active?'Выделить выше':'Открыть выше')+' · '+label(drawing.items.get(parent))
+      const title=(drawing.active?'Выделить выше':'Открыть выше')+' · '+drawing.items.get(parent).name
       parentButton.title=title
       parentButton.setAttribute('aria-label',title)
     }
@@ -613,7 +623,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       picker.replaceChildren()
       picker.setAttribute('aria-label','Уровень выделения')
       for(let key=pathStart;key;key=drawing.parents.get(key)){
-        picker.add(new Option(label(drawing.items.get(key)),key))
+        picker.add(new Option(drawing.items.get(key).name,key))
       }
     }
     if(!id){
@@ -636,11 +646,11 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     }
     if(item){
       const size=assembly.nodes.get(id).size
-      find('#partPanel small').textContent=size.map(mm).join(' × ')+' мм · '+id
+      find('#partPanel small').textContent=size.map(mm).join(' × ')+' мм'
       const visible=[...drawing.focused].filter(key=>!hidden.has(key)).length
       partMark.checked=visible===drawing.focused.size
       partMark.indeterminate=visible>0 && !partMark.checked
-      find('#partPanel span').textContent=item.children?'Обозначения':'Обозначение'
+      find('#partPanel span').textContent=item.children?'Подписи':'Подпись'
       find('#enter').hidden=id===drawing.item.id
     }
     tooltip.hidden=true
@@ -677,8 +687,8 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       box.value=id
       box.checked=!hidden.has(id)
       const title=document.createElement('span'), info=document.createElement('small')
-      title.textContent=label(drawing.items.get(id))
-      info.textContent=assembly.nodes.get(id).size.map(mm).join(' × ')+' мм · '+id
+      title.textContent=names.get(id)
+      info.textContent=assembly.nodes.get(id).size.map(mm).join(' × ')+' мм'
       title.append(info)
       row.append(box,title)
       list.append(row)
@@ -711,9 +721,8 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     }
   }
   function displayBranch({item,size,parts}) {
-    const root=item===model.root && !drawing
-    find('h2').textContent=root?item.name:label(item)
-    find('header small').textContent=size.map(mm).join(' × ')+' мм · '+(root?parts.length+' дет.':item.id)
+    find('h2').textContent=item.name
+    find('header small').textContent=size.map(mm).join(' × ')+' мм · '+parts.length+' дет.'
     canvas.setAttribute('aria-label',item.name+cameraHelp)
     const visible=new Set(parts)
     for(const mesh of assembly.group.children){
@@ -732,7 +741,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     const item=drawing.items.get(picker.value)
     Object.assign(drawing,assembly.branch(item))
     updateParent(item.id)
-    find('#title').title=label(item)
+    find('#title').title=item.name
     displayBranch(drawing)
     depth.max=Math.max(0,Math.ceil(drawing.size[1])-1)
     depth.value=Math.floor(drawing.size[1]/2)
@@ -768,7 +777,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
         picker.value=drawing.item.id
         picker.setAttribute('aria-label','Объект чертежа')
         updateParent(drawing.item.id)
-        find('#title').title=label(drawing.item)
+        find('#title').title=drawing.item.name
         cut.checked=drawing.cut && drawingView()===1
         const selected=drawing.active
         drawing.active=null
@@ -782,7 +791,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       picker.setAttribute('aria-label','Объект чертежа')
       function add(item,level) {
         drawing.items.set(item.id,item)
-        picker.add(new Option(' '.repeat(level)+label(item)+' · '+item.id,item.id))
+        picker.add(new Option(' '.repeat(level)+item.name,item.id))
         item.children?.forEach(child=>{
           drawing.parents.set(child.id,item.id)
           add(child,level+1)
@@ -857,15 +866,15 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     const picking=!panel.hidden
     picker.replaceChildren()
     picker.setAttribute('aria-label',picking?'Добавить или снять ID':'Выбрать соединение')
-    picker.add(new Option(picking?'Выбрать объект по имени или ID':'Все связи ('+scope.links.length+')',''))
+    picker.add(new Option(picking?'Выбрать объект по названию':'Все связи ('+scope.links.length+')',''))
     if(picking) {
       function add(id,name) {
-        const option=new Option(name+' · '+id,id)
+        const option=new Option(name,id)
         option.dataset.title=option.textContent
         picker.add(option)
       }
       function visit(item) {
-        add(item.id,label(item))
+        add(item.id,names.get(item.id))
         item.children?.forEach(visit)
       }
       visit(scope.item)
@@ -966,7 +975,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       building.shown=count
       building.complete=complete
       picker.value=String(count)
-      const status=step ? step.numbers.join(', ')+(step.methods.size?' · '+[...step.methods].join(', '):'') : 'Контур изделия'
+      const status=step ? [step.batch.length+' дет.',...Array.from(step.methods,n=>methodNames.get(n))].join(' · ') : 'Контур изделия'
       find('#stages small').textContent=(complete?'Собрано · ':'')+status
       find('output[for=step]').value=count+' / '+steps.length
       stepSlider.value=count
@@ -1065,7 +1074,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     stages.hidden=key!=='assembly'
     spread.hidden=key==='assembly'
     content.hidden=!key
-    find('#title').textContent=current.textContent+(key && key!=='drawing' && scope.item!==model.root?' · '+assembly.nodes.get(scope.item.id).number:'')
+    find('#title').textContent=current.textContent+(key && key!=='drawing' && scope.item!==model.root?' · '+scope.item.name:'')
     panel.hidden=key!=='ids'
     find('#linkFilter').hidden=panel.hidden || !scope.links.length
     showLinks.checked=false
@@ -1166,7 +1175,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       const hit=ray.intersectObjects(drawing.parts,false)[0]
       tooltip.hidden=!hit
       if(hit){
-        tooltip.textContent=label(drawing.items.get(hit.object.name))
+        tooltip.textContent=hit.object.userData.label
         tooltip.style.left=Math.min(e.offsetX+12,canvas.clientWidth-tooltip.offsetWidth-6)+'px'
         tooltip.style.top=Math.max(4,e.offsetY-tooltip.offsetHeight-10)+'px'
       }

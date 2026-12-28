@@ -15,7 +15,7 @@ try {
   const { mountViewer } = await import('/viewer.js')
   const model = await fetch('/entry.json').then(r=>r.json())
   // Пометка относится к предложению в демо, исходный JSON не меняем.
-  model.root.name+=' · '+model.project.revision+' (эскиз)'
+  model.root.name+=' · эскиз'
   const steps = await fetch('/assembly.json').then(r=>r.json())
   const viewer=mountViewer(host,model,{steps})
   if(location.hash==='#fastenings') viewer.showFastenings=true

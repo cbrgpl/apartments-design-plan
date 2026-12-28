@@ -99,7 +99,7 @@ export function inspect(model) {
     const texture = node.kind === 'panel' ? materials[node.material].textureRef : node.textureRef
     if (node.kind !== 'module') assert(Object.hasOwn(catalog.textures, texture), 'Нет текстуры ' + id)
     if(node.shape!==undefined)assert(node.kind==='component' && ['cylinder','ellipsoid'].includes(node.shape),'Неверная форма '+id)
-    const entry = { origin, size, opening, texture, kind: node.kind, shape:node.shape }
+    const entry = { origin, size, opening, texture, name:node.name, kind: node.kind, shape:node.shape }
     groupPosition(node,entry,depth)
     nodes.set(id, entry)
     for (const child of node.children || []) visit(child, entry,depth+1)

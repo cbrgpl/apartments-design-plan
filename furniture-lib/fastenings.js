@@ -92,8 +92,7 @@ export function buildFastenings(model, nodes, parts) {
     const link=new T.Group()
     const external=supportRef==='@wall'?'Стена':'Пол'
     const {number,name}=catalog.fastenings[methodRef]
-    const caption=item=>nodes.get(item.id).number+' '+item.name
-    link.name=number+' — '+name+' · '+caption(part)+' → '+(support?caption(support):external)
+    link.name=name+' · '+part.name+' → '+(support?support.name:external)
     link.userData={id,number,methodRef,partRef,supportRef,qty,description:descriptions[methodRef],targets,bases}
     group.add(link)
 

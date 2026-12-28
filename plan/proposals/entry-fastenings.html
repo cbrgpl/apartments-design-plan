@@ -44,18 +44,18 @@ if(location.port!=='8768'){
   const [model,catalog]=await Promise.all(['/entry.json','/parametric/catalog-v1.json'].map(url=>fetch(url).then(r=>r.json())))
   const nodes=inspect(model), names=new Map()
   function index(item){
-    names.set(item.id,nodes.get(item.id).number+' · '+item.name+' ('+item.id+')')
+    names.set(item.id,item.name)
     item.children?.forEach(index)
   }
   index(model.root)
   const svg=document.querySelector('svg'), method=document.querySelector('#method'), joint=document.querySelector('#joint')
-  const links=model.fastenings, label=f=>catalog.fastenings[f.methodRef].number+' · '+names.get(f.partRef)+' → '+names.get(f.supportRef)
-  status.textContent='Предложение '+model.project.revision+' · SVG 06cp · связей '+links.length+' · на согласовании'
+  const links=model.fastenings, label=f=>catalog.fastenings[f.methodRef].name+' · '+names.get(f.partRef)+' → '+names.get(f.supportRef)
+  status.textContent='Предложение · связей '+links.length+' · на согласовании'
   document.querySelector('main').hidden=false
   method.add(new Option('Все способы',''))
   for(const [id,m] of Object.entries(catalog.fastenings)){
     const count=links.filter(f=>f.methodRef===id).length
-    if(count) method.add(new Option(m.number+' · '+m.name+' ('+count+')',id))
+    if(count) method.add(new Option(m.name+' ('+count+')',id))
   }
   function paint(){
     const f=links.find(link=>link.id===joint.value)
@@ -75,7 +75,7 @@ if(location.port!=='8768'){
     }
     svg.innerHTML=body
     const m=catalog.fastenings[f.methodRef]
-    document.querySelector('#info').textContent=m.number+' · '+m.name+' — '+names.get(f.partRef)+' → '+names.get(f.supportRef)+'. '+(f.qty?f.qty+' шт.':'Количество уточнить.')
+    document.querySelector('#info').textContent=m.name+' — '+names.get(f.partRef)+' → '+names.get(f.supportRef)+'. '+(f.qty?f.qty+' шт.':'Количество уточнить.')
   }
   method.onchange=()=>{
     joint.replaceChildren()

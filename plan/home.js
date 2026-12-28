@@ -51,7 +51,7 @@ async function start(){
   const title=hardware?'Справочник':library?'Мебель':'Планировка'
   document.title=title+' · Квартира 4С'
   document.querySelector('h1').textContent=title
-  $('eyebrow').textContent=hardware?'Фурнитура':library?'Библиотека':'Эскиз · 06cp'
+  $('eyebrow').textContent=hardware?'Фурнитура':library?'Библиотека':'Эскиз'
   $('summary').textContent=hardware?'Способы крепления':library?products.length+' комплекта':roomList.length+' помещений · '+allArea
   $('work').hidden=library
   $('library').hidden=!library
@@ -87,12 +87,12 @@ async function start(){
   }
   if(library){
     const search=document.querySelector('input[type=search]')
-    search.placeholder=hardware?'Название или код…':'Мебель или комната…'
+    search.placeholder=hardware?'Название крепления…':'Мебель или комната…'
     const filter=()=>{
       const q=search.value.toLowerCase().trim()
       let shown=0
       for(const card of $('cards').children){
-        card.hidden=!card.textContent.toLowerCase().includes(q)
+        card.hidden=!card.textContent.toLowerCase().includes(q)&&card.dataset.code?.toLowerCase()!==q
         if(!card.hidden)shown++
       }
       $('count').textContent=shown?'Найдено · '+shown:'Ничего не найдено'

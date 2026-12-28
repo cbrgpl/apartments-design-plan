@@ -246,9 +246,9 @@ test('Обозначения видимых деталей, разнесение
   }
   assert.equal(marks(false),'')
   const front=marks(true)
-  assert.match(front,/data-part="frontLeaf"[^>]*>F5</)
+  assert.match(front,/data-part="frontLeaf"[^>]*>Левая[^<]*</)
   assert.doesNotMatch(front,/data-part="leftBack"/)
-  assert.match(marks(true,575),/data-part="leftBack"[^>]*>Z9</)
+  assert.match(marks(true,575),/data-part="leftBack"[^>]*>Задник[^<]*</)
   assert.doesNotMatch(marks(false,575),/data-part=/)
   assembly.explode(.5)
   assert.notEqual(marks(true),front)
@@ -269,7 +269,9 @@ test('Выноски содержат Ш × Г × В, пунктир, выдел
     return drawingMarkup(camera,800,1000,parts,assembly.size,null,false,true,{active,hidden})
   }
   const svg=markup('dryLeft')
-  assert.match(svg,/class="callout active"[^>]*data-id="dryLeft"[^<]*<rect[^<]*<text[^>]*>G1<\/text><text[^>]*>16×580×360</)
+  assert.match(svg,/class="callout active"[^>]*data-id="dryLeft"[^<]*<rect[^<]*<text[^>]*>Левая[^<]*<\/text><text[^>]*>16×580×360</)
+  assert.doesNotMatch(svg,/>[A-Z]\d+</)
+  assert.match(svg,/<title>Левая стойка сушки<\/title>/)
   assert.match(svg,/class="leader active"><path stroke-dasharray=/)
   assert.match(svg,/class="callout muted"/)
   assert.equal(svg.match(/stroke-dasharray=/g).length,svg.match(/class="callout /g).length)

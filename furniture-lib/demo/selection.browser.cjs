@@ -214,3 +214,40 @@ test('Линзы и первый поворот сохраняют масшта�
     await page.close()
   }
 })
+
+test('Коды скрыты в подписях, копируются только выбранные ID',async t=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  t.after(()=>browser.close())
+  const page=await browser.newPage()
+  page.setDefaultTimeout(4000)
+  await page.goto('http://127.0.0.1:8768/')
+  await page.evaluate(()=>{navigator.clipboard.writeText=async text=>{window.copied=text}})
+  const lens=async key=>{
+    await page.locator('#lens').click()
+    await page.locator('[data-lens="'+key+'"]').click()
+  }
+  const check=async()=>{
+    const labels=await page.locator('section').evaluate(root=>[
+      root.textContent,...Array.from(root.querySelectorAll('[title],[aria-label]'),e=>e.title||e.getAttribute('aria-label'))
+    ].join(' '))
+    assert.doesNotMatch(labels,/\b[A-Z]\d+\b|\br0\d\b|\bentry\b|careLeft|coatBack|runnerCareL/)
+  }
+  await lens('drawing')
+  await page.locator('#numbers').check()
+  await page.locator('#filter').click()
+  await check()
+  await page.locator('#done').click()
+  await page.locator('select').selectOption('careLeft')
+  await check()
+  await lens('ids')
+  await page.locator('select').selectOption('coatBack')
+  await check()
+  await page.locator('#copy').click()
+  assert.equal(await page.evaluate(()=>window.copied),'careLeft\ncoatBack')
+  await lens('assembly')
+  await check()
+  await lens('hardware')
+  await check()
+  await page.locator('select').selectOption('1')
+  await check()
+})

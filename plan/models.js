@@ -88,8 +88,8 @@ export function directory(cards,filters,link,mark,filter){
   ]
   const key=new URLSearchParams(location.search).get('group')
   filters.innerHTML=groups.map(([id,name,glyph,test])=>link('?page=hardware&group='+id,name,methods.filter(test).length,id,glyph)).join('')
-  cards.innerHTML=methods.map(m=>'<article class="card"><button data-model="'+m.key+'">'+
-    '<div class="preview"><canvas width="480" height="300" aria-hidden="true"></canvas><span>'+m.number+'</span></div>'+
+  cards.innerHTML=methods.map(m=>'<article class="card" data-code="'+m.number+'"><button data-model="'+m.key+'">'+
+    '<div class="preview"><canvas width="480" height="300" aria-hidden="true"></canvas></div>'+
     '<small>'+(m.used?'Шкаф в прихожей':'Учебный пример')+'</small><h3>'+m.name+'</h3><p>Открыть модель →</p></button></article>').join('')
   const items=[...cards.children]
   function select(id){

@@ -1,5 +1,6 @@
 import { Raycaster, Vector3 } from 'three'
 
+const escapeText=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const number = new Intl.NumberFormat('ru-RU',{useGrouping:false,maximumFractionDigits:3})
 export const mm = value => number.format(value)
 
@@ -95,9 +96,11 @@ function positionLabels(camera,w,h,parts,project,section,labels,{top=0,bottom=0,
   for(const {part,x,y,lengths} of candidates){
     const selected=selectedPart(part)
     if(hidden?.has(part.name) || (!numbers && !selected)) continue
-    const code=part.userData.number
+    const name=part.userData.label
     const size=[lengths[0],lengths[2],lengths[1]].map(mm).join('×')
-    const rx=Math.max(code.length*4,size.length*font*.31)+5, ry=17
+    const limit=Math.max(9,Math.floor(size.length*font*.62/7.3))
+    const title=name.length>limit?name.slice(0,limit-1).trimEnd()+'…':name
+    const rx=Math.max(title.length*3.65,size.length*font*.31)+5, ry=17
     const radiusX=Math.min(cx-rx-9,w-cx-rx-9,halfW+rx+Math.max(65,halfW*.9))
     const radiusY=Math.min(cy-top,h-bottom-cy,halfH+ry+Math.max(54,halfH*.7))-ry-2
     if(radiusX<=0 || radiusY<=0) continue
@@ -141,8 +144,8 @@ function positionLabels(camera,w,h,parts,project,section,labels,{top=0,bottom=0,
     lines.push({start,end,state})
     result+='<g class="callout'+state+'" role="button" tabindex="0" aria-pressed="'+selected+'" data-id="'+part.name+'" transform="translate('+best.x+' '+best.y+')">'+
       '<rect x="'+(-rx)+'" y="-17" width="'+2*rx+'" height="34" rx="5"/>'+
-      '<text class="position" data-part="'+part.name+'" y="-7">'+code+'</text>'+
-      '<text class="partSize" style="font-size:'+font+'px" y="8">'+size+'</text></g>'
+      '<text class="position" data-part="'+part.name+'" y="-7">'+escapeText(title)+'</text>'+
+      '<text class="partSize" style="font-size:'+font+'px" y="8">'+size+'</text><title>'+escapeText(name)+'</title></g>'
   }
   return lines.map(({start,end,state})=>'<g class="leader'+state+'"><path stroke-dasharray="4 3" d="M'+start.x+' '+start.y+'L'+end.x+' '+end.y+'"/>'+
     '<circle cx="'+start.x+'" cy="'+start.y+'" r="2.2"/></g>').join('')+result
