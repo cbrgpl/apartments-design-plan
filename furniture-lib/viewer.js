@@ -74,7 +74,8 @@ export function buildAssembly(model) {
   }
 }
 
-export function mountViewer(host, model, {steps}={}) {
+export function mountViewer(host, model, {steps,fasteningId,onBack}={}) {
+  if(fasteningId && !model.fastenings.some(f=>f.id===fasteningId)) throw new RangeError('Нет крепления '+fasteningId)
   const recipe=assemblySteps(model,steps)
   const assembly = buildAssembly(model)
   const renderer = new T.WebGLRenderer({antialias:true, alpha:true})
@@ -935,12 +936,14 @@ export function mountViewer(host, model, {steps}={}) {
   ui.addEventListener('pointerdown',dismiss)
   ui.addEventListener('focusin',dismiss)
   ui.addEventListener('keydown',e=>{
-    if(e.key==='Escape' && opened) {
+    if(e.key!=='Escape' || dialog.open) return
+    if(opened || demo || drawing?.active)e.preventDefault()
+    if(opened) {
       const {trigger}=opened
       closeMenu()
       trigger.focus()
-    } else if(e.key==='Escape' && demo) leaveDetail()
-    else if(e.key==='Escape' && drawing?.active) focusPart(null)
+    } else if(demo) leaveDetail()
+    else if(drawing?.active) focusPart(null)
   })
   function renderStep(position) {
     const {steps}=building
@@ -1228,6 +1231,7 @@ export function mountViewer(host, model, {steps}={}) {
     back.focus({preventScroll:true})
   }
   function leaveDetail() {
+    if(fasteningId && onBack) return onBack()
     const {saved}=demo
     demo.dispose()
     demo=undefined
@@ -1397,9 +1401,10 @@ export function mountViewer(host, model, {steps}={}) {
   })
   observer.observe(wrap)
   observer.observe(find('footer'))
-  setLens('')
+  setLens(fasteningId?'hardware':'')
   view(0)
   explode(0)
+  if(fasteningId) enterDetail(scope.links.find(link=>link.userData.id===fasteningId))
   return {
     get showFastenings(){return assembly.fastenings.visible},
     set showFastenings(value){
