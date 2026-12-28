@@ -3,55 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Квартира 4С · Обзор проекта</title>
+<title>Планировка · Квартира 4С</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="home.css">
-<script defer src="catalog.js"></script>
-<script defer src="home.js"></script>
+<script type="importmap">
+{"imports":{"three":"./modules/three.module.min.js","three/addons/controls/OrbitControls.js":"./modules/OrbitControls.js"}}
+</script>
 </head>
 <body>
-<svg hidden aria-hidden="true">
-  <symbol id="mark" viewBox="0 0 24 24"><path d="M3 21V3h18v18h-6M10 21H3M3 12h5m5 0h8M13 3v9m-3 9v-5"/></symbol>
-  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 10 5.5V17l-10 5-10-5V7.5L12 2Zm0 20v-9L2 7.5M12 13l10-5.5"/></symbol>
-  <symbol id="blocks" viewBox="0 0 24 24"><path d="m12 1 5 2.7v5.6L12 12l-5-2.7V3.7L12 1Zm0 11V6.4L7 3.7m5 2.7 5-2.7M7 9.3l-5 2.7v5.6l10 5.3 10-5.3V12l-5-2.7M2 12l10 5.5L22 12m-10 5.5v5.4M7 20.2v-5.5l5-2.7 5 2.7v5.5"/></symbol>
-</svg>
 <header>
-  <div class="brand"><span class="logo"><svg><use href="#mark"/></svg></span>Квартира 4С</div>
-  <a href="viewer.html?v=6&amp;history=1" class="history"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>История проекта</a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#12665c"/><path d="M15 28H8V8h20v20h-6M8 19h6m6 0h8M20 8v11m-5 9v-4" stroke="white" stroke-width="2.3" fill="none"/></svg>Квартира 4С</a>
+  <nav aria-label="Разделы проекта">
+    <a href="index.html" data-icon="plan">Планировка</a>
+    <a href="?page=furniture" data-icon="chair">Мебель</a>
+    <a href="?page=hardware" data-icon="book">Справочник</a>
+    <a href="walk/index.html" data-icon="cube">Прогулка</a>
+    <a href="walk/voxel.html" data-icon="blocks">Воксели</a>
+  </nav>
+  <a class="archive" href="library.html" data-icon="history" title="Библиотека планировок и история"><span>Версии</span></a>
 </header>
 <main>
-  <div class="heading">
-    <h1>Обзор квартиры</h1>
-    <a id="resume" hidden><span></span><svg><use href="#arrow"/></svg></a>
-  </div>
-  <nav aria-label="Варианты просмотра">
-    <a href="library.html" class="card plans">
-      <div class="preview"><img src="history/269e0d06d3d5.svg" alt=""></div>
-      <div class="info"><div class="tag"><svg><use href="#mark"/></svg>01 <b></b> SVG</div>
-        <h2>Планы и чертежи</h2>
-        <p>Интерактивная схема, размеры и чертежи десяти помещений.</p>
-        <div class="go">Открыть библиотеку <svg><use href="#arrow"/></svg></div>
-      </div>
-    </a>
-    <a href="walk/index.html" class="card tour">
-      <div class="preview"><img src="covers/walk.webp" alt=""></div>
-      <div class="info"><div class="tag"><svg><use href="#cube"/></svg>02 <b></b> 3D</div>
-        <h2>3D-прогулка</h2>
-        <p>Осмотр от первого лица, свет в разное время суток и симуляция.</p>
-        <div class="go">Войти в квартиру <svg><use href="#arrow"/></svg></div>
-      </div>
-    </a>
-    <a href="walk/voxel.html" class="card voxel">
-      <div class="preview"><img src="covers/voxel.webp" alt=""></div>
-      <div class="info"><div class="tag"><svg><use href="#blocks"/></svg>03 <b></b> Воксели</div>
-        <h2>Интерактивная квартира</h2>
-        <p>Открывайте шкафы, включайте воду и свет, проверяйте проходы между мебелью.</p>
-        <div class="go">Войти в демо <svg><use href="#arrow"/></svg></div>
-      </div>
-    </a>
-  </nav>
-  <footer><span>Быстрый доступ</span><a href="viewer.html?v=6#schemes">Комнаты и схемы</a><a href="storage06.html">Альбом · 17 листов А3</a></footer>
+  <aside>
+    <div id="detail" hidden></div>
+    <div class="intro"><small id="eyebrow"></small><h1></h1><div id="summary"></div></div>
+    <div id="filters"></div>
+    <div id="resources">
+      <a href="viewer.html?v=6" data-icon="layers">Слои и измерения</a>
+      <a href="storage06.html" data-icon="file">Альбом чертежей</a>
+    </div>
+  </aside>
+  <section id="work">
+    <div id="modes" role="group" aria-label="Отображение плана">
+      <button data-mode="furnished" data-icon="chair">Мебель</button>
+      <button data-mode="zones" data-icon="plan">Зоны</button>
+      <button data-mode="sizes" data-icon="ruler">Размеры</button>
+    </div>
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="Выбор комнаты на плане квартиры"></svg>
+    <div id="compass" aria-label="Север"><b>С</b><svg viewBox="0 0 32 32"><path fill="#254340" d="M16 1 26 30 16 24 6 30Z"/><path fill="#95aaa7" d="M16 1 26 30 16 24Z"/></svg></div>
+    <div id="scale"></div>
+    <div id="zoom">
+      <button data-icon="minus" aria-label="Уменьшить"></button>
+      <button id="percent" title="Сбросить масштаб"></button>
+      <button data-icon="plus" aria-label="Увеличить"></button>
+      <button data-icon="fit" aria-label="Вписать план"></button>
+    </div>
+  </section>
+  <section id="library" hidden>
+    <div class="tools"><label data-icon="search"><input type="search" aria-label="Поиск по каталогу"></label><span id="count" role="status"></span></div>
+    <div id="cards"></div>
+  </section>
 </main>
+<dialog id="model" aria-label="3D-модель"><button id="closeModel" data-icon="close" aria-label="Закрыть модель"></button><div id="widget"></div></dialog>
+<script src="model.js"></script>
+<script src="proposal.js"></script>
+<script src="rooms.js"></script>
+<script src="geometry.js"></script>
+<script src="drawing.js"></script>
+<script src="room-drawing.js"></script>
+<script src="kitchen.js"></script>
+<script src="entry.js"></script>
+<script src="cats.js"></script>
+<script src="furniture.js"></script>
+<script src="furniture-drawing.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

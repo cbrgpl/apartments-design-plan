@@ -37,11 +37,15 @@
   if(document.referrer){
     const from=new URL(document.referrer)
     if(from.origin===home.origin && from.pathname===home.pathname)back.href=from.href
+    if(mainViewer && from.origin===home.origin && [new URL('index.html',home).pathname,new URL('.',home).pathname].includes(from.pathname)){
+      back.href=from.href
+      back.dataset.project=from.searchParams.get('page')==='furniture'?'Мебель':'Планировка'
+    }
   }
-  back.title='Библиотека планировок'
+  back.title=back.dataset.project||'Библиотека планировок'
   back.setAttribute('aria-label',back.title)
   back.className='to-library'
-  back.innerHTML=glyph('M20 12H4m7-7-7 7 7 7')+'<span>Библиотека</span>'
+  back.innerHTML=glyph('M20 12H4m7-7-7 7 7 7')+'<span>'+(back.dataset.project||'Библиотека')+'</span>'
   const status=document.getElementById('status')
   const details=document.createElement('div')
   details.className='current-plan'
