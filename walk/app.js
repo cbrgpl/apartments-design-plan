@@ -238,14 +238,14 @@ async function load(bytes,name,ticket,preserve=false) {
   try {
     notice('Открываю '+name+'…')
     if(!engine) throw Error('Для просмотра нужен WebGL 2. Включите аппаратное ускорение браузера.')
-    const gltf=bytes ? await parseGLB(bytes) : {scene:sceneFromPlan()}
+    const gltf=await parseGLB(bytes)
     scene=new T.Scene()
     scene.add(gltf.scene)
     if(ticket!==pending){disposeScene(scene);return false}
     scene.updateMatrixWorld(true)
     const meshes=[],spots=[]
     const requested=Number(new URLSearchParams(location.search).get('room'))
-    let apartment=!bytes
+    let apartment=false
     gltf.scene.traverse(o=>{
       if(o.isLight)o.visible=false
       if(o.isMesh && o.material.name==='Свет за окном'){
@@ -494,16 +494,23 @@ async function openFile(f) {
   }
 }
 const embedded=$('snapshot')
-const planOnly=typeof sceneFromPlan==='function'
-function project(preserve=false) {
+const publishedModel=document.currentScript?.dataset.model
+async function project(preserve=false) {
   const ticket=++pending
   fetching=true
-  if(planOnly){
-    load(null,'Эскиз по плану 06cp',ticket).then(ok=>{
-      if(ticket!==pending)return
-      if(ok){local=false;$('reset').hidden=true}
-      fetching=false
-    })
+  if(publishedModel){
+    try{
+      notice('Загрузка модели…')
+      const response=await fetch(publishedModel)
+      if(!response.ok)throw Error(response.status)
+      const bytes=new Uint8Array(await response.arrayBuffer())
+      if(ticket===pending && await load(bytes,'Apartment 4C · 06cp',ticket,preserve)){
+        local=false
+        $('reset').hidden=true
+      }
+    }catch{
+      if(ticket===pending)notice('Не удалось загрузить модель. Обновите страницу.',active?6500:0)
+    }finally{if(ticket===pending)fetching=false}
     return
   }
   const el=document.createElement('script')
@@ -562,7 +569,7 @@ try {
   let last=performance.now()
   engine.setAnimationLoop(now=>{step(clamp((now-last)/1000,0,.16));last=now})
   project()
-  if(!embedded && !planOnly && location.protocol.startsWith('http'))setInterval(async()=>{
+  if(!embedded && !publishedModel && location.protocol.startsWith('http'))setInterval(async()=>{
     if(local || fetching || document.hidden)return
     try{
       const res=await fetch('/status',{cache:'no-store'})

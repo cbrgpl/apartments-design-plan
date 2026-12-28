@@ -1,5 +1,6 @@
 // Тексты интерфейса. Ключи совпадают с подписями исходной модели.
 window.apartmentEnglish = {
+  "Не удалось загрузить модель. Обновите страницу.": "Could not load the model. Reload the page.",
   "Квартира 4С": "Apartment 4C",
   "Планировка": "Floor plan",
   "Мебель": "Furniture",

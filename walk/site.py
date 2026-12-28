@@ -1,4 +1,5 @@
 """Собрать статический сайт из планировки, без Blender и локального снимка."""
+import hashlib
 import shutil
 import sys
 import modules
@@ -20,7 +21,7 @@ def copy(source, target, patterns):
     target.mkdir(parents=True, exist_ok=True)
     for pattern in patterns:
         for path in source.glob(pattern):
-            if path.name not in {'vendor-entry.js', 'model.js'} or source == plan:
+            if path.name not in {'vendor-entry.js', 'model.js', 'plan-scene.js'} or source == plan:
                 shutil.copyfile(path, target / path.name)
 
 
@@ -39,7 +40,10 @@ for folder in ('apartment', 'core', 'voxel', 'ui'):
 voxel = app/'voxel.html'
 voxel.write_text(voxel.read_text().replace('href="../plan/', 'href="../').replace('src="../plan/', 'src="../'))
 page = app/'index.html'
-sources = ['../model.js', '../proposal.js', '../rooms.js', '../game/apartment/blocks.js', 'plan-scene.js']
-scripts = ''.join(f'<script src="{name}"></script>\n' for name in sources)
-page.write_text(page.read_text().replace('../plan/','../').replace('<script src="app.js">', scripts+'<script src="app.js">'))
-assert 'plan-scene.js' in page.read_text() and not (app/'model.js').exists()
+model = app/'apartment.glb'
+shutil.copyfile(walk/model.name, model)
+version = hashlib.sha256(model.read_bytes()).hexdigest()[:12]
+html = page.read_text().replace('../plan/', '../')
+html = html.replace('<script src="app.js">', f'<script src="app.js" data-model="{model.name}?v={version}">')
+assert 'data-model="apartment.glb?' in html and not (app/'model.js').exists()
+page.write_text(html)

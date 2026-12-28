@@ -43,6 +43,7 @@ jobs:
           test -s _site/products.json
           test -s _site/modules/products/kitchen.json
           test -s _site/walk/index.html
+          cmp walk/apartment.glb _site/walk/apartment.glb
           test -s _site/walk/voxel.html
           test -s _site/viewer.html
           test -s _site/storage06.html

@@ -80,6 +80,7 @@
 /walk/*
 !/walk/*.js
 /walk/model.js
+!/walk/apartment.glb
 !/walk/*.html
 !/walk/*.css
 !/walk/*.py
