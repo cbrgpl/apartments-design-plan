@@ -733,6 +733,32 @@ test('Линзы · телефон с двумя ящиками и поворо�
     assert.equal(await p.locator('.kCanvas [data-index]').count(),5)
     assert(await p.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   }
+  const frame=()=>p.locator('.kCanvas svg').evaluate(svg=>{
+    const {x,y,width,height}=svg.viewBox.baseVal
+    const matrix=svg.getScreenCTM()
+    const center=new DOMPoint(x+width/2,y+height/2).matrixTransform(matrix)
+    return [matrix.a,center.x,center.y]
+  })
+  const initialFrame=await frame()
+  const drawing=p.locator('.kCanvas svg')
+  const initialDrawing=await drawing.getAttribute('data-tight-view-box')
+  for(const [yaw,pitch] of [[0,4],[90,45],[-120,78],[26,22]]){
+    await p.locator('[data-adjust=yaw]').fill(String(yaw))
+    await p.locator('[data-adjust=pitch]').fill(String(pitch))
+    await p.waitForFunction(([yaw,pitch])=>document.querySelector('.kTools>span').textContent.includes(yaw+'° / '+pitch+'°'),[yaw,pitch])
+    const [scale,x,y]=await frame()
+    assert(Math.abs(scale-initialFrame[0])<1e-5)
+    assert(Math.hypot(x-initialFrame[1],y-initialFrame[2])<.001)
+    assert(await drawing.evaluate(svg=>{
+      const [x,y,w,h]=svg.dataset.tightViewBox.split(' ').map(Number)
+      const box=svg.viewBox.baseVal
+      return x>=box.x&&y>=box.y&&x+w<=box.x+box.width&&y+h<=box.y+box.height
+    }))
+    assert.equal(await p.locator('.kCanvas .fMeasure').count(),5)
+    if(yaw===90)assert.notEqual(await drawing.getAttribute('data-tight-view-box'),initialDrawing)
+  }
+  const exported=await download(p,'[data-export]')
+  assert.equal(exported.match(/<svg[^>]+viewBox="([^"]+)"/)?.[1],await drawing.getAttribute('data-tight-view-box'))
   await p.setViewportSize({width:375,height:812})
   await p.tap('[data-menu=lens]')
   await p.tap('[data-lens=remarks]')

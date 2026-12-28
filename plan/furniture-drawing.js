@@ -614,15 +614,17 @@ function furnitureCallouts(scene,camera,unit,keep,remarks,markup){
 
 let furnitureSerial=0
 function furnitureDrawing(node,options={}){
-  const {projection='axon',dims=true,spread=false,markers=[],compact=false}=options
+  const {projection='axon',dims=true,spread=false,markers=[],compact=false,lens}=options
   const scene=furnitureScene(node,options),camera=furnitureProjection(options)
   const {point,near}=camera,{frame,extent,solids}=scene
   const corners=furnitureCorners(extent).map(point)
   const lo=axis=>Math.min(...corners.map(p=>p[axis])),hi=axis=>Math.max(...corners.map(p=>p[axis]))
-  const span=Math.max(hi(0)-lo(0),hi(1)-lo(1),1)
+  const fixed=options.fixedAxon&&projection==='axon'
+  const sizes=extent.slice(3).map((v,i)=>v-extent[i])
+  const span=Math.max(...(fixed?sizes:[hi(0)-lo(0),hi(1)-lo(1)]),1)
   const unit=span/(compact?21:39),pen=unit*(compact ? .056 : .051)
   const uid='fx'+(++furnitureSerial),stroke='#364e54'
-  const {highlight,lens}=options
+  const {highlight}=options
   const lit=highlight&&solids.some(o=>o.node.id===highlight||o.node.id.startsWith(highlight+'/'))
   const focus=lens==='markup'&&lit&&scene.selected
   const accent=focus?'#9a4018':'#09685f'
@@ -715,9 +717,30 @@ function furnitureDrawing(node,options={}){
     return '<g><title>'+esc(label)+'</title>'+C(u,v,unit*.82,'#a74e26',paper,pen*1.8)+T(u,v+unit*.34,number,unit,paper,700)+'</g>'
   }).join('')
   const pad=unit*(compact ? .85 : 1.1)
-  const view=[limits[0]-pad,limits[1]-pad,limits[2]-limits[0]+2*pad,limits[3]-limits[1]+2*pad]
+  const tight=[limits[0]-pad,limits[1]-pad,limits[2]-limits[0]+2*pad,limits[3]-limits[1]+2*pad]
+  let view=tight
+  if(fixed){
+    // Диагонали ограничивают проекцию габарита при любом угле камеры.
+    const [x,y]=point(sizes.map((size,i)=>extent[i]+size/2))
+    const w=Math.hypot(sizes[0],sizes[1]),h=Math.hypot(...sizes)
+    const dimRoom=dims&&!spread?unit*(2.5+.66*mm(span).length):pad
+    let roomX=dimRoom,roomY=dimRoom
+    if(lens==='markup'){
+      const font=unit*(options.stacked?1.2:1)
+      const label=Math.max(0,...scene.chosen.map(n=>furnitureTextWidth(
+        compact?furnitureSize(n).map(Math.round).join('×'):furnitureSize(n).map(mm).join(' × ')
+      )))+2.85
+      const rows=Math.ceil(scene.chosen.length/(options.stacked?4:2))
+      roomX+=options.stacked?Math.max(0,(label+.66)*font-w/2):(label+.66)*font
+      roomY+=options.stacked?(2.4*rows+2.5)*font:Math.max(2.5*font,1.25*rows*font-h/2)
+    }else if(spread||lens==='remarks'){
+      roomX+=8*unit;roomY+=8*unit
+    }
+    view=[x-w/2-roomX,y-h/2-roomY,w+2*roomX,h+2*roomY]
+  }
   const title=node.name+' · '+({front:'Вид спереди',axon:'Аксонометрия',side:'Вид сбоку',top:'Вид сверху'})[projection]
-  const svg=kitchenSvg(view.join(' '),title+(spread?' · разнесённый вид':' · мм'),
+  let svg=kitchenSvg(view.join(' '),title+(spread?' · разнесённый вид':' · мм'),
     body+'<g pointer-events="none">'+measures+pins+'</g>')
+  if(fixed)svg=svg.replace('<svg ','<svg data-tight-view-box="'+tight.join(' ')+'" ')
   return lens==='markup'&&node.children?.length?svg.replace('role="img"','role="group"'):svg
 }

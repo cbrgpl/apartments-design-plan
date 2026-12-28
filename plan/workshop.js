@@ -413,7 +413,7 @@ function openFurniture(id,initial={},origin=null){
     stacked=narrow&&canvas.clientHeight>canvas.clientWidth
     hover.hidden=true
     const marks=s.marks?availablePoints().filter(p=>enabled.has(p.number)):[]
-    const sheet=furnitureDrawing(s.node,{...s,markers:marks,compact:narrow,stacked,remarks:s.lens==='remarks'?remarks.list(s.node):[]})
+    const sheet=furnitureDrawing(s.node,{...s,fixedAxon:true,markers:marks,compact:narrow,stacked,remarks:s.lens==='remarks'?remarks.list(s.node):[]})
     canvas.innerHTML=sheet
     if(s.lens==='remarks'){
       for(const b of side.querySelectorAll('[data-note]'))
@@ -934,9 +934,17 @@ function openFurniture(id,initial={},origin=null){
   },true)
   view.addEventListener('pointermove',e=>{
     if(!rotation.down)return
-    state.yaw=Math.round((rotation.yaw+(e.clientX-rotation.x)*.45+540)%360-180)
-    state.pitch=clamp(Math.round(rotation.pitch-(e.clientY-rotation.y)*.25),4,78)
-    adjust();paint()
+    const yaw=Math.round(((rotation.yaw+(e.clientX-rotation.x)*.45+180)%360+360)%360-180)
+    const pitch=clamp(Math.round(rotation.pitch-(e.clientY-rotation.y)*.25),4,78)
+    if(yaw===state.yaw&&pitch===state.pitch)return
+    Object.assign(state,{yaw,pitch})
+    for(const name of ['yaw','pitch']){
+      const input=get('[data-adjust='+name+']')
+      if(!input)continue
+      input.value=state[name]
+      input.nextElementSibling.textContent=state[name]+'°'
+    }
+    paint()
   })
   view.addEventListener('lostpointercapture',()=>{rotation.down=false})
   const resize=new ResizeObserver(()=>{

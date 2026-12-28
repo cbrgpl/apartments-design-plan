@@ -30,6 +30,10 @@ function outputDrawing(root,print){
   const original=root.querySelector('.kCanvas svg')
   if(!original)return
   const drawing=original.cloneNode(true)
+  if(drawing.dataset.tightViewBox){
+    drawing.setAttribute('viewBox',drawing.dataset.tightViewBox)
+    delete drawing.dataset.tightViewBox
+  }
   const selectors='#study-section button,.eProjections button,.kPlanes button'
   const details=[...root.querySelectorAll(selectors)].filter(b=>!b.closest('[hidden]')&&b.matches('[aria-pressed=true]')).map(b=>b.textContent)
   const flags=[...root.querySelectorAll('.eSwitches button[aria-pressed=true]')].filter(b=>!b.closest('[hidden]')).map(b=>b.textContent)
