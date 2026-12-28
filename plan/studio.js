@@ -268,11 +268,6 @@ function studyToolbar(root,controls,files){
   }
   const picker=find('.kPicker')
   if(picker)bar.append(picker)
-  const furniture=root.classList.contains('fStudy')
-  if(furniture){
-    menu('projection','Проекция','axon').classList.add('fProjections')
-    menu('lens','Линза','eye').classList.add('fLenses')
-  }
   const tools=menu('tools','Инструменты','slider')
   tools.innerHTML=controls
   const zoom=document.createElement('div')
@@ -466,6 +461,7 @@ function drawingViewport(root,returnTo,closeMenu){
   // бывает неотменяемым, поэтому для клавиатуры обрабатываем сам Escape.
   const key=e=>{
     if(!modal.open||e.defaultPrevented||document.querySelector('.fFinder[open]'))return
+    if(e.key==='Escape'&&e.target.closest?.('.productWidget'))return
     if(e.key!=='Escape'&&e.key!=='BrowserBack'&&!(e.altKey&&e.key==='ArrowLeft'))return
     e.preventDefault()
     e.stopPropagation()

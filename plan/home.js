@@ -36,7 +36,7 @@ function sceneURL(file,id){
   return url
 }
 const layout=layout06(layout05(layout04(storagePlan(objects))))
-const products=furnitureCatalog(layout).roots.filter(n=>!n.item)
+let products,current
 const roomList=[4,1,3,2,9,8,7,6,10,11].map((id,i)=>{
   const room=roomModel(id,[])
   room.tint=['#cce6d9','#f6dfc5','#d8e6fa','#e5dcf6','#f5d6c8','#e3e7e8','#cde9ef','#f5eabf','#dbeace','#d2e7e5'][i]
@@ -44,119 +44,113 @@ const roomList=[4,1,3,2,9,8,7,6,10,11].map((id,i)=>{
   return room
 })
 const area=n=>n.toFixed(2).replace('.',',')+' м²'
-const current=roomList.find(r=>r.id===Number(params.get('room'))&&(!library||products.some(p=>p.room===r.id)))
-const allArea=area(roomList.reduce((sum,r)=>sum+r.area,0))
-const title=hardware?'Справочник':library?'Мебель':'Планировка'
-document.title=title+' · Квартира 4С'
-document.querySelector('h1').textContent=title
-$('eyebrow').textContent=hardware?'Фурнитура':library?'Библиотека':'Эскиз · 06cp'
-$('summary').textContent=hardware?'Способы крепления':library?products.length+' комплекта':roomList.length+' помещений · '+allArea
-$('work').hidden=library
-$('library').hidden=!library
-document.body.classList.toggle('catalog',library)
-const navigation=document.querySelector('nav').children
-navigation[hardware?2:library?1:0].setAttribute('aria-current','page')
-function linkRooms(room){
-  const id=room?.id
-  navigation[0].href=id?'?room='+id:'index.html'
-  navigation[1].href='?page=furniture'+(id?'&room='+id:'')
-  navigation[3].href=sceneURL('index',id)
-  navigation[4].href=sceneURL('voxel',id)
-}
-linkRooms(current)
-function filterLink(href,name,count,id='',glyph='plan',tint='#e4efec'){
-  return '<a href="'+href+'" data-filter="'+id+'"><b style="--tint:'+tint+'">'+icon(glyph)+'</b>'+name+'<span>'+count+'</span></a>'
-}
-function markFilter(id){
-  for(const link of $('filters').children){
-    if(link.dataset.filter===String(id??''))link.setAttribute('aria-current','true')
-    else link.removeAttribute('aria-current')
+async function start(){
+  products=await fetch('products.json').then(response=>response.json())
+  current=roomList.find(r=>r.id===Number(params.get('room'))&&(!library||products.some(p=>p.room===r.id)))
+  const allArea=area(roomList.reduce((sum,r)=>sum+r.area,0))
+  const title=hardware?'Справочник':library?'Мебель':'Планировка'
+  document.title=title+' · Квартира 4С'
+  document.querySelector('h1').textContent=title
+  $('eyebrow').textContent=hardware?'Фурнитура':library?'Библиотека':'Эскиз · 06cp'
+  $('summary').textContent=hardware?'Способы крепления':library?products.length+' комплекта':roomList.length+' помещений · '+allArea
+  $('work').hidden=library
+  $('library').hidden=!library
+  document.body.classList.toggle('catalog',library)
+  const navigation=document.querySelector('nav').children
+  navigation[hardware?2:library?1:0].setAttribute('aria-current','page')
+  function linkRooms(room){
+    const id=room?.id
+    navigation[0].href=id?'?room='+id:'index.html'
+    navigation[1].href='?page=furniture'+(id?'&room='+id:'')
+    navigation[3].href=sceneURL('index',id)
+    navigation[4].href=sceneURL('voxel',id)
   }
-}
-if(!hardware){
-  const href=library?'?page=furniture':'index.html'
-  $('filters').innerHTML=filterLink(href,library?'Вся мебель':'Вся квартира',library?products.length:allArea)+roomList.map(r=>{
-    const count=products.filter(p=>p.room===r.id).length
-    if(library&&!count)return ''
-    return filterLink(library?href+'&room='+r.id:'?room='+r.id,r.name,library?count:area(r.area),r.id,r.icon,r.tint)
-  }).join('')
-  markFilter(current?.id)
-  if(library&&current)$('filters').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'center'})
-}
-if(library){
-  const search=document.querySelector('input[type=search]')
-  search.placeholder=hardware?'Название или код…':'Мебель или комната…'
-  const filter=()=>{
-    const q=search.value.toLowerCase().trim()
-    let shown=0
-    for(const card of $('cards').children){
-      card.hidden=!card.textContent.toLowerCase().includes(q)
-      if(!card.hidden)shown++
+  linkRooms(current)
+  function filterLink(href,name,count,id='',glyph='plan',tint='#e4efec'){
+    return '<a href="'+href+'" data-filter="'+id+'"><b style="--tint:'+tint+'">'+icon(glyph)+'</b>'+name+'<span>'+count+'</span></a>'
+  }
+  function markFilter(id){
+    for(const link of $('filters').children){
+      if(link.dataset.filter===String(id??''))link.setAttribute('aria-current','true')
+      else link.removeAttribute('aria-current')
     }
-    $('count').textContent=shown?'Найдено · '+shown:'Ничего не найдено'
   }
-  search.oninput=filter
   if(!hardware){
-    const items=products.filter(p=>!current||p.room===current.id)
-    $('cards').innerHTML=items.map(p=>{
-      const entry=p.id==='entry'
-      const info='<div class="preview">'+furnitureDrawing(p,{dims:false})+(entry?'<span>3D · 4С</span>':'')+'</div>'+
-        '<small>'+roomName(p.room)+'</small><h3>'+esc(p.name)+'</h3><p>'+furnitureSize(p).map(mm).join(' × ')+' мм</p>'
-      const href='viewer.html?v=6#item-'+p.id
-      return '<article class="card">'+(entry?'<button data-model="entry">'+info+'</button>':'<a href="'+href+'">'+info+'</a>')+
-        '<footer><a href="'+href+'">Чертёж ↗</a><a href="?room='+p.room+'">На плане</a></footer></article>'
+    const href=library?'?page=furniture':'index.html'
+    $('filters').innerHTML=filterLink(href,library?'Вся мебель':'Вся квартира',library?products.length:allArea)+roomList.map(r=>{
+      const count=products.filter(p=>p.room===r.id).length
+      if(library&&!count)return ''
+      return filterLink(library?href+'&room='+r.id:'?room='+r.id,r.name,library?count:area(r.area),r.id,r.icon,r.tint)
     }).join('')
-    filter()
+    markFilter(current?.id)
+    if(library&&current)$('filters').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'center'})
   }
-  const modal=$('model')
-  let instance
-  $('closeModel').onclick=()=>modal.close()
-  modal.onclose=()=>{
-    instance?.dispose()
-    instance=null
-    $('widget').replaceChildren()
-    const url=new URL(location.href)
-    if(url.searchParams.has('model')){
-      url.searchParams.delete('model')
-      history.replaceState(null,'',url)
+  if(library){
+    const search=document.querySelector('input[type=search]')
+    search.placeholder=hardware?'Название или код…':'Мебель или комната…'
+    const filter=()=>{
+      const q=search.value.toLowerCase().trim()
+      let shown=0
+      for(const card of $('cards').children){
+        card.hidden=!card.textContent.toLowerCase().includes(q)
+        if(!card.hidden)shown++
+      }
+      $('count').textContent=shown?'Найдено · '+shown:'Ничего не найдено'
     }
-  }
-  async function showModel(key){
+    search.oninput=filter
     if(localPlan||location.protocol==='file:'){
-      location.href='http://127.0.0.1:8765/?page='+page+'&model='+encodeURIComponent(key)
+      location.replace('http://127.0.0.1:8765/'+location.search)
       return
     }
-    modal.showModal()
-    const url=new URL(location.href)
-    url.searchParams.set('model',key)
-    history.replaceState(null,'',url)
-    $('widget').textContent='Загрузка модели…'
-    try{
-      const {show}=await import('./models.js')
-      if(!modal.open||new URL(location.href).searchParams.get('model')!==key)return
+    const modal=$('model')
+    let instance
+    $('closeModel').onclick=()=>modal.close()
+    modal.onclose=()=>{
+      instance?.dispose()
+      instance=null
       $('widget').replaceChildren()
-      instance=show($('widget'),key,()=>modal.close())
-    }catch(error){
-      $('widget').textContent='Не удалось открыть модель. Проверьте поддержку WebGL 2.'
-      console.error(error)
+      const url=new URL(location.href)
+      if(url.searchParams.has('model')){
+        url.searchParams.delete('model')
+        url.searchParams.delete('drawing')
+        history.replaceState(null,'',url)
+      }
     }
+    async function showModel(key,drawing=false){
+      $('study').hidden=hardware
+      $('study').href='viewer.html?v=6#item-'+key
+      modal.showModal()
+      const url=new URL(location.href)
+      url.searchParams.set('model',key)
+      if(drawing)url.searchParams.set('drawing','1')
+      history.replaceState(null,'',url)
+      $('widget').textContent='Загрузка модели…'
+      try{
+        const {show,loadProduct}=await import('./models.js')
+        const product=hardware?null:await loadProduct(key)
+        if(!modal.open||new URL(location.href).searchParams.get('model')!==key)return
+        $('widget').replaceChildren()
+        instance=show($('widget'),key,()=>modal.close(),product,drawing)
+      }catch(error){
+        $('widget').textContent='Не удалось открыть модель. Проверьте поддержку WebGL 2.'
+        console.error(error)
+      }
+    }
+    $('cards').onclick=e=>{
+      const button=e.target.closest('[data-model],[data-drawing]')
+      if(button)showModel(button.dataset.model||button.dataset.drawing,!!button.dataset.drawing)
+    }
+    const {directory,furniture}=await import('./models.js')
+    if(hardware)directory($('cards'),$('filters'),filterLink,markFilter,filter)
+    else await furniture($('cards'),products.filter(p=>!current||p.room===current.id))
+    filter()
+    const key=params.get('model')
+    if(key&&[...$('cards').querySelectorAll('[data-model]')].some(b=>b.dataset.model===key))showModel(key,params.get('drawing')==='1')
+  }else{
+    startMap(linkRooms,markFilter)
   }
-  $('cards').onclick=e=>{
-    const button=e.target.closest('[data-model]')
-    if(button)showModel(button.dataset.model)
-  }
-  if(hardware){
-    if(localPlan||location.protocol==='file:')location.replace('http://127.0.0.1:8765/'+location.search)
-    else import('./models.js').then(({directory})=>{
-      directory($('cards'),$('filters'),filterLink,markFilter,filter)
-      if([...$('cards').querySelectorAll('[data-model]')].some(b=>b.dataset.model===params.get('model')))showModel(params.get('model'))
-    }).catch(error=>{
-      $('cards').textContent='Не удалось загрузить справочник. Проверьте сборку сайта.'
-      console.error(error)
-    })
-  }else if(params.get('model')==='entry')showModel('entry')
-}else{
-  const script=document.createElement('script')
-  script.src='map.js'
-  document.body.append(script)
 }
+start().catch(error=>{
+  console.error(error)
+  $(library?'cards':'work').textContent='Не удалось загрузить данные проекта. Откройте сайт через локальный сервер.'
+})

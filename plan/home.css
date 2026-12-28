@@ -82,8 +82,8 @@ input{width:100%;min-width:0;height:46px;border:0;outline:none!important;backgro
 h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
 .card p{color:var(--sub);font-size:13px}
 .card footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;padding:0 16px}
-.card footer a{color:var(--ink);font-weight:620;min-height:44px;font-size:13px}
-.card footer a:hover{text-decoration:underline}
+.card footer :is(a,button){color:var(--ink);font-weight:620;min-height:44px;font-size:13px}
+.card footer :is(a,button):hover{text-decoration:underline}
 #model{border:none;width:min(1150px,96vw);height:93dvh;max-width:none;max-height:none;padding:0;border-radius:22px}
 #model::backdrop{background:#10292488;backdrop-filter:blur(4px)}
 #widget{width:100%;height:100%;display:grid;place-items:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
@@ -126,8 +126,11 @@ h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
   .preview>svg,.preview>canvas{height:106px}
   .card>a,.card>button{padding:10px 12px}
   .card h3{font-size:15px;overflow-wrap:anywhere}
-  .card small,.card p,.card footer a{font-size:12px}
+  .card small,.card p,.card footer :is(a,button){font-size:12px}
   .card footer{flex-wrap:wrap;gap:0;padding:0 10px}
   #model{width:100%;height:100dvh;border-radius:0;padding-top:42px;background:#f4f7f6}
   #closeModel{top:4px;right:6px}
 }
+
+#study{position:absolute;top:9px;left:12px;padding:8px 10px;border-radius:10px;background:white;color:var(--ink);font-size:14px;z-index:2;box-shadow:var(--shadow)}
+#model:has(#study:not([hidden])){padding-top:48px;background:#f4f7f6}

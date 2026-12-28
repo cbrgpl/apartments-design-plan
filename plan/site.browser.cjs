@@ -73,3 +73,37 @@ test('Планировка, обе 3D-сцены, параметрический
     await page.close()
   }
 })
+
+test('Чертежи всех изделий в библиотеке и со страницы помещений используют один виджет', async t=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
+  t.after(()=>browser.close())
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  page.setDefaultTimeout(6000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  const el=s=>page.locator(s)
+  await page.goto(base+'?page=furniture')
+  await el('[data-drawing]').first().waitFor()
+  const keys=await el('[data-drawing]').evaluateAll(buttons=>buttons.map(b=>b.dataset.drawing))
+  assert.equal(keys.length,23)
+  assert.equal(await el('.preview svg').count(),0)
+  assert(await el('.preview canvas').evaluateAll(images=>images.length===23&&images.every(canvas=>
+    canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(x=>x))))
+  for(const key of keys){
+    await el('[data-drawing="'+key+'"]').tap()
+    await el('#widget #sheet').waitFor()
+    assert.equal(await el('#widget select').inputValue(),key)
+    assert(await el('#widget [data-axis]').count()>=2,key)
+    await el('#closeModel').tap()
+    await el('#widget canvas').waitFor({state:'detached'})
+  }
+  for(const key of keys){
+    await page.goto(base+'viewer.html?v=6#item-'+key)
+    await el('.productWidget #sheet').waitFor()
+    assert.equal(await el('.productWidget select').inputValue(),key)
+    assert.equal(await el('.fStudy .kCanvas svg').count(),0)
+  }
+  assert.deepEqual(errors,[])
+})

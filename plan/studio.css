@@ -271,7 +271,7 @@
 #modal .studyOptions:before{content:attr(aria-label);display:block;font:620 12px system-ui;color:#697e7a;padding:5px 10px}
 #modal .studyOptions :is(button,.fSheet){display:flex;justify-content:flex-start;text-align:left;width:100%;padding:8px 10px;white-space:normal}
 #modal .studyOptions button[aria-pressed=true]:after{content:"✓";margin-left:auto;color:var(--leaf)}
-#modal .studyOptions :is(.kPlanes,.eProjections,.eSwitches,.fSegment,.fBar,.fModes){display:block;border:0;padding:0;margin:0}
+#modal .studyOptions :is(.kPlanes,.eProjections,.eSwitches,.fSegment,.fBar){display:block;border:0;padding:0;margin:0}
 #modal .studyOptions [hidden],#modal .studyOptions .eSwitches button:before{display:none!important}
 #modal .studyOptions :is(.eProjections,.kPlanes):not([hidden]):before{display:block;content:attr(aria-label);font:580 12px system-ui;color:#647976;padding:8px 10px 4px}
 #modal .studyOptions .eSwitches,#modal .fFiles,#modal #study-section [data-locate]{border-top:1px solid var(--stroke);margin:5px 0 0;padding-top:6px}
@@ -287,7 +287,7 @@
 #modal .kTools{order:8;min-width:0;justify-content:center;min-height:16px;font-size:12px}
 #modal .kTools>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #modal .focusSheet .kTools{display:none}
-#modal .fStudy:not([data-view=drawing]) :is([data-group-key=projection],[data-group-key=lens],.fModes,.fFiles),
+#modal .fStudy:not([data-view=drawing]) .fFiles,
 #modal .fStudy[data-view=drawing] .fBar{display:none}
 @media(min-width:741px){
  #modal [data-group-key=tools]:has(#study-tools:empty),
@@ -295,11 +295,6 @@
  #modal .fStudy:not([data-view=drawing]) [data-group-key=tools]:has(.fBar:empty){display:none}
 }
 @media(min-width:1200px){
- #modal [data-menu=projection],#modal .fProjections:before{display:none}
- #modal .kTabs .fProjections{display:flex;align-items:center;position:static;width:auto;padding:3px;background:#f1f5f4;box-shadow:none;border:0;border-radius:10px;margin-inline:5px}
- #modal .fProjections [data-proj]{white-space:nowrap;min-height:34px;min-width:0;width:auto;padding:0 9px;gap:5px}
- #modal .fProjections [data-proj][aria-pressed=true]{background:white;box-shadow:0 1px 3px #153e3726}
- #modal .fProjections [data-proj]:after{display:none}
 }
 @media(max-width:1339px){
  #modal .kTabs{gap:4px;padding-inline:10px}

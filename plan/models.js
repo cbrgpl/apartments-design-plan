@@ -1,8 +1,9 @@
+import {inspect} from './modules/parametric/resolve.js'
 import * as Three from 'three'
 import {buildAssembly,mountViewer} from './modules/viewer.js'
 import {mechanismScene} from './modules/fastenings.js'
 import catalog from './modules/parametric/catalog-v1.json' with {type:'json'}
-import entry from './modules/entry.json' with {type:'json'}
+import entry from './modules/products/entry.json' with {type:'json'}
 import steps from './modules/steps.json' with {type:'json'}
 import sample from './modules/parametric/examples/wardrobe.json' with {type:'json'}
 
@@ -31,39 +32,54 @@ const methods=Object.entries(catalog.fastenings).map(([key,{name,number}])=>{
   return {key,name,number,model,fasteningId,used:!!uses.length}
 }).sort((a,b)=>Number(a.number.slice(1))-Number(b.number.slice(1)))
 
-export function show(host,key,onBack){
-  if(key==='entry')return mountViewer(host,entry,{steps})
+const loaded=new Map([['entry',Promise.resolve(entry)]])
+export function loadProduct(key){
+  if(!loaded.has(key)){
+    loaded.set(key,fetch(new URL('./modules/products/'+encodeURIComponent(key)+'.json',import.meta.url)).then(response=>{
+      if(!response.ok)throw Error('Не найдена модель '+key)
+      return response.json()
+    }).catch(error=>{loaded.delete(key);throw error}))
+  }
+  return loaded.get(key)
+}
+
+export function show(host,key,onBack,product,drawing){
+  if(product)return mountViewer(host,product,{steps:key==='entry'?steps:undefined,drawing})
   const {model,fasteningId}=methods.find(m=>m.key===key)
   return mountViewer(host,model,{fasteningId,onBack})
 }
 
-function thumbnails(cards){
+function thumbnails(cards,items){
   const renderer=new Three.WebGLRenderer({antialias:true,alpha:true})
   renderer.setSize(480,300,false)
-  const camera=new Three.OrthographicCamera(-1,1,1,-1,.1,10000)
+  const camera=new Three.OrthographicCamera(-1,1,1,-1,.1,40000)
   const light=new Three.DirectionalLight(0xfff8ed,2.05)
   light.position.set(-4,7,4)
   const ambient=new Three.HemisphereLight(0xf7ffff,0xd6dfeb,1.85)
   const assemblies=new Map()
   try{
-    for(const {model,fasteningId,key} of methods){
+    for(const {model,fasteningId,key} of items){
       if(!assemblies.has(model))assemblies.set(model,buildAssembly(model))
-      const link=assemblies.get(model).fastenings.children.find(n=>n.userData.id===fasteningId)
-      const demo=mechanismScene(link)
-      const [w,h]=demo.update(key==='runner' ? .24 : 0)
-      const span=Math.max(w/1.6,h)*1.14
+      const assembly=assemblies.get(model)
+      const link=fasteningId&&assembly.fastenings.children.find(n=>n.userData.id===fasteningId)
+      const demo=link&&mechanismScene(link)
+      const scene=demo?.scene||new Three.Scene()
+      const [w,d,h]=assembly.size
+      if(!demo)scene.add(assembly.group)
+      const [wide,tall]=demo?demo.update(key==='runner' ? .24 : 0):[w*.91+d*.42,h*.94+(d*.91+w*.42)*.34]
+      const span=Math.max(wide/1.6,tall)*1.14
       camera.top=span/2
       camera.bottom=-camera.top
       camera.right=camera.top*1.6
       camera.left=-camera.right
-      camera.position.set(...(key==='runner'?[link.userData.viewSide,.35,.46]:[.6,.45,1])).setLength(4000)
+      camera.position.set(...(key==='runner'?[link.userData.viewSide,.35,.46]:demo?[.6,.45,1]:[.46,.39,1])).setLength(14000)
       camera.lookAt(0,0,0)
       camera.updateProjectionMatrix()
-      demo.scene.add(light,ambient)
-      renderer.render(demo.scene,camera)
+      scene.add(light,ambient)
+      renderer.render(scene,camera)
       const card=cards.querySelector('[data-model="'+key+'"]')
       card.querySelector('canvas').getContext('2d').drawImage(renderer.domElement,0,0)
-      demo.dispose()
+      demo?.dispose()
     }
   }finally{
     for(const a of assemblies.values())a.dispose()
@@ -98,9 +114,25 @@ export function directory(cards,filters,link,mark,filter){
     history.replaceState(null,'',a.href)
     select(a.dataset.filter)
   }
-  try{thumbnails(cards)}catch(error){
+  previews(cards,methods)
+  select(key)
+}
+
+function previews(cards,items){
+  try{thumbnails(cards,items)}catch(error){
     console.error(error)
     cards.querySelectorAll('canvas').forEach(c=>c.replaceWith('Нужен WebGL 2'))
   }
-  select(key)
+}
+
+export async function furniture(cards,products){
+  const items=await Promise.all(products.map(async({id,room})=>({key:id,room,model:await loadProduct(id)})))
+  cards.innerHTML=items.map(({key,room,model})=>{
+    const size=inspect(model).get(model.root.id).size
+    return '<article class="card"><button data-model="'+key+'">'+
+      '<div class="preview"><canvas width="480" height="300" aria-hidden="true"></canvas><span>3D</span></div>'+
+      '<small>'+roomName(room)+'</small><h3>'+esc(model.root.name)+'</h3><p>'+size.map(mm).join(' × ')+' мм</p></button>'+
+      '<footer><button data-drawing="'+key+'">Чертёж</button><a href="?room='+room+'">На плане</a></footer></article>'
+  }).join('')
+  previews(cards,items)
 }

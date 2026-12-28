@@ -1,5 +1,5 @@
 'use strict'
-{
+function startMap(linkRooms,markFilter){
   const svg=$('map'),detail=$('detail'),modes=$('modes')
   const dims=[-1100,-4330,12400,9250],normal=[-660,-3840,11560,8490]
   let mode='furnished',selected=current,zoom=1,cx,cy

@@ -315,7 +315,7 @@ function makeAlbum(base){
     '<div><h2>'+name+'</h2>'+entryAngle(dayPlan,i,i===0?3:0)+'<ol>'+
     labels.map(label=>'<li>'+label+'</li>').join('')+'</ol></div>').join('')
   const furniture06=furnitureCatalog(dayPlan.map(o=>({...o,box:bounds(o.parts)})))
-  book.getElementById('entryDimensions').innerHTML=furnitureDrawing(furniture06.nodes.get('entry'),{projection:'side',cut:6,compact:true})
+  book.getElementById('entryDimensions').innerHTML=furniturePrintSheet(furniture06.nodes.get('entry'),{projection:'side',cut:6,compact:true})
   book.getElementById('shelfSizes').textContent=entryShelfSizes(entryBlocks(dayPlan).find(b=>b.id==='arch'))
   book.getElementById('entryPairs').innerHTML=shoeLayout()
   // Для развёрток рабочей стены слева окно. На фасадах шкафов у входа X идёт справа налево.

@@ -24,7 +24,7 @@ def copy(source, target, patterns):
                 shutil.copyfile(path, target / path.name)
 
 
-copy(plan, site, ['*.html', '*.css', '*.js'])
+copy(plan, site, ['products.json', '*.html', '*.css', '*.js'])
 copy(plan/'history', site/'history', ['*.html', '*.js', '*.css', '*.svg', '*.webp'])
 copy(plan/'covers', site/'covers', ['*.webp'])
 for variant in plan.glob('e[0-9][0-9]'):

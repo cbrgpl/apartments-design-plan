@@ -118,7 +118,7 @@ class Local(BaseHTTPRequestHandler):
             file = (root / name).resolve()
             types = {'.html':'text/html','.css':'text/css','.js':'text/javascript',
                      '.svg':'image/svg+xml','.webp':'image/webp'}
-            if path.startswith('/modules/'):
+            if path.startswith('/modules/') or name=='products.json':
                 types.update({'.json':'application/json','.LICENSE':'text/plain'})
             if not file.is_relative_to(root) or file.suffix not in types or not file.is_file():
                 return self.send_error(404)

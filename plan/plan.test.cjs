@@ -582,7 +582,7 @@ assert.equal(JSON.stringify(ceilingPlan),original)
 {
   const kitchen={objects:layout06(ceilingPlan)}
   kitchen.objects.forEach(o=>o.box=bounds(o.parts))
-  for(const file of ['geometry.js','proposal.js','rooms.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js','furniture.js','furniture-drawing.js','furniture-notes.js','furniture-context.js','furniture-remarks.js','workshop.js'])
+  for(const file of ['geometry.js','proposal.js','rooms.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js','furniture.js','furniture-print.js','furniture-notes.js','furniture-context.js','furniture-remarks.js','workshop.js'])
     require('node:vm').runInNewContext(readFileSync(__dirname+'/'+file,'utf8'),kitchen,{filename:file})
   // Одна и та же ориентация и ведомость при обходе всех комнат и срезов.
   const roomItems=[...kitchen.objects,{name:'Личная отметка',kind:'custom',layer:'custom',room:1}]
@@ -855,23 +855,13 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     }
     const pose=kitchen.furnitureRoomPose(set,mechanisms[0],.25,motions)
     assert.equal(pose.changes.length,mechanisms.length)
-    const markup=kitchen.furnitureDrawing(set,{lens:'markup',dims:false,motions})
     const positions=svg=>Array.from(svg.matchAll(/data-index="(\d+)"/g),m=>+m[1])
-    assert.deepEqual(positions(markup),Array.from(set.children,(_,i)=>i+1))
-    assert(!markup.includes('data-dimension='))
-    assert.doesNotMatch(markup,/NaN|undefined|Infinity/)
     const measures=svg=>Array.from(svg.matchAll(/data-dimension="\d"[^>]*>.*?<text [^>]*>([^<]+)<\/text>/g),m=>Number(m[1].replace(/\s/g,'')))
     const drawer=assembly('kitchen/m2260/kBase-2260-3400-0/drawer1')
     const box=drawer.children[1]
     for(const [projection,expected] of Object.entries({axon:[534,512,276],front:[534,276],top:[534,512],side:[512,276]})){
-      const svg=kitchen.furnitureDrawing(drawer,{projection,lens:'markup',highlight:box.id})
+      const svg=kitchen.furniturePrintSheet(box,{projection})
       assert.deepEqual(measures(svg),expected)
-      assert.match(svg,/>534 × 512 × 276<\/text>/)
-    }
-    const skin=mechanisms.find(p=>p.hinge&&p.parent.kind==='cab')
-    for(const progress of [0,.5,1]){
-      const svg=kitchen.furnitureDrawing(skin.parent,{lens:'markup',highlight:skin.id,travel:skin.id,progress})
-      assert.deepEqual(measures(svg),[...kitchen.furnitureSize(skin)])
     }
     assert.deepEqual([...kitchen.furnitureSize(assembly('kitchen'))],[4500,620,2550])
     assert.deepEqual([...kitchen.furnitureSize(assembly('entry'))],[1690,610,2510])
@@ -1007,23 +997,22 @@ assert.equal(JSON.stringify(ceilingPlan),original)
       if(unfolded&&!n.id.startsWith('sofa'))continue
       const plans={front:[dims[0],dims[2]],side:[dims[1],dims[2]],top:[n.box[3]-n.box[0],n.box[4]-n.box[1]],axon:dims}
       for(const [projection,labels] of Object.entries(plans)){
-        const svg=kitchen.furnitureDrawing(n,{projection})
+        const svg=kitchen.furniturePrintSheet(n,{projection})
         assert.doesNotMatch(svg,/NaN|undefined|Infinity|(?:width|height|rx|ry)="-|data-usable=/)
         assert.deepEqual(numLabels(svg),labels.map(Math.round),n.id+' / '+projection)
         assert(svg.includes('data-part="'),n.id)
       }
-      assert.deepEqual(numLabels(kitchen.furnitureDrawing(n,{dims:false})),[])
+      assert.deepEqual(numLabels(kitchen.furniturePrintSheet(n,{dims:false})),[])
       if(n.children?.length){
         const ids=n.children.filter((v,i)=>i%2===0)
         const visible=new Set(ids.map(c=>c.id))
-        const labelled=kitchen.furnitureDrawing(n,{lens:'markup',compact:true,visible,spread:true})
+        const labelled=kitchen.furniturePrintSheet(n,{compact:true,visible,spread:true})
         assert.deepEqual(positions(labelled),Array.from(ids,p=>n.children.indexOf(p)+1),n.id)
-        for(const child of ids)assert(labelled.includes('>'+kitchen.furnitureSize(child).map(Math.round).join('×')+'</text>'),child.id)
-        const svg=kitchen.furnitureDrawing(n,{visible})
+        const svg=kitchen.furniturePrintSheet(n,{visible})
         const box=bounds(ids.map(c=>c.box))
         assert.deepEqual(numLabels(svg),[...kitchen.furnitureSize({box,side:n.side})].map(Math.round))
         for(const child of n.children)assert.equal(svg.includes('data-part="'+child.id+'"'),visible.has(child.id))
-        const exploded=kitchen.furnitureDrawing(n,{spread:true})
+        const exploded=kitchen.furniturePrintSheet(n,{spread:true})
         assert(!exploded.includes('data-dimension='))
         const separated=kitchen.furnitureScene(n,{spread:true}).solids
         for(const [i,a] of separated.entries())for(const b of separated.slice(i+1)){
@@ -1032,7 +1021,7 @@ assert.equal(JSON.stringify(ceilingPlan),original)
         }
         assert.deepEqual(numLabels(exploded),Array.from(n.children,(_,i)=>i+1))
         for(const {node:peer} of kitchen.furnitureJoints(n))assert(kitchen.furnitureJoints(peer).some(j=>j.node===n))
-        assert.doesNotMatch(kitchen.furnitureDrawing(n,{cut:40}),/NaN|undefined|Infinity/)
+        assert.doesNotMatch(kitchen.furniturePrintSheet(n,{cut:40}),/NaN|undefined|Infinity/)
       }
     }
     const drawers=parts.filter(n=>n.kind==='drawer')
@@ -1090,11 +1079,11 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     assert(!kitchen.furnitureLeaves(coats).some(p=>p.hinge||p.travel))
     assert.doesNotMatch(kitchen.clearance(700,1350),/a487 487/)
     for(const open of [false,true]){
-      const svg=kitchen.furnitureDrawing(assembly('entry'),{open})
+      const svg=kitchen.furniturePrintSheet(assembly('entry'),{open})
       assert.match(svg,/Штанга для верхней одежды/)
       assert(svg.includes(mat.id))
     }
-    const marked=kitchen.furnitureDrawing(assembly('entry'),{markers:[{number:1,label:'Розетка',box:byName('Розетка станции').box}]})
+    const marked=kitchen.furniturePrintSheet(assembly('entry'),{markers:[{number:1,label:'Розетка',box:byName('Розетка станции').box}]})
     assert.equal(marked.match(/fill="#a74e26"/g).length,1)
     assert.equal(JSON.stringify(source),snapshot)
     console.log('Чертежи · '+model.byItem.size+' объектов · '+parts.length+' узлов и деталей · '+drawers.length+' ящиков')

@@ -39,7 +39,9 @@ jobs:
           test -s _site/index.html
           test -s _site/library.html
           test -s _site/modules/viewer.js
-          test -s _site/modules/entry.json
+          test -s _site/modules/products/entry.json
+          test -s _site/products.json
+          test -s _site/modules/products/kitchen.json
           test -s _site/walk/index.html
           test -s _site/walk/voxel.html
           test -s _site/viewer.html
