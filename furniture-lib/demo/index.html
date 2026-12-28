@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Шкаф в прихожей · 4С</title>
+<style>body{margin:0}main{height:100dvh}</style>
+<main></main>
+<script type="importmap">
+{"imports":{"three":"/three.module.js","three/addons/controls/OrbitControls.js":"/OrbitControls.js"}}
+</script>
+<script type="module">
+const host = document.querySelector('main')
+try {
+  const { mountViewer } = await import('/viewer.js')
+  const model = await fetch('/entry.json').then(r=>r.json())
+  // Пометка относится к предложению в демо, исходный JSON не меняем.
+  model.root.name+=' · '+model.project.revision+' (эскиз)'
+  const steps = await fetch('/assembly.json').then(r=>r.json())
+  const viewer=mountViewer(host,model,{steps})
+  if(location.hash==='#fastenings') viewer.showFastenings=true
+} catch(error) {
+  host.textContent = 'Не удалось открыть чертёж. Проверьте поддержку WebGL 2. '+error.message
+}
+</script>
+</html>
