@@ -27,7 +27,6 @@ def copy(source, target, patterns):
 
 copy(plan, site, ['products.json', '*.html', '*.css', '*.js'])
 copy(plan/'history', site/'history', ['*.html', '*.js', '*.css', '*.svg', '*.webp'])
-copy(plan/'covers', site/'covers', ['*.webp'])
 for variant in plan.glob('e[0-9][0-9]'):
     copy(variant, site/variant.name, ['index.html', '*.webp'])
 

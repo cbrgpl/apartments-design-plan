@@ -76,8 +76,7 @@ input{width:100%;min-width:0;height:46px;border:0;outline:none!important;backgro
 .card:hover{border-color:#85b5ad;box-shadow:var(--shadow)}
 .card>a,.card>button{display:block;text-align:left;color:inherit;width:100%;padding:12px 17px 17px;flex:1}
 .card .preview{position:relative;display:grid;place-items:center;background:linear-gradient(150deg,#f6f8f7,#edf2f0);border-radius:11px;margin:0 -5px 15px;height:173px;overflow:hidden}
-.preview>svg,.preview>canvas{width:93%;height:153px;pointer-events:none}
-.preview>canvas{object-fit:contain}
+.preview>canvas{width:93%;height:153px;pointer-events:none;object-fit:contain}
 .preview span{position:absolute;top:10px;left:10px;background:white;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:650;color:var(--ink)}
 h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
 .card p{color:var(--sub);font-size:13px}
@@ -122,7 +121,7 @@ h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
   #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .tools{margin-bottom:12px}
   .card .preview{height:120px;margin-bottom:10px}
-  .preview>svg,.preview>canvas{height:106px}
+  .preview>canvas{height:106px}
   .card>a,.card>button{padding:10px 12px}
   .card h3{font-size:15px;overflow-wrap:anywhere}
   .card small,.card p,.card footer :is(a,button){font-size:12px}

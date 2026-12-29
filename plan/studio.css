@@ -146,7 +146,7 @@
 #modal .eHead{gap:6px;margin:14px 0 8px}
 #modal .eHead b{font-size:14px}
 #modal .eHead button{font-size:12px;margin-left:auto;min-height:32px;padding:0 6px}
-#modal .kHint,#modal .eSizes{font-size:13px;line-height:1.5;margin:14px 0 0;padding:12px 0;color:#53686d;border-top:1px solid var(--line)}
+#modal .kHint{font-size:13px;line-height:1.5;margin:14px 0 0;padding:12px 0;color:#53686d;border-top:1px solid var(--line)}
 #modal [data-locate]{margin:9px 0;color:var(--leaf);font-weight:600}
 #modal :is(.eSwitches,.roomStudy) [data-locate]{margin:0}
 .roomMeta{display:flex;justify-content:space-between;align-items:baseline}
