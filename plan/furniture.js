@@ -202,22 +202,6 @@ function kitchenSectionNode(unit,module){
   return unit.children.find(n=>n.module===module)
 }
 
-// Сохранённые ссылки и заметки на прежний ряд ведут к его нижнему корпусу.
-function furnitureNode(catalog,id){
-  if(id==='entry/box')return catalog.nodes.get('entry/loft/panelEntry-5080-3360-2110')
-  if(id==='entry/box/panelEntry-5080-3360-2110/p5'||id==='entry/loft/built-5780-3360-2110/p4')
-    return catalog.nodes.get('entry/loft/loftSlide-5096-3360-2126/'+(id.endsWith('p5')?'face1':'face0'))
-  if(id?.startsWith('entry/box/'))id=id.replace('entry/box/','entry/loft/')
-  if(/^corridor\/built-6910-1250-2110\/face[23]$/.test(id))id='corridor/built-6910-1250-2110/face1'
-  const kitchen=catalog.nodes.get('kitchen')
-  if(kitchen?.productId&&id?.startsWith('kitchen/')){
-    id=id.replace('kitchen/m2260/cab-2260-3600-1480','kitchen/m1660/cab-1660-3600-1480')
-      .replace('kitchen/m2260/kBase-2260-3400-0/drawer2','kitchen/m1660/kBase-1660-3400-0/drawer2')
-    if(/^kitchen\/m[0-9]+$/.test(id))return kitchen.children.find(n=>n.id===id||n.id.startsWith(id+'/'))
-  }
-  return catalog.nodes.get(id)||kitchen?.children.find(n=>n.module&&id==='kitchen/m'+n.module.id)
-}
-
 // Один и тот же предмет может быть виден из двух комнат. Владение определяется по объекту,
 // а не по названию, иначе теряются одноимённые предметы и часть чайника на стыке секций.
 function furnitureCatalog(plan=objects){

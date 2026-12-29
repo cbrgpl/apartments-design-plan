@@ -364,7 +364,7 @@
       return openFurniture(id)
     }
     if(serviceViews.includes(hash))return openPlumbing(serviceViews.indexOf(hash))
-    if(hash==='rooms'||hash==='schemes'){
+    if(hash==='schemes'){
       if(modal.open)modal.close()
       main.classList.toggle('show',mobile());showCatalog()
     }else if(/^room-\d+$/.test(hash)&&one(hash.slice(5)))openRoom(+hash.slice(5))

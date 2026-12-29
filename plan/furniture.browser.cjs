@@ -40,7 +40,7 @@ async function checkOverlay(p,selector='.fTune'){
 }
 test('Выбор, монтаж ящика, ход в 3D, проекции и печатная ведомость',async t=>{
   const {p,open}=await viewer(t)
-  await open('kitchen')
+  await open('item-kitchen')
   await p.click('[data-menu=file]')
   assert(await p.locator('[data-sheet]').isVisible())
   await p.keyboard.press('Escape')
@@ -102,7 +102,7 @@ test('Выбор, монтаж ящика, ход в 3D, проекции и п�
 
 test('Переходы между изделиями, дверцы, доступ, свет и контроль содержимого',async t=>{
   const {p,open}=await viewer(t)
-  await open('kitchen')
+  await open('item-kitchen')
   await p.click('[data-info=remarks]')
   // Две 300-мм створки над ПММ не задевают плафон 5.
   assert.equal(await p.locator('[data-test-door]').count(),0)
@@ -332,7 +332,7 @@ test('Телефон · доступность чертежей и перехо�
   assert(!await p.locator('.kSide').isVisible())
   for(const [width,height] of [[320,640],[375,812],[740,360],[1024,768]]){
     await p.setViewportSize({width,height})
-    for(const hash of ['kitchen','entry','cats','item-laundry','item-bedroom','item-corridor','corridor-storage','corridor-access','item-basin','item-sofa','item-office','item-study','plumbing','room-7']){
+    for(const hash of ['item-kitchen','item-entry','item-cats','item-laundry','item-bedroom','item-corridor','corridor-storage','corridor-access','item-basin','item-sofa','item-office','item-study','plumbing','room-7']){
       await open(hash)
       const bad=await p.evaluate(()=>[...document.querySelectorAll('#modal,#modal>.row,.kBoard,.kTabs,.fBar,.kSide')].filter(e=>e.clientWidth&&e.clientWidth+2<e.scrollWidth).map(e=>e.className))
       assert.deepEqual(bad,[],hash+' / '+width+' / '+bad.join(', '))
@@ -343,7 +343,7 @@ test('Телефон · доступность чертежей и перехо�
 
 test('Отдельный образец использует просмотрщик без переноса на план',async t=>{
   const {p,open}=await viewer(t)
-  await open('kitchen')
+  await open('item-kitchen')
   const same=await p.evaluate(()=>{
     const original=JSON.stringify(objects)
     const frame=furnitureFrame([0,0,0,560,600,800],1)
@@ -371,7 +371,7 @@ test('Отдельный образец использует просмотрщ�
 
 test('Комнаты и схемы · единый список, поиск, переходы к плану и чертежам',async t=>{
   const {p}=await viewer(t)
-  await p.goto('http://4c.test/viewer.html?v=6#rooms')
+  await p.goto('http://4c.test/viewer.html?v=6#schemes')
   const catalog=p.locator('#schemeList')
   const search=catalog.getByRole('searchbox')
   await search.waitFor()
@@ -409,7 +409,7 @@ test('Комнаты и схемы · единый список, поиск, п�
   assert(await p.isVisible('#quickFilters'))
   await p.click('#listTab')
   assert(await p.isVisible('#results'))
-  await p.goto('http://4c.test/viewer.html?v=6#schemes')
+  await p.reload()
   await catalog.waitFor()
   assert(await catalog.isVisible())
   assert.equal(await catalog.locator('summary:visible').count(),10)
@@ -439,8 +439,8 @@ test('Телефон · возврат к выбранной комнате че
   assert(!await p.isVisible('#schemeList input'))
   assert.deepEqual(await header.boundingBox(),top)
   assert.deepEqual(await tab.boundingBox(),bottom)
-  await p.goto('http://4c.test/viewer.html?v=6#rooms')
-  assert(await p.isVisible('#schemeList input'))
+  await p.reload()
+  await p.locator('#schemeList input').waitFor()
   await p.tap('#schemeList [data-whole]')
   assert.equal(await p.innerText('#percent'),'100%')
   await p.goto('http://4c.test/library.html')
@@ -569,6 +569,21 @@ test('Дерево · независимые группы, выделение и
   assert.equal(await p.locator('[data-branch][aria-expanded=true]').count(),2)
 })
 
+test('Чертежи открываются только по актуальным идентификаторам',async t=>{
+  const {p,open}=await viewer(t)
+  await p.goto('http://4c.test/viewer.html?v=6')
+  await p.locator('#schemeList [data-open=kitchen]').waitFor({state:'attached'})
+  for(const hash of ['kitchen','item-kitchen/m1660','item-entry/box','item-corridor/built-6910-1250-2110/face3']){
+    await p.evaluate(hash=>new Promise(resolve=>{
+      window.addEventListener('hashchange',()=>resolve(),{once:true})
+      location.hash=hash
+    }),hash)
+    assert.equal(await p.locator('#modal').isVisible(),false,hash)
+  }
+  await open('item-kitchen')
+  assert.equal(await p.getAttribute('.fStudy','data-drawing-id'),'kitchen')
+})
+
 test('Кухня · независимый выбор тумбы и шкафа над ней',async t=>{
   const {p,open}=await viewer(t)
   const base='kitchen/m1660/kBase-1660-3400-0',upper='kitchen/m1660/cab-1660-3600-1480'
@@ -582,7 +597,7 @@ test('Кухня · независимый выбор тумбы и шкафа �
     await p.locator('.productWidget #partPanel').waitFor()
     return p.locator('.productWidget #partPanel small').innerText()
   }
-  await open('kitchen')
+  await open('item-kitchen')
   assert.match(await highlight(base),/900 × 560 × 865/)
   await p.click('[data-visible="'+base+'"]')
   assert.match(await highlight(upper),/900 × 360 × 970/)
@@ -610,7 +625,7 @@ test('Кухня · независимый выбор тумбы и шкафа �
   assert.doesNotMatch(await p.innerText('.fSideBody'),/направляющ|сковород/i)
   await p.click('[data-canvas-back]')
   assert.equal(await p.getAttribute('.fStudy','data-drawing-id'),'kitchen')
-  await open('item-kitchen/m1660')
+  await open('item-'+base)
   assert.equal(await p.getAttribute('.fStudy','data-drawing-id'),base)
 })
 

@@ -265,7 +265,7 @@ test('English pages, history, drawings and model loading errors',async t=>{
   page.on('pageerror',e=>errors.push(e.message))
   for(const [path,ready] of [
     ['','#map .target'],['library.html','article.card'],['viewer.html?v=6&history=1','.commitCard'],
-    ['storage06.html','main section'],['?page=furniture&model=kitchen&drawing=1','.productWidget canvas'],
+    ['storage06.html','main section'],['?page=furniture&model=kitchen','.productWidget canvas'],
     ['?page=hardware&model=runner','#widget #progress'],['viewer.html?v=6#item-kitchen','.productWidget canvas']
   ]){
     await page.goto(base+path)
@@ -333,7 +333,7 @@ test('Кухня · единое окно, деталь, поиск, возвр�
     assert.equal(await p.locator('.card:visible').count(),1)
     await p.goto(switched)
     await p.locator('#modal .fStudy[data-unit=entry] .productWidget #sheet').waitFor()
-    await p.goto(list+'&model=kitchen&drawing=1&part='+top.replace('/','__'))
+    await p.goto(list+'&model=kitchen&part='+top.replace('/','__'))
     await p.locator('.fCrumbs[data-node="'+top+'"]').waitFor()
     await p.locator('.productWidget #sheet').waitFor()
     assert.equal(await p.locator('.productWidget select').inputValue(),top.replace('/','__'))

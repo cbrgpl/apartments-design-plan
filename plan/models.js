@@ -145,7 +145,6 @@ export async function furniture(cards,products){
     const size=inspect(model).get(model.root.id).size
     const url=new URL(location.href)
     url.searchParams.delete('part')
-    url.searchParams.delete('drawing')
     url.searchParams.set('model',key)
     return '<article class="card"><a href="'+esc(url.href)+'" data-model="'+key+'" aria-haspopup="dialog">'+
       '<div class="preview"><canvas width="480" height="300" aria-hidden="true"></canvas></div>'+

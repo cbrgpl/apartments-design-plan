@@ -25,7 +25,6 @@ const paths={
 const icon=name=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'
 for(const el of document.querySelectorAll('[data-icon]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon))
 const params=new URLSearchParams(location.search)
-if(params.has('view'))location.replace('library.html'+location.search+location.hash)
 const page=params.get('page'), hardware=page==='hardware', library=hardware||page==='furniture'
 function sceneURL(file,id){
   const url=new URL((location.protocol==='file:'?'../':'')+'walk/'+file+'.html',location.href)
@@ -107,7 +106,7 @@ async function start(){
       location.replace('http://127.0.0.1:8766/'+location.search)
       return
     }
-    const {directory,furniture}=await import('./models.js?v=06cq6')
+    const {directory,furniture}=await import('./models.js?v=06cq7')
     if(hardware)directory($('cards'),$('filters'),filterLink,markFilter,filter)
     else await furniture($('cards'),products.filter(p=>!current||p.room===current.id))
     filter()
@@ -131,7 +130,6 @@ function furnitureLink(unit,node,modelPart){
   const url=new URL(location.href)
   const product=products.find(p=>p.id===unit.id)
   url.searchParams.set('model',unit.id)
-  url.searchParams.delete('drawing')
   if(node===unit&&!modelPart)url.searchParams.delete('part')
   else url.searchParams.set('part',modelPart||product?.aliases?.[node.id]||node.id.replaceAll('/','__'))
   if(url.href!==location.href)history.replaceState(history.state,'',url)

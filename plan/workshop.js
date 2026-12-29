@@ -190,7 +190,7 @@ function openFurniture(id,initial={},origin=null){
   const alternate=initial.unfolded!==undefined&&initial.unfolded!==extended
   const sample=!!id?.children?.length
   const catalog=sample?furnitureIndex([id]):furnitureCatalog(alternate?layout06(revisions[5],initial.unfolded):objects)
-  const target=sample?id:typeof id==='object'?catalog.byItem.get(id):furnitureNode(catalog,id)
+  const target=sample?id:typeof id==='object'?catalog.byItem.get(id):catalog.nodes.get(id)
   if(!target){
     if(typeof id==='string'&&id.split('/')[0]==='kitchen'&&!catalog.kitchen)
       dialog('Кухонный гарнитур','<p role="alert">'+esc(window.apartmentLanguage.t('modelError'))+'</p>')

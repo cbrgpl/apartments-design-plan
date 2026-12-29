@@ -165,8 +165,9 @@ function drawingHistory(root,back){
   function clearLink(){
     if(location.href!==address)return
     const url=new URL(address)
-    if(!['#rooms','#schemes'].includes(url.hash))url.hash=''
-    for(const key of ['model','drawing','part'])url.searchParams.delete(key)
+    if(url.hash!=='#schemes')url.hash=''
+    url.searchParams.delete('model')
+    url.searchParams.delete('part')
     if(url.href!==address)history.replaceState(history.state,'',url)
   }
   function pop(){
