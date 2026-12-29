@@ -19,8 +19,6 @@
       sets:{one:'{count} set',other:'{count} sets'},rooms:{one:'{count} room',other:'{count} rooms'},
       results:'Results · {count}',empty:'No results',loading:'Loading model…',opening:'Opening {name}…',
       modelError:'Could not load the model. Reload the page.',
-      invalidSnapshot:'Invalid project snapshot. Check model.js or open a GLB file.',
-      noSnapshot:'Project snapshot unavailable. Open a GLB file or run walk/start.py.',
       webgl:'WebGL is unavailable. Check hardware acceleration in your browser.',
       fileError:'Could not read the file.',restoring:'Waiting for 3D graphics to recover…',
       action:'{action} · {target}',language:'Language'
@@ -36,8 +34,6 @@
       rooms:{one:'{count} помещение',few:'{count} помещения',many:'{count} помещений',other:'{count} помещения'},
       results:'Найдено · {count}',empty:'Ничего не найдено',loading:'Загрузка модели…',opening:'Открываю {name}…',
       modelError:'Не удалось загрузить модель. Обновите страницу.',
-      invalidSnapshot:'Снимок проекта повреждён. Проверьте model.js или откройте GLB.',
-      noSnapshot:'Нет снимка проекта. Откройте GLB или запустите walk/start.py.',
       webgl:'Нет доступа к WebGL. Проверьте аппаратное ускорение браузера.',
       fileError:'Не удалось прочитать файл.',restoring:'Ожидаю восстановления 3D…',
       action:'{action} · {target}',language:'Язык'

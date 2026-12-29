@@ -200,7 +200,7 @@ function openFurniture(id,initial={},origin=null){
   const target=sample?id:typeof id==='object'?catalog.byItem.get(id):furnitureNode(catalog,id)
   if(!target)return
   if(location.protocol==='file:'&&(!initial.tab||initial.tab==='drawing')){
-    location.href='http://127.0.0.1:8765/viewer.html?v=6#item-'+target.id
+    location.href='http://127.0.0.1:8766/viewer.html?v=6#item-'+target.id
     return
   }
   const unit=furnitureLineage(target)[0]

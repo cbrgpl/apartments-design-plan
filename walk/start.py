@@ -1,42 +1,42 @@
 #!/usr/bin/env python3
 """Локальный просмотр. Отслеживает сохранение модели, без записи в исходник."""
 import argparse
-import base64
 import json
 import modules
-import os
 import subprocess
 import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 PLAN = ROOT.parent / 'plan'
 parser = argparse.ArgumentParser()
-parser.add_argument('source', nargs='?', type=Path, default=ROOT.parent / 'model')
+parser.add_argument('source', nargs='?', type=Path, help='Файл или каталог для локального просмотра и слежения')
 parser.add_argument('--scene', default='', help='Имя сцены Blender')
-parser.add_argument('--port', type=int, default=8765)
-mode = parser.add_mutually_exclusive_group()
-mode.add_argument('--once', action='store_true', help='Только обновить снимок')
-mode.add_argument('--snapshot', action='store_true', help='Показывать готовый снимок без экспорта и слежения')
+parser.add_argument('--port', type=int, default=8766)
 args = parser.parse_args()
-source = args.source.resolve()
-snapshot = ROOT / 'model.js'
-status = dict(version='', state='wait', name='')
+source = (args.source or ROOT.parent / 'model').resolve()
+published = ROOT / 'apartment.glb'
+model = (published.read_bytes(), str(published.stat().st_mtime_ns), published.name)
+status = dict(version=model[1], state='ready', name=published.name)
 
 
 def latest():
     files = source.iterdir() if source.is_dir() else [source]
     models = [f for f in files if f.suffix.lower() in ('.blend','.glb') and f.is_file() and not f.is_symlink()]
     if not models:
+        if not args.source and not args.scene:
+            return None
         raise FileNotFoundError('В папке нет .blend и .glb')
     f = max(models, key=lambda p: p.stat().st_mtime_ns)
     return f, f.stat().st_mtime_ns, f.stat().st_size
 
 
 def publish(key):
+    global model
     f = key[0]
     status.update(state='export', name=f.name)
     print('Подготовка',f.name,flush=True)
@@ -54,21 +54,17 @@ def publish(key):
             raise ValueError('Нужен целый GLB 2.0')
         if key != latest():
             raise RuntimeError('Файл изменился при экспорте')
-        version = str(time.time_ns())
-        temp = Path(tmp)/'model.js'
-        temp.write_text('window.tourSnapshot='+json.dumps(dict(name=f.name,version=version,
-            data=base64.b64encode(data).decode()))+';\n')
-        os.replace(temp,snapshot)
-        status.update(state='ready', version=version)
+        # Локальные изменения не перезаписывают GLB, публикуемый вместе с сайтом.
+        model = (data, str(time.time_ns()), f.name)
+        status.update(state='ready', version=model[1])
         print('Готово',f.name,len(data),'байт',flush=True)
 
 
-def watch():
-    last = None
+def watch(last=None):
     while True:
         try:
             key = latest()
-            if key != last:
+            if key and key != last:
                 time.sleep(.8)
                 if latest() == key:
                     last = key
@@ -85,10 +81,12 @@ class Local(BaseHTTPRequestHandler):
         if self.headers.get('Host') not in {f'127.0.0.1:{args.port}',f'localhost:{args.port}'}:
             return self.send_error(403)
         path = self.path.split('?',1)[0]
+        version = None
         if path=='/status':
             body,kind=json.dumps(status).encode(),'application/json'
-        elif args.snapshot and path=='/walk/model.js':
-            body,kind=snapshot_bytes,'text/javascript'
+        elif path=='/walk/apartment.glb':
+            body, version, filename = model
+            kind = 'model/gltf-binary'
         else:
             if path=='/walk':
                 self.send_response(302)
@@ -96,7 +94,9 @@ class Local(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             if path.startswith('/modules/'):
-                asset = modules.files.get(path[9:])
+                # Редакцию изделия можно сменить при работающем сервере.
+                assets = modules.products() if path.startswith('/modules/products/') else modules.files
+                asset = assets.get(path[9:])
                 if not asset:
                     return self.send_error(404)
                 root, name = asset.parent, asset.name
@@ -106,7 +106,7 @@ class Local(BaseHTTPRequestHandler):
                     return self.send_error(404)
             elif path.startswith('/walk/'):
                 root, name = ROOT, path[6:] or 'index.html'
-                if name not in {'index.html','style.css','project.css','model.js','vendor/three.js','app.js',
+                if name not in {'index.html','style.css','project.css','vendor/three.js','app.js',
                                 'controls.js','navigation.js','simulation.js','solar.js','light.js',
                                 'windows.js','outside.js','overhead.js','home-link.js',
                                 'voxel.html'}:
@@ -128,7 +128,10 @@ class Local(BaseHTTPRequestHandler):
                 return self.send_error(404)
             kind = types[file.suffix]
         self.send_response(200)
-        self.send_header('Content-Type',kind if kind=='image/webp' else kind+'; charset=utf-8')
+        if version:
+            self.send_header('X-Model-Version',version)
+            self.send_header('X-Model-Name',quote(filename))
+        self.send_header('Content-Type',kind if kind in {'image/webp','model/gltf-binary'} else kind+'; charset=utf-8')
         self.send_header('Content-Length',str(len(body)))
         self.send_header('Cache-Control','no-store')
         self.send_header('Cross-Origin-Resource-Policy','same-origin')
@@ -140,17 +143,9 @@ class Local(BaseHTTPRequestHandler):
 
 
 if __name__=='__main__':
-    if args.once:
-        publish(latest())
-    else:
-        with ThreadingHTTPServer(('127.0.0.1',args.port),Local) as server:
-            print(f'http://127.0.0.1:{args.port}/',flush=True)
-            if args.snapshot:
-                snapshot_bytes = snapshot.read_bytes()
-                data = json.loads(snapshot_bytes.removeprefix(b'window.tourSnapshot=').rstrip(b';\n'))
-                status.update(state='ready', name=data['name'], version=data['version'])
-                del data
-                print('Готово',status['name'],flush=True)
-            else:
-                threading.Thread(target=watch,daemon=True).start()
-            server.serve_forever()
+    with ThreadingHTTPServer(('127.0.0.1',args.port),Local) as server:
+        print(f'http://127.0.0.1:{args.port}/',flush=True)
+        # По умолчанию сразу показываем согласованный GLB и следим за следующими сохранениями.
+        last = None if args.source or args.scene else latest()
+        threading.Thread(target=watch,args=(last,),daemon=True).start()
+        server.serve_forever()

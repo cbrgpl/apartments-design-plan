@@ -494,59 +494,24 @@ async function openFile(f) {
     if(ticket===pending)fetching=false
   }
 }
-const embedded=$('snapshot')
-const publishedModel=document.currentScript?.dataset.model
+const projectURL=document.currentScript.dataset.model
 async function project(preserve=false) {
   const ticket=++pending
   fetching=true
-  if(publishedModel){
-    try{
-      notice({id:'loading'})
-      const response=await fetch(publishedModel)
-      if(!response.ok)throw Error(response.status)
-      const bytes=new Uint8Array(await response.arrayBuffer())
-      if(ticket===pending && await load(bytes,'Apartment 4C · 06cp',ticket,preserve)){
-        local=false
-        $('reset').hidden=true
-      }
-    }catch{
-      if(ticket===pending)notice({id:'modelError'},active?6500:0)
-    }finally{if(ticket===pending)fetching=false}
-    return
-  }
-  const el=document.createElement('script')
-  el.src='model.js?v='+Date.now()
-  el.onload=async()=>{
-    el.remove()
-    try {
-      const data=embedded?JSON.parse(embedded.textContent):window.tourSnapshot
-      delete window.tourSnapshot
-      if(ticket!==pending)return
-      if(typeof data?.data!=='string' || !data.data)throw Error()
-      let bytes
-      if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(data.data)
-      else{
-        const raw=atob(data.data)
-        bytes=new Uint8Array(raw.length)
-        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
-      }
-      if(await load(bytes,data.name,ticket,preserve)){
-        version=data.version
-        local=false
-        $('reset').hidden=true
-      }
-    } catch {
-      notice({id:'invalidSnapshot'},active?6500:0)
-    } finally {if(ticket===pending)fetching=false}
-  }
-  el.onerror=()=>{
-    el.remove()
-    if(ticket!==pending)return
-    fetching=false
-    notice({id:'noSnapshot'})
-  }
-  if(embedded)el.onload()
-  else document.head.append(el)
+  try{
+    notice({id:'loading'})
+    const response=await fetch(projectURL)
+    if(!response.ok)throw Error(response.status)
+    const bytes=new Uint8Array(await response.arrayBuffer())
+    const name=decodeURIComponent(response.headers.get('X-Model-Name')||'apartment.glb')
+    if(ticket===pending && await load(bytes,name,ticket,preserve)){
+      version=response.headers.get('X-Model-Version')
+      local=false
+      $('reset').hidden=true
+    }
+  }catch{
+    if(ticket===pending)notice({id:'modelError'},active?6500:0)
+  }finally{if(ticket===pending)fetching=false}
 }
 $('reset').onclick=()=>project()
 try {
@@ -570,8 +535,8 @@ try {
   let last=performance.now()
   engine.setAnimationLoop(now=>{step(clamp((now-last)/1000,0,.16));last=now})
   project()
-  if(!embedded && !publishedModel && location.protocol.startsWith('http'))setInterval(async()=>{
-    if(local || fetching || document.hidden)return
+  setInterval(async()=>{
+    if(!version || local || fetching || document.hidden)return
     try{
       const res=await fetch('/status',{cache:'no-store'})
       if(!res.ok)return

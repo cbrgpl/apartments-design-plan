@@ -1,4 +1,4 @@
-"""Собрать статический сайт из планировки, без Blender и локального снимка."""
+"""Собрать статический сайт из планировки и подготовленного GLB."""
 import hashlib
 import shutil
 import sys
@@ -44,7 +44,7 @@ shutil.copyfile(walk/model.name, model)
 version = hashlib.sha256(model.read_bytes()).hexdigest()[:12]
 loader = hashlib.sha256((app/'app.js').read_bytes()).hexdigest()[:12]
 html = page.read_text().replace('../plan/', '../')
-html = html.replace('<script src="app.js">', f'<script src="app.js?v={loader}" data-model="{model.name}?v={version}">')
+html = html.replace('<script src="app.js" data-model="apartment.glb">', f'<script src="app.js?v={loader}" data-model="{model.name}?v={version}">')
 assert 'data-model="apartment.glb?' in html and not (app/'model.js').exists()
 page.write_text(html)
 

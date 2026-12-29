@@ -8,7 +8,7 @@ const {english,t,locale}=context.window.apartmentLanguage
 assert.equal(locale,'en')
 assert.equal(t('sets',{count:1}),'1 set')
 assert.equal(t('rooms',{count:10}),'10 rooms')
-assert.match(t('noSnapshot'),/Project snapshot/)
+assert.match(t('modelError'),/Could not load the model/)
 const check=value=>assert.doesNotMatch(english(value),/\p{Script=Cyrillic}/u,value)
 const digits=s=>s.replace(/3D/g,'').replace(/\D/g,'').split('').sort()
 for(const [source,value] of Object.entries(context.window.apartmentEnglish)){

@@ -6,7 +6,7 @@ const {chromium}=require('playwright')
 test('Планировка, обе 3D-сцены, параметрический шкаф и справочник',async t=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
   t.after(()=>browser.close())
-  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  const base=process.env.SITE_URL||'http://127.0.0.1:8766/'
   for(const mobile of [true,false]){
     const viewport=mobile?{width:360,height:780}:{width:1280,height:820}
     const page=await browser.newPage({locale:'ru-RU',viewport,isMobile:mobile,hasTouch:mobile})
@@ -57,9 +57,11 @@ test('Планировка, обе 3D-сцены, параметрический
     }
     await page.goto(base+'?room=1')
     await tap('#detail a[href*="walk/index"]')
+    assert.equal(new URL(page.url()).origin,new URL(base).origin)
     await page.waitForFunction(()=>document.querySelector('#places')?.selectedOptions[0]?.textContent==='Спальня')
     await tap('#home')
     await tap('#sections a[href*="voxel"]')
+    assert.equal(new URL(page.url()).origin,new URL(base).origin)
     await page.waitForFunction(()=>document.querySelector('#room')?.value==='1')
     await tap('#home')
     await tap('#sections a:first-child')
@@ -83,7 +85,7 @@ test('Чертежи всех изделий в библиотеке и со с�
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  const base=process.env.SITE_URL||'http://127.0.0.1:8766/'
   const el=s=>page.locator(s)
   await page.route('**/*', route=>{
     const url=new URL(route.request().url())
@@ -121,7 +123,7 @@ test('Чертежи всех изделий в библиотеке и со с�
 test('Повторные нажатия на плане идут по одной ветви до детали',async t=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
   t.after(()=>browser.close())
-  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  const base=process.env.SITE_URL||'http://127.0.0.1:8766/'
   for(const mobile of [false,true]){
     const viewport=mobile?{width:320,height:568}:{width:1280,height:800}
     const p=await browser.newPage({locale:'ru-RU',viewport,isMobile:mobile,hasTouch:mobile})
@@ -187,7 +189,7 @@ test('Повторные нажатия на плане идут по одной
 test('Язык браузера, английский по умолчанию и ручной выбор между страницами',async t=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
   t.after(()=>browser.close())
-  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  const base=process.env.SITE_URL||'http://127.0.0.1:8766/'
   for(const [locale,expected] of [['en-GB','en'],['fr-FR','en'],['ru-RU','ru']]){
     const p=await browser.newPage({locale,viewport:{width:360,height:780},isMobile:true,hasTouch:true})
     p.setDefaultTimeout(10000)
@@ -244,7 +246,7 @@ test('Язык браузера, английский по умолчанию и
 test('English pages, history, drawings and model loading errors',async t=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--no-proxy-server']})
   t.after(()=>browser.close())
-  const base=process.env.SITE_URL||'http://127.0.0.1:8765/'
+  const base=process.env.SITE_URL||'http://127.0.0.1:8766/'
   const page=await browser.newPage({locale:'en-US'})
   page.setDefaultTimeout(15000)
   const errors=[]
@@ -266,11 +268,11 @@ test('English pages, history, drawings and model loading errors',async t=>{
     })
     assert.deepEqual(untranslated,[],path)
   }
-  await page.route(/\/walk\/(model\.js|apartment\.glb)(\?|$)/,route=>route.abort())
+  await page.route(/\/walk\/apartment\.glb(\?|$)/,route=>route.abort())
   await page.goto(base+'walk/')
-  await page.waitForFunction(()=>/Project snapshot unavailable|Could not load the model/.test(document.querySelector('#toast').textContent))
+  await page.waitForFunction(()=>/Could not load the model/.test(document.querySelector('#toast').textContent))
   await page.locator('#home').click()
   await page.locator('#language').selectOption('ru')
-  assert.match(await page.locator('#toast').textContent(),/Нет снимка|Не удалось загрузить/)
+  assert.match(await page.locator('#toast').textContent(),/Не удалось загрузить/)
   assert.deepEqual(errors,[])
 })

@@ -28,10 +28,8 @@ for(const el of document.querySelectorAll('[data-icon]'))el.insertAdjacentHTML('
 const params=new URLSearchParams(location.search)
 if(params.has('view'))location.replace('library.html'+location.search+location.hash)
 const page=params.get('page'), hardware=page==='hardware', library=hardware||page==='furniture'
-const localPlan=location.port==='8766'&&['localhost','127.0.0.1'].includes(location.hostname)
 function sceneURL(file,id){
   const url=new URL((location.protocol==='file:'?'../':'')+'walk/'+file+'.html',location.href)
-  if(localPlan)url.port=8765
   if(id)url.searchParams.set('room',id)
   return url
 }
@@ -105,7 +103,7 @@ async function start(){
     }
     search.oninput=filter
     if(location.protocol==='file:'){
-      location.replace('http://127.0.0.1:8765/'+location.search)
+      location.replace('http://127.0.0.1:8766/'+location.search)
       return
     }
     const modal=$('model')

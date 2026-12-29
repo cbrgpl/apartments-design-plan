@@ -20,11 +20,17 @@ files.update({
     'three.LICENSE': three/'LICENSE',
 })
 
-# Каждая карточка ссылается на конкретную редакцию, ранние версии остаются в Git.
-for item in json.loads((project/'plan/products.json').read_text()):
-    files['products/'+item['id']+'.json'] = project/'furniture'/item['file']
-    if 'unfolded' in item:
-        files['products/'+item['id']+'-open.json'] = project/'furniture'/item['unfolded']
+def products():
+    result = {}
+    for item in json.loads((project/'plan/products.json').read_text()):
+        key = 'products/' + item['id']
+        result[key+'.json'] = project/'furniture'/item['file']
+        if 'unfolded' in item:
+            result[key+'-open.json'] = project/'furniture'/item['unfolded']
+    return result
+
+
+files.update(products())
 
 
 if __name__ == '__main__':
