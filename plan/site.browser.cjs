@@ -150,7 +150,7 @@ test('Повторные нажатия на плане идут по одной
     const seat=await point(1250,1930)
     const pair='sofa__pairSeat-650-1550-0',module=pair+'__seat1',pad=module+'_seatPad2'
     for(const id of ['sofa',pair,module,pad,pad]){
-      await tap(seat)
+      await tap(id===pair?await point(1000,1930):seat)
       await picked(id)
       assert.deepEqual(await point(1250,1930),seat)
     }
@@ -159,8 +159,14 @@ test('Повторные нажатия на плане идут по одной
     await picked(module)
     await tap(seat)
     await picked(pad)
+    await p.locator('#detail a').click()
+    await p.locator('#modal[open] .productWidget #sheet').waitFor()
+    assert.equal(await p.locator('.productWidget select').inputValue(),pad)
+    await p.locator('#modal > .row > #close').click()
+    await p.waitForURL(url=>!url.searchParams.has('model'))
+    await picked(pad)
     await tap(await point(1700,1930))
-    await picked('sofa')
+    await picked(pair+'__seat0')
     await p.locator('[data-mode=sizes]').click()
     const table=await point(2400,3710)
     await tap(table)

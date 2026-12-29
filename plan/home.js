@@ -111,7 +111,7 @@ async function start(){
     else await furniture($('cards'),products.filter(p=>!current||p.room===current.id))
     filter()
   }else{
-    const {startMap}=await import('./map.js?v=06cq8')
+    const {startMap}=await import('./map.js?v=06cq9')
     startMap(linkRooms,markFilter)
   }
   if(hardware)return
@@ -145,8 +145,10 @@ function openProduct(query){
   const part=query.get('part')
   const alias=Object.entries(product.aliases||{}).find(([,id])=>id===part)?.[0]
   const target=alias||(part?.startsWith(product.id+'__')?part.replaceAll('__','/'):product.id)
-  // В JSON шкафа есть группы без отдельной позиции на плане.
-  openFurniture(target,part&&target===product.id?{modelPart:part}:{})
+  // Часть узлов, например подушки дивана, существует только в модели изделия.
+  const modelOnly=part&&(target===product.id||!furnitureCatalog().nodes.has(target))
+  if(modelOnly)openFurniture(product.id,{modelPart:part})
+  else openFurniture(target)
 }
 
 function furnitureLocate(id,unfolded){

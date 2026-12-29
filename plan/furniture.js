@@ -26,6 +26,29 @@ function furnitureLineage(node){
   for(let n=node;n;n=n.parent)path.unshift(n)
   return path
 }
+// Продолжаем путь от общего предка. При смене ветви выбирается соседний узел.
+function nextFurnitureNode(path,selected=[]){
+  return path.find((node,i)=>node.id!==selected[i]?.id)??path.at(-1)
+}
+function furnitureChildAt(children,{x,y},lo,hi,boxOf=n=>n.box){
+  let best,top=-Infinity
+  for(const child of children){
+    const [a,b,z,A,B,Z]=boxOf(child)
+    const visible=lo===hi?z<=lo&&lo<=Z:z<hi&&Z>lo
+    if(!visible||x<a||x>A||y<b||y>B)continue
+    const level=Math.min(hi,Z)
+    if(level>=top){best=child;top=level}
+  }
+  return best
+}
+function furniturePathAt(item,point,lo,hi){
+  const path=furnitureLineage(item)
+  while(item?.children){
+    item=furnitureChildAt(item.children,point,lo,hi)
+    if(item)path.push(item)
+  }
+  return path
+}
 function furnitureGroup(key,name,children,extra={}){
   return {key,name,kind:'group',children,box:bounds(children.map(n=>n.box)),...extra}
 }

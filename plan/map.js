@@ -3,13 +3,10 @@ import {loadProduct} from './product-data.js'
 
 // Порядок SVG задаёт первый предмет. Внутри него смотрим сверху в пределах текущего среза.
 const high=1350
-function contains(box,{x,y}){
-  return x>=box[0]&&x<=box[3]&&y>=box[1]&&y<=box[4]&&box[2]<high&&box[5]>0
-}
 async function pickPath(item,point){
   const lineage=furnitureLineage(item)
   const unit=lineage[0],product=products.find(p=>p.id===unit.id)
-  const planPath=()=>lineage.map(n=>({id:n.id,name:n.name,box:n.box,size:furnitureSize(n),
+  const planPath=()=>furniturePathAt(item,point,0,high).map(n=>({id:n.id,name:n.name,box:n.box,size:furnitureSize(n),
     href:'viewer.html?v=6#item-'+n.id}))
   if(!product)return planPath()
   const model=await loadProduct(product.id)
@@ -35,15 +32,7 @@ async function pickPath(item,point){
   if(!branch)return planPath()
   let parent=branch.at(-1)
   while(parent.children){
-    let top=-Infinity,next
-    for(const child of parent.children){
-      const {box}=describe(child)
-      const z=Math.min(high,box[5])
-      if(z>=top&&contains(box,point)){
-        top=z
-        next=child
-      }
-    }
+    const next=furnitureChildAt(parent.children,point,0,high,child=>describe(child).box)
     if(!next)break
     branch.push(next)
     parent=next
@@ -159,23 +148,20 @@ export function startMap(linkRooms,markFilter){
       return
     }
     const item=catalog.byItem.get(catalog.items[+piece.dataset.piece])
-    const tolerance=e.pointerType==='touch'?6:3
-    const same=pick?.item===item&&Math.hypot(point.x-pick.point.x,point.y-pick.point.y)*matrix.a<=tolerance
-    if(same){
-      if(pick.path&&pick.level+1===pick.path.length)return
-      pick.level++
-      if(pick.path)showPick()
-      return
-    }
-    const request=pick={item,point,level:0}
+    const unit=furnitureLineage(item)[0]
+    const previous=pick?.unit===unit?pick:null
+    const request=pick={unit}
     roomContext(roomList.find(r=>r.id===item.room))
     svg.classList.add('hasPiece')
+    // Два быстрых тапа могут прийти до загрузки одной и той же модели.
+    request.ready=Promise.all([pickPath(item,point),previous?.ready]).then(([path])=>{
+      const selected=previous?.path.slice(0,previous.level+1)
+      request.path=path
+      request.level=path.indexOf(nextFurnitureNode(path,selected))
+    })
     try{
-      const path=await pickPath(item,point)
-      if(request!==pick)return
-      pick.path=path
-      pick.level=Math.min(pick.level,path.length-1)
-      showPick()
+      await request.ready
+      if(request===pick)showPick()
     }catch(error){
       if(request===pick)selectRoom(selected)
       console.error(error)
