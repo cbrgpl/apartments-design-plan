@@ -51,18 +51,8 @@ function drawPart(k,w,h,n,outlet){
   switch(k){
     case 'workLight':return rect('#ffce61',2,'#a16d16',4)
     case 'radiator':return rect('#efdfc6',9,'#997954')+seq(10,i=>L('M16 '+(h*(i+.5)/10)+'h123','#b4926c',10))
-    case 'kTop':return rect('#efe9df',5,'#8a7860')+kitchen06.map(([x,width,label],i)=>
-      L('M'+(x-kitchen06[0][0]+width)+' 0v'+h,'#937c61',9,'none','27 15')+
-      (i===3?R(x-kitchen06[0][0]+3,7,width-6,h-14,'#c0dacd',5,'none')+T(x-kitchen06[0][0]+width/2,335,'300',102,'#275743',700):'')+
-      (i===4?R(x-kitchen06[0][0]+12,12,width-24,133,'#607481',8,'none')+T(x-kitchen06[0][0]+width/2,115,'ПММ',105,paper,600):'')
-    ).join('')
-    case 'kBase':case 'kGap':case 'oven':case 'dish':{
-      const label=k==='oven'?'Духовка':k==='dish'?'ПММ':k==='kGap'?'Для ПММ':n.startsWith('01')?kitchen06[0][2]:n.startsWith('02')?'Ящики':'Мойка'
-      const device=k==='dish'||k==='oven'
-      return rect(device?'#546572':k==='kGap'?'#b5d8c6':wood,6)+
-        L('M'+w*.2+' 50h'+w*.6,device?paper:ink,14)+
-        T(a,b+26,label,k==='kGap'?55:Math.min(98,w/3),device?paper:ink,600)
-    }
+    case 'oven':case 'dish':return rect('#546572',6)+L('M'+w*.2+' 50h'+w*.6,paper,14)+
+      T(a,b+26,k==='dish'?'ПММ':'Духовка',Math.min(98,w/3),paper,600)
     case 'kettle06':return L('M182 49Q310 110 182 171','#694b36',16)+
       C(117,110,101,'#fcf1d9','#885c36',12)+L('M35 86L6 54L55 36','#885c36',10,'#fcf1d9')+C(117,110,57,'#e7bd8e','#885c36',9)
     case 'coffee06':return rect('#425152',22,'#26383a')+R(25,22,w-50,174,'#748882',16)+
@@ -223,6 +213,17 @@ function drawPart(k,w,h,n,outlet){
   }
 }
 function symbol(o,parts){
+  if(o.bases){
+    const [x,y,,X,Y]=o.box
+    return R(x,y,X-x,Y-y,'#efe9df',5,'#8a7860')+o.bases.map(({box:[a,,,b],kind})=>
+      L('M'+a+' '+y+'V'+Y,'#937c61',9,'none','27 15')+
+      (kind==='kGap'?R(a+3,y+7,b-a-6,Y-y-14,'#c0dacd',5,'none'):
+        kind==='dish'?R(a+12,y+12,b-a-24,133,'#607481',8,'none'):'')).join('')
+  }
+  if(o.slot&&['kBase','kGap'].includes(o.kind)){
+    const [x,y,,X,Y]=o.box
+    return R(x,y,X-x,Y-y,o.kind==='kGap'?green:wood,5,ink,8)+T((x+X)/2,(y+Y)/2+28,X-x,94,ink,600)
+  }
   const whole=parts.length===o.parts.length
   if(parts.length&&(o.kind==='loftSlide'||o.sliding)){
     const {bottom,front,rear}=o.sliding?corridorSlide06:entrySlide06
@@ -294,61 +295,6 @@ function clearance(lo,hi,laundryOnly=false){
   return s
 }
 
-// После разворота стола часть фасадов находится по диагонали от его торца.
-function tableClearance06(i){
-  const [x,w]=kitchen06[i],front=i===3?lowerFront06:front06
-  const travel={2:550,3:470,4:600}[i]
-  return gap(table06,[[x,front-travel,0,x+w,front,865]])
-}
-
-function kitchenAccess(lo,hi,only='all'){
-  const show=key=>only==='all'||only===key
-  const tone='#a4512d'
-  const swing=(x,y,d)=>L('M'+(x+d)+' '+y+'a'+d+' '+d+' 0 0 0 -'+d+' -'+d,tone,11,'none','36 23')+
-    L('M'+x+' '+y+'v-'+d,tone,25)
-  let out=show('fridge')&&lo<1990?swing(microwave06.sides[0][0]-600,3340,600):''
-  const [x,y,,X,,Z]=microwave06.base
-  if(show('column')&&lo<Z&&hi>0)out+=L(`M${x} ${y}v-450h${X-x}v450`,tone,10,'#b86c3914','28 16')
-  if(show('cargo')&&lo<865&&hi>0)out+=L('M3460 '+lowerFront06+'v-470h300v470',tone,10,'#b86c3914','28 16')
-  const [,,base,hinge,,top]=microwave06.face
-  if(show('micro')&&hi>base&&lo<top)out+='<g transform="translate('+hinge+' 0) scale(-1 1)">'+swing(0,microwave06.face[1],480)+'</g>'
-  if(lo<865)for(const [i,d] of [[2,550],[4,600]]){
-    if(!show(i===2?'oven':'dish'))continue
-    const [x,w,label]=kitchen06[i]
-    out+=L('M'+x+' '+front06+'v-'+d+'h'+w+'v'+d+'Z',tone,13,'#b86c3922','35 16')+T(x+w/2,front06+40-d/2,label,100,tone,600)
-  }
-  if(lo<660&&hi>120){
-    const mark=(x,y,X,Y)=>L('M'+x+' '+y+'L'+X+' '+Y,tone,11)+C(x,y,17,tone,'none')+C(X,Y,17,tone,'none')+
-      R((x+X)/2-142,(y+Y)/2-76,284,152,tone,29,'none')+T((x+X)/2,(y+Y)/2+37,mm(Math.hypot(x-X,y-Y)),101,paper,600)
-    if(only==='all')out+=mark(155,1620,650,1620)+mark(2750,1900,3860,1900)
-    if(show('oven'))out+=mark(2750,sofaBack06,2860,front06-550)
-    for(const [device,i] of [['oven',2],['cargo',3],['dish',4]]){
-      if(!show(device)||only==='all'&&device==='oven')continue
-      const {x,y,X,Y}=tableClearance06(i)
-      out+=mark(x,y,X,Y)
-    }
-    if(only==='column'||only==='micro')out+=mark(1360,sofaBack06,1360,front06-(only==='micro'?480:450))
-    if(only==='fridge')out+=mark(155,3100,460,3100)
-  }
-  return out
-}
-
-// Одна размерная цепочка для фасада, интерактивной схемы и альбома.
-const ventilationLabels={hood06:'Вытяжка',duct06:'Канал'}
-function kitchenSize([x,y,z,X,Y,Z]){
-  return [X-x,Y-y,Z-z].join(' × ')
-}
-// Круглая миска в параллельной проекции. Центры обода и дна уже спроецированы.
-function kitchenBowl([x,y],bottom,r,tilt){
-  const base=r*.76,edge=r*tilt,stroke='#455f65'
-  const ellipse=(radius,fill)=>`<ellipse cx="${x}" cy="${y}" rx="${radius}" ry="${radius*tilt}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`
-  return '<g data-bowl="true">'+
-    L(`M${x-r} ${y} Q${x-r} ${bottom} ${x-base} ${bottom} q${base} ${2*base*tilt} ${2*base} 0 Q${x+r} ${bottom} ${x+r} ${y}Z`,stroke,3,'#afc6c7')+
-    L(`M${x-r} ${y}v5a${r} ${edge} 0 0 0 ${2*r} 0v-5`,stroke,3,'#f4f9f7')+
-    (tilt?ellipse(r,'#f8fcfb')+ellipse(r*.88,'#647f82'):'')+'</g>'
-}
-
-// Условные силуэты в размерах фасада. Те же детали используются в печатной развёртке.
 function kettleFace(){
   return '<g data-appliance="kettle" stroke-linejoin="round"><title>Чайник</title>'+
     L('M84 65H43Q12 65 12 107V144Q12 189 78 202',ink,22)+
@@ -357,106 +303,4 @@ function kettleFace(){
     R(75,22,116,23,ink,11,'none')+R(113,3,41,25,ink,10,'none')+
     R(109,80,35,129,'#c1e4eb',17,ink,6)+L('M110 119h20M110 151h20M110 183h20',ink,6)+
     R(48,255,184,24,ink,10,'none')+'</g>'
-}
-function ovenFace(){
-  return '<g data-appliance="oven"><title>Духовка</title>'+
-    R(4,4,592,604,'#364451',6,ink,5)+R(10,10,580,100,'#9db0b8',2,'none')+
-    [88,512].map(x=>C(x,60,33,'#e7eef0',ink,7)+L(`M${x} 32v24`,ink,7)).join('')+
-    R(212,27,176,66,'#293b46',9,'none')+T(300,77,'180°',50,'#fdd39a',600)+
-    R(48,135,504,25,'#dce8ed',9,'none')+R(62,198,476,346,'#1e303c',22,'#768b95',7)+
-    L('M95 249H505M95 490H505','#718695',7)+L('M89 309l42-42m-38 94 92-92','#58707d',10)+
-    L('M86 665H514M86 695H514','#344553',10)+'</g>'
-}
-function kitchenFace(){
-  const oak='#ebd2ac',sage='#c2dacf',glass='#344553',line='#516065'
-  const block=(x,z,w,h,f)=>R(x,2550-z-h,w,h,f,5,line,7)
-  // Стена внизу плана. Из комнаты ось X направлена влево, текст читается как обычно.
-  const text=(x,y,t,size=87,c=line)=>'<g transform="scale(-1 1)">'+T(-x,y,t,size,c,600)+'</g>'
-  const pull=(x,y,w)=>L('M'+(x+w*.25)+' '+y+'h'+w*.5,line,13)
-  let out=L('M0 0H4960V2550H0Z',line,8,'#fffcf6')+block(460,0,600,1990,'#d7e2e7')+
-    L('M460 1760H1060M1000 1220v450m0 170v200',line,15)+text(760,1080,'Холод.')+
-    L('M460 2575v205M1060 2575v205',line,6)+text(760,2750,'600')+text(1360,2750,'600')+
-    block(10,0,440,8,'#b9926b')+text(230,2300,'Миски',82)
-  for(const x of [17,237])out+=kitchenBowl([x+103,2550-77],2550-8,103,0)
-  const {sides,shelf,lid,face,base,upper}=microwave06
-  for(const [part,fill] of [[base,sage],[upper,paper],[shelf,'#cf9854'],[lid,oak],
-    ...sides.map(side=>[side,oak]),[face,'#566875']]){
-    const [x,,z,X,,Z]=part
-    out+=block(x,z,X-x,Z-z,fill)
-  }
-  out+=block(1156,1230,466,322,glass)+C(1108,1060,23,paper,'none')+
-    text(1389,1204,'СВЧ',90,paper)+text(1360,660,'Пенал',85)+pull(1060,860,600)+
-    L('M1078 1760H1642M1078 2160H1642',line,6)+
-    seq(3,i=>pull(1060,1430+395*i,600))
-  kitchen06.forEach(([x,w,label],i)=>{
-    out+=text(x+w/2,2750,w,99)+L('M'+x+' 2575v205',line,6)
-    if(i===2){
-      for(const [kind,box] of Object.entries(ventilation06)){
-        const [a,,z,A,,Z]=box,mid=(a+A)/2,cy=2550-(z+Z)/2-(kind==='hood06'?30:0)
-        out+=block(a,z,A-a,Z-z,kind==='hood06'?sage:'#d7e3e8')+
-          text(mid,cy-14,ventilationLabels[kind],67)+text(mid,cy+65,kitchenSize(box),53,'#214f49')
-      }
-      out+=block(x,1570,w,66,glass)+block(2920,1592,138,20,'#ffe6a5')+block(3262,1592,138,20,'#ffe6a5')
-    }else{
-      out+=block(x,1480,w,ceiling06-1480,paper)+pull(x,1000,w)
-      if(upperDishes06[i])out+=text(x+w/2,773,upperDishes06[i])
-    }
-    if(i===2)out+=block(x,0,w,865,'#556573')+'<g transform="translate('+(x+w)+' 1685) scale(-1 1)">'+ovenFace()+'</g>'+text(x+300,2090,'Духовка',80,paper)
-    else if(i===4)out+=block(x,0,w,865,'#bdcbd4')+pull(x,1780,w)+text(x+w/2,2160,'ПММ')
-    else{
-      out+=block(x,0,w,865,i===3?'#89bda5':sage)
-      if(i===5)out+=L('M'+(x+w/2)+' 1685V2550',line,6)
-      else if(i===0||i===1)for(const z of baseDrawerCuts06.slice(1,-1))out+=L('M'+x+' '+(2550-z)+'h'+w,line,6)
-      if(i===0)out+=text(x+w/2,2340,'Доски',80)
-      if(i===1)out+=text(x+w/2,1868,'Приборы и ножи',64)
-      if(i===3)out+=text(x+w/2,2225,'для ПММ',57)
-      out+=pull(x,1750,w)+text(x+w/2,i===0||i===1?2040:2110,label,88)
-    }
-  })
-  out+='<g transform="translate(2385 1370) scale(-1 1)">'+kettleFace()+'</g>'+
-    block(1710,900,355,407,'#536462')+block(1760,930,255,228,glass)+
-    block(1820,950,135,90,paper)+L('M1887 1392v85M1770 1325H2005','#c2d9cc',14)
-  out+=block(1660,865,3300,35,oak)+block(2870,900,580,16,glass)+block(4360,900,600,25,'#c8dde4')+
-    L('M4660 1625v-220q0-95-85-95h-32v62',line,20)+L('M4960 2575v205',line,6)
-  for(const [, [x,,z,X,,Z]] of workLights06)out+=block(x,z,X-x,Z-z,'#ffcf67')
-  return '<g transform="translate(4960 0) scale(-1 1)">'+out+'</g>'
-}
-
-// Центральный разрез пенала. По горизонтали глубина от фасада к стене.
-function microwaveSection(){
-  const {shelf,lid,body,face,base,upper}=microwave06
-  const box=([,y,z,,Y,Z],color)=>R(y-3220,2580-Z,Y-y,Z-z,color,1,'#40566a',5)
-  const call=(x,z,t)=>L('M'+x+' '+(2580-z)+'H835','#718691',5)+
-    '<text x="865" y="'+(2601-z)+'" font-size="63" fill="#233849">'+t+'</text>'
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2250 2830" font-family="Arial,sans-serif" role="img" aria-label="Разрез пенала СВЧ, размеры в миллиметрах">'+
-    R(0,0,2250,2680,'#faf8f4',16,'none')+R(740,25,32,2555,'#d9dfe1',0,'none')+
-    box(upper,paper)+kitchenShelves06(true).map(z=>R(156,2580-z-18,534,18,wood,0,ink,4)).join('')+box(lid,wood)+box(body,'#54697a')+box(face,'#263949')+
-    box(base,'#c2dacf')+box(shelf,'#df9e45')+T(365,1230,'СВЧ',85,paper,600)+
-    R(690,30,50,2550,'#f0ece1',0,'#728087',2)+
-    L('M140 1790H680M140 2190H680M60 2580H780',ink,5)+
-    L('M140 2610v115m0-55h600m0-60v115',ink,4)+T(440,2770,'600 мм',70,ink,600)+
-    call(690,2320,'Шкаф до потолка · 2 550')+call(690,1900,'Внутренняя полка')+
-    call(610,1440,'Корпус печи · глубина 450')+call(680,1190,'Полка 20 · верх +1 200')+
-    call(706,970,'Зона подключения')+call(680,575,'Три выдвижных ящика')+'</svg>'
-}
-
-// Условные пучки на фасаде. Координаты из плана зеркалим только по X.
-function kitchenLighting(levels=[100,100,100]){
-  const [coffee,work]=workLights06.map(([, [x,,z,X]])=>[4960-X,X-x,2550-z])
-  const fixtures=[coffee,[4960-kitchen06[2][0]-600,600,980],work]
-  const titles=['Л1 · 1 200','Вытяжка','Л2 · 1 500']
-  const dim=Math.max(...levels)<50
-  let out='<defs><linearGradient id="taskBeam" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6bd" stop-opacity=".93"/><stop offset="1" stop-color="#ffd478" stop-opacity=".40"/></linearGradient></defs>'+
-    kitchenFace()+R(0,0,4960,2550,'#142337',0,'none').replace('/>',' opacity="'+(dim ? .66 : .24)+'"/>')
-  fixtures.forEach(([x,w,y],i)=>{
-    const power=levels[i],on=power>0,fill=on?'#fff1ad':'#8c9ba6'
-    const lens=(a,width)=>R(a,y-22,width,34,fill,7,'#765a2f',4)
-    if(on)out+='<g opacity="'+(0.32+power*.006)+'">'+
-      L(`M${x+12} ${y}H${x+w-12}L${Math.min(3300,x+w+110)} 1648H${Math.max(0,x-110)}Z`,'none',0,'url(#taskBeam)')+
-      R(x,1634,w,20,'#fff4be',7,'none')+'</g>'
-    out+=i===1?lens(x+65,138)+lens(x+w-203,138):lens(x,w)
-    out+=R(x+24,123,w-48,186,on?'#184f49':'#344656',28,'none')+
-      T(x+w/2,247,titles[i],i===1?82:100,'#fff',600)
-  })
-  return out
 }

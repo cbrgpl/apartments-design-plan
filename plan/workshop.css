@@ -227,3 +227,7 @@
 #modal .fStudy[data-view=drawing] .kBoard{padding:4px}
 #modal .productWidget:not(:has(div)){display:grid;place-items:center;padding:12px;text-align:center;color:#475e5a}
 #modal .productWidget[hidden]{display:none}
+
+#modal .kTabs .kitchenLink{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none;color:var(--leaf);border-radius:8px}
+#modal .kTabs .kitchenLink:hover{background:var(--soft)}
+@media(max-width:550px){#modal .kTabs .kitchenLink{font-size:11px;padding:0 3px}}

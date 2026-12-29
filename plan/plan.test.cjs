@@ -123,11 +123,60 @@ console.log('SVG 05 · ниша, потолок и габариты провер
 // SVG 06. Робот на базе и съёмные панели занимают место в своих корпусах.
 embedded.push(['Робот-пылесос','Станция робота'],
   ['Короб · от С2 за унитазом','Панель за унитазом'],['Короб · за душем','Скрытый блок душа'],['Короб · боковые ниши','Ревизия под раковиной'])
-const {layout06,layout06Base,kitchen06}=require('./proposal.js')
+const {layout06,layout06Base,setKitchenProduct}=require('./proposal.js')
 const original=JSON.stringify(ceilingPlan)
+const kitchenProduct=require('./products.json').find(p=>p.id==='kitchen')
+const kitchenModel=require('../furniture/'+kitchenProduct.file)
+const kitchenNodes=require('../furniture-lib/parametric/resolve.js').inspect(kitchenModel)
+setKitchenProduct(kitchenModel,kitchenNodes)
 for(const open of [false,true]){
   const plan=layout06(ceilingPlan,open)
   checkIntersections(plan)
+  // Сверяем габариты модулей и точные объёмы деталей по одной модели.
+  const {row,room,parts:p,travel,access,leaves,sideAccess}=plan.find(o=>o.kitchen).kitchen.draft
+  checkIntersections(room)
+  assert.deepEqual(row.map(m=>[m.id,m.w]),[
+    ['sink',800],['cargo',400],['dish',600],
+    ['hob',600],['drawers',900],['column',600],['fridge',600]
+  ])
+  assert.equal(row[0].X,4960)
+  assert.equal(row.at(-1).x,460)
+  assert.deepEqual([p.bowl[0],p.bowl[3]],[4160,4960])
+  assert.equal(p.tap[0]+p.tap[3],p.bowl[0]+p.bowl[3])
+  assert.equal(p.hood[0]+p.hood[3],p.cooktop[0]+p.cooktop[3])
+  assert.equal(p.bowl[0]-p.cooktop[3],1010)
+  assert.equal(p.hob[3],p.dish[0])
+  assert.equal(p.hood[3],p.dishUpper[0])
+  assert.equal(p.drawersUpper[3]-p.drawersUpper[0],900)
+  assert.equal(p.cooktop[0]-p.kettle06[3],185)
+  assert.deepEqual([p.ovenShelf[5],p.oven[2],p.oven[5],p.shelf[2],p.body[2]],[580,580,1175,1180,1200])
+  assert.equal(p.oven[0]+p.oven[3],p.body[0]+p.body[3])
+  assert.deepEqual(p.plinth,[1060,3450,0,4960,3466,100])
+  assert.deepEqual([p.sink[2],p.dish[2],p.fridge[2],p.kTop[2],p.kTop[5]],[100,100,0,965,1000])
+  assert.deepEqual([p.sinkUpper[2],p.sinkUpper[5],p.hood[2]-p.cooktop[5]],[1580,2550,654])
+  const moving=Object.keys(travel)
+  const upperSweep=Object.entries(leaves).map(([key,n])=>{
+    const [x,y,z,X,,Z]=p[key]
+    return [x,y-(X-x)/n,z,X,y,Z]
+  })
+  const lamp=room.find(o=>o.name==='Плафон 5')
+  assert.equal(leaves.dishUpper,2)
+  assert.equal(gap(upperSweep,lamp.parts).flat,175)
+  const fixed=room.flatMap(o=>o.parts)
+  const clear=(a,b)=>assert([0,1,2].some(j=>a[j+3]<=b[j]||b[j+3]<=a[j]),'06cq · '+a+' × '+b)
+  for(const progress of [.5,1]){
+    const swept=moving.map(id=>access(id,travel[id]*progress))
+    // Прямоугольные резервы перекрывают весь сектор распахивания до 90°.
+    swept.push(...upperSweep,[4160,3000,p.sink[2],4960,3400,p.sink[5]],[460,2740,0,1060,3340,1990],
+      [p.face[3]-480,2880,1200,p.face[3],3360,p.face[5]])
+    for(const [i,a] of swept.entries()){
+      for(const b of [...fixed,...swept.slice(i+1)])clear(a,b)
+    }
+  }
+  for(const b of [...fixed,access('ovenFace'),access('dish'),access('cargo')])clear(sideAccess,b)
+  const seats=room.filter(o=>o.name.startsWith('Диван ·')).flatMap(o=>o.parts)
+  assert.equal(gap([access('ovenFace')],seats).flat,360)
+  assert.equal(access('cargo')[1],2930)
   const part=n=>plan.find(o=>o.name===n).parts
   const distance=(a,b)=>gap(part(a),part(b))
   const extent=n=>bounds(part(n))
@@ -367,118 +416,87 @@ for(const open of [false,true]){
   }
   const seat=open?'Диван · двое лёжа':'Диван · два выкатных модуля'
   assert.equal(distance(seat,'Радиатор у гостиной').flat,495)
-  assert.equal(distance('Духовой шкаф','Посудомойка').flat,300)
-  const hood=extent('Вытяжка'),hob=extent('Варочная панель')
-  assert.equal(hood[3]-hood[0],600)
-  assert.equal(hood[0]+hood[3],hob[0]+hob[3])
-  assert.equal(hood[2]-hob[5],654)
-  const slab=extent('Столешница кухни')
-  assert.deepEqual([hob[1]-slab[1],slab[4]-hob[4]],[45,45])
-  assert.equal(extent('Верх · Сушка')[1]-hood[1],40)
-  assert.equal(extent('Шкаф вытяжки · резерв воздуховода')[2],hood[5])
-  assert.deepEqual(extent('Шкаф вытяжки · резерв воздуховода'),[2860,3600,1870,3460,3960,2550])
-  assert.deepEqual(extent('Столешница кухни'),[1660,3360,865,4960,3960,900])
+  assert.equal(p.hood[3]-p.hood[0],600)
+  assert.deepEqual([p.cooktop[1]-p.kTop[1],p.kTop[4]-p.cooktop[4]],[45,45])
+  assert.equal(p.sinkUpper[1]-p.hood[1],40)
+  assert.equal(p.duct[2],p.hood[5])
+  assert.deepEqual(p.duct,[2560,3600,1970,3160,3960,2550])
+  assert.deepEqual(p.kTop,[1660,3360,965,4960,3960,1000])
   assert(!plan.some(o=>o.room===4&&(o.kind==='loft'||o.kind==='vent'||/антресоль/i.test(o.name))))
   const hung=plan.filter(o=>o.room===4&&o.name.startsWith('Верх · '))
   assert.equal(hung.length,5)
-  for(const module of hung){
-    const [x,y,z,X,Y,Z]=extent(module.name)
-    assert.deepEqual([y,z,Y,Z],[3600,1480,3960,2550])
-    assert.equal(Y-y,360)
+  for(const o of hung){
+    const [,y,z,,Y,Z]=extent(o.name)
+    assert.deepEqual([y,z,Y,Z],[3600,o.kind==='duct06'?1970:1580,3960,2550])
   }
-  assert.equal(distance('Посудомойка','Тумба под мойкой').flat,0)
-  assert.equal(distance('Варочная панель','Кухонная мойка').flat,910)
+  assert.equal(distance('Посудомойка','Тумба под мойкой').flat,400)
+  assert.equal(distance('Варочная панель','Кухонная мойка').flat,1010)
   assert.equal(distance('Обеденный стол','Столешница кухни').flat,1160)
   assert.equal(distance('Коврик под мисками','Холодильник').flat,10)
-  const microwave='Микроволновая печь · СВЧ'
-  const [body,face]=part(microwave)
-  const [left,right,...rest]=part('Пенал СВЧ · корпус')
-  const cap=rest.at(-1)
-  assert.equal(rest[0][1],face[4])
-  assert.equal(rest[1][1],face[4])
-  const shelf=extent('Опорная полка СВЧ')
+  const {body,face,shelf,lid,bottom:towerDrawers,upper,column}=p
   assert.equal(body[2],shelf[5])
-  assert.equal(shelf[5],1200)
   assert(body[0]>=shelf[0]&&body[3]<=shelf[3]&&body[1]>=shelf[1]&&body[4]<=shelf[4])
-  assert.deepEqual([shelf[0],shelf[3]],[left[3],right[0]])
-  assert.deepEqual([right[0]-left[3],cap[2]-shelf[5]],[564,400])
+  assert.deepEqual([shelf[0],shelf[3]],[column[0]+18,column[3]-18])
+  assert.deepEqual([shelf[3]-shelf[0],lid[2]-shelf[5]],[564,400])
   assert.equal(face[4],body[1])
   assert.equal(body[4]-body[1],450)
-  const drawers=extent('Пенал · нижние ящики')
-  const counterUnit=extent('01 · Хранение')
-  for(const box of [left,right,drawers,extent('Пенал · верхний шкаф')])
-    assert.deepEqual([box[1],box[4]],[3360,3960])
-  assert.equal(face[1],extent('Столешница кухни')[1])
+  for(const box of [column,towerDrawers,upper])assert.deepEqual([box[1],box[4]],[3360,3960])
+  assert.equal(face[1],p.kTop[1])
   assert.equal(shelf[1],face[1])
-  assert.equal(drawers[4]-shelf[4],50)
-  assert.equal(counterUnit[1]-face[1],40)
-  assert.equal(drawers[1]-450-back,460)
+  assert.equal(towerDrawers[4]-shelf[4],50)
+  assert.equal(p.drawers[1]-face[1],40)
+  assert.equal(access('bottom')[1]-back,460)
   assert.equal(face[1]-480-back,430)
   assert.equal(distance('Кофемашина','Верх · Кружки').rise,173)
-  assert.equal(extent('Верх · Тарелки')[0],extent('Посудомойка')[0])
-  assert.equal(kitchen06[0][2],'Хранение')
-  assert.match(plan.find(o=>o.name==='02 · Рабочие ящики').note,/вилки и ложки/)
-  assert.equal(right[3],extent('01 · Хранение')[0])
-  assert.equal(extent('Пенал · нижние ящики')[5],shelf[2])
-  assert.equal(extent('Пенал · верхний шкаф')[2],cap[5])
-  assert.equal(extent('Пенал · верхний шкаф')[5],2550)
+  assert.equal(p.dishUpper[0],p.dish[0])
+  assert.equal(towerDrawers[5],p.ovenShelf[2])
+  assert.equal(upper[2],lid[5])
+  assert.equal(upper[5],2550)
   for(const n of ['Кофемашина','Чайник']){
     const [x,y,z,X,Y]=extent(n)
-    assert.equal(z,extent('Столешница кухни')[5])
-    assert(x>=1660&&y>=3340&&X<=2870&&Y<=3955)
+    assert.equal(z,p.kTop[5])
+    assert(x>=p.drawers[0]&&y>=p.kTop[1]&&X<=p.drawers[3]&&Y<=p.kTop[4])
   }
   assert.equal(distance('Чайник','Кофемашина').flat,60)
-  assert.equal(distance('Чайник','Варочная панель').flat,485)
-  assert.equal(distance('Пенал СВЧ · корпус','Кофемашина').flat,50)
-  assert(extent('Кофемашина')[3]<extent('Чайник')[0])
-  for(const name of ['Тумба под мойкой','Верх · Сушка','Кухонная мойка','Посудомойка','Духовой шкаф','Пенал СВЧ · корпус'])
-    assert.equal(extent(name)[3]-extent(name)[0],600,name)
-  const names=['01 · Хранение','02 · Рабочие ящики','Духовой шкаф','04 · Для ПММ','Посудомойка','Тумба под мойкой']
+  assert.equal(gap([column],[p.coffee06]).flat,50)
+  assert(p.coffee06[3]<p.kettle06[0])
   const fridge=extent('Холодильник'), wall=extent('Стена · У кухни')[0]
   assert.deepEqual(fridge,[460,3340,0,1060,3950,1990])
-  assert.equal(fridge[3],left[0])
+  assert.equal(fridge[3],column[0])
   assert.equal(distance('Радиатор у кухни','Холодильник').flat,305)
-  assert.equal(wall-right[3],3300)
+  assert.equal(wall-column[3],3300)
   for(const n of [1,2]){
     const bowl=extent('Миска шпица '+n),mat=extent('Коврик под мисками')
     assert(bowl[0]>=mat[0]&&bowl[3]<=mat[3]&&bowl[1]>=mat[1]&&bowl[4]<=mat[4])
   }
-  assert.equal(extent('Тумба под мойкой')[0],extent('Кухонная мойка')[0])
+  assert.equal(p.sink[0],p.bowl[0])
   assert(!plan.some(o=>o.name==='Добор у стены'||o.name==='Антресоль над холодильником'))
-  const sink=extent('Кухонная мойка'), tap=extent('Смеситель кухни')
-  assert.equal(sink[0]+sink[3],tap[0]+tap[3])
-  let edge=right[3]
-  kitchen06.forEach(([x,w],i)=>{
-    assert.equal(x,edge)
-    assert.deepEqual(extent(names[i]),[2,4].includes(i)?[x,3360,0,x+w,3950,865]:[x,3400,0,x+w,3960,865])
-    edge+=w
-  })
-  assert.equal(edge,wall)
-  for(const n of ['Кухонная мойка','Столешница кухни','Верх · Сушка'])
-    assert.equal(extent(n)[3],wall,n)
-  // Расстояния до торца стола в плане, в том числе по диагонали.
-  const cargo=extent('04 · Для ПММ')
-  assert.equal(cargo[3]-cargo[0]-2*18,264)
-  const basket=[cargo[0],cargo[1]-470,0,cargo[3],cargo[1],cargo[5]]
-  assert.equal(Math.round(gap([basket],part('Обеденный стол')).flat),885)
+  let edge=wall
+  for(const {id,x,X,w} of row){
+    assert.equal(X,edge)
+    assert.equal(X-x,w)
+    if(id!=='fridge'&&id!=='column')assert.deepEqual(p[id],id==='dish'?
+      [x,3360,100,X,3950,965]:[x,3400,100,X,3960,965])
+    edge=x
+  }
+  assert.equal(edge,fridge[0])
+  for(const box of [p.bowl,p.kTop,p.sinkUpper])assert.equal(box[3],wall)
+  assert.equal(p.cargo[3]-p.cargo[0]-2*18,364)
+  for(const [id,mm] of [['cargo',737],['dish',751],['ovenFace',2674]])
+    assert.equal(Math.round(gap([access(id)],part('Обеденный стол')).flat),mm)
   const strips=plan.filter(o=>o.kind==='workLight')
-  assert.deepEqual(strips.map(o=>o.parts[0][3]-o.parts[0][0]),[1200,1500])
+  assert.deepEqual(strips.map(o=>o.parts[0][3]-o.parts[0][0]),[900,1800])
   for(const strip of strips){
     const [x,y,z,X,Y,Z]=strip.parts[0]
     assert.equal(strip.layer,'light')
     assert.equal((y+Y)/2,3650)
-    assert.deepEqual([z,Z],[1470,1480])
-    assert(X<=hood[0]||x>=hood[3])
+    assert.deepEqual([z,Z],[1570,1580])
+    assert(X<=p.hood[0]||x>=p.hood[3])
   }
   assert.equal(distance('Кофемашина','Подсветка · Напитки').rise,163)
-  const ovenDoor=[2860,2810,0,3460,3360,700],dishDoor=[3760,2760,0,4360,3360,750]
-  assert.equal(Math.round(gap([ovenDoor],part('Обеденный стол')).flat),1006)
-  assert.equal(gap([dishDoor],part('Обеденный стол')).flat,560)
-  assert.equal(Math.round(gap([ovenDoor],part(open?'Диван · задний борт':'Диван · правое место')).flat),376)
   for(const box of [[fridge[0],fridge[1],fridge[5],fridge[3],fridge[4],2550],
-    [460,2740,0,1060,3340,1990],[drawers[0],drawers[1]-450,0,drawers[3],drawers[1],drawers[5]],[face[3]-480,face[1]-480,face[2],face[3],face[1],face[5]],
-    ovenDoor,dishDoor,basket,[2750,1000,0,3860,2450,1900],[4260,2200,0,4960,3360,1900],
-    [2860,table[4],0,3460,2810,1900],[3760,table[4],0,4360,2760,1900],
+    [2750,1000,0,3860,2450,1900],[4260,2200,0,4960,3360,1900],
+    [p.dish[0],table[4],0,p.dish[3],access('dish')[1],1900],
     [160,600,0,640,3340,1900],[155,3050,0,460,3540,480]]){
     for(const o of plan)for(const p of o.parts)
       assert(![0,1,2].every(i=>box[i]<p[i+3]&&p[i]<box[i+3]),o.name+' / '+box)
@@ -580,10 +598,12 @@ assert.equal(JSON.stringify(ceilingPlan),original)
 
 // Рисуем все проекции без браузера по тем же данным, что и рабочая SVG 06.
 {
-  const kitchen={objects:layout06(ceilingPlan)}
-  kitchen.objects.forEach(o=>o.box=bounds(o.parts))
-  for(const file of ['geometry.js','proposal.js','rooms.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js','furniture.js','furniture-print.js','furniture-notes.js','furniture-context.js','furniture-remarks.js','workshop.js'])
+  const kitchen={}
+  for(const file of ['geometry.js','proposal.js','kitchen-product.js','rooms.js','drawing.js','kitchen.js','cats.js','entry.js','room-drawing.js','studio.js','plumbing.js','furniture.js','furniture-print.js','furniture-notes.js','furniture-context.js','furniture-remarks.js','workshop.js'])
     require('node:vm').runInNewContext(readFileSync(__dirname+'/'+file,'utf8'),kitchen,{filename:file})
+  kitchen.setKitchenProduct(kitchenModel,kitchenNodes)
+  kitchen.objects=kitchen.layout06(ceilingPlan)
+  kitchen.objects.forEach(o=>o.box=bounds(o.parts))
   // Одна и та же ориентация и ведомость при обходе всех комнат и срезов.
   const roomItems=[...kitchen.objects,{name:'Личная отметка',kind:'custom',layer:'custom',room:1}]
   const defs=new Set()
@@ -817,10 +837,16 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     }
     const set=assembly('kitchen')
     const lower=model.modules.filter(m=>m.tier==='base'),upper=model.modules.filter(m=>m.tier==='upper')
-    assert.equal(lower.length,6)
-    assert.equal(upper.length,6)
-    assert.equal(new Set(model.modules.map(m=>m.id)).size,14)
-    assert.equal(kitchen.kitchenInside(model.modules),kitchen.kitchenInside(kitchen.kitchenBlocks(source)))
+    assert.equal(lower.length,5)
+    assert.equal(upper.length,5)
+    assert.equal(new Set(model.modules.map(m=>m.id)).size,12)
+    assert.equal(kitchen.furnitureLeaves(set).length,280)
+    for(const [id,node] of kitchenNodes){
+      const n=assembly(id.replaceAll('__','/'))
+      assert(n,id)
+      assert.deepEqual([...n.box],model.kitchen.world(node),id)
+      assert.deepEqual(n.motion,node.motion,id)
+    }
     for(const base of lower){
       const wall=upper.find(m=>m.x===base.x)
       const a=kitchen.kitchenSectionNode(set,base),b=kitchen.kitchenSectionNode(set,wall)
@@ -828,12 +854,12 @@ assert.equal(JSON.stringify(ceilingPlan),original)
       assert.equal(b.parent,set)
       assert.equal(a.item,base.target)
       assert.equal(b.item,wall.target)
-      assert.equal(kitchen.furnitureNode(model,'kitchen/m'+base.id),a)
-      assert.equal(a.box[5],865)
+      assert.equal(kitchen.furnitureNode(model,'kitchen/'+a.id.split('/')[1]),a)
+      assert.deepEqual([a.box[2],a.box[5]],[100,965])
       assert.equal(b.box[5],2550)
-      assert.equal(b.box[2],b.kind==='duct06'?1870:1480)
+      assert.equal(b.box[2],b.kind==='duct06'?1970:1580)
       assert.equal(b.box[4]-b.box[1],360)
-      assert(!base.opening&&base.spaces.every(s=>s.parts))
+      assert(base.spaces.every(s=>s.parts))
       assert(!wall.drawers.length&&wall.spaces.every(s=>!s.parts))
       for(const n of [a,b]){
         const scene=kitchen.furnitureScene(set,{visible:new Set([n.id])})
@@ -841,7 +867,7 @@ assert.equal(JSON.stringify(ceilingPlan),original)
         assert(scene.solids.length&&scene.solids.every(s=>s.branch===n))
       }
     }
-    assert.equal(set.children.filter(n=>n.box[2]===0&&n.box[5]===2550).length,1)
+    assert.equal(set.children.filter(n=>n.box[2]===100&&n.box[5]===2550).length,1)
     assert.equal(assembly('kitchen/m1060').module.tier,'column')
     const mechanisms=parts.filter(p=>(p.travel||p.hinge)&&p.id.startsWith('kitchen/'))
     const motions=Object.fromEntries(mechanisms.map((p,i)=>[p.id,(i%4+1)/4]))
@@ -859,7 +885,7 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     const measures=svg=>Array.from(svg.matchAll(/data-dimension="\d"[^>]*>.*?<text [^>]*>([^<]+)<\/text>/g),m=>Number(m[1].replace(/\s/g,'')))
     const drawer=assembly('kitchen/m2260/kBase-2260-3400-0/drawer1')
     const box=drawer.children[1]
-    for(const [projection,expected] of Object.entries({axon:[534,512,276],front:[534,276],top:[534,512],side:[512,276]})){
+    for(const [projection,expected] of Object.entries({axon:[534,512,376],front:[534,376],top:[534,512],side:[512,376]})){
       const svg=kitchen.furniturePrintSheet(box,{projection})
       assert.deepEqual(measures(svg),expected)
     }
@@ -1025,9 +1051,12 @@ assert.equal(JSON.stringify(ceilingPlan),original)
       }
     }
     const drawers=parts.filter(n=>n.kind==='drawer')
-    assert.equal(drawers.length,15)
-    const [left,right,cargo]=byName('04 · Для ПММ').children
-    for(const tray of cargo.children.slice(1)){
+    assert.equal(drawers.length,13)
+    const [left,right,cargo]=byName('Тумба · Выдвижное карго').children
+    assert.equal(cargo.travel,470)
+    const trays=cargo.children.filter(n=>n.key.startsWith('basket'))
+    assert.equal(trays.length,2)
+    for(const tray of trays){
       assert.deepEqual([tray.box[0]-right.box[3],left.box[0]-tray.box[3]],[15,15])
     }
     for(const drawer of drawers){
@@ -1036,8 +1065,11 @@ assert.equal(JSON.stringify(ceilingPlan),original)
       assert.deepEqual([body[0]-face[0],face[3]-body[3]],[15,15],drawer.id)
       for(const a of drawer.children[1].children)for(const b of drawer.children[1].children)
         if(a!==b)assert([0,1,2].some(i=>a.box[i+3]<=b.box[i]||b.box[i+3]<=a.box[i]),drawer.id)
-      if(drawer.load)assert.deepEqual([face[3]-face[0],body[3]-body[0]],[564,534])
-      assert.match(kitchen.furnitureGuide(drawer).how,/15 мм/)
+      if(drawer.load){
+        const width=drawer.parent.module?.w===900?864:564
+        assert.deepEqual([face[3]-face[0],body[3]-body[0]],[width,width-30])
+        assert.match(kitchen.furnitureGuide(drawer).how,/450 мм/)
+      }else assert.match(kitchen.furnitureGuide(drawer).how,/15 мм/)
     }
     for(const n of parts.filter(p=>p.travel)){
       const branch=n.parent
@@ -1054,7 +1086,7 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     }
     const hinges=parts.filter(p=>p.conflicts)
     const conflicts=hinges.flatMap(p=>[...p.conflicts].map(hit=>[hit.item.name,hit.overlap]))
-    assert.deepEqual(conflicts,[['Плафон 5',76],['Плафон 6',16]])
+    assert.deepEqual(conflicts,[['Плафон 6',16]])
     for(const n of hinges){
       assert.deepEqual([...kitchen.furnitureHinge(n,0).box],[...n.box])
       for(const angle of [0,37,90]){
@@ -1094,157 +1126,75 @@ assert.equal(JSON.stringify(ceilingPlan),original)
     assert.equal(top.match(/<g transform="translate/g).length,4)
     assert(top.includes(place.name+' сверху'))
   }
-  for(const [device,gap] of Object.entries({dish:560,oven:1006,cargo:885,column:460,micro:430,fridge:305})){
-    const access=kitchen.kitchenAccess(0,1350,device)
-    assert(access.includes('>'+gap.toLocaleString('ru-RU')+'</text>'))
-    if(gap!==460)assert.doesNotMatch(access,/>460</)
+  const model=kitchen.furnitureCatalog(kitchen.objects)
+  const unit=model.nodes.get('kitchen'),draft=model.kitchen
+  const {modules}=model
+  const valid=svg=>{
+    assert.match(svg,/role="img"/)
+    assert.doesNotMatch(svg,/NaN|undefined|Infinity|(?:width|height|rx|ry)="-/)
   }
-  const kitchens=kitchen.kitchenBlocks()
-  assert.doesNotMatch(kitchen.kitchenInside(kitchens,true),/Соль/)
-  assert.match(kitchen.kitchenInside(kitchens,true),/Сифон/)
-  assert.equal(new Set(kitchens.map(m=>m.id)).size,8)
-  assert.equal(kitchens[6].target.name,'Пенал · нижние ящики')
-  assert.equal(kitchens[7].target.kind,'fridge')
-  for(const [selection,dimensions] of [
-    [kitchens,[4500,620,2550]],[[kitchens[0],kitchens[6]],[3900,600,2550]],[[kitchens[7]],[600,610,1990]]
-  ]){
-    const [x,y,z,X,Y,Z]=bounds(selection.map(m=>m.box))
-    assert.deepEqual([X-x,Y-y,Z-z],dimensions)
-    const svg=kitchen.kitchenDrawing(selection).replace(/\s/g,'')
-    for(const d of dimensions)assert(svg.includes('>'+d+'</text>'))
-    assert.equal(svg.match(/data-block=/g).length,selection.length)
+  for(const [id,mm] of [['dish',600],['oven',550],['cargo',470],['column',450]]){
+    const contour=kitchen.kitchenDraftAccess(draft,id)
+    assert.match(contour,new RegExp('>'+mm+'</text>'))
+    assert.equal(kitchen.kitchenDraftAccess(draft,id,1600,2550),'')
   }
-  for(const m of kitchens.filter(m=>m.opening)){
-    const [l,,base,r,,top]=m.opening.box
-    for(const projection of ['front','axon']){
-      const svg=kitchen.kitchenDrawing([m],{projection})
-      const label='>'+(r-l)+' × '+(top-base)+'</text>'
-      assert(!svg.includes(label))
-      assert.doesNotMatch(svg,/× (322|354|252|270)<\/text>/)
-    }
-  }
-  const stove=kitchens.find(m=>m.index===2)
-  const stack=['600 × 400 × 300','600 × 360 × 680']
-  assert.equal(stove.spaces.length,0)
-  for(const projection of ['front','side','axon']){
-    const detail=kitchen.kitchenDrawing([stove],{projection,clear:false})
-    const noDims=kitchen.kitchenDrawing([stove],{projection,dims:false})
-    const cabinet=kitchen.kitchenDrawing([kitchens[0]],{projection})
-    for(const size of stack){
-      assert(detail.includes(size),projection+' '+size)
-      assert(!noDims.includes(size))
-    }
-    assert(cabinet.includes('>Г 360<'))
-    assert(cabinet.includes('>Г 560<'))
-    assert(!cabinet.includes('Вытяжка'))
-  }
-  for(const plane of [3,4]){
-    const svg=kitchen.kitchenDrawing(kitchens,{projection:'top',plane})
-    for(const depth of plane===3?[360,400]:[360])assert(svg.includes('>Г '+depth+'<'))
-  }
-  for(const size of stack){
-    assert(kitchen.kitchenFace().includes(size))
-    assert(kitchen.kitchenCut(stove).includes(size))
-  }
-  const front=kitchen.kitchenDrawing(kitchens,{projection:'front',clear:false,points:[2]})
-  // На стыке двух тумб чайник остаётся целым, в том числе при изоляции любой из них.
-  const drinks=kitchens.filter(m=>m.index===0||m.index===1)
-  for(const selection of [drinks,...drinks.map(m=>[m])]){
-    for(const projection of ['front','axon','top']){
-      const svg=kitchen.kitchenDrawing(selection,{projection,plane:2})
-      if(projection==='top'){
-        const [x,,w]=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number)
-        assert(x<=2125&&x+w>=2385)
-        assert.equal(svg.split('translate(2125 3410)').length,2)
-      }else assert.equal(svg.split('data-appliance="kettle"').length,2)
-    }
-  }
-  for(const drawing of [front,kitchen.kitchenFace()])assert.match(drawing,/data-appliance="oven"/)
-  assert.doesNotMatch(front,/506 ×|#bcead9|>\+/)
-  assert.match(front,/#a74e26/)
-  assert.match(front,/4\s?500/)
-  const clear=kitchen.kitchenDrawing(kitchens,{projection:'front',dims:false,axis:true})
-  assert.equal(drinks.length,2)
-  for(const m of drinks){
-    assert.deepEqual(Array.from(m.drawers,d=>[d.box[2],d.box[5],d.box[3]-d.box[0],d.box[4]-d.box[1]]),
-      [[16,357,502,480],[389,649,502,480],[681,849,502,480]])
-    assert(m.drawers.every(d=>kitchen.kitchenLoad(d).fits))
-  }
-  assert.doesNotMatch(clear,/50[26] × /)
-  assert.match(clear,/>\+2\s?550/)
-  assert.doesNotMatch(clear,/>4\s?500<|#a74e26/)
-  assert.equal(kitchen.kitchenSlice(kitchens,4).length,7)
-  assert(!kitchen.kitchenSlice(kitchens,2).some(m=>m.bodies.some(o=>o.kind==='kBase')))
-  assert.equal(kitchens.flatMap(m=>m.drawers).length,9)
-  for(const m of kitchens){
-    if(m.index>=0&&m.index!==2){
-      const upper=m.spaces.filter(a=>!a.parts)
-      assert.equal(upper.length,3)
-      assert.deepEqual(Array.from(upper,o=>o.box[4]-o.box[1]),[326,326,326])
-      assert.equal(upper.at(-1).box[5],2532)
-    }
-    for(const d of m.drawers){
-      const box=bounds(d.parts)
-      assert.equal(box[1],m.index<0?3360:3400)
-      assert.equal(3960-box[4],m.index<0?72:32)
-    }
-    const side=kitchen.kitchenDrawing([m],{projection:'side'})
+  for(const id of ['micro','fridge'])assert.match(kitchen.kitchenDraftAccess(draft,id),/<path/)
+  for(const [i,m] of modules.entries()){
+    const node=kitchen.kitchenSectionNode(unit,m)
+    assert.equal(node.item,m.target)
+    assert.equal(node.box[3]-node.box[0],m.w)
+    const state={tab:'plan',plane:5,module:i}
+    const cut=kitchen.kitchenContext({catalog:model,unit,state})
+    valid(cut.svg)
+    assert.equal(cut.locate,m.target)
+    const shelves=m.spaces.filter(s=>!s.parts)
+    if((m.tier==='upper'&&m.target.kind!=='duct06')||m.tier==='column'){
+      assert.equal(shelves.length,3)
+      for(const {box} of shelves)assert.equal(box[4]-box[1],m.tier==='column'?566:326)
+      assert.equal(shelves.at(-1).box[5],2532)
+    }else assert.equal(shelves.length,0)
     for(const space of m.spaces){
       const {w,d,h,items}=kitchen.kitchenLoad(space)
-      assert(!side.includes('>'+w+' × '+h+'<'))
+      assert(w>0&&d>0&&h>0)
       for(const [u,v,a,b,c] of items)assert(u>=0&&v>=0&&u+a<=w&&v+b<=d&&c<=h)
       if(!space.parts)continue
       const box=bounds(space.parts)
+      assert.equal(box[1],m.tier==='column'?3360:3400)
+      assert.equal(3960-box[4],m.tier==='column'?72:32)
       assert.equal(box[4]-box[1],d+48)
       assert.equal(box[3]-box[0],w+62)
       assert.equal(space.box[4]-box[1]-space.travel,62)
-      for(const [i,a] of space.parts.entries())for(const b of space.parts.slice(i+1))
-        assert([0,1,2].some(j=>a[j+3]<=b[j]||b[j+3]<=a[j]))
+      for(const [j,a] of space.parts.entries())for(const b of space.parts.slice(j+1))
+        assert([0,1,2].some(k=>a[k+3]<=b[k]||b[k+3]<=a[k]))
     }
   }
-  assert.equal(kitchen.kitchenFace().split('data-bowl=').length-1,2)
+  const work=modules.find(m=>m.target.name==='Тумба · Рабочие ящики')
+  assert.equal(modules.flatMap(m=>m.drawers).length,7)
+  assert.deepEqual(Array.from(work.drawers,({box:[x,y,z,X,Y,Z]})=>[z,Z,X-x,Y-y]),
+    [[116,457,802,480],[489,749,802,480],[781,949,802,480]])
+  assert(work.drawers.every(space=>kitchen.kitchenLoad(space).fits))
+  const state={module:modules.indexOf(work),place:0,progress:1}
+  for(const plane of [0,1,2,3,4])valid(kitchen.kitchenAccessSheet(unit,{plane,access:'all'},draft))
+  const storage=kitchen.kitchenElevation(unit,modules,{...state,tab:'storage'})
+  valid(storage)
+  assert.equal(storage.match(/data-module=/g).length,modules.length)
+  const countShapes=svg=>svg.match(/data-part=/g).length
+  assert(countShapes(storage)>countShapes(kitchen.kitchenElevation(unit,modules,{...state,tab:'storage',empty:true})))
+  const opened=work.drawers[0],travel=[...model.nodes.values()].find(n=>n.load===opened).id
   for(const camera of [0,1,2]){
-    const view=kitchen.kitchenDrawing(kitchens,{projection:'view',camera,empty:true})
-    for(const kind of ['oven','kettle'])assert.equal(view.split('data-appliance="'+kind+'"').length,2)
-    assert(view.includes(kitchen.drawPart('sink',600,410,'Кухонная мойка')))
-    const bowls=[...view.matchAll(/data-bowl="true".*?<ellipse cx="([^"]+)" cy="([^"]+)" rx="([^"]+)" ry="([^"]+)"/g)]
-    assert.equal(bowls.length,2)
-    for(const [,x,y,rx,ry] of bowls){
-      assert(Number.isFinite(+x)&&Number.isFinite(+y))
-      assert.equal(+rx,103)
-      assert(+ry>0&&+ry<+rx)
-    }
-    // На виде от окна коврик ближе холодильника, на виде от мойки — за ним.
-    const fridge=view.indexOf('data-block="460"')
-    assert(fridge>=0)
-    assert.equal(bowls[0].index>fridge,camera===0)
-    assert.equal(view.includes('data-radiator='),camera!==0)
-    if(camera===0)assert(+bowls[0][2]<+bowls[1][2])
+    const options={...state,tab:'views',camera,opened,travel}
+    const view=kitchen.kitchenElevation(unit,modules,options)
+    const empty=kitchen.kitchenElevation(unit,modules,{...options,empty:true})
+    valid(view)
+    valid(empty)
+    assert.equal(view.match(/data-block=/g).length,modules.length)
+    assert.equal(countShapes(view)-countShapes(empty),kitchen.kitchenLoad(opened).items.length)
   }
-  for(const camera of [0,1,2]){
-    const opts={projection:'view',camera,opened:kitchens[4].drawers[2]}
-    assert.match(kitchen.kitchenDrawing(kitchens,opts),/#e19e65/)
-    assert.doesNotMatch(kitchen.kitchenDrawing(kitchens,{...opts,empty:true}),/#e19e65|undefined|NaN/)
-    assert.doesNotMatch(kitchen.kitchenGuide(camera),/NaN|undefined/)
+  for(const power of [0,100]){
+    const svg=kitchen.kitchenElevation(unit,modules,{...state,tab:'lighting',lights:[power,power,power]},draft.parts)
+    valid(svg)
+    assert.equal(svg.split('url(#taskBeam)').length-1,power?3:0)
   }
-  const units=kitchen.kitchenModules()
-  assert.equal(units.length,8)
-  assert.equal(units[0].name,'Мойка')
-  assert.equal(units.at(-1).name,'Холодильник')
-  for(const [index,unit] of units.entries()){
-    if(index)assert.equal(unit.x+unit.w,units[index-1].x)
-    const cut=kitchen.kitchenCut(unit)
-    assert.match(cut,/role="img"/)
-    assert.doesNotMatch(cut,/NaN|undefined|Infinity/)
-  }
-  assert.match(kitchen.kitchenInfo(units[4])[1],/вилки и ложки/)
-  assert.match(kitchen.kitchenInside(units),/Сифон/)
-  assert.match(kitchen.kitchenInfo(units[2])[1],/таблетки/)
-  assert.match(kitchen.kitchenInfo(units[4])[1],/ножей/)
-  assert.match(kitchen.kitchenInfo(units[5])[1],/доски/)
-  assert.equal(kitchen.kitchenLighting().split('url(#taskBeam)').length-1,3)
-  assert.doesNotMatch(kitchen.kitchenLighting([0,0,0]),/url\(#taskBeam\)/)
-  for(let i=0;i<5;i++)assert.doesNotMatch(kitchen.kitchenTop(i),/NaN|undefined|Infinity/)
 }
 
 // Восстановление истории не должно зависеть от временных копий или текущей версии просмотрщика.

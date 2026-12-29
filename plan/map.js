@@ -51,12 +51,14 @@ async function pickPath(item,point){
   return branch.map(describe)
 }
 
-export function startMap(linkRooms,markFilter){
+export async function startMap(linkRooms,markFilter){
   const svg=$('map'),detail=$('detail'),modes=$('modes')
   const dims=[-1100,-4330,12400,9250],normal=[-660,-3840,11560,8490]
   let mode='furnished',selected=current,zoom=1,cx,cy
   const points=r=>r.polygon.map(p=>p.join(',')).join(' ')
-  const catalog=furnitureCatalog(layout)
+  await loadKitchen()
+  const plan=layout06(layout05(layout04(storagePlan(objects))))
+  const catalog=furnitureCatalog(plan)
   const parts=catalog.items.map((o,index)=>({...o,index,parts:slice(o.parts,0,high)})).filter(o=>o.parts.length)
   const structure=parts.filter(o=>['walls','open'].includes(o.layer))
   const depth=o=>['rug','doormat','chase'].includes(o.kind)?-1:bounds(o.parts)[2]
@@ -102,6 +104,7 @@ export function startMap(linkRooms,markFilter){
     else url.searchParams.delete('room')
     if(url.href!==location.href)history.replaceState(null,'',url)
   }
+  const kitchenLink='<a href="?page=furniture&room=4&model=kitchen">'+icon('cube')+'Кухня в 3D</a>'
   function selectRoom(room){
     pick=null
     $('picked').replaceChildren()
@@ -114,6 +117,7 @@ export function startMap(linkRooms,markFilter){
     const count=products.filter(p=>p.room===id).length
     detail.innerHTML='<div><div><h2>'+room.name+'</h2><small>'+area(room.area)+'</small></div><button aria-label="Снять выбор">'+icon('close')+'</button></div>'+
       '<a href="viewer.html?v=6#room-'+id+'">'+icon('plan')+'Чертёж</a>'+
+      (id===4?kitchenLink:'')+
       (count?'<a href="?page=furniture&room='+id+'">'+icon('chair')+'Мебель · '+count+'</a>':'')+
       '<a href="'+sceneURL('index',id)+'">'+icon('cube')+'Прогулка</a><a href="'+sceneURL('voxel',id)+'">'+icon('blocks')+'Воксели</a>'
     detail.querySelector('button').onclick=()=>selectRoom()
@@ -130,6 +134,7 @@ export function startMap(linkRooms,markFilter){
       '<h2>'+esc(node.name)+'</h2><small>'+node.size.map(mm).join(' × ')+' мм</small></div>'+
       '<button aria-label="Снять выбор">'+icon('close')+'</button></div>'+
       '<a href="'+esc(node.href)+'">'+icon('ruler')+'Чертёж</a>'+
+      (path[0].id==='kitchen'?kitchenLink:'')+
       '<button id="up">'+icon('layers')+(parent?'На уровень выше':selected?'К комнате':'Весь план')+'</button>'+
       (level+1<path.length?'<button id="deeper">Внутри · '+esc(path[level+1].name)+' →</button>':'')
     if($('deeper'))$('deeper').onclick=()=>{

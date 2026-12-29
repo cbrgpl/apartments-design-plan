@@ -56,7 +56,7 @@ function furnitureSlideReach(n){
 }
 
 // Плиты внутри габарита показаны для проверки сборки. Исходные объекты остаются неизменными.
-function furnitureParts(o,side,module){
+function furnitureParts(o,side){
   const {world,local,w,d,h}=furnitureFrame(o.box,side)
   const board=(key,name,box,kind='board')=>({key,name,box:world(box),kind})
   const parts=(names,kinds=[])=>o.parts.map((box,i)=>({key:'p'+i,name:names[i]||'Элемент '+(i+1),box,kind:kinds[i]||'board'}))
@@ -86,25 +86,6 @@ function furnitureParts(o,side,module){
     }
     return result
   }
-  // По X плана меньшая координата находится справа на развёртке кухни и прихожей.
-  if(module?.drawers.length&&(o.kind==='kBase'||o.kind==='cab'&&!o.box[2])){
-    const panels=o.kind==='kBase'?walls(18):[]
-    return [...panels,...module.drawers.map((drawer,i)=>furnitureDrawer('drawer'+i,
-      ['Нижний','Средний','Верхний'][i]+' · '+drawer.name,drawer.parts,drawer.travel,{load:drawer})).reverse()]
-  }
-  if(o.kind==='cab'&&module){
-    const inColumn=module.index<0
-    return carcass({t:18,shelves:kitchenShelves06(inColumn).map(z=>z-o.box[2]),sides:!inColumn,bottom:!inColumn})
-  }
-  if(o.kind==='kBase')return carcass({t:18,doors:2,back:false,top:false,skin:'greenDoor'})
-  if(o.kind==='kGap'){
-    const baskets=[board('front','Общий фасад',[0,0,0,w,16,h],'drawerFace')]
-    for(const z of [140,560])baskets.push(board('basket'+z,z===140?'Нижняя корзина':'Верхняя корзина',[basketInset06,16,z,w-basketInset06,480,z+40],'basket'))
-    return [...walls(18,16),furnitureGroup('cargo','Две корзины ПММ',baskets,{travel:470,kind:'cargo'})]
-  }
-  if(o.kind==='duct06')return carcass({t:18,back:false,bottom:false,skin:'service'})
-  if(o.kind==='mwBoard'&&o.parts.length>1)return parts(['Правая боковина · низ','Левая боковина · низ','Правая боковина · у СВЧ','Левая боковина · у СВЧ','Правая боковина · верх','Левая боковина · верх','Перемычка над СВЧ'])
-  if(o.kind==='micro06')return parts(['Корпус печи','Рамка с дверцей'],['case','micro06'])
   if(o.kind==='robotKit'||o.name==='С3 · ящик для мелочей'){
     return [...parts(['Правая стойка','Левая стойка']).slice(0,2),furnitureDrawer('drawer',o.kind==='robotKit'?'Расходники робота':'Мелочи',o.parts.slice(-6),350)]
   }
@@ -217,22 +198,6 @@ function furnitureConflicts(door,items){
 }
 
 
-// Вертикальный разрез проходит через оба яруса, но выбирать и измерять нужно каждый отдельно.
-function kitchenSections(blocks){
-  const upper=[]
-  const base=blocks.map(m=>{
-    if(m.index<0)return {...m,tier:m.target.kind==='fridge'?'fridge':'column'}
-    const overhead=b=>['cab','duct06','hood06','workLight'].includes(b.kind)
-    const bodies=m.bodies.filter(overhead)
-    const target=bodies.find(b=>b.kind==='cab'||b.kind==='duct06').item
-    upper.push({...m,id:'upper'+m.id,tier:'upper',name:target.name,target,box:target.box,bodies,
-      spaces:m.spaces.filter(space=>!space.parts),drawers:[]})
-    return {...m,tier:'base',bodies:m.bodies.filter(b=>!overhead(b)),box:m.target.box,
-      spaces:m.drawers,opening:null}
-  })
-  return base.concat(upper)
-}
-
 function kitchenSectionNode(unit,module){
   return unit.children.find(n=>n.module===module)
 }
@@ -244,7 +209,13 @@ function furnitureNode(catalog,id){
     return catalog.nodes.get('entry/loft/loftSlide-5096-3360-2126/'+(id.endsWith('p5')?'face1':'face0'))
   if(id?.startsWith('entry/box/'))id=id.replace('entry/box/','entry/loft/')
   if(/^corridor\/built-6910-1250-2110\/face[23]$/.test(id))id='corridor/built-6910-1250-2110/face1'
-  return catalog.nodes.get(id)||catalog.nodes.get('kitchen')?.children.find(n=>n.module&&id==='kitchen/m'+n.module.id)
+  const kitchen=catalog.nodes.get('kitchen')
+  if(kitchen?.productId&&id?.startsWith('kitchen/')){
+    id=id.replace('kitchen/m2260/cab-2260-3600-1480','kitchen/m1660/cab-1660-3600-1480')
+      .replace('kitchen/m2260/kBase-2260-3400-0/drawer2','kitchen/m1660/kBase-1660-3400-0/drawer2')
+    if(/^kitchen\/m[0-9]+$/.test(id))return kitchen.children.find(n=>n.id===id||n.id.startsWith(id+'/'))
+  }
+  return catalog.nodes.get(id)||kitchen?.children.find(n=>n.module&&id==='kitchen/m'+n.module.id)
 }
 
 // Один и тот же предмет может быть виден из двух комнат. Владение определяется по объекту,
@@ -253,7 +224,7 @@ function furnitureCatalog(plan=objects){
   const items=plan.filter(o=>o.layer!=='custom'&&o.kind!=='custom').map(o=>o.box?o:{...o,box:bounds(o.parts)})
   const roots=[],used=new Set()
   const labelKeys=new Map()
-  function product(o,side,module){
+  function product(o,side){
     used.add(o)
     if(o.kind==='chair')side=3
     const key=o.kind+'-'+o.box.slice(0,3).join('-')
@@ -263,7 +234,7 @@ function furnitureCatalog(plan=objects){
     if(o.kind==='plant'&&o.room===2)name+=o.box[2]>700?' · на рабочем столе':' · у кресла'
     const meta={key:n>1?key+'-'+n:key,item:o,name,side,box:o.box,kind:o.kind}
     if(o.kind==='shoeDrawer')return furnitureDrawer(meta.key,name,o.parts,540,{item:o,side})
-    const children=furnitureParts(o,side,module)
+    const children=furnitureParts(o,side)
     const detail=children.length>0&&(o.parts.length===1||o.kind==='vanity')
     return {...meta,children,detail}
   }
@@ -271,33 +242,18 @@ function furnitureCatalog(plan=objects){
     if(!children.length)return
     const root=furnitureGroup(key,name,children,{room,side,sheet})
     roots.push(root)
+    return root
   }
   const take=(room,side,predicate=()=>true)=>items.filter(o=>!used.has(o)&&o.room===room&&predicate(o)).map(o=>product(o,side))
   const match=(...kinds)=>o=>kinds.includes(o.kind)
   const group=(key,name,children,extra)=>children.length===1&&!extra?children[0]:furnitureGroup(key,name,children,extra)
-  const modules=kitchenSections(kitchenBlocks(items))
-  const line=modules.map(m=>{
-    if(m.tier==='column'){
-      const members=[...new Set(m.bodies.map(b=>b.item))]
-      const children=members.sort((a,b)=>a.box[2]-b.box[2]).map(o=>product(o,2,m))
-      return furnitureGroup('m'+m.id,kitchenInfo(m)[0],children,{module:m})
-    }
-    const n=product(m.target,2,m)
-    // Убираем промежуточный уровень в дереве, сохраняя пути самих изделий и деталей.
-    n.key='m'+m.x+'/'+n.key
-    n.module=m
-    if(n.kind==='kBase'||n.kind==='kGap')n.name=n.name.replace(/^\d+ · /,'Тумба · ')
-    if(n.kind==='duct06')n.name='Верх · Шкаф вытяжки'
-    return n
-  })
-  for(const m of modules)for(const {item} of m.bodies){
-    if(used.has(item)||!['sink','tap','hob','hood06'].includes(item.kind))continue
-    const n=product(item,2,m)
-    n.key='m'+m.x+'/'+n.key
-    line.push(n)
+  const kitchen=items.find(o=>o.kitchen)?.kitchen
+  const {line,modules}=kitchen?.tree()??{line:[],modules:[]}
+  if(kitchen){
+    for(const n of line)used.add(n.item)
+    const unit=add('kitchen',kitchen.model.root.name,4,2,line,'kitchen')
+    Object.assign(unit,{productId:kitchen.model.root.id,productModel:kitchen.model})
   }
-  line.push(...take(4,2,match('kTop','coffee06','kettle06','workLight')))
-  add('kitchen','Кухонный гарнитур',4,2,line,'kitchen')
   const entry=entryBlocks(items).map(b=>furnitureGroup(b.id,b.label,b.parts.map(o=>product(o,2))))
   entry.push(...take(9,2,o=>['panelEntry','pocket','strip','entrySocket','shoeHorn'].includes(o.kind)))
   add('entry','Шкаф в прихожей',9,2,entry,'entry-hall')
@@ -339,7 +295,9 @@ function furnitureCatalog(plan=objects){
     obj.room=o.room
     roots.push(obj)
   }
-  return furnitureIndex(roots,items,modules)
+  const catalog=furnitureIndex(roots,items,modules)
+  catalog.kitchen=kitchen?.draft
+  return catalog
 }
 
 // Отдельный образец может использовать весь просмотрщик без добавления в квартиру.
@@ -356,7 +314,7 @@ function furnitureIndex(roots,items=[],modules=[]){
       const earlier=siblings.filter(p=>at.local(p.box)[0]<u).length
       n.hinge=earlier%2?'right':'left'
     }
-    n.id=parent?parent.id+'/'+n.key:n.key
+    n.id=n.productId?.replaceAll('__','/')??(parent?parent.id+'/'+n.key:n.key)
     if(nodes.has(n.id))throw Error('Повтор детали '+n.id)
     nodes.set(n.id,n)
     if(n.item){

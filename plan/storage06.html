@@ -3,7 +3,7 @@
 <link rel="icon" href="data:,"><link rel="stylesheet" href="language.css">
 <script src="english.js"></script>
 <script src="language.js"></script>
-<title>4С · Проект 06cp · квартира 4С</title>
+<title>4С · Проект 06 · квартира 4С</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#1e3640;font:15px/1.5 system-ui,sans-serif}main{max-width:1210px;margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12px;font-weight:650;letter-spacing:.06em;color:#436260}
 section{background:#fffefb;margin:25px 0;padding:36px 42px;break-after:page}section:last-child{break-after:auto}
@@ -69,9 +69,9 @@ section{overflow-wrap:anywhere}section>div>div{min-width:0}
  .grid{margin-top:10px}
  .note{padding:12px 16px}
 }
-#bookNav{display:none}
+#bookNav,#bookNav[hidden]{display:none}
 @media screen{
- body:not(.embedded) #bookNav{display:flex;align-items:center;justify-content:center;gap:10px;position:sticky;top:0;background:white;border-bottom:1px solid #d4e2dc;z-index:5;padding:10px 12px}
+ body:not(.embedded) #bookNav:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;position:sticky;top:0;background:white;border-bottom:1px solid #d4e2dc;z-index:5;padding:10px 12px}
  #bookNav select,#bookNav button,#bookNav a{box-sizing:border-box;border-radius:8px;min-height:42px;border:1px solid #d4e2dc;font:600 14px system-ui;padding:0 10px;color:#146859;cursor:pointer;background:white}
  #bookNav select{min-width:0;flex:1;max-width:650px;color:#203539}
  #bookNav button{background:#146859;color:white}
@@ -88,11 +88,20 @@ section{overflow-wrap:anywhere}section>div>div{min-width:0}
 </style>
 <nav id="bookNav" aria-label="Альбом чертежей"><a href="./viewer.html?v=6#schemes" title="Комнаты и схемы">‹ К плану</a><select aria-label="Лист альбома"></select><button type="button">Печать</button></nav>
 <main></main>
-<script src="room-drawing.js?v=06cp"></script><script src="model.js"></script><script src="proposal.js?v=06cp"></script><script src="geometry.js?v=06bu"></script><script src="rooms.js"></script><script src="drawing.js?v=06cp"></script>
-<script src="kitchen.js?v=06ck"></script><script src="plumbing.js?v=06cl"></script><script src="cats.js?v=06ca"></script><script src="entry.js?v=06cp"></script>
-<script src="furniture.js?v=06cp"></script><script src="furniture-print.js?v=06cp"></script>
-<script src="album.js?v=06cp"></script>
-<script>
+<script src="room-drawing.js?v=06cp"></script><script src="model.js"></script><script src="proposal.js?v=06cq"></script><script src="kitchen-product.js"></script><script src="geometry.js?v=06bu"></script><script src="rooms.js"></script><script src="drawing.js?v=06cq"></script>
+<script src="kitchen.js?v=06cq"></script><script src="plumbing.js?v=06cl"></script><script src="cats.js?v=06ca"></script><script src="entry.js?v=06cp"></script>
+<script src="furniture.js?v=06cq"></script><script src="furniture-print.js?v=06cp"></script>
+<script src="furniture-context.js?v=06cq"></script><script src="album.js?v=06cq"></script>
+<script type="module">
+try{
+  await loadKitchen()
+  renderAlbum()
+}catch(error){
+  console.error(error)
+  document.querySelector('main').textContent=window.apartmentLanguage.t('modelError')
+  document.getElementById('bookNav').hidden=true
+}
+function renderAlbum(){
 document.querySelector('main').append(makeAlbum(layout05(layout04(storagePlan(objects)))))
 const sheetId=new URLSearchParams(location.search).get('sheet')
 const sheet=Array.from(document.querySelectorAll('main > section')).find(page=>page.id===sheetId)
@@ -100,7 +109,7 @@ if(sheet){
   sheet.classList.add('selected')
   document.body.classList.add('sheet')
   document.body.classList.toggle('embedded',window.parent!==window)
-  document.title=sheet.querySelector('h1').textContent+' · SVG 06cp'
+  document.title=sheet.querySelector('h1').textContent+' · SVG 06'
 }
 if(window.parent===window){
   const nav=document.getElementById('bookNav'),select=nav.querySelector('select')
@@ -124,5 +133,6 @@ if(window.parent===window){
     if(current&&document.activeElement!==select)select.value=current.id
   },{passive:true})
   nav.querySelector('button').onclick=()=>window.print()
+}
 }
 </script></html>

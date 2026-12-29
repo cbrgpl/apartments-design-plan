@@ -1,5 +1,5 @@
 // Комнаты и их схемы в одном каталоге. Снимки открывают свои локальные ресурсы.
-;(()=>{
+;(async()=>{
   const direct=!!$('scenarios')
   const studio=typeof roomModel==='function'&&revision===6
   const album=studio&&direct&&!$('revision').hidden
@@ -20,6 +20,7 @@
     window.addEventListener('hashchange',show);show()
     return
   }
+  await kitchenReady
   document.body.classList.add('studio')
   const current=document.querySelector('.current-plan b')
   if(current){

@@ -421,9 +421,6 @@ const entryPoints=[
 function pointHeight([,,z,,,Z],edge){
   return edge==='top'?Z:edge==='bottom'?z:(z+Z)/2
 }
-function pointNumber(x,y,i){
-  return C(x,y,55,'#a74e26',paper,7)+T(x,y+21,i+1,63,paper,700)
-}
 
 function entryShelfSizes(niche){
   const size=([x,y,z,X,Y,Z])=>[X-x,Y-y,Z-z].join(' × ')

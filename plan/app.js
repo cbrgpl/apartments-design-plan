@@ -189,6 +189,10 @@ function depth(o){
   if(o.kind==='custom')return 5000
   return o.box[2]+(o.kind==='robot'?50:0)
 }
+function kitchenOpening(lo,hi){
+  const kitchen=objects.find(o=>o.kitchen)?.kitchen
+  return kitchen?kitchenDraftAccess(kitchen.draft,'all',lo,hi):''
+}
 function paint(){
   visible=objects.filter(o=>inRange(o)&&!hidden.has(o.layer)).sort((a,b)=>depth(a)-depth(b))
   $('drawing').innerHTML=visible.map(o=>{
@@ -207,7 +211,7 @@ function paint(){
     }
   }
   if(revision===6 && extended && showNames && !hidden.has('furn') && lo<=455)$('labels').innerHTML+=sofaLines()
-  $('dims').innerHTML=(showDims?dimensions():'')+(revision===6&&service?clearance(lo,hi)+(hidden.has('tech')?'':kitchenAccess(lo,hi)):'')
+  $('dims').innerHTML=(showDims?dimensions():'')+(revision===6&&service?clearance(lo,hi)+(hidden.has('tech')?'':kitchenOpening(lo,hi)):'')
   clearHover()
   marks()
 }
@@ -685,6 +689,14 @@ svg.setAttribute('font-family','Arial, sans-serif')
 range(lo,hi);mode('pick');fit()
 new ResizeObserver(view).observe(stage)
 
+const kitchenReady=loadKitchen().then(()=>{
+  revisions[6]=layout06(revisions[5],extended)
+  if(revision===6)changeRevision(6,true)
+}).catch(error=>{
+  console.error(error)
+  msg(window.apartmentLanguage.t('modelError'))
+})
+
 if(revision===6&&(!location.search.includes('v=')||new URLSearchParams(location.search).get('v')==='6')){
   function openDrawing(){
     if(location.hash==='#bedroom'||location.hash==='#laundry')
@@ -710,6 +722,5 @@ if(revision===6&&(!location.search.includes('v=')||new URLSearchParams(location.
     const kitchen=location.hash.match(/^#kitchen(?:-(views|front|storage|section|plan|lighting))?$/)
     if(kitchen)openKitchen(kitchen[1])
   }
-  window.addEventListener('hashchange',openDrawing)
-  openDrawing()
+  kitchenReady.then(()=>{window.addEventListener('hashchange',openDrawing);openDrawing()})
 }

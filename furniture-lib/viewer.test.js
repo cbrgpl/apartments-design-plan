@@ -2,14 +2,33 @@ import {assemblySteps, sequence, poseStep, openingParts} from './assembly.js'
 import recipe from '../furniture/entry-wardrobe/assembly-r02.json' with {type:'json'}
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync,readdirSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
 import { mechanismScene } from './fastenings.js'
 import { Box3, OrthographicCamera } from 'three'
 import { buildAssembly } from './viewer.js'
-import entry from '../furniture/entry-wardrobe/r02.json' with { type: 'json' }
+import {inspect} from './parametric/resolve.js'
+import products from '../plan/products.json' with {type:'json'}
 import base from './parametric/examples/base.json' with { type: 'json' }
 import wardrobe from './parametric/examples/wardrobe.json' with { type: 'json' }
 
-for (const model of [entry,base,wardrobe]) test(model.root.name, () => {
+const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')
+const furniture=file=>JSON.parse(read('furniture/'+file))
+const current=id=>furniture(products.find(p=>p.id===id).file)
+const entry=current('entry'),kitchen=current('kitchen')
+
+test('В папке мебели есть только модели из реестра и рецепты сборки',()=>{
+  const files=readdirSync(new URL('../furniture/',import.meta.url),{recursive:true})
+    .filter(file=>file.endsWith('.json')&&!/\/assembly-r\d+\.json$/.test(file))
+  const registered=products.flatMap(p=>p.unfolded?[p.file,p.unfolded]:[p.file])
+  assert.deepEqual(files.sort(),registered.sort())
+  for(const {id,file,unfolded} of products){
+    assert.deepEqual(JSON.parse(read('plan/modules/products/'+id+'.json')),furniture(file),id)
+    if(unfolded)assert.deepEqual(JSON.parse(read('plan/modules/products/'+id+'-open.json')),furniture(unfolded),id)
+  }
+})
+
+for (const model of [entry,base,wardrobe,kitchen]) test(model.root.name, () => {
   const original = structuredClone(model)
   const assembly = buildAssembly(model)
   const parts = assembly.group.children
@@ -392,51 +411,113 @@ test('Порядок сборки проверяет полноту, дубли 
   assert.throws(()=>assemblySteps(entry,[{name:'Узел',parts:[]}]),/Пустой/)
 })
 
-test('Все карточки 06cp открывают свои редакции JSON с геометрией, вложениями и ходами плана', async()=>{
-  const {readFileSync}=await import('node:fs')
-  const {runInNewContext}=await import('node:vm')
-  const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')
-  const products=JSON.parse(read('plan/products.json'))
+function checkMechanisms(assembly){
+  for(const link of assembly.fastenings.children){
+    const demo=mechanismScene(link)
+    for(const progress of [0,.5,1])assert(demo.update(progress,true).every(x=>Number.isFinite(x)&&x>0),link.name)
+    if(link.userData.motion?.front==='-u'&&link.userData.methodRef==='roller')
+      assert.equal(demo.scene.getObjectByName('moving').position.x,-360)
+    demo.dispose()
+  }
+}
+
+test('Геометрия, вложения и ходы текущих моделей совпадают с планом',()=>{
   const context={}
-  for(const name of ['model','geometry','proposal','rooms','drawing','kitchen','entry','cats','furniture']){
+  for(const name of ['model','geometry','proposal','kitchen-product','rooms','drawing','kitchen','entry','cats','furniture']){
     runInNewContext(read('plan/'+name+'.js'),context)
   }
+  context.setKitchenProduct(kitchen,inspect(kitchen))
   for(const unfolded of [false,true]){
     const catalog=runInNewContext('furnitureCatalog(layout06(layout05(layout04(storagePlan(objects))),'+unfolded+'))',context)
     assert.deepEqual(products.map(p=>p.id),Array.from(catalog.roots.filter(n=>!n.item),n=>n.id))
     for(const product of products){
       if(unfolded&&!product.unfolded)continue
-      const model=JSON.parse(read('furniture/'+(unfolded?product.unfolded:product.file)))
+      const model=furniture(unfolded?product.unfolded:product.file)
       const root=catalog.nodes.get(product.id)
       assert.equal(root.room,product.room)
       assert.equal(model.root.id,root.id)
       const assembly=buildAssembly(model)
       const frame=context.furnitureFrame(root.box,root.side)
-      if(product.id==='entry'){
-        // Съёмная ложка на плане выступает за корпус шкафа на 30 мм.
-        assert.deepEqual(assembly.size,[1690,580,2510])
-      }else{
-        for(const n of catalog.nodes.values()){
-          if(n!==root&&!n.id.startsWith(root.id+'/'))continue
-          const item=assembly.nodes.get(n.id.replaceAll('/','__'))
-          assert(item,n.id)
-          assert.deepEqual([...item.origin,...item.size.map((s,i)=>s+item.origin[i])],Array.from(frame.local(n.box)),n.id)
-          if(n.travel)assert.equal(item.motion.travel,n.travel,n.id)
-          if(n.kind==='slide')assert.equal(item.motion.travel,context.furnitureSlideReach(n)*(n.hinge==='left'?1:-1))
-          else if(n.hinge)assert.equal(item.motion.angleDeg,n.hinge==='left'?-90:90)
-        }
+      // В прихожей на плане учтена ещё и выступающая ложка для обуви.
+      const offset=product.id==='entry'?30:0
+      assert.equal(frame.d-assembly.size[1],offset)
+      const checked=new Set()
+      for(const n of catalog.nodes.values()){
+        if(n!==root&&!n.id.startsWith(root.id+'/'))continue
+        const id=product.aliases?product.aliases[n.id]:n.id.replaceAll('/','__')
+        if(!id)continue
+        const item=assembly.nodes.get(id)
+        assert(item,n.id)
+        checked.add(id)
+        const box=Array.from(frame.local(n.box))
+        box[1]-=offset
+        box[4]-=offset
+        assert.deepEqual([...item.origin,...item.size.map((s,i)=>s+item.origin[i])],box,n.id)
+        if(n.travel)assert.equal(item.motion.travel,n.travel,n.id)
+        if(n.kind==='slide')assert.equal(item.motion.travel,context.furnitureSlideReach(n)*(n.hinge==='left'?1:-1))
+        else if(n.hinge)assert.equal(item.motion.angleDeg,n.hinge==='left'?-90:90)
+        if(n.productId)assert.deepEqual(n.motion,item.motion,n.id)
       }
-      for(const link of assembly.fastenings.children){
-        const demo=mechanismScene(link)
-        for(const progress of [0,.5,1])assert(demo.update(progress,true).every(x=>Number.isFinite(x)&&x>0),link.name)
-        if(link.userData.motion?.front==='-u'&&link.userData.methodRef==='roller')
-          assert.equal(demo.scene.getObjectByName('moving').position.x,-360)
-        demo.dispose()
-      }
+      // У остальных комплектов один узел плана может объединять несколько деталей объёмного силуэта.
+      if(product.id==='entry'||product.id==='kitchen')
+        for(const part of assembly.group.children)assert(checked.has(part.name),part.name)
+      checkMechanisms(assembly)
       assembly.explode(1)
       assembly.explode(0)
       assembly.dispose()
     }
+  }
+})
+
+test('Кухня · цоколь, уровни пенала и совместное открывание',()=>{
+  assert.equal(kitchen.parameters.plinthHeight.value,100)
+  for(const h of [100,120]){
+    const model=structuredClone(kitchen)
+    model.parameters.plinthHeight.value=h
+    const assembly=buildAssembly(model)
+    const {nodes,group}=assembly
+    assert.deepEqual(assembly.size,[4500,620,2550])
+    const level=(key,z,height)=>{
+      const {origin,size}=nodes.get(key)
+      assert.deepEqual([origin[2],size[2]],[z,height],key)
+    }
+    level('kitchen__plinth',0,h)
+    assert.equal(nodes.get('kitchen__plinth').size[0],3900)
+    level('kitchen__m460__fridge-460-3340-0',0,1990)
+    for(const n of model.root.children){
+      if(/__(kBase|kGap|dish)-/.test(n.id))level(n.id,h,865)
+      if(n.id.includes('__cab-'))level(n.id,h+1480,1070-h)
+    }
+    level('kitchen__kTop-1660-3360-865',h+865,35)
+    level('kitchen__m1060__cab-1078-3360-0__drawer0__face',h,280-h)
+    level('kitchen__m1060__cab-1078-3360-0__drawer1__face',280,280)
+    level('kitchen__m2860__oven-2860-3360-0',580,595)
+    level('kitchen__m1060__micro06-1063-3360-1200',1200,382)
+    const {all,advance,owners}=openingParts(assembly,model.root)
+    assert.equal(all.length,23)
+    assert.equal(all.filter(a=>a.item.id.startsWith('kitchen__m3760__cab-')).length,2)
+    for(const a of all)a.goal=1
+    for(const progress of [0,.1,.5,1]){
+      advance(progress-all[0].value)
+      if(progress>=.5)for(const {item,parts} of all){
+        const {travel,angleDeg}=nodes.get(item.id).motion
+        for(const mesh of parts){
+          if(travel)assert.equal(mesh.position.z-mesh.userData.closed.z,travel*progress,item.id)
+          else assert(Math.abs(mesh.quaternion.w-Math.cos(angleDeg*progress*Math.PI/360))<1e-8,item.id)
+        }
+      }
+      const boxes=group.children.map(mesh=>new Box3().setFromObject(mesh).expandByScalar(-1e-5))
+      for(const [i,a] of group.children.entries())for(let j=0;j<i;j++){
+        const b=group.children[j]
+        // При повороте габариты деталей одной жёсткой створки могут перекрываться.
+        if(progress&&owners.has(a)&&owners.get(a)===owners.get(b))continue
+        assert(!boxes[i].intersectsBox(boxes[j]),a.name+' × '+b.name)
+      }
+    }
+    for(const a of all)a.goal=0
+    advance(1)
+    for(const mesh of group.children)assert.deepEqual(mesh.position,mesh.userData.closed)
+    assembly.dispose()
   }
 })
 
@@ -472,8 +553,8 @@ test('Свободный вид · общая дверь, внутренний �
   assembly.dispose()
 })
 
-test('Свободный вид · сдвиг по двум дорожкам и выкат поперёк фасада',async()=>{
-  const {default:laundry}=await import('../furniture/laundry/r01.json',{with:{type:'json'}})
+test('Свободный вид · сдвиг по двум дорожкам и выкат поперёк фасада',()=>{
+  const laundry=current('laundry')
   for(const [model,key,axis,distance] of [[entry,'frontLeaf','x',829],[entry,'rearLeaf','x',-779],[laundry,'laundry__vacuum','x',-360]]){
     const assembly=buildAssembly(model)
     const {all,advance}=openingParts(assembly,model.root)

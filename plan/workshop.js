@@ -120,7 +120,7 @@ function furnitureRows(nodes,{visible,expanded,highlight}){
     const selected=highlight===n.id,show=expanded.has(n.id)
     let heading=''
     if(kitchen){
-      const tier=n.module?.tier
+      const tier=n.kind==='platform'?'base':n.module?.tier
       const name=tier==='base'?'Нижний ряд':tier==='upper'?'Навесные шкафы':tier?'Пенал и холодильник':'Столешница, приборы и свет'
       if(last!==name)heading='<h4 class="fKicker">'+name+'</h4>'
       last=name
@@ -198,7 +198,11 @@ function openFurniture(id,initial={},origin=null){
   const sample=!!id?.children?.length
   const catalog=sample?furnitureIndex([id]):furnitureCatalog(alternate?layout06(revisions[5],initial.unfolded):objects)
   const target=sample?id:typeof id==='object'?catalog.byItem.get(id):furnitureNode(catalog,id)
-  if(!target)return
+  if(!target){
+    if(typeof id==='string'&&id.split('/')[0]==='kitchen'&&!catalog.kitchen)
+      dialog('Кухонный гарнитур','<p role="alert">'+esc(window.apartmentLanguage.t('modelError'))+'</p>')
+    return
+  }
   if(location.protocol==='file:'&&(!initial.tab||initial.tab==='drawing')){
     location.href='http://127.0.0.1:8766/viewer.html?v=6#item-'+target.id
     return
@@ -216,7 +220,7 @@ function openFurniture(id,initial={},origin=null){
   const state={unfolded:extended,tab:'drawing',node:target,visible:new Set(),dims:true,projection:'axon',yaw:26,pitch:22,
     open:false,spread:false,cut:null,travel:'',progress:1,motions:{},tool:'',section:'parts',empty:false,marks:false,
     lens:'normal',highlight:'',expanded:new Set(),draft:'',editing:null,activeRemark:null,
-    camera:kitchen?1:0,level:0,plane:0,access:'all',module:catalog.modules.findIndex(o=>o.index===1),
+    camera:kitchen?1:0,level:0,plane:0,access:'all',module:0,
     drawer:0,place:0,lights:[100,100,100],deck:'',roomView:'plan',turn:0,...initial}
   if(!tabs[state.tab])state.tab='drawing'
   const {root,find:get,fit,canvas,side,caption:note}=openStudy(unit.name,{
@@ -228,6 +232,13 @@ function openFurniture(id,initial={},origin=null){
     board:'<div class="fTune" hidden></div>',
     side:'<div class="fSideHead"></div><div class="fSideBody"></div>'
   })
+  if(kitchen&&!sample){
+    const latest=document.createElement('a')
+    latest.className='fSheet kitchenLink'
+    latest.href='index.html?page=furniture&room=4&model=kitchen'
+    latest.textContent='Кухня в 3D'
+    get('.kTabs').append(latest)
+  }
   root.dataset.unit=unit.key
   root.dataset.unfolded=state.unfolded
   if(sample)root.sample={catalog,choose}
@@ -254,8 +265,7 @@ function openFurniture(id,initial={},origin=null){
     state.roomFocus='';state.draft='';state.editing=null;state.activeRemark=null
     state.travel='';state.open=false;state.spread=false;state.cut=null;state.tool='';state.progress=1;state.marks=false
     state.section=n.children?.length?'parts':'facts'
-    const module=furnitureLineage(n).find(p=>p.module)?.module||
-      (kitchen&&n!==unit&&catalog.modules.find(m=>m.bodies.some(b=>b.item===owner(n))))
+    const module=furnitureLineage(n).find(p=>p.module)?.module
     if(module){
       state.module=catalog.modules.indexOf(module)
       const drawer=furnitureLineage(n).find(p=>p.load)
@@ -316,7 +326,8 @@ function openFurniture(id,initial={},origin=null){
     return o.kind==='slide'?furnitureSlideReach(o):o.travel
   }
   function showBranch(id){
-    const branch=all().find(n=>id===n.id||id.startsWith(n.id+'/'))
+    const lineage=furnitureLineage(catalog.nodes.get(id))
+    const branch=all().find(n=>lineage.includes(n))
     if(branch)state.visible.add(branch.id)
   }
   function motionName(o){
@@ -360,7 +371,7 @@ function openFurniture(id,initial={},origin=null){
     selection=state.highlight
     host.textContent='Загрузка чертежа…'
     try{
-      const {productDrawing}=await import('./product-drawing.js')
+      const {productDrawing}=await import('./product-drawing.js?v=06cq4')
       const mount=await productDrawing(unit,state,shown(),sample)
       if(ticket!==version||!host.isConnected)return
       host.replaceChildren()
@@ -489,7 +500,7 @@ function openFurniture(id,initial={},origin=null){
   }
   function move(id,progress){
     const part=catalog.nodes.get(id)
-    if(part?.parent&&(state.node===part||state.node.id.startsWith(id+'/'))){
+    if(part?.parent&&furnitureLineage(state.node).includes(part)){
       const section=state.section
       selectNode(part.parent)
       state.section=section
@@ -545,8 +556,9 @@ function openFurniture(id,initial={},origin=null){
       if(e.target.checked)state.visible.add(d.visible)
       else if(state.visible.size>1)state.visible.delete(d.visible)
       if(!e.target.checked){
-        if(state.highlight===d.visible||state.highlight.startsWith(d.visible+'/'))state.highlight=''
-        for(const id of Object.keys(state.motions))if(id===d.visible||id.startsWith(d.visible+'/'))delete state.motions[id]
+        const hidden=id=>furnitureLineage(catalog.nodes.get(id)).some(n=>n.id===d.visible)
+        if(hidden(state.highlight))state.highlight=''
+        for(const id of Object.keys(state.motions))if(hidden(id))delete state.motions[id]
         if(!(state.travel in state.motions))activate(Object.keys(state.motions).at(-1))
         if(!state.travel)state.section='parts'
       }

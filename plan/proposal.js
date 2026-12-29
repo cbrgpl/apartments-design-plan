@@ -375,41 +375,7 @@ function layout06Base(previous,extended=false){
   return p
 }
 // SVG 06 · 25.12.2026. Версия от 24.12 остаётся базой экспериментов Э02 и Э05.
-// Левая грань, ширина и обозначение фасада в плане и на развёртке.
-const upperDishes06={0:'Кружки',4:'Тарелки'}
-// Общие границы трёх фасадов тумб 01 и 02 от пола, мм.
-const baseDrawerCuts06=[0,373,665,865]
-const kitchen06=[
-  [1660,600,'Хранение'],[2260,600,'Ящики'],[2860,600,'Духовка'],
-  [3460,300,'300'],[3760,600,'ПММ'],[4360,600,'Мойка']
-]
-// Пенал между холодильником и столешницей. Размеры прибора и ниши эскизные.
-const back06=3960,front06=back06-600,lowerFront06=back06-560,upperFront06=back06-360
-const ceiling06=2550
-// Две внутренние полки за единым фасадом. Отметки низа плит.
-const kitchenShelves06=(column=false)=>[column?1890:1820,2160]
-// Габариты оборудования и резерва под канал. Сечение трубы ещё не измерено.
-const ventilation06={
-  hood06:[2860,back06-400,1570,3460,back06,1870],
-  duct06:[2860,upperFront06,1870,3460,back06,ceiling06]
-}
-// Накладной профиль 16 × 10 мм. Ось отстоит на 50 мм от передней кромки навесного шкафа.
-const workLights06=[
-  ['Напитки',[1660,upperFront06+42,1470,2860,upperFront06+58,1480]],
-  ['Подготовка и мойка',[3460,upperFront06+42,1470,4960,upperFront06+58,1480]]
-]
-// Ящики и шкафы заданы по габариту секции с резервом 50 мм за наполнением.
-const microwave06={
-  // На высоте проёма боковины отступают на толщину рамки СВЧ.
-  sides:[[0,1200,0],[1200,1600,20],[1600,ceiling06,0]].flatMap(([z,Z,inset])=>
-    [1060,1642].map(x=>[x,front06+inset,z,x+18,back06,Z])),
-  shelf:[1078,front06,1180,1642,back06-50,1200],
-  lid:[1078,front06,1600,1642,back06-50,1620],
-  body:[1080,front06+20,1200,1640,front06+470,1570],
-  face:[1063,front06,1200,1657,front06+20,1582],
-  base:[1078,front06,0,1642,back06,1180],
-  upper:[1078,front06,1620,1642,back06,ceiling06]
-}
+const ceiling06=2550,back06=3960,front06=back06-600
 // Длинная кромка вдоль стены постирочной от коридора до прихожей.
 const table06=[
   [4260,1000,865,4960,2200,900],
@@ -569,9 +535,14 @@ function entry06(){
 
 const litterPlatform06=[6945,1285,0,7565,1905,30]
 
+let kitchenProduct
+function setKitchenProduct(model,nodes){
+  kitchenProduct={model,nodes}
+}
+
 function layout06(previous,extended=false){
   const replace=new Set(['Защита со стороны ТВ','Реечная перегородка','Поворот реек за диваном','Боковые рейки · стол и диван',
-    'Растение','Тумбы кухни','Тумба под мойкой','Столешница кухни','Варочная панель',
+    'Растение','Холодильник','Тумбы кухни','Тумба под мойкой','Столешница кухни','Варочная панель',
     'Духовой шкаф','Вытяжка','Посудомойка','Кухонная мойка','Смеситель кухни','Верхние шкафы кухни',
     'Антресоль над холодильником','Антресоль кухни · посуда','Антресоль кухни · запасы','Канал вытяжки · съёмный фасад',
     'Миска шпица 1','Миска шпица 2'])
@@ -600,7 +571,6 @@ function layout06(previous,extended=false){
     if(o.kind==='tv')return {...o,name:'Телевизор 75″',proposed:true,
       parts:[[499,216,874,2177,286,1826],[508,286,883,2168,289,1817]],
       note:'Экран 16:9 около 1 660 × 934 мм. Центр на высоте 1 350 мм. Рамка 9 мм и прежняя глубина условны, сверить с моделью и кронштейном.'}
-    if(o.name==='Холодильник')return move(microwave06.sides[0][0]-o.parts[0][3],0,'Вплотную к пеналу. От стены с окном 460 мм, от радиатора по эскизу 305 мм. Над холодильником свободно до потолка. Выбрать модель с подходящей вентиляцией и открыванием двери в сторону окна.')
     if(o.name==='Обеденный стол')return {...o,proposed:true,parts:table06,
       note:'Стол 1 200 × 700, высота 900. Вдоль стены постирочной. Два места со стороны дивана. До гарнитура 1 160 мм, при открытой ПММ — 560 мм. Уточнить длину стены с отделкой и плинтусом.'}
     if(o.name.startsWith('Подвес ')||o.name.startsWith('Табурет ')){
@@ -624,52 +594,59 @@ function layout06(previous,extended=false){
     note:'Ниша без цоколя. Под открытой полкой проём 656 × 674 × 772 мм. Над полкой свободно 150 мм. Боковины по 17 мм, задник 16 мм и глубина полки 300 мм приняты для эскиза. Нужна моющаяся отделка.'
   })
   const put=(layer,name,kind,part,note)=>plan.push({room:4,layer,name,kind,parts:[part],note,proposed:true})
-  const furn=(...args)=>put('furn',...args)
-  const tech=(...args)=>put('tech',...args)
   for(const [name,y,Y] of [['гостиной',680,1700],['кухни',2390,3470]])
     put('water','Радиатор у '+name,'radiator',[0,y,120,155,Y,660],'Условный выступ из эскиза. До заказа дивана обмерить радиатор и вентили, проверить отступ по паспорту мебели.')
   put('pets','Коврик под мисками','mat',[10,3540,0,450,3860,8],'Коврик 440 × 320 в простенке 460 мм. Между радиатором и холодильником 305 мм по эскизу. Проверить подход шпица и выступ вентилей на месте.')
   for(const [i,x] of [17,237].entries())put('pets','Миска шпица '+(i+1),'bowl',[x,3597,8,x+206,3803,77],
     'Диаметр 206 мм. Дверь холодильника открывается в сторону окна, вне коврика.')
-  const lower=(i,name,kind,note)=>{
-    const [x,w]=kitchen06[i]
-    const appliance=kind==='oven'||kind==='dish'
-    put(appliance?'tech':'furn',name,kind,[x,appliance?front06:lowerFront06,0,x+w,appliance?front06+590:back06,865],note)
-  }
-  lower(0,'01 · Хранение','kBase','В глубоком нижнем ящике разделочные доски и противни на ребре в отдельных пазах. Выше два ящика общего хранения. На столешнице кофемашина.')
-  lower(1,'02 · Рабочие ящики','kBase','В верхнем ящике блока 02 — вилки и ложки, рядом отдельная вставка для ножей с пазами. В нижних — кастрюли и сковороды. Ручки врезные.')
-  lower(2,'Духовой шкаф','oven','Блок 03 · 600 мм под варочной панелью. Вылет дверцы от линии столешницы принят 550 мм.')
-  lower(3,'04 · Для ПММ','kGap','Выдвижная корзина 300 мм с защёлкой от питомцев. Сверху таблетки в закрытой упаковке и отдельный отсек для щётки и воронки. Снизу соль и ополаскиватель в поддоне. Сверить фурнитуру и отступы от духовки.')
-  lower(4,'Посудомойка','dish','Блок 05 · ниша 600 мм, рядом с мойкой. Вылет дверцы принят 600 мм от края столешницы.')
-  lower(5,'Тумба под мойкой','kBase','Блок 06 · ширина 600 мм до боковой стены без добора. Проверить открывание фасада у стены. Оставить доступ к сифону и кранам.')
-  furn('Столешница кухни','kTop',[kitchen06[0][0],front06,865,4960,back06,900],'Столешница 3 300 × 600 мм до стены. Свес перед тумбами 40 мм. Пунктир обозначает границы нижних секций. Между варочной панелью и мойкой 910 мм.')
-  tech('Чайник','kettle06',[2125,3410,900,2385,3630,1180],
-    'Справа от кофемашины, зазор 60 мм. Резерв 260 × 220 × 280 мм с ручкой и базой. Носик направить к свободному краю столешницы, в сторону от СВЧ. Наполнять, сняв с базы. Сверить требования к пару и отступам по инструкции чайника.')
-  tech('Кофемашина','coffee06',[1710,3430,900,2065,3850,1307],
-    'У пенала, до боковины 50 мм. Резерв 355 × 420 × 407 мм. До навесного шкафа 173 мм, до профиля подсветки 163 мм, сзади 110 мм до стены. Выбрать модель с фронтальным баком и лотком, проверить открывание крышки для зёрен.')
-  tech('Варочная панель','hob',[2870,front06+45,900,3450,back06-45,916],'580 × 510, по оси блока 03. До кромок столешницы спереди и сзади по 45 мм. Сверить вырез по шаблону. Слева зона напитков. До края чайника 485 мм.')
-  put('water','Кухонная мойка','sink',[4360,3430,900,4960,3840,925],'Наружная ширина 600 мм. Край борта примыкает к боковой стене. Подобрать мойку для корпуса 600 мм. Проверить вырез и примыкание по шаблону мойки, подключение к С3 по месту.')
-  put('water','Смеситель кухни','tap',[4635,3680,925,4685,3910,1235],'По центру мойки. Сверить отступ от фартука.')
-  const mw=microwave06
-  plan.push({room:4,layer:'furn',name:'Пенал СВЧ · корпус',kind:'mwBoard',proposed:true,
-    parts:[...mw.sides,mw.lid],note:'Пенал 600 × 600 мм вровень со столешницей. Общая высота 2 550 мм. Боковины 18 мм, проём 564 × 400 мм. Проверить крепление и вентиляцию по монтажной схеме.'})
-  furn('Пенал · нижние ящики','cab',mw.base,'Три ящика под СВЧ. Расчётный вылет 450 мм. При полном выдвижении до дивана остаётся 460 мм.')
-  furn('Пенал · верхний шкаф','cab',mw.upper,'Единый шкаф над СВЧ до потолка. Две внутренние полки.')
-  furn('Опорная полка СВЧ','mwBoard',mw.shelf,
-    'Между боковинами пенала на высоте 1 180–1 200 мм. Сзади оставлено 50 мм до границы корпуса. Крепёж и нагрузку проверить по выбранной технике.')
-  plan.push({room:4,layer:'tech',name:'Микроволновая печь · СВЧ',kind:'micro06',proposed:true,
-    parts:[mw.body,mw.face],note:'Встроена в пенал. Корпус 560 × 450 × 370 мм стоит на полке, лицевая панель 594 × 382 мм. Петля со стороны рабочей зоны. Сверить нишу и вентиляцию по монтажному чертежу.'})
-  tech('Вытяжка','hood06',ventilation06.hood06,
-    'Встроенная вытяжка с подсветкой по центру плиты. Резерв 600 × 400 × 300 мм. Выступает на 40 мм за навесной ряд. До верха панели 654 мм по эскизу. Высоту сверить с инструкциями обоих приборов.')
-  furn('Шкаф вытяжки · резерв воздуховода','duct06',ventilation06.duct06,
-    'Единый отсек до потолка со съёмной панелью. Габарит 600 × 360 × 680 мм. Не занимать полками. Диаметр, трассу и подключение определить после обмера вентиляции.')
-  for(const [name,part] of workLights06)put('light','Подсветка · '+name,'workLight',part,
-    'Линейная подсветка в профиле с рассеивателем. Ось в 50 мм от фасада, низ +1 470 мм. Раздельное диммирование двух зон. Размеры проверить по выбранной системе.')
-  const sections=['Посуда','Для готовки','Вытяжка','Специи','Чашки','Сушка']
-  kitchen06.forEach(([x,w],i)=>{
-    if(i!==2)furn('Верх · '+(upperDishes06[i]||sections[i]),'cab',[x,upperFront06,1480,x+w,back06,ceiling06],
-      'Единый навесной шкаф '+w+' × 360 × 1 070 мм до потолка. Две полки. Монтажный зазор фасада уточнить под натяжной потолок.')
-  })
-  return plan
+  if(!kitchenProduct)return plan
+  const {model,nodes}=kitchenProduct
+  const place=typeof module==='undefined'?placeKitchen:require('./kitchen-product.js').placeKitchen
+  return place(model,nodes,kitchenDraft06(plan,nodes))
 }
-if(typeof module!=='undefined')module.exports={storagePlan,layout04,layout05,layout06Base,layout06,kitchen06}
+
+// 06cq. Размеры и движения берём из inspect(JSON). ID r01 сохранены, числа в них не задают координаты.
+function kitchenDraft06(base,nodes){
+  const room=base.filter(o=>!o.productId)
+  const surroundings=room.slice()
+  const front=back06-nodes.get('kitchen').size[1]
+  const world=({origin:[u,v,z],size:[w,d,h]})=>[4960-u-w,front+v,z,4960-u,front+v+d,z+h]
+  for(const [name,node] of nodes)if(node.kind!=='module')
+    room.push({room:4,name,layer:'furn',kind:node.kind,proposed:true,parts:[world(node)]})
+  const keys={
+    sink:'m4360__kBase-4360-3400-0',cargo:'m3460__kGap-3460-3400-0',dish:'m3760__dish-3760-3360-0',
+    hob:'m2260__kBase-2260-3400-0',drawers:'m1660__kBase-1660-3400-0',column:'m1060',fridge:'m460__fridge-460-3340-0',
+    sinkUpper:'m4360__cab-4360-3600-1480',cargoUpper:'m3460__cab-3460-3600-1480',
+    dishUpper:'m3760__cab-3760-3600-1480',drawersUpper:'m1660__cab-1660-3600-1480',
+    bottom:'m1060__cab-1078-3360-0',upper:'m1060__cab-1078-3360-1620',ovenShelf:'m1060__ovenShelf',
+    oven:'m2860__oven-2860-3360-0__body',ovenFace:'m2860__oven-2860-3360-0__door',
+    body:'m1060__micro06-1063-3360-1200__p0',face:'m1060__micro06-1063-3360-1200__p1',
+    shelf:'m1060__mwBoard-1078-3360-1180',lid:'m1060__mwBoard-1060-3360-0__p6',
+    hood:'m2860__hood06-2860-3560-1570',duct:'m2860__duct06-2860-3600-1870',
+    cooktop:'m2860__hob-2870-3405-900',bowl:'m4360__sink-4360-3430-900',tap:'m4360__tap-4635-3680-925',
+    kTop:'kTop-1660-3360-865',drinks:'workLight-1660-3642-1470',prep:'workLight-3460-3642-1470',
+    coffee06:'coffee06-1710-3430-900',kettle06:'kettle06-2125-3410-900'
+  }
+  const get=(id,suffix='')=>nodes.get('kitchen__'+keys[id]+suffix)
+  const parts=Object.fromEntries(Object.keys(keys).map(id=>[id,world(get(id))]))
+  parts.plinth=world(nodes.get('kitchen__plinth'))
+  parts.plinth[4]=world(nodes.get('kitchen__plinth__water'))[4]
+  const row=['sink','cargo','dish','hob','drawers','column','fridge'].map(id=>{
+    const [x,,,X]=parts[id]
+    return {id,x,X,w:X-x}
+  })
+  const leaves={}
+  for(const id of ['sinkUpper','cargoUpper','dishUpper','drawersUpper','upper'])
+    leaves[id]=get(id,'__face1')?2:1
+  const travel={cargo:get('cargo','__cargo').motion.travel,dish:get('dish','__door').size[2],ovenFace:get('ovenFace').size[2]}
+  for(const id of ['drawers','hob','bottom'])travel[id]=get(id,'__drawer0').motion.travel
+  const sideAccess=[1660,2460,0,2530,3340,2000]
+  function access(id,distance=travel[id]){
+    const [x,y,z,X,,Z]=parts[id]
+    return [x,y-distance,z,X,y,Z]
+  }
+  const drawerCuts=[0,...[0,1,2].map(i=>get('drawers','__drawer'+i)).map(n=>n.origin[2]+n.size[2]-parts.drawers[2])]
+  const towerShelves=[0,1].map(i=>get('upper','__shelf0-'+i).origin[2])
+  return {row,room,parts,travel,access,leaves,sideAccess,world,keys,surroundings,drawerCuts,towerShelves,drawerTop:get('bottom','__drawer1').origin[2]}
+}
+if(typeof module!=='undefined')module.exports={storagePlan,layout04,layout05,layout06Base,layout06,setKitchenProduct,kitchenDraft06}

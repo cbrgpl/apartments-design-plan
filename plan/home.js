@@ -33,7 +33,6 @@ function sceneURL(file,id){
   if(id)url.searchParams.set('room',id)
   return url
 }
-const layout=layout06(layout05(layout04(storagePlan(objects))))
 let products,current
 const roomList=[4,1,3,2,9,8,7,6,10,11].map((id,i)=>{
   const room=roomModel(id,[])
@@ -153,7 +152,7 @@ async function start(){
     if(key&&[...$('cards').querySelectorAll('[data-model]')].some(b=>b.dataset.model===key))showModel(key,params.get('drawing')==='1')
   }else{
     const {startMap}=await import('./map.js')
-    startMap(linkRooms,markFilter)
+    await startMap(linkRooms,markFilter)
   }
 }
 start().catch(error=>{

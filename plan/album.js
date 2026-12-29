@@ -2,6 +2,12 @@
 
 // Одинаковые рисунки для альбома А3 и модального просмотра. Вне документа не конфликтуют id схем.
 function makeAlbum(base){
+  const dayPlan=layout06(base), openPlan=layout06(base,true)
+  const furniture06=furnitureCatalog(dayPlan)
+  const kitchen=furniture06.nodes.get('kitchen'),draft=furniture06.kitchen
+  const {parts:p,travel,drawerTop}=draft
+  const metric=(label,...sizes)=>'<span>'+label+'</span> <b>'+sizes.map(mm).join(' × ')+' мм</b>'
+  const dimensions=(label,box)=>metric(label,...box.slice(3).map((end,i)=>end-box[i]))
   const template=document.createElement('template')
   template.innerHTML=`
 <section id="lounge">
@@ -54,28 +60,38 @@ function makeAlbum(base){
 <div class="note warm">Отделка — матовый керамогранит под известняк и зелёные вставки внутри ниш. Уточнить ревизию С2, реальные фитинги, высоту подключения и уклон слива. Трассы отвести от ниш. Перед зашивкой проверить, что картридж и обслуживаемые узлы снимаются через предусмотренные отверстия. Замена корпуса скрытого смесителя может потребовать вскрытия отделки.</div>
 </section>
 <section id="kitchen">
-<h1>Прямая кухня · пенал и шесть нижних модулей</h1>
+<h1>Прямая кухня · фасад и открывание</h1>
 <div class="pair">
-<div><h2>Фасад · вид из комнаты</h2><div id="front"></div><p>Кружки над кофемашиной, тарелки над ПММ. Приборы и ножи в отдельных лотках верхнего ящика 02. Справа пенал 600 × 600 мм вровень со столешницей, холодильник 600 мм и миски в простенке 460 мм. Столешница 3 300 × 600 мм, тумбы глубиной 560 мм.</p></div>
-<div><h2>Вид сверху · открывание по отдельности</h2><div id="appliances"></div><p>Перед духовкой стол больше не стоит. От открытой посудомойки до торца стола 560 мм. Проверить удобство загрузки сбоку. Вылеты дверец условные.</p></div>
+<div><h2>Фасад · вид из комнаты</h2><div id="front"></div><p>Мойка → карго 400 → ПММ → плита → ящики → пенал → холодильник.</p>
+<p>Ширина секций <b>${draft.row.map(m=>mm(m.w)).join(' + ')} мм</b></p></div>
+<div><h2>Вид сверху · открывание по отдельности</h2><div id="appliances"></div>
+<p>${metric('От открытой ПММ до угла стола по диагонали',gap(dayPlan.find(o=>o.kind==='table').parts,[draft.access('dish')]).flat)}<br>
+${metric('От открытой духовки до дивана',draft.access('ovenFace')[1]-sofaBack06)}</p></div>
 </div>
 <div class="grid">
-<div><h3>Пенал · СВЧ и хранение</h3><p>Печь на полке толщиной 20 мм, верх +1 200. Боковины по 18 мм. Под печью три ящика, над ней единый шкаф до потолка. Над кофемашиной 163 мм до подсветки.</p></div>
-<div><h3>03–04 · плита и вытяжка</h3><p>Габариты вентиляции даны в Ш × Г × В. Навесные шкафы 360 мм, резерв вытяжки 400 мм. Зазор 654 мм и сечение трубы уточнить. Между духовкой и ПММ корзина для средств ПММ в тумбе 300 мм. До мойки от плиты 910 мм.</p></div>
-<div><h3>05–06 · посудомойка и мойка</h3><p>Ниша под ПММ 600. Со стороны входа тумба 600 без добора. Борт мойки шириной 600 примыкает к стене. Проверить вырез, толщину стенок, доступ к сифону и выводам С3.</p></div>
+<div><h3>Пенал · Духовка и СВЧ</h3>
+<p>${metric('Опора духовки',p.ovenShelf[5])}<br>${metric('Опора СВЧ',p.shelf[5])}<br>${metric('Нижний ящик пенала',drawerTop-p.bottom[2])}</p>
+<p>Сверить опоры, вентиляцию и доступ к подключению обоих приборов.</p></div>
+<div><h3>Рабочая зона</h3><p>${metric('Цоколь',p.plinth[5])}<br>${metric('Верх столешницы',p.kTop[5])}<br>${metric('Между плитой и мойкой',p.bowl[0]-p.cooktop[3])}</p>
+<p>Под плитой два глубоких ящика. Для подхода к открытой духовке сбоку закройте соседние ящики.</p></div>
+<div><h3>Посудомойка и мойка</h3><p>${dimensions('Тумба под мойкой',p.sink)}<br>${dimensions('Посудомойка',p.dish)}</p>
+<p>Сверить вырез под мойку, петли у стены и доступ к подводке.</p><p>Проверить опору под ПММ и возможность снять панели для обслуживания.</p></div>
 </div>
 <div class="note">Коврик под мисками 440 × 320. Между холодильником и радиатором 305 мм. Проверить вентили и подход шпица. Стол 1 200 × 700 мм, высота 900 мм. Подвесы по центру каждого места. Стол вдоль стены постирочной. До гарнитура 1 160 мм, между диваном и табуретами 1 110 мм. Проверить крепление и вентиляцию СВЧ, выход пара и доступ к баку, предусмотреть две розетки для зоны напитков.</div>
 </section>
 <section id="storage">
 <h1>Кухня · верхние шкафы и вентиляция</h1>
 <div class="grid wide vents">
-<div><h2>План · срез на высоте 2 300 мм</h2><div id="ant"></div><p>Окно слева, мойка справа. Размеры под секциями — ширина модулей, Г — глубина корпуса. Над холодильником нет шкафа. До потолка 560 мм.</p></div>
+<div><h2>План · срез на высоте 2 300 мм</h2><div id="ant"></div><p>Окно слева, мойка справа. Над холодильником нет шкафа.</p>
+<p>${metric('До потолка',kitchen.box[5]-p.fridge[5])}</p></div>
 <div><h2>Разрез · вытяжка</h2><div id="ventSection"></div><p>Резерв канала над вытяжкой. Стена справа.</p></div>
 <div><h2>Разрез · соседний шкаф</h2><div id="cabSection"></div><p>Фасады слева, стена справа. Свет под нижней полкой.</p></div></div>
 <div class="grid">
-<div><h3>Верхний ряд</h3><p>От 1 480 до 2 550 мм. Глубина корпуса 360 мм. По две полки. Проверить место для регулировки и крепления у потолка.</p></div>
-<div><h3>Вытяжка</h3><p>Габарит 600 × 400 × 300 мм. Низ на высоте 1 570 мм. От верха панели до вытяжки 654 мм. Сверить с паспортами приборов.</p></div>
-<div><h3>Канал</h3><p>Над вытяжкой зарезервирован отсек 600 × 360 × 680 мм со съёмным фасадом. Не занимать его полками. Привязку выхода, сечение и повороты проверить на объекте.</p></div></div>
+<div><h3>Верхний ряд</h3><p>${metric('Нижняя отметка',p.sinkUpper[2])}<br>${metric('Верхняя отметка',p.sinkUpper[5])}<br>
+${metric('Высота навесных шкафов',p.sinkUpper[5]-p.sinkUpper[2])}</p><p>Проверить крепление к стене и зазоры под потолком.</p></div>
+<div><h3>Вытяжка</h3><p>${dimensions('Габариты',p.hood)}<br>${metric('Нижняя отметка',p.hood[2])}<br>
+${metric('Зазор над панелью',p.hood[2]-p.cooktop[5])}</p><p>Сверить с паспортами приборов.</p></div>
+<div><h3>Канал</h3><p>${dimensions('Отсек под воздуховод',p.duct)}</p><p>Оставить съёмный фасад и доступ к каналу. Привязку выхода, сечение и повороты проверить на объекте.</p></div></div>
 <div class="note">Габариты указаны в порядке Ш × Г × В. Высоты отсчитываются от чистого пола. Положение короба — предложение для проверки со специалистом по вентиляции.</div>
 </section>
 <section id="kitchen-light">
@@ -85,11 +101,12 @@ function makeAlbum(base){
 <div><h2>Свет · режим готовки</h2><div id="lightDiagram"></div><p>Л1 над напитками, штатный свет вытяжки над плитой, Л2 над подготовкой и мойкой. Яркость показана условно.</p></div>
 </div>
 <div class="grid">
-<div><h3>01 · доски и противни</h3><p>Внизу глубокий ящик с переставными разделителями. Сухие доски и противни стоят длинным ребром вниз в разных пазах. Проверить высоту с учётом дна и направляющих. Два ящика выше для общего хранения.</p></div>
-<div><h3>02 · приборы и ножи</h3><p>В верхнем ящике лоток для вилок и ложек, рядом вставка с пазами для ножей. Ориентир вставки 168 × 480 × 43 мм. Проверить полезную глубину и длину ножей. Ниже кастрюли и сковороды.</p></div>
-<div><h3>04 · выдвижная корзина</h3><p>Сверху закрытая упаковка таблеток и отсек для воронки и щётки фильтра. Снизу соль и ополаскиватель в съёмном поддоне. Защёлка от питомцев. Для Cargo IQ plus 300 нужен проём от 262 × 495 × 590 мм. При боковинах 18 мм остаётся 264 мм по ширине.</p></div>
+<div><h3>Рабочие ящики</h3><p>${dimensions('Тумба',p.drawers)}</p><p>Верхний ящик для приборов, средний для хранения, нижний для разделочных досок. Проверить глубину лотков и высоту разделителей.</p></div>
+<div><h3>Тумба под варочной панелью</h3><p>${dimensions('Тумба',p.hob)}</p><p>Под панелью ящики для кастрюль и сковород. Сверить глубину врезки, вентиляцию и зазор над верхним ящиком.</p></div>
+<div><h3>Двухъярусное карго</h3><p>${dimensions('Тумба',p.cargo)}<br>${metric('Выдвижение',travel.cargo)}</p><p>Обе корзины выдвигаются вместе с общим фасадом.</p><p>Проверить ход рамы, нагрузку на направляющие и место для шлангов ПММ.</p></div>
 </div>
-<div class="note">Л1 и Л2 — две диммируемые линии 1 200 и 1 500 мм. Ось профиля в 50 мм от фасада, низ +1 470. Управление у пенала, свет плиты на вытяжке. Подобрать рассеиватель и доступное место для блока питания. Сверить фурнитуру, вылеты и требования к соседству духовки со средствами для ПММ.</div>
+<div class="note">${metric('Подсветка · Напитки',p.drinks[3]-p.drinks[0])} · ${metric('Подсветка · Подготовка и мойка',p.prep[3]-p.prep[0])} · ${metric('Нижняя отметка',p.drinks[2])}<br>
+<span>Управление у пенала, свет плиты на вытяжке. Подобрать рассеиватель и доступное место для блока питания.</span></div>
 </section>
 <section id="entry-hall">
 <h1>Прихожая · 1 710 мм вдоль стены</h1>
@@ -213,9 +230,9 @@ function makeAlbum(base){
   const book=template.content
   book.querySelectorAll('section').forEach((s,i,all)=>{
     s.insertAdjacentHTML('afterbegin','<header><span>4С　 /　 SVG 06　·　ЛИСТ '+String(i+1).padStart(2,'0')+'　·　РАЗМЕРЫ В ММ　·　НА СОГЛАСОВАНИИ</span><a href="./viewer.html?v=6">Открыть план</a></header>')
-    s.insertAdjacentHTML('beforeend','<footer><span>27.12.2026　·　06cp　·　ЭСКИЗ　 /　ВЫСОТЫ ОТ ПОЛА　 /　МАСШТАБ УСЛОВНЫЙ</span><span>'+String(i+1).padStart(2,'0')+'　 /　'+all.length+'</span></footer>')
+    const revision=['lounge','kitchen','storage','kitchen-light'].includes(s.id)?'29.12.2026　·　06cq':'27.12.2026　·　06cp'
+    s.insertAdjacentHTML('beforeend','<footer><span>'+revision+'　·　ЭСКИЗ　 /　ВЫСОТЫ ОТ ПОЛА　 /　МАСШТАБ УСЛОВНЫЙ</span><span>'+String(i+1).padStart(2,'0')+'　 /　'+all.length+'</span></footer>')
   })
-  const dayPlan=layout06(base), openPlan=layout06(base,true)
   const sage='#b0cfc1',dark='#346456',sand='#f2e3c9',rust='#ca835e'
   function show(id,v,body){book.getElementById(id).innerHTML='<svg role="img" aria-label="'+id+'" color="#415965" viewBox="'+v+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>'}
   const box=(x,y,w,h,c=sand)=>R(x,y,w,h,c,4,dark,7)
@@ -303,10 +320,18 @@ function makeAlbum(base){
    box(390,1830,600,540,wood)+box(440,1925,500,360,'#f2c489')+tx(690,2120,'500 × 360',68)+
    [900,1280].map(z=>box(1195,2650-z-340,540,340,sage)+seq(3,j=>R(1260+j*120,2650-z-145,77,143,j%2?rust:paper,15))).join('')+
    sizeLine(2110,1750,2110,2650,'900')+sizeLine(2110,1030,2110,1370,'340')+tx(1465,850,'540 × 340',72)+tx(680,2790,'Чаша 620',77)+tx(1465,2790,'Глубина 100',72))
-  show('front','-65 -55 5090 2930',kitchenFace())
-  plot('appliances','-120 900 5220 3170',0,1350,kitchenAccess(0,1350))
-  show('organizers','-65 -55 5090 2930',kitchenInside(kitchenModules(dayPlan)))
-  show('lightDiagram','-65 -55 5090 2930',kitchenLighting())
+  book.getElementById('front').innerHTML=furniturePrintSheet(kitchen,{projection:'front'})
+  book.getElementById('appliances').innerHTML=kitchenAccessSheet(kitchen,{plane:0,access:'all'},draft)
+  book.getElementById('organizers').innerHTML=kitchenElevation(kitchen,furniture06.modules,{tab:'storage',module:0,place:-1})
+  book.querySelectorAll('#organizers [data-module]').forEach(el=>el.remove())
+  book.getElementById('lightDiagram').innerHTML=kitchenElevation(kitchen,furniture06.modules,{tab:'lighting',lights:fLights['Готовка']},p)
+  book.getElementById('ant').innerHTML=kitchenAccessSheet(kitchen,{plane:4},draft)
+  for(const [id,box] of [['ventSection',p.hood],['cabSection',p.drawersUpper]]){
+    const axis=(box[0]+box[3])/2
+    const visible=new Set(kitchen.children.filter(n=>n.box[0]<=axis&&n.box[3]>axis).map(n=>n.id))
+    const cut=100*(axis-kitchen.box[0])/(kitchen.box[3]-kitchen.box[0])
+    book.getElementById(id).innerHTML=furniturePrintSheet(kitchen,{projection:'side',visible,cut,dims:false})
+  }
   book.getElementById('hallFace').innerHTML=entryFace()
   book.getElementById('hallInside').innerHTML=entryFace(true,null,3)
   book.getElementById('hallPoints').innerHTML=entryMap(dayPlan,true)
@@ -314,7 +339,6 @@ function makeAlbum(base){
   book.querySelector('.angleGrid').innerHTML=hallViews.map(([name,,labels],i)=>
     '<div><h2>'+name+'</h2>'+entryAngle(dayPlan,i,i===0?3:0)+'<ol>'+
     labels.map(label=>'<li>'+label+'</li>').join('')+'</ol></div>').join('')
-  const furniture06=furnitureCatalog(dayPlan.map(o=>({...o,box:bounds(o.parts)})))
   book.getElementById('entryDimensions').innerHTML=furniturePrintSheet(furniture06.nodes.get('entry'),{projection:'side',cut:6,compact:true})
   book.getElementById('shelfSizes').textContent=entryShelfSizes(entryBlocks(dayPlan).find(b=>b.id==='arch'))
   book.getElementById('entryPairs').innerHTML=shoeLayout()
@@ -329,11 +353,6 @@ function makeAlbum(base){
     L('M-70 1200H460M1280 1200H2390M870 0V510M870 1790V2550',paper,7,'none','36 26')+
     dim('M-60 2550H2370')+edge(0,2710,1740,2710)+edge(31,590,1709,590)+edge(1980,724,1980,1676)+
     edge(2280,1200,2280,2550)+edge(1980,1676,1980,2550))
-  const modules06=kitchenBlocks(dayPlan.map(o=>({...o,box:bounds(o.parts)})))
-  book.getElementById('ant').innerHTML=kitchenDrawing(modules06,{projection:'top',plane:4})
-  for(const [index,id] of [[2,'ventSection'],[1,'cabSection']]){
-   book.getElementById(id).innerHTML=kitchenDrawing(modules06.filter(m=>m.index===index),{projection:'side'})
-  }
   // Рабочие места и положение экранов взяты из действующей планировки.
   for(const [room,id,name] of [[3,'study','Кабинет'],[2,'office','Офис']]){
     const table=dayPlan.find(o=>o.name==='Рабочий стол · '+name).parts

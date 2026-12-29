@@ -29,7 +29,6 @@ function furnitureRemarks(unit,catalog,sample){
     return ''
   }
   function list(node){
-    const inside=id=>id===node.id||id.startsWith(node.id+'/')
     const result=[]
     for(const part of furnitureLeaves(node)){
       if(!part.conflicts?.length)continue
@@ -38,7 +37,7 @@ function furnitureRemarks(unit,catalog,sample){
     }
     notes.forEach(({target,text},index)=>{
       const part=furnitureNode(catalog,target)
-      if(part&&inside(part.id))result.push({node:part,text,index})
+      if(part&&furnitureLineage(part).includes(node))result.push({node:part,text,index})
     })
     return result.map((r,i)=>({...r,number:i+1}))
   }

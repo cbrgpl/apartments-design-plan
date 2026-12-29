@@ -4,7 +4,7 @@ const fLights={'Готовка':[100,100,100],'Кофе':[100,0,0],'Вечер':
 const fAccess={
   all:['Все контуры','Открывайте приборы по очереди. Контуры показывают расчётный вылет, реальные дверцы проверьте по паспортам.'],
   oven:['Духовка','Дверца откидывается на 550 мм. Перед духовкой нет стола. Проверить место для загрузки противня сбоку.'],
-  dish:['ПММ','При вылете дверцы 600 мм до стола остаётся 560 мм. Примерить нижнюю корзину с посудой.'],
+  dish:['ПММ','При вылете дверцы 600 мм до угла стола по диагонали 751 мм. Проверить загрузку сбоку.'],
   cargo:['Корзины','Вылет 470 мм. Оба яруса выезжают за одним фасадом. Проверить подход между техникой.'],
   column:['Пенал','Ход 450 мм. До спинки дивана остаётся 460 мм.'],
   micro:['СВЧ','Дверца над опорной полкой. При вылете 480 мм до дивана в плане 430 мм.'],
@@ -34,7 +34,7 @@ function furnitureAction({catalog,state:s},key,value){
       s.drawer=+value
       break
     case 'box':
-      s.opened=+value===-1?null:+value===-2?{cargo:current,travel:470}:current.drawers[+value]
+      s.opened=+value===-1?null:+value===-2?{cargo:current,travel:catalog.kitchen.travel.cargo}:current.drawers[+value]
       if(s.opened?.parts)s.place=current.spaces.indexOf(s.opened)
       break
     case 'place':s.place=+value;s.opened=null;break
@@ -390,73 +390,149 @@ function furnitureContext(ctx){
   return portContext(ctx)
 }
 
+// Все виды рабочего гарнитура используют одни и те же узлы, в том числе при открывании.
+function kitchenElevation(unit,modules,s,lighting){
+  const views=s.tab==='views',storage=s.tab==='storage',angled=views||storage&&s.opened
+  const camera=furnitureProjection(angled?{yaw:views?[-34,4,34][s.camera]:-26,pitch:18}:{projection:'front'})
+  const scene=furnitureScene(unit,{open:storage,travel:lighting?'':s.travel,progress:s.progress})
+  const {point}=camera,{frame,extent}=scene
+  const corners=furnitureCorners(extent).map(point)
+  const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1])
+  const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys)
+  if(!lighting&&!s.empty){
+    for(const m of modules){
+      const branch=kitchenSectionNode(unit,m)
+      for(const space of m.spaces){
+        if(!storage&&space!==s.opened)continue
+        const [l,f,z]=frame.local(space.box)
+        const front=f-(space===s.opened?s.opened.travel*s.progress:0)
+        for(const [u,v,w,d,h] of kitchenLoad(space).items){
+          const box=[l+u,front+v,z,l+u+w,front+v+d,z+h]
+          const node={...branch,box:frame.world(box),kind:'tray'}
+          scene.solids.push({node,branch,box,section:-1})
+        }
+      }
+    }
+  }
+  let body=furniturePaint(scene,camera,94,4,'fx'+(++furnitureSerial))
+  if(lighting){
+    const {drinks,hood,prep,kTop}=lighting
+    const [start,,,end,,counter]=frame.local(kTop)
+    body+='<defs><linearGradient id="taskBeam" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6bd"/><stop offset="1" stop-color="#ffd478" stop-opacity=".5"/></linearGradient></defs>'+
+      R(left,top,right-left,bottom-top,Math.max(...s.lights)<50?'#142337aa':'#14233744',0,'none')
+    for(const [i,box] of [drinks,hood,prep].entries()){
+      const [x,,z,X]=frame.local(box),power=s.lights[i]
+      if(power)body+='<g opacity="'+(.32+power*.006)+'">'+
+        L('M'+x+' '+(-z)+'H'+X+'L'+Math.min(end,X+110)+' '+(-counter)+'H'+Math.max(start,x-110)+'Z','none',0,'url(#taskBeam)')+'</g>'
+      body+=R(x+12,-z-28,X-x-24,28,power?'#ffde7b':'#819097',4,ink,3)
+    }
+  }else{
+    for(const [i,m] of modules.entries()){
+      const [x,y,z,X,,Z]=frame.local(m.box)
+      const outline=[[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]].map(point)
+      const attr=views?'data-block="'+m.id+'"':'data-module="'+i+'"'
+      const active=i===s.module?' class="chosen" stroke="#126e61" stroke-width="12"':''
+      body+='<polygon '+attr+active+' points="'+outline.join(' ')+'" fill="transparent"/>'
+    }
+    const chosen=modules[s.module].spaces[s.place]
+    if(storage&&chosen&&!s.opened){
+      const [x,,z,X,,Z]=frame.local(chosen.box)
+      body+=R(x,-Z,X-x,Z-z,'#24745b15',4,'#147863',9).replace('<rect','<rect pointer-events="none"')
+    }
+  }
+  return kitchenSvg([left-90,top-90,right-left+180,bottom-top+180].join(' '),s.tab==='lighting'?'Освещение кухни':views?'Кухонный гарнитур':'Наполнение кухни',body)
+}
+
+function kitchenAccessSheet(unit,s,draft){
+  const {room,parts:p}=draft
+  const ranges=[[0,p.kTop[2]],[500,500],[p.kTop[2],p.coffee06[5]],[1650,1650],[2300,2300]]
+  const [lo,hi]=ranges[s.plane]
+  const scene=furnitureScene(unit,{projection:'top'})
+  scene.solids=scene.solids.filter(o=>slice([o.box],lo,hi).length)
+  let body=R(0,900,4960,3060,paper,0,ink,14)
+  for(const o of room.filter(o=>o.room===4&&['table','pairSeat','endSeat','double','backrest','round','radiator'].includes(o.kind)))
+    for(const [x,y,,X,Y] of o.parts)if(Y>900)body+=R(x,Math.max(y,900),X-x,Y-Math.max(y,900),o.kind==='table'?wood:'#e3ece9',8,ink,5)
+  body+='<g transform="translate('+unit.box[0]+' '+unit.box[4]+')">'+
+    furniturePaint(scene,furnitureProjection({projection:'top'}),90,5,'fx'+(++furnitureSerial))+'</g>'
+  if(!s.plane)body+=kitchenDraftAccess(draft,s.access)
+  return kitchenSvg('-80 820 5120 3220',kitchenPlanes[s.plane][0],body)
+}
+
+function kitchenDraftAccess({parts:p,access},only='all',lo=0,hi=2550){
+  const show=(key,b)=>(only==='all'||only===key)&&slice([b],lo,hi).length
+  const color='#a4512d'
+  let body=''
+  for(const [key,id] of [['oven','ovenFace'],['dish','dish'],['cargo','cargo'],['column','bottom']]){
+    const b=access(id),[x,y,,X,Y]=b
+    if(show(key,b))body+=L('M'+x+' '+Y+'V'+y+'H'+X+'V'+Y,color,10,'#b86c3914','28 16')+
+      T((x+X)/2,(Y+y)/2+30,Y-y,84,color,600)
+  }
+  for(const [key,box,w] of [['fridge',p.fridge,p.fridge[3]-p.fridge[0]],['micro',p.face,-480]]){
+    const r=Math.abs(w),x=w<0?box[3]:box[0],y=box[1]
+    if(show(key,box))body+=L('M'+(x+w)+' '+y+'a'+r+' '+r+' 0 0 '+(w<0?1:0)+' '+(-w)+' -'+r+'V'+y,color,11,'none','28 16')
+  }
+  return body
+}
+
 function kitchenContext({state:s,catalog,unit}){
+  const draft=catalog.kitchen,p=draft.parts
   const modules=catalog.modules,m=modules[s.module],current=kitchenSectionNode(unit,m)
   const pick=fOptions('module','Секция кухни',modules.map(o=>kitchenSectionNode(unit,o).name),s.module)
   let svg,controls='',info='',caption='',locate=m.target
   if(s.tab==='lighting'){
     const preset=Object.keys(fLights).find(k=>fLights[k].every((v,i)=>v===s.lights[i]))
     controls=fButtons('scene',Object.keys(fLights).map(k=>[k,k]),preset)
-    svg=kitchenSvg('-65 -55 5090 2930','Освещение кухни',kitchenLighting(s.lights))
+    svg=kitchenElevation(unit,modules,s,p)
     caption='Свет · '+(preset||'Свой сценарий')
     info=fLabel('Управление светом','Нажмите на группу, чтобы включить или погасить её отдельно.')+
       ['Напитки','Вытяжка','Подготовка и мойка'].map((n,i)=>fButton('data-extra="lamp" value="'+i+'"',n+' · '+s.lights[i]+'%',null,s.lights[i]>0)).join('')+
-      fLabel('Как заложить','Два накладных профиля с рассеивателем под верхом. Оси в 50 мм от фасада, низ на 1 470 мм. Диммер у пенала, питание в доступном отсеке. Свет плиты включается на вытяжке.')+
+      fLabel('Как заложить','Два накладных профиля с рассеивателем под верхом. Оси в 50 мм от фасада, низ на '+mm(p.drinks[2])+' мм. Диммер у пенала, питание в доступном отсеке. Свет плиты включается на вытяжке.')+
       fLabel('Проверка','Пятна показывают группы включения. Яркость, блики и нагрев проверить с реальными приборами.')
-    locate=objects.find(o=>o.kind==='workLight')
+    locate=unit.children.find(n=>n.kind==='workLight')?.item||m.target
   }else if(s.tab==='plan'){
     controls=fOptions('plane','Слой кухни',[...kitchenPlanes.map(row=>row[0]),'Вертикальный разрез'],s.plane)
     if(s.plane===5){
       const axis=modules.filter(o=>o.x===m.x)
-      const [name,lower,middle,high,tip]=kitchenInfo(axis[0])
       controls+=pick
-      svg=kitchenCut(axis[0])
-      caption=name+' · разрез'
+      const cut=100*(m.x+m.w/2-unit.box[0])/(unit.box[3]-unit.box[0])
+      svg=furniturePrintSheet(unit,{projection:'side',cut,dims:false})
+      caption=current.name+' · разрез'
       info=axis.map(o=>fLink(kitchenSectionNode(unit,o))).join('')+
-        fLabel('Разрез от фасада',tip)+fLabel('Верх',middle+' '+high)+fLabel('Низ',lower)
+        fLabel('Разрез от фасада',furnitureGuide(current).check)
     }else{
-      svg=kitchenTop(s.plane,s.access)
+      svg=kitchenAccessSheet(unit,s,draft)
       caption=kitchenPlanes[s.plane][0]+' · окно слева'
-      info=fLabel('Вид сверху',kitchenPlanes[s.plane][3])
+      const table=draft.room.find(o=>o.kind==='table')
+      const note=kitchenPlanes[s.plane][1]
+      info=fLabel('Вид сверху',note)
       if(!s.plane){
-        const [title,note]=fAccess[s.access]
+        const [title,description]=fAccess[s.access]
         info+=fButtons('access',Object.entries(fAccess).map(([key,[label]])=>[key,label]),s.access)+
-          fLabel(title,note)+fLabel('До угла стола при открывании',[['Духовка',2],['Корзина',3],['ПММ',4]].map(([n,i])=>n+' — '+mm(tableClearance06(i).flat)+' мм').join('. ')+'.')
-        const k={cargo:'kGap',column:'cab',micro:'micro06'}[s.access]||s.access
-        locate=objects.find(o=>o.room===4&&o.kind===k&&(k!=='cab'||!o.box[2]))||m.target
+          fLabel(title,description)+fLabel('До угла стола при открывании',[['Духовка','ovenFace'],['Корзина','cargo'],['ПММ','dish']].map(([n,id])=>
+            n+' — '+mm(gap(table.parts,[draft.access(id)]).flat)+' мм').join('. ')+'.')
+        const key={cargo:'kGap',column:'column',micro:'column',oven:'column'}[s.access]||s.access
+        locate=modules.find(m=>m.tier===key||m.target.kind===key)?.target||m.target
       }else{
-        const slice=kitchenSlice(modules,s.plane)
-        const items=new Set(slice.flatMap(o=>o.bodies.map(b=>b.item)))
-        info+=[...items].map(item=>fLink(catalog.byItem.get(item))).join('')
-        locate=slice[0].bodies[0].item
+        const z=[0,500,p.kTop[5],1650,2300][s.plane]
+        info+=unit.children.filter(n=>slice([n.box],z,s.plane===2?p.coffee06[5]:z).length).map(n=>fLink(n)).join('')
       }
     }
   }else{
     const views=s.tab==='views'
-    controls=pick+(views?fOptions('camera','Точка обзора',kitchenCameras.map(c=>c[0]),s.camera):'')
+    controls=pick+(views?fOptions('camera','Точка обзора',kitchenCameras,s.camera):'')
     const drawers=m.drawers.map((drawer,i)=>[i,drawer.name])
-    if(m.target.kind==='kGap')drawers.push([-2,'Корзины ПММ'])
+    if(m.target.kind==='kGap')drawers.push([-2,'Двухъярусное карго'])
     if(drawers.length)controls+=fButtons('box',[[-1,'Закрыть'],...drawers],s.opened?.cargo?-2:m.drawers.indexOf(s.opened))
-    controls+=fButton('data-extra="empty"',s.empty?'Показать вещи':'Без наполнения',null,s.empty)
+    if(!views||s.opened?.parts)controls+=fButton('data-extra="empty"',s.empty?'Показать вещи':'Без наполнения',null,s.empty)
     const space=m.spaces[s.place]
-    if(views||s.opened){
-      const opened=s.opened?{...s.opened,travel:Math.round(s.opened.travel*s.progress)}:null
-      svg=kitchenDrawing(modules,{projection:'view',camera:views?s.camera:1,active:m.id,opened,empty:s.empty})
-    }else{
-      const overlay=modules.map(({box:[x,,z,X,,Z]},i)=>R(4960-X+6,2550-Z+6,X-x-12,Z-z-12,'transparent',12,i===s.module?'#186453':'none',10)
-        .replace('<rect','<rect data-module="'+i+'"'+(i===s.module?' class="chosen"':''))).join('')
-      const active=space?R(4960-space.box[3],2550-space.box[5],space.box[3]-space.box[0],space.box[5]-space.box[2],'#24745b15',4,'#147863',10):''
-      svg=kitchenSvg('-65 -55 5090 2930','Наполнение кухни',kitchenInside(modules,s.empty)+active+overlay)
-    }
-    caption=(views?kitchenCameras[s.camera][0]:'Хранение')+' · '+current.name
+    svg=kitchenElevation(unit,modules,s)
+    caption=(views?kitchenCameras[s.camera]:'Хранение')+' · '+current.name
     info=fLink(current,'Чертёж · '+current.name)
-    if(views)info+='<div class="fMini">'+kitchenGuide(s.camera)+'</div><p>1 · Мойка　2 · Вытяжка<br>3 · Пенал СВЧ　4 · Холодильник</p>'
-    if(s.opened)info+=fLabel('Выдвижение · '+Math.round(s.opened.travel*s.progress)+' мм',s.opened.cargo?'Два яруса движутся вместе.':'Передний борт условно снижен, чтобы показать содержимое. Направляющие занимают по '+runner06+' мм с каждой стороны.')
+    if(s.opened)info+=fLabel('Выдвижение · '+Math.round(s.opened.travel*s.progress)+' мм',s.opened.cargo?'Два яруса движутся вместе.':'Направляющие занимают по '+runner06+' мм с каждой стороны.')
     if(!views&&space&&!s.opened?.cargo){
       const spaces=m.spaces.map((p,i)=>[i,p.parts?p.name:'Полка '+(i+1)])
       info+='<h4>Проверка вместимости</h4>'+fButtons('place',spaces,s.place)+'<div class="fSample">'+kitchenSample(space,s.empty)+'</div>'
       if(space.parts)info+=fLink([...catalog.nodes.values()].find(n=>n.load===space),'Разобрать ящик')
-      locate=m.bodies.find(o=>o.box[2]<=space.box[2]&&o.box[5]>=space.box[5]&&o.kind!=='mwBoard')?.item||m.target
     }
     const guide=furnitureGuide(current)
     info+=fLabel('Назначение',guide.why)+fLabel('Что проверить',guide.check)

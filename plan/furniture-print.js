@@ -456,7 +456,7 @@ function furniturePaint(scene,camera,unit,pen,uid,highlight){
     const n=s.node
     const translucent=['corner','glass'].includes(n.kind)&&solids.length>1
     if(s.piece!==undefined){body+=scene.group(s.piece,paint(s));continue}
-    const selected=highlight&&(n.id===highlight||n.id.startsWith(highlight+'/'))
+    const selected=highlight&&furnitureLineage(n).some(part=>part.id===highlight)
     if(selected)s.selected=true
     const shade=selected?' data-highlighted=""':highlight?' opacity=".24"':translucent?' opacity=".56"':''
     body+=`<g data-part="${s.branch.id}" data-detail="${n.id}"${shade}><title>${esc(s.branch.name+(n===s.branch?'':' · '+n.name))}</title>${paint(s)}</g>`
@@ -469,7 +469,7 @@ function furnitureCallouts(scene,camera,unit,keep){
   let lines='',tags=''
   const labels=scene.chosen.map(node=>({node,number:node.parent?node.parent.children.indexOf(node)+1:1}))
   for(const {node:branch,number:index} of labels){
-    const solids=scene.solids.filter(o=>o.node.id===branch.id||o.node.id.startsWith(branch.id+'/'))
+    const solids=scene.solids.filter(o=>o.branch===branch)
     if(!solids.length)continue
     // Якорь видимой стороны, чтобы позиция дна не попадала на переднюю стенку.
     const visible=p=>!scene.solids.some(s=>{
