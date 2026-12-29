@@ -7,9 +7,9 @@ const {apartmentFixtures,fixturePoint,fixtureBox}=require('../apartment/fixtures
 const read=file=>readFileSync(__dirname+'/../../'+file,'utf8')
 const scripts=['game/voxel/kitchen.js','game/voxel/rooms.js','game/voxel/world.js',
   'walk/vendor/three.js','game/voxel/lighting.js','game/voxel/devices.js','game/ui/catalog.js',
-  'game/voxel/cabinets.js','game/voxel/fronts.js','walk/plan-scene.js']
+  'game/voxel/cabinets.js','game/voxel/fronts.js']
 const world=compileFunction([planSource,...scripts.map(read)].join('\n;\n')+
-  '\n;return {T,rooms,apartmentBlocks,roomFloor,voxelize,litVoxels,sceneFromPlan,createDevices,objectView,createFronts,ix,iy,iz,width,plane,finish}',
+  '\n;return {T,rooms,apartmentBlocks,roomFloor,voxelize,litVoxels,createDevices,objectView,createFronts,ix,iy,iz,width,plane,finish}',
   ['fixturePoint','fixtureBox'])(fixturePoint,fixtureBox)
 const parts=world.apartmentBlocks()
 const fixtures=apartmentFixtures(parts)
@@ -144,14 +144,31 @@ test('Прицел достаёт до каждого предмета до и �
     }
   }
 })
-test('Сборка по SVG · ракурсы и переходы главной страницы',()=>{
-  const scene=world.sceneFromPlan()
-  assert(scene.getObjectByName('Старт').isPerspectiveCamera)
+test('Прогулка GLB · ракурсы, створки антресолей и переходы главной страницы',()=>{
+  const bytes=readFileSync(__dirname+'/../../walk/apartment.glb')
+  assert.equal(bytes.toString('ascii',0,4),'glTF')
+  assert.equal(bytes.readUInt32LE(4),2)
+  assert.equal(bytes.readUInt32LE(8),bytes.length)
+  assert.equal(bytes.toString('ascii',16,20),'JSON')
+  const glb=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)))
+  const ids=new Set(glb.scenes[glb.scene].nodes)
+  for(const id of ids)for(const child of glb.nodes[id].children||[])ids.add(child)
+  const nodes=Array.from(ids,id=>glb.nodes[id])
+  const cameras=new Set(nodes.filter(n=>glb.cameras[n.camera]?.type==='perspective')
+    .map(n=>n.name.replace(/^\d+[_\s]+/,'').replaceAll('_',' ')))
+  assert(cameras.has('Старт'))
   for(const [room,id] of [['коридоре','Corridor'],['прихожей','Entry']]){
-    assert(scene.getObjectByName('Антресоль в '+room).isPerspectiveCamera)
-    for(const side of ['Front','Rear'])assert.equal(scene.getObjectByName('Loft'+id+side).children.length,5)
+    assert(cameras.has('Антресоль в '+room))
+    for(const side of ['Front','Rear']){
+      const name='Loft'+id+side
+      const door=nodes.find(n=>n.name===name)
+      assert(glb.meshes[door?.mesh]?.primitives.length,name)
+    }
   }
-  for(const [id,name] of world.rooms)assert(scene.getObjectByName(id===4?'Кухня':name)?.isPerspectiveCamera,name)
+  for(const [id,name] of world.rooms){
+    // Ракурс балкона добавляет просмотрщик при открытии ?room=11.
+    if(id!==11)assert(cameras.has(({4:'Кухня',8:'Коридор и вход'})[id]||name),name)
+  }
   for(const file of ['library.html','walk/index.html','walk/voxel.html']){
     assert(read('plan/index.html').includes('href="'+file+'"'))
   }

@@ -267,7 +267,7 @@ async function load(bytes,name,ticket,preserve=false) {
     const nav=buildPlan(meshes,surfaces)
     // В r05 камера офиса внутри купе, кухню от исходной камеры закрывают рейки.
     if(apartment){
-      // В снимке 06cp нет камеры балкона. Для прямой ссылки берём ракурс из plan-scene.js.
+      // В GLB 06cp нет камеры балкона. Добавляем её для прямой ссылки на комнату.
       if(requested===11 && !spots.some(s=>s.name==='Балкон')){
         spots.push({name:'Балкон',p:new V(.64,nav.y+1.5,-2.55),yaw:-1.1,pitch:-.24})
       }

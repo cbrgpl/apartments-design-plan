@@ -21,7 +21,7 @@ def copy(source, target, patterns):
     target.mkdir(parents=True, exist_ok=True)
     for pattern in patterns:
         for path in source.glob(pattern):
-            if path.name not in {'vendor-entry.js', 'model.js', 'plan-scene.js'} or source == plan:
+            if source != walk or path.name not in {'vendor-entry.js', 'model.js'}:
                 shutil.copyfile(path, target / path.name)
 
 
