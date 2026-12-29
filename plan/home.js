@@ -122,7 +122,8 @@ async function start(){
     }
     async function showModel(key,drawing=false){
       $('study').hidden=hardware
-      $('study').href='viewer.html?v=6#item-'+key
+      $('study').href=key==='kitchen'?'kitchen-draft.html':'viewer.html?v=6#item-'+key
+      bind($('study').firstElementChild,key==='kitchen'?'kitchenStudy':'study')
       modal.showModal()
       const url=new URL(location.href)
       url.searchParams.set('model',key)

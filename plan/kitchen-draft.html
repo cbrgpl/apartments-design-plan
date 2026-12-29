@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прямая кухня · 06cq</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="language.css">
+<script src="english.js"></script>
+<script src="language.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203938;--muted:#536f6c;--teal:#10695d;--line:#d4e1dc;}
+body{margin:0 auto;padding:clamp(12px,3vw,40px);max-width:1470px;background:#f4f7f5;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header,.row,nav,footer{display:flex;align-items:center;gap:10px}
+header a:first-child{margin-right:auto}a{color:var(--teal);text-decoration:none;font-weight:600}
+header span{font-size:13px;color:var(--muted)}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em}h2{font-size:18px;letter-spacing:-.02em}
+p,small{color:var(--muted)}small{font-size:13px}h1 small{font-weight:500;letter-spacing:.02em;vertical-align:middle}
+.row,footer{justify-content:space-between;flex-wrap:wrap}.title{margin:18px 0 16px}
+nav{background:#e2ebe7;gap:4px;border-radius:12px;padding:4px}
+button,select,input,label,a{font:inherit;color:var(--teal);font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{border:0;background:transparent;border-radius:9px;min-height:40px;padding:6px 15px;font-size:14px;flex:1;white-space:nowrap}
+button:hover{background:#ffffff70}button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #16393121}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,29%);gap:16px;align-items:start}
+article,aside{background:white;border-radius:18px;border:1px solid var(--line);padding:clamp(12px,1.6vw,24px);min-width:0}
+svg{display:block;width:100%;font-family:inherit}
+#level{background:#fff;min-height:42px;border:1px solid var(--line);border-radius:10px;margin-top:10px;padding:4px 10px;max-width:100%}
+article svg{max-height:62vh}
+#sheet{margin:12px 0}
+#sheet [data-pick]{cursor:pointer;touch-action:manipulation}
+#sheet [data-pick]:hover rect:last-child{fill:#0e795917}
+#rack svg{height:clamp(224px,30vh,320px)}
+#rack{background:#f5f8f6;margin:12px 0;border-radius:12px}
+#caption{border-top:1px solid var(--line);padding-top:14px}
+#heights{display:flex;gap:4px 16px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+#heights>span{white-space:nowrap}
+#access{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#access button{border:1px solid var(--line);font-size:13px;padding:5px 10px}
+#access button[aria-pressed=true]{background:var(--teal);color:white}
+#reset{flex:none;padding:0 5px;grid-column:1/-1}
+input{accent-color:var(--teal);width:100%;height:32px;margin:4px 0 8px}
+output,b{color:var(--teal);font-weight:650;font-variant-numeric:tabular-nums}
+aside h2{margin-bottom:12px}aside p{font-size:14px}
+.note{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:22px 4px}
+.note h2{font-size:16px;margin-bottom:5px}
+.note p{font-size:14px}
+footer{border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:860px){
+  main{grid-template-columns:1fr;gap:12px}.note{grid-template-columns:1fr;gap:14px}
+  .title{gap:12px;margin:12px 0}nav{width:100%}button{padding:5px 8px;font-size:13px}
+  header span{font-size:12px}header a{font-size:14px}#caption{font-size:14px}
+  article h2{font-size:16px}#rack svg{height:220px}#sheet{margin:9px 0}
+  .row small{font-size:12px}.row{gap:6px}
+}
+@media(max-width:560px){
+  header{flex-wrap:wrap}header span{order:1;width:100%}
+  .widths text{font-size:148px}
+  #sheet text[font-size="94"],#sheet text[font-size="108"],#sheet text[font-size="110"]{font-size:138px}
+  #access{display:grid;grid-template-columns:1fr 1fr}
+  #access button{padding:4px}
+  #reset{grid-column:auto}
+}
+@media print{body{padding:0;background:white}header,nav,input,#reset,footer,#cargoHint{display:none}main{grid-template-columns:2fr 1fr}article,aside{break-inside:avoid}#rack svg{height:170px}.note{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><a href="index.html?room=4">← Планировка</a><span>На согласовании</span><a href="index.html?page=furniture&amp;room=4&amp;model=kitchen">Кухня в 3D</a></header>
+<div class="row title">
+<h1>Прямая кухня <small>SVG 06cq · JSON <span id="revision"></span></small></h1>
+<nav aria-label="Вид кухни">
+  <button data-view="front" aria-pressed="true">Фасад</button>
+  <button data-view="plan" aria-pressed="false">Сверху</button>
+  <button data-view="column" aria-pressed="false">Пенал</button>
+</nav>
+</div>
+<main>
+<article>
+  <div class="row"><h2 id="viewTitle"></h2><small>Размеры в мм</small></div>
+  <select id="level" hidden aria-label="Срезы кухни">
+    <option value="access">Тумбы и открывание</option>
+    <option value="storage">Пенал и холодильник</option>
+    <option value="work">Столешница</option>
+    <option value="upper">Навесные шкафы</option>
+  </select>
+  <div id="sheet"></div>
+  <div id="heights">
+    <span>Цоколь <b id="plinthHeight"></b></span>
+    <span>Верх столешницы <b id="counterHeight"></b></span>
+    <span>Высота навесных шкафов <b id="upperHeight"></b></span>
+    <span>Нижний ящик пенала <b id="drawerHeight"></b></span>
+  </div>
+  <div id="access" hidden>
+    <button data-motion="sink">Мойка</button><button data-motion="cargo">Карго 400</button><button data-motion="dish">ПММ</button>
+    <button data-motion="hob">Под плитой</button><button data-motion="drawers">Ящики 900</button>
+    <button data-motion="ovenFace">Духовка</button><button data-motion="fridge">Холодильник</button>
+    <button id="reset">Закрыть всё</button>
+  </div>
+  <p id="caption"><span id="description"></span> <span id="cargoHint">Нажмите на фасад карго, чтобы выдвинуть или убрать обе корзины.</span></p>
+</article>
+<aside>
+  <h2>Двухъярусное карго · 400 мм</h2>
+  <div id="rack"></div>
+  <div class="row"><label for="travel">Выдвижение</label><b><output for="travel"></output> <span>мм</span></b></div>
+  <input id="travel" type="range" min="0" max="470" value="470">
+  <p>Фасад тянет за собой общую раму с двумя корзинами и металлическими бортиками. Боковина на рисунке снята.</p>
+  <p style="margin-top:8px"><b>Проём 364 мм · рама 334 мм</b></p>
+</aside>
+</main>
+<section class="note">
+  <div><h2>У мойки</h2><p>Мойка и тумба по 800 мм. Сифон и краны доступны через две створки. За карго 400 оставлено 80 мм до стены. Трассу шлангов ПММ, проходы в боковинах и вырез мойки нужно сверить по месту.</p></div>
+  <div><h2>Рабочая зона</h2><p>Панель и вытяжка смещены на 300 мм к пеналу. Под плитой два глубоких ящика. Ширина соседней тумбы с ящиками и шкафа над ней — 900 мм. Проверить трассу вытяжки и расположение розеток.</p></div>
+  <div><h2>Перед заказом</h2><p>Размеры ниш и вылеты предварительные. Сверить нагрузку, ход и крепёж корзин, шаблоны техники, зазоры у стены и вентиляцию пенала по паспортам.</p></div>
+</section>
+<footer><a href="history/269e0d06d3d5.html#kitchen-front">Предыдущая кухня · 06cp ↗</a><span>Длина гарнитура 4 500 мм</span></footer>
+<script src="model.js"></script>
+<script src="proposal.js?v=06cq5"></script><script src="kitchen-product.js?v=06cq5"></script>
+<script src="geometry.js"></script>
+<script src="drawing.js"></script>
+<script src="kitchen-cargo.js?v=2"></script>
+<script type="module" src="kitchen-draft.js?v=5"></script>
+</body>
+</html>

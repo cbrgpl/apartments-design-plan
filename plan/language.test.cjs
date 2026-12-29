@@ -28,7 +28,7 @@ for(const item of JSON.parse(read('products.json'))){
 }
 for(const step of JSON.parse(read('../furniture/entry-wardrobe/assembly-r02.json')))check(step.name)
 for(const method of Object.values(JSON.parse(read('../furniture-lib/parametric/catalog-v1.json')).fastenings))check(method.name)
-for(const file of ['index.html','viewer.html','library.html','../walk/index.html','../walk/voxel.html']){
+for(const file of ['index.html','viewer.html','library.html','kitchen-draft.html','../walk/index.html','../walk/voxel.html']){
   const html=read(file).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g,'')
   for(const m of html.matchAll(/data-i18n="([^"]+)"/g))check(t(m[1]))
   for(const m of html.matchAll(/>([^<>]*[а-яё][^<>]*)<|(?:aria-label|title|placeholder|alt)="([^"]*?[а-яё][^"]*)"/gi))check((m[1]||m[2]).trim())
