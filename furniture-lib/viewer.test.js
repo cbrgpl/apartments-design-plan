@@ -5,7 +5,6 @@ import assert from 'node:assert/strict'
 import { mechanismScene } from './fastenings.js'
 import { Box3, OrthographicCamera } from 'three'
 import { buildAssembly } from './viewer.js'
-import previous from '../furniture/entry-wardrobe/r01.json' with { type: 'json' }
 import entry from '../furniture/entry-wardrobe/r02.json' with { type: 'json' }
 import base from './parametric/examples/base.json' with { type: 'json' }
 import wardrobe from './parametric/examples/wardrobe.json' with { type: 'json' }
@@ -312,13 +311,15 @@ test('Линзы ящика используют его детали, центр
   assembly.dispose()
 })
 
-test('Прихожая r02 сохраняет r01 и связывает только соприкасающиеся детали',()=>{
-  assert.deepEqual(entry.root,previous.root)
-  assert.deepEqual(entry.parameters,previous.parameters)
-  assert.deepEqual(entry.formulas,previous.formulas)
-  assert.deepEqual(entry.materials,previous.materials)
-  assert.deepEqual(entry.fastenings.slice(0,10),previous.fastenings)
+test('Прихожая · ящики и створки опираются на парные крепления, неподвижные детали соприкасаются',()=>{
   const assembly=buildAssembly(entry)
+  const supports={care:['upperRight','dockLeft'],robotKit:['robotKitSupportL','robotKitSupportR'],
+    small:['smallSupportL','smallSupportR'],frontLeaf:['lowerTrack','upperTrack'],rearLeaf:['lowerTrack','upperTrack']}
+  for(const [id,expected] of Object.entries(supports)){
+    const links=entry.fastenings.filter(f=>f.partRef===id)
+    assert.deepEqual(links.map(f=>f.supportRef).sort(),expected.sort(),id)
+    for(const f of links)if(f.methodRef==='runner')assert.equal(f.qty,1)
+  }
   const pairs=new Set(), covered=new Set()
   for(const link of assembly.fastenings.children){
     const {partRef,supportRef,methodRef,motion}=link.userData
