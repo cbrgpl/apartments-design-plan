@@ -5,6 +5,9 @@ function furnitureAxes(box,side){
   const [x,y,z,X,Y,Z]=box
   return [[x,-Y,z,X,-y,Z],[y,x,z,Y,X,Z],[-X,y,z,-x,Y,Z],[-Y,-X,z,-y,-x,Z]][side]
 }
+function floorLevel(box){
+  return 'Низ от пола '+mm(box[2])+' мм'
+}
 function furnitureSize(node){
   const [x,y,z,X,Y,Z]=furnitureAxes(node.box,node.side)
   return [X-x,Y-y,Z-z]

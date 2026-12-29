@@ -29,11 +29,6 @@ document.querySelectorAll('[data-icon]').forEach(b=>{
   if(b.title&&!b.ariaLabel)b.ariaLabel=b.textContent||b.title
   b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon))
 })
-const layers={
- walls:['Стены','#e9edf3','#46536c'],open:['Окна и двери','#e1f1fc','#337aaf'],furn:['Мебель','#f8ecdd','#90602f'],
- tech:['Техника','#e5ebf7','#496396'],water:['Сантехника','#dcf2f5','#247881'],pets:['Питомцы','#ffe8dc','#b65629'],
- light:['Освещение','#fff1cc','#a87216'],decor:['Декор','#e1f2eb','#368067'],custom:['Мои объекты','#eee6ff','#8155bd']
-}
 const badge=k=>`<span class="badge" style="--tint:${layers[k][1]};--ink:${layers[k][2]}">${icon(k)}</span>`
 let revision=6,ceiling=2550,service=false
 revisions[6]=layout06(revisions[5])
@@ -288,7 +283,7 @@ function spec(o){
   return `<section><div class="row">${badge(o.layer)} <small>${roomName(o.room)}</small><button data-action="clear" aria-label="Снять выбор">${icon('close')}</button></div>
     <h3 translate="${o.kind==='custom'?'no':'yes'}">${esc(o.name)}</h3><small>${layers[o.layer][0]} · ${visible.includes(o)?'габариты в мм':'вне видимых слоёв'}</small>
     <div class="spec">${['По X','По Y','Высота'].map((s,i)=>'<div><small>'+s+'</small><b>'+mm([X-x,Y-y,Z-z][i])+'</b></div>').join('')}</div>
-    ${row('Низ / верх',mm(z)+' / '+mm(Z))}${row(Z>ceiling?'Выше потолка':'До потолка',mm(Math.abs(ceiling-Z)))}
+    ${row('Низ от пола',mm(z)+' мм')}${row('Верх от пола',mm(Z)+' мм')}${row(Z>ceiling?'Выше потолка':'До потолка',mm(Math.abs(ceiling-Z)))}
     ${revision===6&&o.kind!=='custom'?'<button class="fOpen" data-action="detail">'+studioIcon('sheets')+'Чертёж объекта</button>':''}
     ${revision===6&&o.room===8&&['built','rail','mat','sphere'].includes(o.kind)?'<button class="fOpen" data-action="corridor">'+studioIcon('layers')+'Шкаф и лоток целиком</button>':''}
     ${o.note?'<p class="projectNote">'+esc(o.note)+'</p>':''}
@@ -567,7 +562,7 @@ svg.onpointermove=e=>{
   if(over!==o){over=o;marks();compare()}
   if(!o){$('tip').hidden=true;return}
   const [a,b,z,A,B,Z]=o.box
-  let text=esc(o.name)+'<span>'+mm(A-a)+' × '+mm(B-b)+' мм</span>'
+  let text=esc(o.name)+'<span>'+mm(A-a)+' × '+mm(B-b)+' мм · '+floorLevel(o.box)+'</span>'
   if(first&&o!==first&&!second){
     const g=gap(first.parts,o.parts)
     text+='<b>'+mm(g.flat)+' мм на плане · '+mm(g.rise)+' мм по высоте</b>'

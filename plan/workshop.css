@@ -182,6 +182,8 @@
 #modal .fSideBody:not(:has(.fList)){padding-top:13px}
 #modal .fKicker{margin:4px 0 8px}
 #modal .fStats{margin:0 0 18px}
+#modal .fStats:has(+.fElevation){margin-bottom:6px}
+.fElevation{display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;color:#145e53;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 #modal .fSideBody :is([data-sofa],[data-pipes]){width:100%;background:var(--soft);color:var(--leaf);margin-top:12px}
 #modal .fSideBody .fCount{margin-top:0}
 @media(max-width:960px){
@@ -223,6 +225,7 @@
 #modal .productWidget{position:absolute;inset:0;overflow:hidden;border:1px solid #d9e3de;border-radius:12px;background:white}
 #modal .fStudy[data-view=drawing] :is(.kViewport,.kTools,.studyZoom,[data-group-key=tools],[data-export],[data-print]){display:none}
 #modal .fStudy[data-view=drawing] .studyOverlay{display:none}
+#modal .fStudy[data-view=room]:not(.focusSheet) .kTools{display:flex}
 #modal .fStudy[data-view=drawing] [data-canvas-back]{font-size:0;gap:0;width:38px;padding:0;justify-content:center;flex:none}
 #modal .fStudy[data-view=drawing] .kBoard{padding:4px}
 #modal .productWidget:not(:has(div)){display:grid;place-items:center;padding:12px;text-align:center;color:#475e5a}

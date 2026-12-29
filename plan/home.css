@@ -152,6 +152,7 @@ dialog p{font-size:13px;color:var(--gray);line-height:1.5;margin:8px 0}
 #detail.object>div{align-items:flex-start}
 #detail.object h2{margin:3px 0;display:block;line-height:1.2}
 #detail.object small{font-size:13px}
+#detail.object .floorLevel{display:block;margin-top:3px;font-size:13px;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
 #detail.object #up{justify-content:flex-start;color:var(--ink);padding:0 10px;font-size:14px}
 #detail.object #up:hover{background:var(--pale)}
 #detail.object #deeper{grid-column:1/-1;width:100%;height:auto;min-height:40px;color:var(--sub);font-size:13px;justify-content:flex-start;padding:4px 10px;text-align:left}

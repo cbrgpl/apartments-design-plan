@@ -127,7 +127,8 @@ export function startMap(linkRooms,markFilter){
     detail.hidden=false
     detail.classList.add('object')
     detail.innerHTML='<div><div><small>'+esc(parent?.name||selected?.name||'Планировка')+'</small>'+
-      '<h2>'+esc(node.name)+'</h2><small>'+node.size.map(mm).join(' × ')+' мм</small></div>'+
+      '<h2>'+esc(node.name)+'</h2><small>'+node.size.map(mm).join(' × ')+' мм</small>'+
+      '<strong class="floorLevel">'+floorLevel(node.box)+'</strong></div>'+
       '<button aria-label="Снять выбор">'+icon('close')+'</button></div>'+
       '<a href="'+esc(node.href)+'" '+(node.model?'data-model="'+node.model+'"':'data-item="'+esc(node.id)+'"')+'>'+icon('ruler')+'Чертёж</a>'+
       '<button id="up">'+icon('layers')+(parent?'На уровень выше':selected?'К комнате':'Весь план')+'</button>'+

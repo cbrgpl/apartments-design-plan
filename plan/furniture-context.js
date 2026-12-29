@@ -363,7 +363,8 @@ function furnitureContext(ctx){
     ctx.room=room
     const selected=room.items.indexOf(target),plan=s.roomView==='plan'
     const focus=catalog.nodes.get(s.roomFocus)
-    const title=room.name+' · '+(focus||target).name
+    const selectedNode=focus||target
+    const title=floorLevel(selectedNode.box)+' · '+selectedNode.name+' · '+room.name
     const high=(pose?.box||target.box)[2]>=1350
     const controls=fButtons('roomView',[['plan','План'],['axon','Объём'],['wall','Стены']],s.roomView)+
       (plan?'':fOptions('turn','Направление',s.roomView==='wall'?['Верхняя стена','Правая стена','Нижняя стена','Левая стена']:['Справа снизу','Слева снизу','Слева сверху','Справа сверху'],s.turn))

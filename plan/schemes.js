@@ -299,10 +299,11 @@
       if(selected){
         const {node,box}=selected
         const sizes=furnitureSize({box,side:node.side}).map(mm).join(' × ')+' мм'
-        summary.textContent=node.name+' · '+sizes
+        summary.innerHTML='<span>'+esc(node.name)+' · '+sizes+'</span><strong>'+floorLevel(box)+'</strong>'
         info.innerHTML='<div class="row"><b>'+esc(node.name)+'</b>'+studioButton('clear-piece','Снять выделение','close')+'</div>'+
           '<strong>'+sizes+'</strong><dl class="kStats">'+
-          '<div><dt>От пола</dt><dd>'+mm(box[2])+'–'+mm(box[5])+' мм</dd></div>'+
+          '<div><dt>Низ от пола</dt><dd>'+mm(box[2])+' мм</dd></div>'+
+          '<div><dt>Верх от пола</dt><dd>'+mm(box[5])+' мм</dd></div>'+
           '<div><dt>От левого края</dt><dd>'+mm(box[0]-room.x)+' мм</dd></div>'+
           '<div><dt>От верхнего края</dt><dd>'+mm(box[1]-room.y)+' мм</dd></div></dl>'+
           (!selected.indices.some(shown)?'<p class="notInView">Вне текущего вида</p>':'')+

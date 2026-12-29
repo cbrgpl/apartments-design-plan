@@ -81,7 +81,7 @@ export function buildAssembly(model) {
   }
 }
 
-export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initialDrawing=false,partId,initialProgress=0,onProgress}={}) {
+export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initialDrawing=false,partId,floorOffset=0,initialProgress=0,onProgress}={}) {
   if(fasteningId && !model.fastenings.some(f=>f.id===fasteningId)) throw new RangeError('Нет крепления '+fasteningId)
   const recipe=assemblySteps(model,steps)
   const assembly = buildAssembly(model)
@@ -131,6 +131,8 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       #sheet.section text{font-size:13px}
       #drawingTools{display:grid;gap:3px}
       #filter{margin-left:auto;background:#e5efed;min-height:36px}
+      .measurements{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
+      .elevation{color:#126357;font:600 12px/1.4 system-ui;white-space:nowrap;font-variant-numeric:tabular-nums}
       #partPanel{display:grid;gap:5px;overflow-wrap:anywhere}
       #partPanel button,#done{background:#165f58;color:white}
       dialog{color:inherit;border:none;border-radius:15px;padding:12px;width:min(440px,94vw);max-height:86dvh}
@@ -278,14 +280,14 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
             <select aria-label="Выбрать соединение"></select>
           </div>
           <div hidden id="partPanel">
-            <small></small>
+            <div class="measurements"><small></small><b class="elevation" aria-live="polite"></b></div>
             <div class="row">
               <label><input type="checkbox" id="partMark"><span>Подпись</span></label>
               <button id="enter">Перейти →</button>
             </div>
           </div>
           <div hidden id="drawingTools">
-            <small></small>
+            <div class="measurements"><small></small><b class="elevation" aria-live="polite"></b></div>
             <div class="row">
               <label><input type="checkbox" id="dims" checked>Размеры</label>
               <label><input type="checkbox" id="numbers">Подписи</label>
@@ -309,6 +311,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
             </div>
           </div>
           <div hidden id="ids">
+            <b class="elevation" aria-live="polite" hidden></b>
             <textarea rows="2" readonly aria-label="Выбранные ID" placeholder="Нажмите на детали или выберите их в списке"></textarea>
             <div class="row">
               <button type="button" id="clear">Очистить</button>
@@ -595,6 +598,13 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     if(drawing) sheetOptions()
     fit()
   }
+  // Отметка собранного изделия не зависит от разнесения и положения камеры.
+  function showElevation(container,id){
+    const label=container.querySelector('.elevation')
+    const node=assembly.nodes.get(id)
+    label.hidden=!node
+    label.textContent=node?'Низ от пола '+mm(floorOffset+node.origin[2])+' мм':''
+  }
   function sheetOptions() {
     if(fraction) cut.checked=false
     cut.disabled=!!fraction
@@ -608,6 +618,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     const {quantity}=assembly.nodes.get(drawing.item.id)
     const meta='Эскиз · '+status+(quantity>1?' · '+quantity+' шт. в изделии':'')
     find('#drawingTools small').textContent=meta
+    showElevation(tools,drawing.item.id)
     sheet.setAttribute('aria-label',drawing.item.name+' · '+meta)
     if(drawing.projection!==undefined)updateDrawingTitle()
   }
@@ -664,6 +675,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     if(item){
       const size=assembly.nodes.get(id).size
       find('#partPanel small').textContent=size.map(mm).join(' × ')+' мм'
+      showElevation(partPanel,id)
       const visible=[...drawing.focused].filter(key=>!hidden.has(key)).length
       partMark.checked=visible===drawing.focused.size
       partMark.indeterminate=visible>0 && !partMark.checked
@@ -865,6 +877,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
         option.textContent=(chosen.has(option.value)?'✓ ':'')+option.dataset.title
       }
       const ids=[...chosen].filter(id=>available.has(id))
+      showElevation(panel,ids.length===1?ids[0]:null)
       preview.value=ids.join('\n')
       preview.scrollTop=preview.scrollHeight
       copy.disabled=!ids.length

@@ -106,12 +106,12 @@ async function start(){
       location.replace('http://127.0.0.1:8766/'+location.search)
       return
     }
-    const {directory,furniture}=await import('./models.js?v=06cq7')
+    const {directory,furniture}=await import('./models.js?v=06cq8')
     if(hardware)directory($('cards'),$('filters'),filterLink,markFilter,filter)
     else await furniture($('cards'),products.filter(p=>!current||p.room===current.id))
     filter()
   }else{
-    const {startMap}=await import('./map.js?v=06cq6')
+    const {startMap}=await import('./map.js?v=06cq8')
     startMap(linkRooms,markFilter)
   }
   if(hardware)return

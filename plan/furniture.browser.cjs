@@ -318,6 +318,7 @@ test('Телефон · доступность чертежей и перехо�
   await p.locator('[data-object]').filter({hasText:'Кофемашина'}).first().tap()
   await p.tap('[data-room-action=highlight]')
   await checkOverlay(p,'.roomSelection')
+  assert.match(await p.innerText('.roomSelection strong'),/Низ от пола 1\s?000 мм/)
   await p.tap('.roomSelection')
   assert.equal(await p.textContent('.fTrail b'),'Кофемашина')
   await p.tap('.drawingPick')
@@ -584,6 +585,40 @@ test('Чертежи открываются только по актуальны
   assert.equal(await p.getAttribute('.fStudy','data-drawing-id'),'kitchen')
 })
 
+test('Высота от пола учитывает подвес, вложенность и скрытые секции',async t=>{
+  const {p,open}=await viewer(t)
+  const widget=p.locator('.productWidget')
+  const choose=id=>widget.locator('select').selectOption(id)
+  const level=async mm=>assert.equal(await widget.locator('.elevation:visible').innerText(),'Низ от пола '+mm+' мм')
+  const mirror='basin__leftCab-9930-230-1160',lid=mirror+'__lid'
+  await open('item-basin')
+  await level(280)
+  await choose(lid)
+  await level(1944)
+  await widget.locator('#parent').click()
+  await level(1160)
+  await widget.locator('#close').click()
+  await level(280)
+  for(const box of await p.locator('[data-visible]').evaluateAll(list=>list.map(el=>el.dataset.visible))){
+    if(box!==mirror.replaceAll('__','/'))await p.locator('[data-visible="'+box+'"]').uncheck()
+  }
+  await widget.locator('#sheet').waitFor()
+  await level(1160)
+  await choose(lid)
+  await level(1944)
+  await widget.locator('#spread').click()
+  await widget.locator('#explosion').fill('60')
+  await level(1944)
+  await widget.locator('#spread').click()
+  await widget.locator('#lens').click()
+  await widget.locator('[data-lens=ids]').click()
+  await level(1944)
+  await choose(mirror)
+  assert.equal(await widget.locator('.elevation:visible').count(),0)
+  await open('item-entry/shoeHorn-5710-3330-1180')
+  await level(1180)
+})
+
 test('Кухня · независимый выбор тумбы и шкафа над ней',async t=>{
   const {p,open}=await viewer(t)
   const base='kitchen/m1660/kBase-1660-3400-0',upper='kitchen/m1660/cab-1660-3600-1480'
@@ -599,8 +634,10 @@ test('Кухня · независимый выбор тумбы и шкафа �
   }
   await open('item-kitchen')
   assert.match(await highlight(base),/900 × 560 × 865/)
+  assert.equal(await p.innerText('.productWidget #partPanel .elevation'),'Низ от пола 100 мм')
   await p.click('[data-visible="'+base+'"]')
   assert.match(await highlight(upper),/900 × 360 × 970/)
+  assert.equal(await p.innerText('.productWidget #partPanel .elevation'),'Низ от пола 1580 мм')
   await p.click('[data-all]')
   await select('storage')
   assert.equal(await p.locator('[data-module]').count(),12)

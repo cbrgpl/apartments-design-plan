@@ -211,6 +211,8 @@
 @media(max-width:960px){
  .roomChange{height:40px;width:clamp(80px,35vw,210px)}
  .roomSelection{display:block;max-width:100%;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#135949;background:#deeee7;font-size:12px}
+ .roomSelection span,.roomSelection strong{display:block;overflow:hidden;text-overflow:ellipsis}
+ .roomSelection strong{font-variant-numeric:tabular-nums}
  .focusSheet .roomSelection{display:none}
 }
 #modal:has(.roomChange) #title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

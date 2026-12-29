@@ -1,4 +1,4 @@
-import {mountViewer} from './modules/viewer.js'
+import {mountViewer} from './modules/viewer.js?v=06cq8'
 import {inspect} from './modules/parametric/resolve.js'
 import {loadProduct} from './product-data.js'
 import steps from './modules/steps.json' with {type:'json'}
@@ -62,11 +62,14 @@ export async function productDrawing(unit,state,shown,sample){
   const node=state.node
   const item=!sample&&products.find(p=>p.id===unit.id)
   let model=unit.productModel??(item?await loadProduct(item.unfolded&&state.unfolded?item.id+'-open':item.id):standalone(unit))
+  let floorOffset=unit.box[2]
   const original=model
   const nodes=inspect(model)
   let partId=nodes.has(state.modelPart)?state.modelPart:partKey(node.id)
   const partial=shown.length!==(node.children?.length||1)
   if(partial||!nodes.has(partId)){
+    // Выборка и отдельная модель получают новый локальный ноль.
+    floorOffset=Math.min(...shown.map(n=>n.box[2]))
     const leaves=shown.flatMap(furnitureLeaves)
     if(leaves.every(n=>nodes.has(partKey(n.id))))model=subset(model,nodes,leaves,node.name)
     else if(partial){
@@ -77,7 +80,7 @@ export async function productDrawing(unit,state,shown,sample){
   }
   return host=>{
     const viewer=mountViewer(host,model,{
-      drawing:true,partId,steps:item?.id==='entry'&&model===original?steps:undefined
+      drawing:true,partId,floorOffset,steps:item?.id==='entry'&&model===original?steps:undefined
     })
     return {dispose:()=>viewer.dispose(),select:id=>viewer.selectPart(id?partKey(id):null)}
   }

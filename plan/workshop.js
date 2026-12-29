@@ -360,7 +360,7 @@ function openFurniture(id,initial={},origin=null){
     selection=state.highlight
     host.textContent='Загрузка чертежа…'
     try{
-      const {productDrawing}=await import('./product-drawing.js?v=06cq6')
+      const {productDrawing}=await import('./product-drawing.js?v=06cq8')
       const mount=await productDrawing(unit,state,shown(),sample)
       if(ticket!==version||!host.isConnected)return
       host.replaceChildren()
@@ -375,7 +375,8 @@ function openFurniture(id,initial={},origin=null){
   function sidePanel(){
     const n=state.node
     const nodes=shown(),partial=nodes.length!==all().length
-    const dimensions=partial?furnitureSize({box:bounds(nodes.map(n=>n.box)),side:n.side}):furnitureSize(n)
+    const box=partial?bounds(nodes.map(n=>n.box)):n.box
+    const dimensions=furnitureSize({box,side:n.side})
     const items=remarks.list(n)
     const sections=[]
     if(n.children?.length)sections.push(['parts','Состав','items'])
@@ -398,7 +399,8 @@ function openFurniture(id,initial={},origin=null){
     }else{
       const status=n===unit&&hall&&!partial?'С наполнением на плане':state.travel?'В закрытом виде':partial?'По крайним граням':n===unit&&n.children?.length?'Габарит комплекта':n.kind==='drawer'?'Вместе с фасадом':'Внешний размер'
       const summary=dimensions.map((d,i)=>'<div><small>'+['Ширина','Глубина','Высота'][i]+'</small><b>'+mm(d)+'</b></div>').join('')
-      body.innerHTML=`<div class="fKicker">${status} · мм</div><div class="fStats">${summary}</div>${guide(n)}
+      body.innerHTML=`<div class="fKicker">${status} · мм</div><div class="fStats">${summary}</div>
+        <div class="fElevation"><span>${floorLevel(box)}</span><span>Верх от пола ${mm(box[5])} мм</span></div>${guide(n)}
         ${unit.key==='sofa'?fButton('data-sofa',state.unfolded?'Собрать диван':'Разложить диван','shift'):''}
         ${unit.room===7?fButton('data-pipes','Трубы и доступ','slider'):''}`
     }
@@ -409,7 +411,9 @@ function openFurniture(id,initial={},origin=null){
     const joints=furnitureJoints(n)
     const contacts=joints.length?'<div class="fJoints"><h4>Соседние грани</h4><p>Выберите, чтобы увидеть две детали вместе.</p>'+
       joints.map(({node,where})=>fButton('data-joint="'+node.id+'"',where+' · '+node.name,'layers')).join('')+'</div>':''
-    return `<div class="fGuide"><h4>Назначение</h4><p>${esc(facts.why)}</p>
+    // У деталей кухни вместо описания в справке были только отметки, уже показанные над ней.
+    const purpose=kitchen&&unit.productId&&n!==unit?'':fLabel('Назначение',facts.why)
+    return `<div class="fGuide">${purpose}
       <h4>Как собрать и использовать</h4><p>${esc(facts.how)}</p>${drawer?drawerMount(drawer):''}${contacts}</div>`
   }
   function showPassage({remaining,hit,travel}){
