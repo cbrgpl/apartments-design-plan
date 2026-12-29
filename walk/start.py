@@ -113,7 +113,7 @@ class Local(BaseHTTPRequestHandler):
                     return self.send_error(404)
             else:
                 root, name = PLAN, path[1:] or 'index.html'
-                if name in {'plan/language.js','plan/english.js','plan/language.css','plan/model.js','plan/rooms.js','plan/proposal.js'}:
+                if name in {'plan/language.js','plan/english.js','plan/language.css','plan/model.js','plan/rooms.js','plan/history/c9f02784018f.js'}:
                     name = name[5:]
             file = (root / name).resolve()
             types = {'.html':'text/html','.css':'text/css','.js':'text/javascript',
