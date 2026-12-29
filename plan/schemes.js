@@ -259,7 +259,7 @@
       jump.onchange=()=>{if(jump.value)openScheme(jump.value,0,origin)}
       get('.roomObjects').after(jump)
     }
-    const shown=i=>canvas.querySelector('[data-piece="'+i+'"]')
+    const shown=i=>canvas.querySelector('[data-piece="'+i+'"]')&&slice([byId.get(options.roomFocus).box],...roomRange(options.level,ceiling)).length
     function pick(node,detail){
       if(detail)return openFurniture(node.id,{},origin)
       options.roomFocus=node.id
@@ -326,7 +326,7 @@
       }
       if('locate' in d){
         modal.close();focusRoom(id)
-        const obj=byId.get(options.roomFocus)?.node.item
+        const obj=byId.get(options.roomFocus)?.owner
         if(obj){reveal(obj);select(obj);main.classList.remove('show')}
         return
       }
@@ -339,8 +339,7 @@
       else if('openDoors' in d)options.open=!options.open
       else if('size' in d)options.dims=!options.dims
       else if('piece' in d||'clearPiece' in d){
-        const key=catalog.byItem.get(room.items[d.piece])?.id
-        options.roomFocus=options.roomFocus===key?null:key
+        options.roomFocus='piece' in d?roomPick(room,b,e,options.roomFocus):null
         side.scrollTop=0
       }else return
       render('rv' in d||'turn' in d)

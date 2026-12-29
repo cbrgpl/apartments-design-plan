@@ -361,6 +361,7 @@ function furnitureContext(ctx){
       }
     }
     ctx.room=room
+    room.pose=pose
     const selected=room.items.indexOf(target),plan=s.roomView==='plan'
     const focus=catalog.nodes.get(s.roomFocus)
     const selectedNode=focus||target
@@ -370,8 +371,10 @@ function furnitureContext(ctx){
       (plan?'':fOptions('turn','Направление',s.roomView==='wall'?['Верхняя стена','Правая стена','Нижняя стена','Левая стена']:['Справа снизу','Слева снизу','Слева сверху','Справа сверху'],s.turn))
     const platform=pose?.changes.find(c=>c.part.kind==='platform')
     if(platform)pose.clearance=corridorClearance(room,unit,pose.changes)
-    const level=plan&&!focus&&(!pose||pose.changes.length<2)?(platform?3:high?1:0):2
-    const svg=roomDrawing(room,{selected,focus:s.roomFocus,level,view:s.roomView,turn:s.turn,dims:false,pose,open:s.open})
+    // При повторном нажатии верхний ярус не должен перекрывать выбранный предмет.
+    if(!focus||!plan)ctx.roomLevel=plan&&(!pose||pose.changes.length<2)?(platform?3:high?1:0):2
+    const level=ctx.roomLevel??2
+    const svg=roomDrawing(room,{selected,focus:s.roomFocus,level,view:s.roomView,turn:s.turn,dims:false,open:s.open})
     const message=platform?pose.clearance.message:
       pose?.changes.some(c=>c.part.kind==='vacuum')?'Для доступа к С1 выкатите секцию к проёму. Оставьте свободным вход в постирочную.':
       pose?.changes.length>1?'Показано одновременное открывание. Ползунок меняет положение выбранной детали.':

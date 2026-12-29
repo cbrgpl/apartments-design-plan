@@ -47,17 +47,31 @@ function roomModel(id,items=objects,catalog=null){
 // поэтому у общего комплекта в соседней комнате может быть видна только часть.
 function roomTree(room,catalog=room.catalog||furnitureCatalog(room.source)){
   const byId=new Map(),indices=new Map(room.items.map((o,i)=>[o.parts,i]))
-  function branch(node){
-    if(node.item&&!indices.has(node.item.parts))return
-    const children=node.item?[]:(node.children||[]).map(branch).filter(Boolean)
-    const members=node.item?[indices.get(node.item.parts)]:children.flatMap(c=>c.indices)
+  function branch(node,owner){
+    if(node.item)owner=node.item
+    if(owner&&!indices.has(owner.parts))return
+    const children=(node.children||[]).map(n=>branch(n,owner)).filter(Boolean)
+    const members=owner?[indices.get(owner.parts)]:children.flatMap(c=>c.indices)
     if(!members.length)return
-    const row={node,indices:members,children,box:bounds(members.map(i=>room.items[i].box))}
+    const row={node,owner,indices:members,children,box:owner?node.box:bounds(members.map(i=>room.items[i].box))}
     byId.set(node.id,row)
     return row
   }
-  const roots=catalog.roots.map(branch).filter(Boolean)
+  const roots=catalog.roots.map(n=>branch(n)).filter(Boolean)
   return {roots,byId}
+}
+
+function roomPick(room,element,event,active){
+  const {piece,detail}=element.dataset
+  const item=room.items[piece]
+  const node=detail?room.catalog.nodes.get(detail):room.catalog.byItem.get(item)
+  const selected=furnitureLineage(room.catalog.nodes.get(active))
+  const {lo,hi}=element.parentElement.dataset
+  if(!hi)return nextFurnitureNode(furnitureLineage(node),selected).id
+  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(element.getScreenCTM().inverse())
+  const moved=room.pose?.byItem.get(item)
+  const path=moved?furnitureLineage(furnitureChildAt(moved,point,+lo,+hi)?.node||node):furniturePathAt(node,point,+lo,+hi)
+  return nextFurnitureNode(path,selected).id
 }
 
 // Общий список для чертежа комнаты и вида «В комнате» в карточке изделия.
@@ -86,8 +100,9 @@ function bindRoomTree(root,room,settings,action){
     tree.folds=null
     const node=byId.get(focus)?.node
     if(node){
-      for(const parent of furnitureLineage(node).slice(0,-1))tree.expanded.add(parent.id)
-      if(!node.parent&&node.item)tree.expanded.add('@'+node.item.layer)
+      const path=furnitureLineage(node)
+      for(const parent of path.slice(0,-1))tree.expanded.add(parent.id)
+      if(path[0].item)tree.expanded.add('@'+path[0].item.layer)
     }
   }
   const actions='<div class="roomActions">'+fButton('data-room-action="highlight"','Выделить','pin')+
@@ -142,14 +157,21 @@ function bindRoomTree(root,room,settings,action){
   return byId
 }
 
+function roomRange(level,height){
+  return [[0,1350],[1350,height],[0,height],[0,300]][level]
+}
+
 let roomSheetId=0
-function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,turn=0,open=false,pose=null}={}){
+function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,turn=0,open=false,pose=room.pose}={}){
   const {x,y,X,Y,polygon,walls,items}=room
   const branch=focus&&roomTree(room).byId.get(focus)
-  const isSelected=i=>branch?branch.indices.includes(i):i===selected
+  const detail=branch?.owner&&!branch.node.item?branch.box:null
   const plan=view==='plan',axon=view==='axon',angle=plan?0:turn
   const W=angle%2?Y-y:X-x,D=angle%2?X-x:Y-y,H=typeof ceiling==='number'?ceiling:2550
-  const [lo,hi]=[[0,1350],[1350,H],[0,H],[0,300]][level]
+  const [lo,hi]=roomRange(level,H)
+  const inSlice=!detail||slice([detail],lo,hi).length
+  const isSelected=i=>branch?inSlice&&branch.indices.includes(i):i===selected
+  const matches=piece=>!detail||furnitureLineage(piece.node).some(n=>n.id===focus)
   const uid='rd'+(++roomSheetId),line='#40595a',dim='#185f55',accent='#bf562c'
   const size=Math.max(W,plan||axon?D:0,plan?0:H)/(axon?25:30),pen=size*.072
   const xy=(a,b)=>[[a-x,b-y],[b-y,X-a],[X-a,Y-b],[Y-b,a-x]][angle]
@@ -170,7 +192,7 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,tu
     const [a,b]=pt(u,v,z),[c,d]=pt(u+du,v+dv,z),[,e]=pt(u,v,z-1)
     return `<g transform="matrix(${c-a} ${d-b} 0 ${e-b} ${a} ${b})">${body}</g>`
   }
-  const group=(i,body)=>i<0?body:`<g data-piece="${i}" style="cursor:pointer"><title>${esc(items[i].name)}</title>${body}</g>`
+  const group=(i,body,node)=>i<0?body:`<g data-piece="${i}"${node?' data-detail="'+esc(node.id)+'"':''} style="cursor:pointer"><title>${esc(node?.name||items[i].name)}</title>${body}</g>`
   let scene='',highlight='',scales=''
   const breaks=[[],[],[],[]],vertical=[]
   // Все наружные размеры лежат за полем рисунка. Надпись следует за осью.
@@ -192,7 +214,7 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,tu
   }
   const pad=plan?size*.72:0
   for(const {obj,lo:l,hi:r,at,side} of walls){
-    const index=items.findIndex(o=>o.name===obj.name&&o.kind===obj.kind)
+    const index=items.findIndex(o=>o.parts===obj.parts)
     const facing=(side-angle+4)%4
     const [u,v]=side%2?xy(at,l):xy(l,at),[U,V]=side%2?xy(at,r):xy(r,at)
     const [,,z,,,Z]=obj.parts[0],top=Math.min(H,Z),opening=obj.layer==='open'
@@ -223,9 +245,13 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,tu
     const moved=pose?.byItem.get(o)
     const parts=visible(o)
     if(!parts.length)continue
+    const shifted=focus&&isSelected(i)&&moved?.filter(matches)
+    const marked=shifted?.length?bounds(shifted.map(s=>s.box)):isSelected(i)&&detail
     if(plan){
-      const [a,b,,A,B]=clipped(bounds(parts))
-      if(isSelected(i)&&(!pose||focus))highlight+=R(a-x,b-y,A-a,B-b,'#ed75401f',8,accent,pen*3)
+      if(isSelected(i)&&(!pose||focus)){
+        const [a,b,,A,B]=clipped(marked||bounds(parts))
+        if(A>a&&B>b)highlight+=R(a-x,b-y,A-a,B-b,'#ed75401f',8,accent,pen*3)
+      }
       const order=['rug','doormat'].includes(o.kind)?-1:
         level===0&&o.name==='Платформа лотка'?1349:
         level===0&&['sphere','sphereFront','washerLeft','vacuum','stickVac','pouf'].includes(o.kind)?1350:Math.min(...parts.map(p=>p[2]))
@@ -237,13 +263,13 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,tu
     }
     const item=room.catalog.byItem.get(o)
     if(!item)continue
-    const [u,v,z,U,V,top]=frame.local(clipped(o.box))
+    const [u,v,z,U,V,top]=frame.local(clipped(marked||o.box))
     if(!axon&&!isSelected(i)&&D-V>Math.min(720,D*.48))continue
     const model=moved?null:furnitureScene(item,{open})
     for(const piece of moved||model.solids){
       const b=clipped(moved?piece.box:model.frame.world(piece.box))
       if(b[0]>=b[3]||b[1]>=b[4]||b[2]>=b[5]||!slice([b],lo,hi).length)continue
-      const active=pose&&!focus?!!piece.moving:isSelected(i)
+      const active=pose&&!focus?!!piece.moving:isSelected(i)&&matches(piece)
       solids.push({...piece,box:frame.local(b),corners:piece.corners?.map(frame.local),piece:i,selected:active})
     }
     if(isSelected(i)&&(!pose||focus))highlight+=face([[u,D-v,z],[U,D-v,z],[U,D-v,top],[u,D-v,top]],'none',accent,pen*1.5)
@@ -257,7 +283,7 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,tu
       if(part.kind==='platform'&&pose.clearance?.hit)
         highlight+=C(A-x,b-y,pen*4,'#b73826','#fff',pen)
     }
-    scene+=`<g clip-path="url(#${uid})"><g transform="translate(${-x} ${-y})">`+
+    scene+=`<g clip-path="url(#${uid})"><g transform="translate(${-x} ${-y})" data-lo="${lo}" data-hi="${hi}">`+
       solids.sort((a,b)=>a.order-b.order).map(o=>o.svg).join('')+'</g></g>'
   }else{
     const camera=axon?{c:.79,s:-.79,h:.55,k:.84,near:[.59,-.59,.55]}:furnitureProjection({projection:'front'})
@@ -271,7 +297,7 @@ function roomDrawing(room,{view='plan',level=0,selected=-1,focus='',dims=true,tu
   }else{
     const h=plan?D:H
     const chosen=branch?items[branch.indices[0]]:items[selected]
-    const selectedBox=branch?branch.indices.some(i=>visible(items[i]).length)&&branch.box:
+    const selectedBox=branch?branch.indices.some(i=>isSelected(i)&&visible(items[i]).length)&&branch.box:
       chosen&&visible(chosen).length?chosen.box:null
     const labels=[]
     if(!plan){

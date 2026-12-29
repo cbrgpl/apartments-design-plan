@@ -39,6 +39,7 @@ let center=[5100,260],zoom=1,scale=1, space=false
 const storage='plan4c.notes.v1'
 const levelStore='plan4c.levels.v1'
 let levels=[]
+let pickCatalog
 try{
   levels=JSON.parse(localStorage.getItem(levelStore)||'[]').filter(l=>typeof l.name==='string' &&
     Number.isInteger(l.lo)&&Number.isInteger(l.hi)&&l.lo>=0&&l.hi>=l.lo&&l.hi<=2700)
@@ -74,6 +75,7 @@ function changeRevision(next,refresh=false){
   $('r04').setAttribute('aria-pressed',revision===4)
   $('r05').setAttribute('aria-pressed',revision===5)
   $('draft').setAttribute('aria-pressed',revision===6)
+  pickCatalog=null
   first=second=over=null
   page='layers';mode('pick');range(lo,full?ceiling:hi)
 }
@@ -278,10 +280,34 @@ function results(){
   $('results').innerHTML=rows.map(o=>`<button data-index="${objects.indexOf(o)}" title="${esc(o.name)} · ${pos(o)}">${badge(o.layer)}<span translate="${o.kind==='custom'?'no':'yes'}">${esc(o.name)}<small>${roomName(o.room)} · ${pos(o)}</small></span>${visible.includes(o)?'':icon('off')}</button>`).join('')||'<p>Ничего не найдено</p>'
 }
 const row=(label,val)=>`<div class="row"><small>${label}</small><b>${val}</b></div>`
+// Для замера берём геометрию выбранного узла, не меняя объекты исходного плана.
+function pickFurniture(o,e){
+  if(!o||o.kind==='custom'||revision!==6)return o
+  pickCatalog??=furnitureCatalog()
+  const item=pickCatalog.byItem.get(o)
+  if(!item)return o
+  const [x,y]=at(e.clientX,e.clientY)
+  const path=furniturePathAt(item,{x,y},lo,hi)
+  const active=first?.nodeId?pickCatalog.nodes.get(first.nodeId):pickCatalog.byItem.get(first)
+  const node=nextFurnitureNode(path,furnitureLineage(active))
+  if(node.item)return node.item
+  const members=new Set([o])
+  function geometry(n){
+    if(n.item){members.add(n.item);return n.item.parts}
+    return n.children?n.children.flatMap(geometry):[n.box]
+  }
+  return {nodeId:node.id,hit:o,members,layer:o.layer,room:node.room,name:node.name,box:node.box,parts:geometry(node)}
+}
+const includesHit=(selection,o)=>selection===o||selection?.members?.has(o)
+const onPlan=o=>visible.includes(o.hit||o)
+function nearby(o){
+  if(!onPlan(o))return {}
+  return neighbors(o,o.members?visible.filter(other=>!o.members.has(other)):visible,lo,hi)
+}
 function spec(o){
   const [x,y,z,X,Y,Z]=o.box
   return `<section><div class="row">${badge(o.layer)} <small>${roomName(o.room)}</small><button data-action="clear" aria-label="Снять выбор">${icon('close')}</button></div>
-    <h3 translate="${o.kind==='custom'?'no':'yes'}">${esc(o.name)}</h3><small>${layers[o.layer][0]} · ${visible.includes(o)?'габариты в мм':'вне видимых слоёв'}</small>
+    <h3 translate="${o.kind==='custom'?'no':'yes'}">${esc(o.name)}</h3><small>${layers[o.layer][0]} · ${onPlan(o)?'габариты в мм':'вне видимых слоёв'}</small>
     <div class="spec">${['По X','По Y','Высота'].map((s,i)=>'<div><small>'+s+'</small><b>'+mm([X-x,Y-y,Z-z][i])+'</b></div>').join('')}</div>
     ${row('Низ от пола',mm(z)+' мм')}${row('Верх от пола',mm(Z)+' мм')}${row(Z>ceiling?'Выше потолка':'До потолка',mm(Math.abs(ceiling-Z)))}
     ${revision===6&&o.kind!=='custom'?'<button class="fOpen" data-action="detail">'+studioIcon('sheets')+'Чертёж объекта</button>':''}
@@ -290,7 +316,12 @@ function spec(o){
     <div class="row"><button class="link" data-action="focus">Приблизить</button><button class="link" data-action="level">По высоте</button></div>
     ${o.kind==='custom'?'<div class="row"><button class="link" data-action="edit">Изменить</button><button class="danger" data-action="remove">Удалить</button></div>':''}</section>`
 }
+const itemPreview=$('itemPreview')
+itemPreview.insertAdjacentHTML('beforeend',studioIcon('go'))
+itemPreview.onclick=()=>main.classList.add('show')
 function panel(){
+  itemPreview.hidden=!first||page!=='detail'||tool!=='pick'||!!second
+  if(!itemPreview.hidden)itemPreview.firstElementChild.innerHTML='<b>'+esc(first.name)+'</b>'+floorLevel(first.box)
   $('coach').innerHTML=tool==='add'?'Укажите место на плане':tool==='points'?'<kbd>Shift</kbd> ось　 <kbd>Alt</kbd> без привязки':
     tool==='hand'?'Перетащите план':second?'<kbd>Esc</kbd> сбросить замер':
     tool==='measure'?(first?'Выберите второй объект':'Выберите первый объект'):
@@ -320,9 +351,9 @@ function panel(){
 }
 function compare(){
   if(!$('comparison')||!first)return
-  const other=second || (over!==first?over:null)
+  const other=second || (includesHit(first,over)?null:over)
   if(!other){
-    const rows=visible.includes(first)?Object.entries(neighbors(first,visible,lo,hi)):[]
+    const rows=Object.entries(nearby(first))
     $('comparison').innerHTML='<section><b>Расстояние до объекта</b><p>Наведите на предмет. Shift + клик закрепит замер.</p><div class="neighbors">'+
       rows.map(([side,{o,distance}])=>`<button class="near" data-near="${objects.indexOf(o)}" title="${esc(o.name)}"><b>${side} · ${mm(distance)}</b><small>${esc(o.name)}</small></button>`).join('')+
       '</div><button class="primary wide" data-action="compare">Выбрать второй объект</button></section>'
@@ -356,14 +387,13 @@ function focus(o){
   const [x,y,,X,Y]=o.box
   center=[(x+X)/2,(y+Y)/2];zoom=clamp(4000/Math.max(X-x,Y-y),1,7);view()
 }
-function select(o,pin=false){
+function select(o,pin=false,compact=false){
   if(!o){first=second=null;showPage('layers')}
   else if(first && first!==o && (pin||tool==='measure')){
     second=o;showPage('detail')
   }else{first=o;second=null;showPage('detail')}
   clearHover();marks()
-  if(o&&mobile()&&(tool!=='measure'||second))main.classList.add('show')
-  if(o&&mobile()&&tool==='measure'&&!second)main.classList.remove('show')
+  if(o&&mobile())main.classList.toggle('show',!compact&&(tool!=='measure'||!!second))
 }
 pane.onclick=e=>{
   const b=e.target.closest('button')
@@ -386,7 +416,7 @@ pane.onclick=e=>{
     case 'all':hidden=hidden.size?new Set():new Set(Object.keys(layers));break
     case 'names':showNames=!showNames;break
     case 'dims':showDims=!showDims;break
-    case 'detail':return openFurniture(first)
+    case 'detail':return openFurniture(first.nodeId||first)
     case 'corridor':return openFurniture('corridor')
     case 'focus':reveal(first);focus(first);break
     case 'level':hidden.delete(first.layer);range(first.box[2],first.box[5]);return
@@ -406,7 +436,7 @@ $('sidebar').onclick=()=>main.classList.toggle('show')
 $('dismiss').onclick=()=>main.classList.remove('show')
 const blue='#2758ee',orange='#cf521a'
 function outline(o,color){
-  const a=visible.includes(o)?slice(o.parts,lo,hi):o.parts
+  const a=onPlan(o)?slice(o.parts,lo,hi):o.parts
   return a.map(([x,y,,X,Y])=>R(x,y,X-x,Y-y,color+'16',0,color,1.8/scale)).join('')
 }
 function line(x,y,X,Y,label,color=blue,offset=0){
@@ -421,14 +451,14 @@ function marks(){
   let out=''
   if(first){
     out+=outline(first,blue)
-    const o=second || (over!==first?over:null)
+    const o=second || (includesHit(first,over)?null:over)
     if(o){
       const g=gap(first.parts,o.parts)
       out+=outline(o,orange)
       out+=line(g.x,g.y,g.X,g.Y,g.flat?mm(g.flat)+' мм':g.rise?'↕ '+mm(g.rise)+' мм':'0 мм',blue,g.flat*scale<76?-19:0)
     }else{
       const [x,y,,X,Y]=first.box,m=22/scale
-      if(visible.includes(first))for(const {distance,coords} of Object.values(neighbors(first,visible,lo,hi))){
+      for(const {distance,coords} of Object.values(nearby(first))){
         if(distance*scale>88)out+=line(...coords,mm(distance),'#58667e',18)
       }
       out+=line(x,y-m,X,y-m,mm(X-x))+line(X+m,y,X+m,Y,mm(Y-y))
@@ -491,8 +521,8 @@ function objectAt(e,cycle=false){
     if(!choices.includes(o))choices.push(o)
   }
   if(!choices.length)return null
-  if(cycle)return choices[(choices.indexOf(first)+1)%choices.length]
-  if(tool==='measure'&&choices[0]===first&&choices[1])return choices[1]
+  if(cycle)return choices[(choices.indexOf(first?.hit||first)+1)%choices.length]
+  if(tool==='measure'&&includesHit(first,choices[0])&&choices[1])return choices[1]
   return choices[0]
 }
 function tooltip(e,html){
@@ -563,7 +593,7 @@ svg.onpointermove=e=>{
   if(!o){$('tip').hidden=true;return}
   const [a,b,z,A,B,Z]=o.box
   let text=esc(o.name)+'<span>'+mm(A-a)+' × '+mm(B-b)+' мм · '+floorLevel(o.box)+'</span>'
-  if(first&&o!==first&&!second){
+  if(first&&!includesHit(first,o)&&!second){
     const g=gap(first.parts,o.parts)
     text+='<b>'+mm(g.flat)+' мм на плане · '+mm(g.rise)+' мм по высоте</b>'
   }
@@ -587,6 +617,7 @@ svg.onpointerup=e=>{
   if(tool==='add'){editor(null,anchor,snap(e));return}
   const o=objectAt(e,e.altKey)
   if(tool==='measure'&&second){first=second=null}
+  if(tool==='pick'&&!e.altKey&&!e.shiftKey)return select(pickFurniture(o,e),false,o?.kind!=='custom'&&revision===6)
   select(o,e.shiftKey&&!e.altKey)
 }
 function cancelDrag(){

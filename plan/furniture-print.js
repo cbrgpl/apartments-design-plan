@@ -455,7 +455,7 @@ function furniturePaint(scene,camera,unit,pen,uid,highlight){
   for(const s of furnitureOrder(solids,camera)){
     const n=s.node
     const translucent=['corner','glass'].includes(n.kind)&&solids.length>1
-    if(s.piece!==undefined){body+=scene.group(s.piece,paint(s));continue}
+    if(s.piece!==undefined){body+=scene.group(s.piece,paint(s),n);continue}
     const selected=highlight&&furnitureLineage(n).some(part=>part.id===highlight)
     if(selected)s.selected=true
     const shade=selected?' data-highlighted=""':highlight?' opacity=".24"':translucent?' opacity=".56"':''

@@ -638,6 +638,40 @@ test('Модель · выбираем тумбу, ящик и фасад без
   }
 })
 
+test('План и редактор комнаты · идём по уровням дивана до модуля',async t=>{
+  for(const mobile of [false,true]){
+    const {p,open}=await viewer(t,{mobile})
+    const press=([x,y])=>mobile?p.touchscreen.tap(x,y):p.mouse.click(x,y)
+    const point=(selector,x=1250)=>p.locator(selector).evaluate((el,x)=>{
+      const v=new DOMPoint(x,1930).matrixTransform(el.getScreenCTM())
+      return [v.x,v.y]
+    },x)
+    await open('room-4')
+    const seat=await point('.kCanvas g[data-lo][data-hi]')
+    const pair='sofa/pairSeat-650-1550-0',module=pair+'/seat1'
+    for(const id of ['sofa',pair,module,module]){
+      await press(seat)
+      assert.equal(await p.getAttribute('.roomTree [data-object][aria-pressed=true]','data-object'),id)
+    }
+    await press(await point('.kCanvas g[data-lo][data-hi]',1700))
+    assert.equal(await p.getAttribute('.roomTree [data-object][aria-pressed=true]','data-object'),pair+'/seat0')
+    await p.goto('http://4c.test/viewer.html?v=6')
+    await p.locator('#schemeList').waitFor({state:'attached'})
+    const onPlan=await point('#plan')
+    for(const name of ['Диван','Диван · два выкатных модуля','Модуль 2','Модуль 2']){
+      await press(onPlan)
+      assert.equal(await p.locator('#pane h3').textContent(),name)
+      if(mobile)assert.equal(await p.innerText('#itemPreview b'),name)
+    }
+    await press(await point('#plan',1700))
+    assert.equal(await p.locator('#pane h3').textContent(),'Модуль 1')
+    await press(onPlan)
+    if(mobile)await p.tap('#itemPreview')
+    await p.click('#pane [data-action=detail]')
+    await p.locator('.fCrumbs[data-node="'+module+'"]').waitFor()
+  }
+})
+
 test('Высота от пола учитывает подвес, вложенность и скрытые секции',async t=>{
   const {p,open}=await viewer(t)
   const widget=p.locator('.productWidget')

@@ -19,6 +19,12 @@
 .studio .tabs:has(#schemesTab) .ico{width:19px;height:19px}
 .studio #schemesTab:before{display:none}
 .studio aside:has(#schemesTab):has(#listTab[aria-pressed=false]):has(#layersTab[aria-pressed=false]) #height{display:none}
+#itemPreview{display:none}
+@media(max-width:740px){
+ .studio main:not(.show) #stage:not(:has(.roomChip:not([hidden]))) #itemPreview:not([hidden]){display:flex;position:absolute;top:9px;left:50%;transform:translateX(-50%);max-width:calc(100% - 100px);min-height:46px;padding:6px 10px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);color:var(--blue);text-align:left;font-size:12px}
+ #itemPreview span{min-width:0}
+ #itemPreview b{display:block;overflow:hidden;text-overflow:ellipsis;color:#1c2d38;font-size:13px}
+}
 .roomHead,.roomChip,.sideTop{display:flex;align-items:center;gap:6px}
 .roomChip{position:absolute;z-index:1;top:16px;left:50%;transform:translateX(-50%);background:white;box-shadow:var(--shadow);border:1px solid var(--line);padding:3px;border-radius:10px}
 .roomChip button{font-size:12px;color:var(--blue);font-weight:600}

@@ -464,6 +464,7 @@ function openFurniture(id,initial={},origin=null){
       if(state.tab==='room'){
         bindRoomTree(root,ctx.room,state,(node,detail)=>{
           if(detail)return furnitureLineage(node)[0]===unit?choose(node):openFurniture(node.id)
+          ctx.roomLevel=2
           state.roomFocus=state.roomFocus===node.id?'':node.id
           render()
           if(compact())fit.panel(false)
@@ -665,13 +666,12 @@ function openFurniture(id,initial={},origin=null){
         return changeExtra('bay',part===s.node?0:unit.children.indexOf(part)+1)
       }
       if(d.piece!==undefined){
-        const o=s.tab==='room'?ctx.room.items[d.piece]:objects.find(p=>p.name===d.piece)
-        const part=catalog.byItem.get(o)
-        if(s.tab==='room'&&part){
-          s.roomFocus=s.roomFocus===part.id?'':part.id
+        if(s.tab==='room'){
+          s.roomFocus=roomPick(ctx.room,button,e,s.roomFocus)
           render()
           return
         }
+        const part=catalog.byItem.get(objects.find(p=>p.name===d.piece))
         if(!part)return
         return furnitureLineage(part)[0]===unit?choose(part):openFurniture(part.id)
       }
