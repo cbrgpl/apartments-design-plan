@@ -371,10 +371,13 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       </footer>
     </section>`
   const find = selector => ui.querySelector(selector)
-  const names=new Map()
+  const names=new Map(), parents=new Map()
   function remember(item,path=[]){
     names.set(item.id,[...path,item.name].join(' › '))
-    item.children?.forEach(child=>remember(child,item===model.root?[]:[...path,item.name]))
+    for(const child of item.children||[]){
+      parents.set(child.id,item.id)
+      remember(child,item===model.root?[]:[...path,item.name])
+    }
   }
   remember(model.root)
   find('h2').textContent = model.root.name
@@ -624,7 +627,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
   }
   const parentButton=find('#parent')
   function updateParent(id) {
-    const parent=drawing.parents.get(id)
+    const parent=parents.get(id)
     parentButton.hidden=!parent
     if(parent){
       parentButton.textContent=drawing.active?'↑ '+drawing.items.get(parent).name:'↑'
@@ -650,7 +653,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       find('#title').after(parentButton)
       picker.replaceChildren()
       picker.setAttribute('aria-label','Уровень выделения')
-      for(let key=pathStart;key;key=drawing.parents.get(key)){
+      for(let key=pathStart;key;key=parents.get(key)){
         picker.add(new Option(drawing.items.get(key).name,key))
       }
     }
@@ -690,8 +693,19 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     focusPart(id,null)
     if(parentButton.hidden) picker.focus()
   }
-  function togglePart(id) {
-    focusPart(drawing.active===id?null:id)
+  // Первый узел после общего предка: внутри ящика это его деталь,
+  // при клике на соседний ящик — сам соседний ящик.
+  function hitLevel(leaf,root,active){
+    const branch=new Set([root])
+    for(let id=active;id&&id!==root;id=parents.get(id))branch.add(id)
+    for(let id=leaf;id&&id!==root;id=parents.get(id)){
+      if(branch.has(parents.get(id)))return id
+    }
+    return root
+  }
+  function pickPart(leaf){
+    const id=hitLevel(leaf,drawing.item.id,drawing.active)
+    if(id!==drawing.active)focusPart(id,leaf)
   }
   find('#enter').onclick=()=>{
     const id=drawing.active
@@ -739,12 +753,12 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
   }
   sheet.onclick=e=>{
     const id=e.target.closest('[data-id]')?.dataset.id
-    if(id) togglePart(id)
+    if(id) pickPart(id)
   }
   sheet.onkeydown=e=>{
     if(e.key==='Enter' || e.key===' '){
       e.preventDefault()
-      togglePart(e.target.dataset.id)
+      pickPart(e.target.dataset.id)
       if(drawing.active) partMark.focus()
       else picker.focus()
     }
@@ -815,14 +829,13 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
         restorePart(selected)
         return
       }
-      drawing={items:new Map(),parents:new Map(),hidden}
+      drawing={items:new Map(),hidden}
       picker.replaceChildren()
       picker.setAttribute('aria-label','Объект чертежа')
       function add(item,level) {
         drawing.items.set(item.id,item)
         picker.add(new Option(' '.repeat(level)+item.name,item.id))
         item.children?.forEach(child=>{
-          drawing.parents.set(child.id,item.id)
           add(child,level+1)
         })
       }
@@ -845,7 +858,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     }
   }
   parentButton.onclick=()=>{
-    const parent=drawing.parents.get(picker.value)
+    const parent=parents.get(picker.value)
     if(drawing.active) return selectLevel(parent)
     picker.value=parent
     chooseDrawing()
@@ -1310,7 +1323,7 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
       const hit=ray.intersectObjects(drawing.parts,false)[0]
       tooltip.hidden=!hit
       if(hit){
-        tooltip.textContent=hit.object.userData.label
+        tooltip.textContent=drawing.items.get(hitLevel(hit.object.name,drawing.item.id)).name
         tooltip.style.left=Math.min(e.offsetX+12,canvas.clientWidth-tooltip.offsetWidth-6)+'px'
         tooltip.style.top=Math.max(4,e.offsetY-tooltip.offsetHeight-10)+'px'
       }
@@ -1336,13 +1349,20 @@ export function mountViewer(host, model, {steps,fasteningId,onBack,drawing:initi
     }
     if(drawing){
       const hit=ray.intersectObjects(drawing.parts,false)[0]
-      if(hit) togglePart(hit.object.name)
+      if(hit) pickPart(hit.object.name)
       else if(drawing.active) focusPart(null)
       return
     }
     if(panel.hidden) return
     const hit=ray.intersectObjects(scope.parts,false)[0]
-    if(hit) toggle(hit.object.name)
+    if(!hit)return
+    const active=[...chosen].findLast(key=>assembly.nodes.has(key))
+    const id=hitLevel(hit.object.name,scope.item.id,active)
+    if(id===active)return
+    if(parents.get(id)===active)chosen.delete(active)
+    chosen.delete(id)
+    chosen.add(id)
+    paintSelection()
   })
   function renderProgress() {
     const amount=progress.valueAsNumber/100

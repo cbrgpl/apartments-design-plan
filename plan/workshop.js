@@ -360,7 +360,7 @@ function openFurniture(id,initial={},origin=null){
     selection=state.highlight
     host.textContent='Загрузка чертежа…'
     try{
-      const {productDrawing}=await import('./product-drawing.js?v=06cq8')
+      const {productDrawing}=await import('./product-drawing.js?v=06cq9')
       const mount=await productDrawing(unit,state,shown(),sample)
       if(ticket!==version||!host.isConnected)return
       host.replaceChildren()

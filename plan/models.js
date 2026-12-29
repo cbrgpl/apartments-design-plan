@@ -1,7 +1,7 @@
 import {loadProduct} from './product-data.js'
 import {inspect} from './modules/parametric/resolve.js'
 import * as Three from 'three'
-import {buildAssembly,mountViewer} from './modules/viewer.js?v=06cq8'
+import {buildAssembly,mountViewer} from './modules/viewer.js?v=06cq9'
 import {mechanismScene} from './modules/fastenings.js'
 import catalog from './modules/parametric/catalog-v1.json' with {type:'json'}
 import entry from './modules/products/entry.json' with {type:'json'}

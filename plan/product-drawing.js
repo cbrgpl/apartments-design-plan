@@ -1,4 +1,4 @@
-import {mountViewer} from './modules/viewer.js?v=06cq8'
+import {mountViewer} from './modules/viewer.js?v=06cq9'
 import {inspect} from './modules/parametric/resolve.js'
 import {loadProduct} from './product-data.js'
 import steps from './modules/steps.json' with {type:'json'}

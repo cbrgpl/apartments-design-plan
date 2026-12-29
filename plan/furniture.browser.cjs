@@ -585,6 +585,59 @@ test('Чертежи открываются только по актуальны
   assert.equal(await p.getAttribute('.fStudy','data-drawing-id'),'kitchen')
 })
 
+test('Модель · выбираем тумбу, ящик и фасад без смены камеры',async t=>{
+  const unit='kitchen__m2260__kBase-2260-3400-0',drawer=unit+'__drawer1',face=drawer+'__face'
+  for(const mobile of [false,true]){
+    const {p,open}=await viewer(t,{mobile})
+    await open('item-kitchen')
+    const widget=p.locator('.productWidget')
+    const picker=widget.locator('select')
+    const sheet=widget.locator('#sheet')
+    // Отметка 620 мм, на середине фасада ящика. Координаты берём из размерных линий.
+    const target=(z=620)=>sheet.evaluate((svg,z)=>{
+      const bottom=svg.querySelector('[data-axis=u]').getScreenCTM()
+      const left=svg.querySelector('[data-axis=z]').getScreenCTM().e
+      const scale=(bottom.e-left)/2250
+      return [left+2100*scale,bottom.f-z*scale]
+    },z)
+    const point=await target()
+    const below=await target(300)
+    const press=(at=point)=>mobile?p.touchscreen.tap(...at):p.mouse.click(...at)
+    for(const id of [unit,drawer,face,face]){
+      await press()
+      assert.equal(await picker.inputValue(),id)
+      assert.deepEqual(await target(),point)
+    }
+    await widget.locator('#parent').click()
+    assert.equal(await picker.inputValue(),drawer)
+    const neighbor=unit+'__drawer0'
+    await press(below)
+    assert.equal(await picker.inputValue(),neighbor)
+    await press(below)
+    assert.equal(await picker.inputValue(),neighbor+'__face')
+    await press()
+    assert.equal(await picker.inputValue(),drawer)
+    await press()
+    assert.equal(await picker.inputValue(),face)
+    assert.deepEqual(await target(),point)
+    await widget.locator('#close').click()
+    await widget.locator('#partPanel').waitFor({state:'hidden'})
+    // После ручной настройки камеры линза ID использует ту же проекцию.
+    await p.keyboard.press('w')
+    await p.keyboard.press('s')
+    await widget.locator('#lens').click()
+    await widget.locator('[data-lens=ids]').click()
+    for(const id of [unit,drawer,face,face]){
+      await press()
+      assert.equal(await widget.locator('textarea').inputValue(),id)
+    }
+    await press(below)
+    assert.equal(await widget.locator('textarea').inputValue(),face+'\n'+neighbor)
+    await press(below)
+    assert.equal(await widget.locator('textarea').inputValue(),face+'\n'+neighbor+'__face')
+  }
+})
+
 test('Высота от пола учитывает подвес, вложенность и скрытые секции',async t=>{
   const {p,open}=await viewer(t)
   const widget=p.locator('.productWidget')
