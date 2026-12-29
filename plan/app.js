@@ -1,7 +1,5 @@
 'use strict'
-const $=id=>document.getElementById(id)
-const svg=$('plan'), stage=$('stage'), pane=$('pane'), main=document.querySelector('main')
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+const svg=$('plan'), stage=$('stage'), pane=$('pane')
 const paths={
  logo:'M3 21V3h18v18h-6M10 21H3M3 12h5m5 0h8M13 3v9m-3 9v-5',
  layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -37,10 +35,7 @@ const layers={
  light:['Освещение','#fff1cc','#a87216'],decor:['Декор','#e1f2eb','#368067'],custom:['Мои объекты','#eee6ff','#8155bd']
 }
 const badge=k=>`<span class="badge" style="--tint:${layers[k][1]};--ink:${layers[k][2]}">${icon(k)}</span>`
-const revisions={2:objects.slice(),3:storagePlan(objects)}
-revisions[4]=layout04(revisions[3])
-revisions[5]=layout05(revisions[4])
-let revision=6,ceiling=2550,extended=false,service=false
+let revision=6,ceiling=2550,service=false
 revisions[6]=layout06(revisions[5])
 objects.splice(0,objects.length,...revisions[revision])
 let lo=0,hi=1350,visible=[],hidden=new Set(),showNames=true,showDims=true
@@ -346,6 +341,18 @@ function compare(){
     <p>${g.flat===0?'Проекции соприкасаются или перекрываются. ':''}По габаритам деталей.</p>
     ${second?'<button class="link" data-action="swap">Поменять местами</button>':''}</section>`
 }
+function furnitureLink(unit,node){
+  if(location.hash.startsWith('#item-')&&location.hash!=='#item-'+node.id)
+    history.replaceState(history.state,'','#item-'+node.id)
+}
+function furnitureLocate(id,unfolded){
+  if(unfolded!==extended)sofa(unfolded)
+  const item=furnitureCatalog().nodes.get(id)?.item
+  if(!item)return
+  modal.close()
+  mode('pick');select(null);reveal(item);focus(item);select(item)
+  main.classList.remove('show')
+}
 function reveal(o){
   hidden.delete(o.layer)
   if(!inRange(o))range(o.box[2],o.box[5]);else paint()
@@ -600,14 +607,6 @@ $('plus').onclick=()=>magnify(zoom*1.25)
 $('minus').onclick=()=>magnify(zoom/1.25)
 $('percent').onclick=()=>magnify(1)
 $('fit').onclick=fit
-const modal=$('modal')
-function dialog(title,html){
-  modal.releaseStudy?.()
-  modal.querySelector('.drawingPick')?.remove()
-  modal.querySelector('.roomChange')?.remove()
-  $('title').textContent=title;$('content').innerHTML=html;modal.showModal()
-}
-$('close').onclick=()=>modal.close()
 modal.onclose=()=>{if(tool==='add')mode('pick')}
 function help(){
   dialog('Как пользоваться планом',`<p><b>V · Выбор.</b> Нажмите на предмет. Наведите на другой для замера, Shift + клик закрепит пару. Серые линии показывают соседей на той же высоте. Alt + клик перебирает предметы друг над другом. Клавиша / открывает поиск.</p>

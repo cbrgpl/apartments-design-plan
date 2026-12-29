@@ -284,7 +284,9 @@ function openPlumbing(start=0,back){
     else if('defaults' in d)for(const [key,,,,value] of params)find('#vk-'+key).value=value
     else if('locate' in d){
       modal.close()
-      document.querySelector('[data-area="bath"]').click()
+      const bath=document.querySelector('[data-area="bath"]')
+      if(!bath){location.href='?room=7';return}
+      bath.click()
       if(!service)$('service').click()
       main.classList.remove('show')
       return

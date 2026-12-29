@@ -354,7 +354,15 @@
   function route(){
     const hash=location.hash.slice(1)
     const serviceViews=['plumbing','plumbing-water','plumbing-height','plumbing-access','plumbing-cut']
-    if(hash.startsWith('item-'))return openFurniture(hash.slice(5))
+    if(hash.startsWith('locate-')){
+      const unfolded=new URLSearchParams(location.search).get('unfolded')==='1'
+      return furnitureLocate(hash.slice(7),unfolded)
+    }
+    if(hash.startsWith('item-')){
+      const id=hash.slice(5)
+      if(modal.open&&modal.querySelector('.fCrumbs')?.dataset.node===id)return
+      return openFurniture(id)
+    }
     if(serviceViews.includes(hash))return openPlumbing(serviceViews.indexOf(hash))
     if(hash==='rooms'||hash==='schemes'){
       if(modal.open)modal.close()

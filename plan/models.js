@@ -1,12 +1,10 @@
 import {loadProduct} from './product-data.js'
-export {loadProduct}
 import {inspect} from './modules/parametric/resolve.js'
 import * as Three from 'three'
 import {buildAssembly,mountViewer} from './modules/viewer.js'
 import {mechanismScene} from './modules/fastenings.js'
 import catalog from './modules/parametric/catalog-v1.json' with {type:'json'}
 import entry from './modules/products/entry.json' with {type:'json'}
-import steps from './modules/steps.json' with {type:'json'}
 import sample from './modules/parametric/examples/wardrobe.json' with {type:'json'}
 
 // Учебные узлы не добавляются в спецификацию квартиры.
@@ -33,12 +31,6 @@ const methods=Object.entries(catalog.fastenings).map(([key,{name,number}])=>{
   const fasteningId=model.fastenings.find(f=>f.methodRef===key).id
   return {key,name,number,model,fasteningId,used:!!uses.length}
 }).sort((a,b)=>Number(a.number.slice(1))-Number(b.number.slice(1)))
-
-export function show(host,key,onBack,product,drawing,partId){
-  if(product)return mountViewer(host,product,{steps:key==='entry'?steps:undefined,drawing,partId})
-  const {model,fasteningId}=methods.find(m=>m.key===key)
-  return mountViewer(host,model,{fasteningId,onBack})
-}
 
 function thumbnails(cards,items){
   const renderer=new Three.WebGLRenderer({antialias:true,alpha:true})
@@ -107,6 +99,32 @@ export function directory(cards,filters,link,mark,filter){
   }
   previews(cards,methods)
   select(key)
+  function showMethod(id){
+    const method=methods.find(m=>m.key===id)
+    if(!method)return
+    const url=new URL(location.href)
+    url.searchParams.set('model',id)
+    history.replaceState(null,'',url)
+    dialog(method.name,'<div id="widget"></div>')
+    let instance
+    modal.onclose=()=>{
+      instance?.dispose()
+      $('content').replaceChildren()
+      url.searchParams.delete('model')
+      history.replaceState(null,'',url)
+    }
+    try{
+      instance=mountViewer($('widget'),method.model,{fasteningId:method.fasteningId,onBack:()=>modal.close()})
+    }catch(error){
+      $('widget').textContent=window.apartmentLanguage.t('modelUnavailable')
+      console.error(error)
+    }
+  }
+  cards.onclick=e=>{
+    const button=e.target.closest('[data-model]')
+    if(button)showMethod(button.dataset.model)
+  }
+  showMethod(new URLSearchParams(location.search).get('model'))
 }
 
 function previews(cards,items){
@@ -125,10 +143,14 @@ export async function furniture(cards,products){
   const items=await Promise.all(products.map(async({id,room})=>({key:id,room,model:await loadProduct(id)})))
   cards.innerHTML=items.map(({key,room,model})=>{
     const size=inspect(model).get(model.root.id).size
-    return '<article class="card"><button data-model="'+key+'">'+
-      '<div class="preview"><canvas width="480" height="300" aria-hidden="true"></canvas><span>3D</span></div>'+
-      '<small>'+roomName(room)+'</small><h3>'+esc(model.root.name)+'</h3><p>'+size.map(mm).join(' × ')+' мм</p></button>'+
-      '<footer><button data-drawing="'+key+'">Чертёж</button><a href="?room='+room+'">На плане</a></footer></article>'
+    const url=new URL(location.href)
+    url.searchParams.delete('part')
+    url.searchParams.delete('drawing')
+    url.searchParams.set('model',key)
+    return '<article class="card"><a href="'+esc(url.href)+'" data-model="'+key+'" aria-haspopup="dialog">'+
+      '<div class="preview"><canvas width="480" height="300" aria-hidden="true"></canvas></div>'+
+      '<small>'+roomName(room)+'</small><h3>'+esc(model.root.name)+'</h3><p>'+size.map(mm).join(' × ')+' мм</p>'+
+      '<span data-drawing="'+key+'">Чертёж</span></a><a class="onPlan" href="?room='+room+'">На плане</a></article>'
   }).join('')
   previews(cards,items)
 }

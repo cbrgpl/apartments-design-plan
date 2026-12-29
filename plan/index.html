@@ -8,7 +8,10 @@
 <script src="language.js"></script>
 <title>Планировка · Квартира 4С</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="home.css?v=06cq6">
+<link rel="stylesheet" href="kitchen.css?v=06ca">
+<link rel="stylesheet" href="studio.css?v=dock1">
+<link rel="stylesheet" href="workshop.css?v=06cq6">
 <script type="importmap">
 {"imports":{"three":"./modules/three.module.min.js","three/addons/controls/OrbitControls.js":"./modules/OrbitControls.js"}}
 </script>
@@ -31,7 +34,6 @@
     <div class="intro"><small id="eyebrow"></small><h1></h1><div id="summary"></div></div>
     <div id="filters"></div>
     <div id="resources">
-      <a href="?page=furniture&amp;room=4&amp;model=kitchen" data-icon="cube">Кухня в 3D</a>
       <a href="viewer.html?v=6" data-icon="layers"><span data-i18n="layers">Слои и измерения</span></a>
       <a href="storage06.html" data-icon="file"><span data-i18n="album">Альбом чертежей</span></a>
     </div>
@@ -57,7 +59,7 @@
     <div id="cards"></div>
   </section>
 </main>
-<dialog id="model" aria-label="3D-модель"><a id="study" hidden><span data-i18n="study">Состав и схемы ↗</span></a><button id="closeModel" data-icon="close" aria-label="Закрыть модель"></button><div id="widget"></div></dialog>
+<script src="studio.js?v=06cq6"></script>
 <script src="model.js"></script>
 <script src="proposal.js?v=06cq5"></script><script src="kitchen-product.js?v=06cq5"></script>
 <script src="rooms.js"></script>
@@ -68,6 +70,15 @@
 <script src="entry.js"></script>
 <script src="cats.js"></script>
 <script src="furniture.js?v=06cq5"></script>
+<script src="plumbing.js?v=06cq6"></script>
+<script src="furniture-print.js?v=orbit1"></script>
+<script src="furniture-notes.js?v=06cq5"></script>
+<script src="furniture-context.js?v=06cq5"></script>
+<script src="album.js?v=06cp"></script>
+<script src="furniture-remarks.js?v=06ck"></script>
+<script src="workshop.js?v=06cq6"></script>
+<script src="catalog.js?v=269e0d06d3d5"></script>
+<script src="study-dialog.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

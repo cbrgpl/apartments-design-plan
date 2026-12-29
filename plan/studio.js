@@ -48,7 +48,7 @@ function outputDrawing(root,print){
   // При просмотре часть узоров берётся из общего плана. Автономному SVG нужны свои определения.
   for(const id of ['hatch','tile']){
     if(drawing.querySelector('[fill="url(#'+id+')"]')&&!drawing.querySelector('#'+id)){
-      const pattern=$('floor').querySelector('#'+id)
+      const pattern=document.getElementById(id)
       if(pattern){
         const defs=document.createElementNS('http://www.w3.org/2000/svg','defs')
         defs.append(pattern.cloneNode(true))
@@ -153,14 +153,21 @@ function printRoom(root,room){
 }
 
 // Один временный шаг на окно. Переключение соседей и видов не засоряет историю.
-function drawingHistory(back){
-  const address=location.href
+function drawingHistory(root,back){
+  // Ссылка меняется вместе с выбранной деталью. Запоминаем точный адрес возврата,
+  // чтобы отличить кнопку «Назад» от перехода к другому чертежу по ссылке.
+  let address=history.state?.study||location.href
   function enter(){
-    if(!history.state?.study)history.pushState({...history.state,study:true},'')
+    if(history.state?.study)return
+    address=location.href
+    history.pushState({...history.state,study:address},'',root.studyURL||address)
   }
   function clearLink(){
-    if(location.href===address&&location.hash&&!['#rooms','#schemes'].includes(location.hash))
-      history.replaceState(history.state,'',address.split('#')[0])
+    if(location.href!==address)return
+    const url=new URL(address)
+    if(!['#rooms','#schemes'].includes(url.hash))url.hash=''
+    for(const key of ['model','drawing','part'])url.searchParams.delete(key)
+    if(url.href!==address)history.replaceState(history.state,'',url)
   }
   function pop(){
     if(location.href!==address||history.state?.study||!modal.open)return
@@ -169,7 +176,7 @@ function drawingHistory(back){
     else clearLink()
   }
   function close(){
-    if(modal.open||location.href!==address)return
+    if(modal.open)return
     if(!history.state?.study)return clearLink()
     window.addEventListener('popstate',clearLink,{once:true})
     history.back()
@@ -471,7 +478,7 @@ function drawingViewport(root,returnTo,closeMenu){
   }
   const cancel=e=>{e.preventDefault();back()}
   modal.addEventListener('cancel',cancel)
-  const unbind=drawingHistory(back)
+  const unbind=drawingHistory(root,back)
   document.addEventListener('keydown',key,true)
   modal.releaseStudy=event=>{
     // Событие close приходит асинхронно, когда в этом же dialog уже может быть новый чертёж.
@@ -501,7 +508,7 @@ function openAlbumPage(id,title,current=0,back=null){
     return {svg,name:heading?.matches('h2,h3')?heading.textContent:svg.getAttribute('aria-label')||title,
       notes:[...block.querySelectorAll(':scope>p')].map(p=>p.textContent)}
   })
-  const url=new URL('storage06.html?sheet='+id,$('book').href).href
+  const url=new URL('storage06.html?sheet='+id,document.baseURI).href
   const {find,fit,canvas,caption}=openStudy(title,{
     kind:'figureStudy',back,
     files:`<a class="fSheet" href="${esc(url)}" target="_blank" rel="noopener">Лист A3 ↗</a>`,

@@ -1,5 +1,4 @@
 'use strict'
-const $=id=>document.getElementById(id)
 const paths={
   plan:'M3 3h18v18H3zM3 13h7m6 0h5M14 3v10M9 17v4',
   chair:'M5 11V7q0-3 3-3h8q3 0 3 3v4M3 18v-6a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6ZM5 18v2m14-2v2',
@@ -87,6 +86,9 @@ async function start(){
     }).join('')
     markFilter(current?.id)
     if(library&&current)$('filters').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'center'})
+    await loadKitchen()
+    objects.splice(0,objects.length,...layout06(revisions[5]))
+    for(const o of objects)o.box=bounds(o.parts)
   }
   if(library){
     const search=document.querySelector('input[type=search]')
@@ -105,56 +107,52 @@ async function start(){
       location.replace('http://127.0.0.1:8766/'+location.search)
       return
     }
-    const modal=$('model')
-    let instance
-    $('closeModel').onclick=()=>modal.close()
-    modal.onclose=()=>{
-      instance?.dispose()
-      instance=null
-      $('widget').replaceChildren()
-      const url=new URL(location.href)
-      if(url.searchParams.has('model')){
-        url.searchParams.delete('model')
-        url.searchParams.delete('drawing')
-        url.searchParams.delete('part')
-        history.replaceState(null,'',url)
-      }
-    }
-    async function showModel(key,drawing=false){
-      $('study').hidden=hardware
-      $('study').href=key==='kitchen'?'kitchen-draft.html':'viewer.html?v=6#item-'+key
-      bind($('study').firstElementChild,key==='kitchen'?'kitchenStudy':'study')
-      modal.showModal()
-      const url=new URL(location.href)
-      url.searchParams.set('model',key)
-      if(drawing)url.searchParams.set('drawing','1')
-      history.replaceState(null,'',url)
-      $('widget').textContent=t('loading')
-      try{
-        const {show,loadProduct}=await import('./models.js')
-        const product=hardware?null:await loadProduct(key)
-        if(!modal.open||new URL(location.href).searchParams.get('model')!==key)return
-        $('widget').replaceChildren()
-        instance=show($('widget'),key,()=>modal.close(),product,drawing,url.searchParams.get('part'))
-      }catch(error){
-        $('widget').textContent=t('modelUnavailable')
-        console.error(error)
-      }
-    }
-    $('cards').onclick=e=>{
-      const button=e.target.closest('[data-model],[data-drawing]')
-      if(button)showModel(button.dataset.model||button.dataset.drawing,!!button.dataset.drawing)
-    }
-    const {directory,furniture}=await import('./models.js')
+    const {directory,furniture}=await import('./models.js?v=06cq6')
     if(hardware)directory($('cards'),$('filters'),filterLink,markFilter,filter)
     else await furniture($('cards'),products.filter(p=>!current||p.room===current.id))
     filter()
-    const key=params.get('model')
-    if(key&&[...$('cards').querySelectorAll('[data-model]')].some(b=>b.dataset.model===key))showModel(key,params.get('drawing')==='1')
   }else{
-    const {startMap}=await import('./map.js')
-    await startMap(linkRooms,markFilter)
+    const {startMap}=await import('./map.js?v=06cq6')
+    startMap(linkRooms,markFilter)
   }
+  if(hardware)return
+  // Обычный переход оставляет фильтр, прокрутку и выбор на плане на месте.
+  main.addEventListener('click',e=>{
+    const link=e.target.closest('a[data-model],a[data-item]')
+    if(!link||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
+    e.preventDefault()
+    if(link.dataset.item)return openFurniture(link.dataset.item)
+    openProduct(new URL(link.href).searchParams)
+  })
+  if(params.has('model'))openProduct(params)
+}
+
+function furnitureLink(unit,node,modelPart){
+  const url=new URL(location.href)
+  const product=products.find(p=>p.id===unit.id)
+  url.searchParams.set('model',unit.id)
+  url.searchParams.delete('drawing')
+  if(node===unit&&!modelPart)url.searchParams.delete('part')
+  else url.searchParams.set('part',modelPart||product?.aliases?.[node.id]||node.id.replaceAll('/','__'))
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
+}
+
+function openProduct(query){
+  const key=query.get('model')
+  const product=products.find(p=>p.id===key)
+  if(!product){
+    if(key.startsWith('item-'))openFurniture((query.get('part')||key).replaceAll('__','/'))
+    return
+  }
+  const part=query.get('part')
+  const alias=Object.entries(product.aliases||{}).find(([,id])=>id===part)?.[0]
+  const target=alias||(part?.startsWith(product.id+'__')?part.replaceAll('__','/'):product.id)
+  // В JSON шкафа есть группы без отдельной позиции на плане.
+  openFurniture(target,part&&target===product.id?{modelPart:part}:{})
+}
+
+function furnitureLocate(id,unfolded){
+  location.href='viewer.html?v=6'+(unfolded?'&unfolded=1':'')+'#locate-'+id
 }
 start().catch(error=>{
   console.error(error)

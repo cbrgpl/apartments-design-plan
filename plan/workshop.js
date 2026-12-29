@@ -39,13 +39,6 @@ function fFind(list,query){
     return terms.every(t=>words.includes(t))
   }).sort((a,b)=>Number(fNorm(b.name).includes(terms.join(' ')))-Number(fNorm(a.name).includes(terms.join(' '))))
 }
-function furnitureLocate(item){
-  if(!item)return
-  modal.close()
-  mode('pick');select(null);reveal(item);focus(item);select(item)
-  main.classList.remove('show')
-}
-
 // Встроенный поиск открыт и на листах комнат, и на контекстных схемах.
 function drawingSwitcher(root){
   const trigger=document.createElement('button')
@@ -232,13 +225,6 @@ function openFurniture(id,initial={},origin=null){
     board:'<div class="fTune" hidden></div>',
     side:'<div class="fSideHead"></div><div class="fSideBody"></div>'
   })
-  if(kitchen&&!sample){
-    const latest=document.createElement('a')
-    latest.className='fSheet kitchenLink'
-    latest.href='index.html?page=furniture&room=4&model=kitchen'
-    latest.textContent='Кухня в 3D'
-    get('.kTabs').append(latest)
-  }
   root.dataset.unit=unit.key
   root.dataset.unfolded=state.unfolded
   if(sample)root.sample={catalog,choose}
@@ -260,6 +246,7 @@ function openFurniture(id,initial={},origin=null){
   const ctx={state,catalog,unit,owner,kitchen,hall,cats}
   function selectNode(n){
     state.node=n
+    state.modelPart=null
     state.visible=new Set(all().map(p=>p.id))
     state.motions={};state.highlight='';state.expanded=new Set()
     state.roomFocus='';state.draft='';state.editing=null;state.activeRemark=null
@@ -292,6 +279,8 @@ function openFurniture(id,initial={},origin=null){
     const n=state.node
     if(crumbs.dataset.node===n.id)return
     crumbs.dataset.node=n.id
+    if(!sample)furnitureLink(unit,n,state.modelPart)
+    root.studyURL=location.href
     const path=furnitureLineage(n)
     if(origin)path.unshift({id:'@room',name:origin.name})
     root.studyUp=n.parent?()=>choose(n.parent):null
@@ -371,7 +360,7 @@ function openFurniture(id,initial={},origin=null){
     selection=state.highlight
     host.textContent='Загрузка чертежа…'
     try{
-      const {productDrawing}=await import('./product-drawing.js?v=06cq4')
+      const {productDrawing}=await import('./product-drawing.js?v=06cq6')
       const mount=await productDrawing(unit,state,shown(),sample)
       if(ticket!==version||!host.isConnected)return
       host.replaceChildren()
@@ -662,11 +651,9 @@ function openFurniture(id,initial={},origin=null){
     if(d.fview)return showContext(d.fview)
     if('locate' in d){
       const source=s.tab==='drawing'?owner(shown()[0]):ctx.locate
-      if(alternate){
-        sofa(s.unfolded)
-        return furnitureLocate(objects.find(o=>o.name===source?.name&&o.room===source.room))
-      }
-      return furnitureLocate(source||owner(n))
+      const node=catalog.byItem.get(source||owner(n))
+      if(node)return furnitureLocate(node.id,s.unfolded)
+      return
     }
     if(s.tab!=='drawing'){
       if(d.part&&unit.key==='corridor'&&s.tab==='storage'){

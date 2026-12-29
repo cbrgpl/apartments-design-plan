@@ -47,7 +47,7 @@ h1{font-size:clamp(24px,2vw,32px);letter-spacing:-1.15px;line-height:1.24;margin
 #modes button{font-weight:580;font-size:14px;min-height:40px;padding:0 16px;border-radius:10px;color:#4f625f}
 #modes button[aria-pressed=true]{background:var(--ink);color:white}
 #zoom{bottom:23px;right:26px}
-#zoom button,#closeModel,#detail button{height:40px;min-width:40px;justify-content:center;border-radius:10px;font-weight:600;font-size:14px}
+#zoom button,#detail button{height:40px;min-width:40px;justify-content:center;border-radius:10px;font-weight:600;font-size:14px}
 #zoom button:last-child{border-left:1px solid var(--line);border-radius:0 9px 9px 0;margin-left:6px;padding:0 5px 0 10px}
 #percent{width:60px;font-variant-numeric:tabular-nums}
 #scale{position:absolute;bottom:34px;left:32px;border:solid #486360;border-width:0 2px 2px;height:10px;line-height:0;text-align:center;color:#395350;font-size:12px;font-weight:600}
@@ -69,24 +69,41 @@ h2{font-size:18px;letter-spacing:-.4px}
 .tools{gap:12px;justify-content:space-between;margin-bottom:22px}
 .tools label{display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #d2ddda;background:white;border-radius:12px;width:min(100%,440px);color:var(--sub)}
 .tools label:focus-within{border-color:var(--ink)}
-input{width:100%;min-width:0;height:46px;border:0;outline:none!important;background:none}
+.tools input{width:100%;min-width:0;height:46px;border:0;outline:none!important;background:none}
 #count{white-space:nowrap}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:18px}
-.card{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:white;display:flex;flex-direction:column;min-width:0}
+.card{position:relative;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:white;display:flex;flex-direction:column;min-width:0}
 .card:hover{border-color:#85b5ad;box-shadow:var(--shadow)}
-.card>a,.card>button{display:block;text-align:left;color:inherit;width:100%;padding:12px 17px 17px;flex:1}
+.card>[data-model]{display:block;text-align:left;color:inherit;width:100%;padding:12px 17px 17px;flex:1}
 .card .preview{position:relative;display:grid;place-items:center;background:linear-gradient(150deg,#f6f8f7,#edf2f0);border-radius:11px;margin:0 -5px 15px;height:173px;overflow:hidden}
 .preview>canvas{width:93%;height:153px;pointer-events:none;object-fit:contain}
-.preview span{position:absolute;top:10px;left:10px;background:white;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:650;color:var(--ink)}
-h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
+.card h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
 .card p{color:var(--sub);font-size:13px}
-.card footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;padding:0 16px}
-.card footer :is(a,button){color:var(--ink);font-weight:620;min-height:44px;font-size:13px}
-.card footer :is(a,button):hover{text-decoration:underline}
-#model{border:none;width:min(1150px,96vw);height:93dvh;max-width:none;max-height:none;padding:0;border-radius:22px}
-#model::backdrop{background:#10292488;backdrop-filter:blur(4px)}
+.card>a[data-model]{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-bottom:0}
+.card>a .preview{flex:none}
+.card [data-drawing],.card .onPlan{display:flex;align-items:center;min-height:44px;color:var(--ink);font-weight:620;font-size:13px}
+.card [data-drawing]{border-top:1px solid var(--line);margin:auto -17px 0;padding:0 17px}
+.card>a p{margin-bottom:16px}
+.card .onPlan{position:absolute;bottom:0;right:0;padding:0 17px}
+.card [data-model]:hover [data-drawing],.card .onPlan:hover{text-decoration:underline}
+
+/* Базовые элементы чертёжного окна вне редактора планировки. */
+dialog{border:0;--blue:#146859;--pale:#e7f3ee;--line:#dce4e1;--gray:#61717c;color:#1c2d38}
+dialog :is(.row,label){display:flex;align-items:center}
+dialog .row{justify-content:space-between;gap:8px}
+dialog .ico{height:18px;width:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+dialog button{min-height:34px;padding:0 10px;border-radius:7px;gap:7px;font-weight:500;justify-content:center;white-space:nowrap}
+dialog button:hover{background:#eaf2ee;color:#155f51}
+dialog button[aria-pressed=true]{background:var(--pale);color:var(--blue)}
+dialog input{color:inherit;border:1px solid #dce1e9;border-radius:7px;min-width:0;background:white;width:100%;padding:8px 9px}
+dialog small{font-size:12px;font-weight:400;color:var(--gray)}
+dialog h3{font-size:16px;margin:9px 0 5px;overflow-wrap:anywhere}
+dialog p{font-size:13px;color:var(--gray);line-height:1.5;margin:8px 0}
+#modal[open]:has(#widget){display:flex;flex-direction:column;width:min(1150px,96vw);height:93dvh;max-width:none;max-height:none;padding:0;border-radius:22px}
+#modal:has(#widget)>.row{padding:8px 14px 8px 20px;border-bottom:1px solid var(--line)}
+#modal:has(#widget)::backdrop{background:#10292488;backdrop-filter:blur(4px)}
+#content:has(#widget){flex:1;min-height:0}
 #widget{width:100%;height:100%;display:grid;place-items:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
-#closeModel{position:absolute;top:10px;right:10px;background:white;box-shadow:var(--shadow);z-index:2}
 @media(max-width:1100px){.archive span{display:none}nav a{font-size:14px;gap:6px}.brand{font-size:18px}}
 @media(max-width:950px){
   header{height:60px;padding:0 16px}.archive span{display:block}.brand svg{width:31px}
@@ -122,16 +139,13 @@ h3{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:5px 0 7px}
   .tools{margin-bottom:12px}
   .card .preview{height:120px;margin-bottom:10px}
   .preview>canvas{height:106px}
-  .card>a,.card>button{padding:10px 12px}
+  .card>[data-model]{padding:10px 12px}
   .card h3{font-size:15px;overflow-wrap:anywhere}
-  .card small,.card p,.card footer :is(a,button){font-size:12px}
-  .card footer{flex-wrap:wrap;gap:0;padding:0 10px}
-  #model{width:100%;height:100dvh;border-radius:0;padding-top:42px;background:#f4f7f6}
-  #closeModel{top:4px;right:6px}
+  .card small,.card p,.card [data-drawing],.card .onPlan{font-size:12px}
+  .card [data-drawing]{margin-inline:-10px;padding:0 10px}
+  .card .onPlan{padding:0 10px}
+  #modal[open]:has(#widget){width:100%;height:100dvh;border-radius:0}
 }
-
-#study{position:absolute;top:9px;left:12px;padding:8px 10px;border-radius:10px;background:white;color:var(--ink);font-size:14px;z-index:2;box-shadow:var(--shadow)}
-#model:has(#study:not([hidden])){padding-top:48px;background:#f4f7f6}
 #map.hasPiece .target:not(:focus-visible){fill:transparent;stroke:none}
 #picked{pointer-events:none;fill:#0ca99040;stroke:#036c5e;stroke-width:2px}
 #picked rect{vector-effect:non-scaling-stroke}

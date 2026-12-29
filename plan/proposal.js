@@ -375,7 +375,7 @@ function layout06Base(previous,extended=false){
   return p
 }
 // SVG 06 · 25.12.2026. Версия от 24.12 остаётся базой экспериментов Э02 и Э05.
-const ceiling06=2550,back06=3960,front06=back06-600
+const ceiling06=2550,back06=3960
 // Длинная кромка вдоль стены постирочной от коридора до прихожей.
 const table06=[
   [4260,1000,865,4960,2200,900],
@@ -397,7 +397,6 @@ const corridorSlide06=loftSlide06(corridorLoft[0]+board06,corridorLoft[1]+16,cor
   corridorLoft[3]-board06,ceiling06-board06,corridorSplit)
 const entrySlide06=loftSlide06(5096,3360,2126,6754,2494,5925)
 const runner06=15
-const basketInset06=18+runner06
 // Переносим весь выигрыш от снятия цоколя и нижней плиты в ящик ухода.
 const pad06=5
 const coatMat06=[5787,3367,696,6747,3917,696+pad06]
