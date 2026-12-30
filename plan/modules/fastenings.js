@@ -1,1 +1,0 @@
-../../furniture-lib/fastenings.js
