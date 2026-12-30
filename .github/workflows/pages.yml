@@ -49,9 +49,14 @@ jobs:
           test -z "$(find . -name '*.svg' -o -name '*.blend' -o -name '*.ifc' -o -name '*.map' -o -name 'objects.json')"
           if grep -rE 'renderPlanSvg|ArchitecturalPlanSvg|X-Model-Version|window.specimens|image/svg\+xml' assets; then exit 1; fi
       - name: Prepare Firefox
-        run: npx playwright install --with-deps firefox
+        run: |
+          npx playwright install --with-deps firefox
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri
       - name: Browser checks under a nested URL
+        # Firefox needs an X display to create WebGL 2 contexts even in headless mode.
+        shell: xvfb-run -a bash -eo pipefail {0}
         env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
           SITE_URL: http://127.0.0.1:8766/dist/
           FIXTURE_PATH: ../dist-test/demo/index.html
         run: |
