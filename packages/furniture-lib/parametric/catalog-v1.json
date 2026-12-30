@@ -1,0 +1,51 @@
+{
+  "version": "1",
+  "prefixes": {
+    "module": { "assembly": "A", "cabinet": "A", "section": "S", "drawer": "J", "box": "J", "door": "A", "platform": "A" },
+    "panel": {
+      "side": "G", "divider": "G", "drawer_side": "G", "drawer_inner": "G", "back": "Z",
+      "bottom": "D", "drawer_bottom": "D", "shelf": "P", "top": "T", "countertop": "T",
+      "facade": "F", "drawer_front": "F", "rail": "L", "plinth": "B", "filler": "B", "insert": "B", "other": "B"
+    },
+    "component": {
+      "rod": "L", "track": "L", "light": "E", "socket": "E", "tray": "M", "mat": "M",
+      "cassette": "K", "box": "K", "other": "K"
+    }
+  },
+  "textures": {
+    "sage": { "name": "Шалфей", "pattern": "solid", "finish": "matte", "directional": false },
+    "linen": { "name": "Льняной", "pattern": "solid", "finish": "matte", "directional": false },
+    "graphite": { "name": "Графит", "pattern": "solid", "finish": "matte", "directional": false },
+    "white": { "name": "Молочный белый", "pattern": "solid", "finish": "matte", "directional": false },
+    "oak": { "name": "Светлый дуб", "pattern": "wood", "finish": "matte", "directional": true },
+    "steel": { "name": "Серая сталь", "pattern": "metal", "finish": "satin", "directional": false },
+    "clear": { "name": "Прозрачное стекло", "pattern": "glass", "finish": "glossy", "directional": false }
+  },
+  "fastenings": {
+    "screw": { "number": "R5", "name": "Винтовое соединение" },
+    "dowel": { "number": "R6", "name": "Шкант" },
+    "tie": { "number": "R7", "name": "Эксцентриковая стяжка" },
+    "shelfPin": { "number": "R4", "name": "Полкодержатель" },
+    "wallMount": { "number": "R8", "name": "Навеска на стену" },
+    "hinge": { "number": "R3", "name": "Петля" },
+    "runner": { "number": "R1", "name": "Боковая направляющая" },
+    "track": { "number": "R2", "name": "Монтаж в профиле купе" },
+    "roller": { "number": "R9", "name": "Опора на роликах" },
+    "confirmat": { "number": "R10", "name": "Конфирмат (евровинт)" },
+    "woodScrew": { "number": "R11", "name": "Мебельный саморез" },
+    "angleBracket": { "number": "R12", "name": "Монтажный уголок" },
+    "sectionTie": { "number": "R13", "name": "Межсекционная стяжка" },
+    "barrelTie": { "number": "R14", "name": "Винтовая стяжка с бочонком" },
+    "shelfLock": { "number": "R15", "name": "Стяжка-полкодержатель" },
+    "panelClip": { "number": "R16", "name": "Скрытая клипса съёмной панели" },
+    "rodHolder": { "number": "R17", "name": "Штангодержатель" },
+    "splicePlate": { "number": "R18", "name": "Соединительная пластина" }
+  },
+  "openings": {
+    "swing": { "name": "Распашная створка", "fasteningRef": "hinge" },
+    "flap": { "name": "Откидная створка", "fasteningRef": "hinge" },
+    "slide": { "name": "Сдвиг вдоль фасада", "fasteningRef": "track" },
+    "pullOut": { "name": "Выдвижение на направляющих", "fasteningRef": "runner" },
+    "rollOut": { "name": "Выкат на роликах", "fasteningRef": "roller" }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Учебный шкаф · полка и ящик за общей дверью",
+    "revision": "r01",
+    "units": "mm",
+    "source": "Вымышленный пример вложенности вне планировки 4С",
+    "assumptions": [
+      "Все размеры в примере условны. Крепления корпуса и задник опущены.",
+      "Ось петли и доступ при полном открывании приняты для разбора последовательности. Монтаж и коллизии не проверены."
+    ]
+  },
+  "parameters": {
+    "width": { "value": 600, "basis": "assumed", "source": "Учебный габарит" },
+    "t": { "value": 18, "basis": "assumed", "source": "Одинаковая толщина плит" },
+    "gap": { "value": 15, "basis": "assumed", "source": "Пример резерва с каждой стороны короба" }
+  },
+  "formulas": {
+    "bay": "$width - 2 * $t",
+    "bayHeight": "900 - 2 * $t",
+    "drawerWidth": "$bay - 2 * $gap"
+  },
+  "materials": {
+    "1": { "name": "ЛДСП корпуса", "thickness": "$t", "textureRef": "white" },
+    "2": { "name": "МДФ двери", "thickness": "$t", "textureRef": "oak" }
+  },
+  "root": {
+    "id": "wardrobe", "kind": "module", "role": "cabinet", "name": "Шкаф",
+    "at": [0, 0, 0], "size": ["$width", 600, 900],
+    "children": [
+      {
+        "id": "left", "kind": "panel", "role": "side", "name": "Левая стойка",
+        "at": [0, "$t", 0], "plane": "vz", "dimensions": ["600 - $t", 900], "material": 1
+      },
+      {
+        "id": "right", "kind": "panel", "role": "side", "name": "Правая стойка",
+        "at": ["$width - $t", "$t", 0], "plane": "vz", "dimensions": ["600 - $t", 900], "material": 1
+      },
+      {
+        "id": "floor", "kind": "panel", "role": "bottom", "name": "Дно",
+        "at": ["$t", "$t", 0], "plane": "uv", "dimensions": ["$bay", "600 - $t"], "material": 1
+      },
+      {
+        "id": "top", "kind": "panel", "role": "top", "name": "Крышка",
+        "at": ["$t", "$t", "900 - $t"], "plane": "uv", "dimensions": ["$bay", "600 - $t"], "material": 1
+      },
+      {
+        "id": "section", "kind": "module", "role": "section", "name": "Секция с общей дверью",
+        "at": ["$t", 0, "$t"], "size": ["$bay", 600, "$bayHeight"],
+        "children": [
+          {
+            "id": "door", "kind": "panel", "role": "facade", "name": "Общая дверь",
+            "at": [2, 0, 2], "plane": "uz", "dimensions": ["$bay - 4", "$bayHeight - 4"],
+            "material": 2, "textureDirection": "along:2",
+            "opening": { "methodRef": "swing", "pivot": [0, "$t", 0], "angleDeg": -90 }
+          },
+          {
+            "id": "shelf", "kind": "panel", "role": "shelf", "name": "Полка",
+            "at": [0, 40, 400], "plane": "uv", "dimensions": ["$bay", 520], "material": 1
+          },
+          {
+            "id": "drawer", "kind": "module", "role": "drawer", "name": "Внутренний ящик",
+            "at": ["$gap", 40, 50], "size": ["$drawerWidth", "480 + $t", 180],
+            "opening": { "methodRef": "pullOut", "travel": 450, "requiresOpen": ["door"] },
+            "children": [
+              {
+                "id": "front", "kind": "panel", "role": "drawer_front", "name": "Фасад ящика",
+                "at": [0, 0, 0], "plane": "uz", "dimensions": ["$drawerWidth", 180], "material": 1
+              },
+              {
+                "id": "box", "kind": "component", "role": "box", "name": "Готовый короб",
+                "at": [0, "$t", 0], "size": ["$drawerWidth", 480, 160], "textureRef": "steel"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fastenings": [
+    { "id": "hingeDoorLeft", "methodRef": "hinge", "partRef": "door", "supportRef": "left" },
+    { "id": "shelfPinShelfLeft", "methodRef": "shelfPin", "partRef": "shelf", "supportRef": "left", "qty": 2 },
+    { "id": "shelfPinShelfRight", "methodRef": "shelfPin", "partRef": "shelf", "supportRef": "right", "qty": 2 },
+    { "id": "runnerDrawerLeft", "methodRef": "runner", "partRef": "drawer", "supportRef": "left", "qty": 1 },
+    { "id": "runnerDrawerRight", "methodRef": "runner", "partRef": "drawer", "supportRef": "right", "qty": 1 },
+    { "id": "screwFrontBox", "methodRef": "screw", "partRef": "front", "supportRef": "box" }
+  ]
+}
