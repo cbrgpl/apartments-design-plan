@@ -13,8 +13,7 @@ type Message = string | {other:string;[form:string]:string}
 const messages:Record<'ru'|'en',Record<string,Message>>={
   en:{
     plan:'Floor plan',furniture:'Furniture',hardware:'Hardware',project:'Apartment 4C',
-    walkthrough:'Walkthrough',voxels:'Voxels',versions:'Versions',layers:'Layers and measurements',
-    historyUnavailable:'History is temporarily unavailable',
+    walkthrough:'Walkthrough',voxels:'Voxels',layers:'Layers and measurements',
     album:'Drawing set',zones:'Zones',dimensions:'Dimensions',
     modelUnavailable:'Could not open the model. Check WebGL 2 support.',
     projectUnavailable:'Could not load the project. Open the site through a local server.',
@@ -28,8 +27,7 @@ const messages:Record<'ru'|'en',Record<string,Message>>={
   },
   ru:{
     plan:'Планировка',furniture:'Мебель',hardware:'Справочник',project:'Квартира 4С',
-    walkthrough:'Прогулка',voxels:'Воксели',versions:'Версии',layers:'Слои и измерения',
-    historyUnavailable:'История временно недоступна',
+    walkthrough:'Прогулка',voxels:'Воксели',layers:'Слои и измерения',
     album:'Альбом чертежей',zones:'Зоны',dimensions:'Размеры',
     modelUnavailable:'Не удалось открыть модель. Проверьте поддержку WebGL 2.',
     projectUnavailable:'Не удалось загрузить данные проекта. Откройте сайт через локальный сервер.',

@@ -4,7 +4,6 @@ import {dictionary,english,t} from '../localization'
 import {apartmentFile, products,steps} from 'current-apartments'
 import {catalog} from '@apartments/furniture-lib'
 const read=(path:string)=>readFileSync(new URL(path,import.meta.url),'utf8')
-assert.equal(t('historyUnavailable'),'History is temporarily unavailable')
 assert.equal(t('sets',{count:1}),'1 set')
 assert.equal(t('rooms',{count:10}),'10 rooms')
 assert.match(t('modelError'),/Could not load the model/)

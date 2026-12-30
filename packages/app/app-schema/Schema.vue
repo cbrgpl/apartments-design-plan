@@ -25,8 +25,6 @@ const workspace=ref<HTMLElement>()
 const data=shallowRef<Project>()
 const scene=shallowRef<ArchitecturalScene>()
 const problem=ref(''),status=ref(''),mobile=ref(false),panel=ref(''),query=ref(''),layer=ref('none')
-const historyShown=ref(false)
-const wide=matchMedia('(min-width:1150px)')
 const catalog=computed(()=>params.value.get('page'))
 const nodes=computed(()=>{
   const map=new Map<string,SceneNode>()
@@ -67,7 +65,7 @@ const stats=computed(()=>engine.value&&scene.value&&project.guides&&current.valu
   sheetMetrics(engine.value,scene.value,project.guides,current.value.sheet,language.locale==='en'):[])
 const sheet=computed(()=>project.sheets.find(s=>s.id===current.value.sheet))
 const legend=computed(()=>sheet.value&&project.guides?figureLegend(project.guides,sheet.value.figures[current.value.figure??0]):[])
-const labels=ref(true),historyPanel=ref<HTMLDialogElement>()
+const labels=ref(true)
 const notes=records(storage+'.notes.v1',validNote),levels=records(storage+'.levels.v1',validLevel)
 const noteList=shallowRef(notes.items),levelList=shallowRef(levels.items)
 const rootScene=computed(()=>{
@@ -320,33 +318,12 @@ function setPanel(key:string){
   mobile.value=true
 }
 function view(value:View){viewer.value?.orient(value)}
-function historyOpen(){
-  if(wide.matches)historyPanel.value?.show()
-  else historyPanel.value?.showModal()
-  historyShown.value=true
-  const address=new URL(location.href)
-  address.searchParams.set('history','1')
-  history.replaceState(history.state,'',address)
-}
-function updateHistorySize(){
-  if(!historyShown.value)return
-  historyPanel.value?.close()
-  historyOpen()
-}
-function historyClose(){
-  if(historyPanel.value?.open)return
-  historyShown.value=false
-  const address=new URL(location.href)
-  address.searchParams.delete('history')
-  history.replaceState(history.state,'',address)
-}
 async function share(){
   try{await navigator.clipboard.writeText(reviewUrl.value);status.value=ui.value.copied}
   catch{status.value=reviewUrl.value}
 }
 function keydown(e:KeyboardEvent){
   if(e.key!=='Escape'||e.defaultPrevented)return
-  if(historyPanel.value?.open){historyPanel.value.close();return}
   if(document.querySelector('dialog:modal'))return
   if(mobile.value)mobile.value=false
   else if(selection.value.length)choose('')
@@ -398,15 +375,12 @@ watch([width,depth],update)
 watch(()=>language.locale,()=>{status.value=''})
 onMounted(()=>{
   if(catalog.value!=='hardware')void load()
-  wide.addEventListener('change',updateHistorySize)
   window.addEventListener('popstate',sync)
   window.addEventListener('hashchange',sync)
   window.addEventListener('keydown',keydown)
-  if(params.value.has('history'))historyOpen()
 })
 onBeforeUnmount(()=>{
   pending++
-  wide.removeEventListener('change',updateHistorySize)
   window.removeEventListener('popstate',sync)
   window.removeEventListener('hashchange',sync)
   window.removeEventListener('keydown',keydown)
@@ -414,7 +388,7 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
-  <component :is="context.navigation" :base="base" :section="catalog??'plan'" :room="focus" :revision="revision"/>
+  <component :is="context.navigation" :base="base" :section="catalog??(page==='library'?'library':'plan')" :room="focus" :revision="revision"/>
   <div v-if="problem||mismatch||current.error&&scene" role="alert" class="project-alert">
     {{problem|| (mismatch?ui.mismatch:ui.missing+' · '+current.error)}}
     <button v-if="problem" @click="load">{{ui.retry}}</button>
@@ -427,8 +401,14 @@ onBeforeUnmount(()=>{
   <main v-else class="workspace" :class="{expanded:mobile}">
     <aside id="project-sidebar" class="sidebar">
       <div class="project-heading">
-        <div class="meta"><span>{{ui.draft}} · {{revision}}</span>
-          <button v-if="root||focus||page!=='index'" class="quiet" :aria-label="ui.back" @click="back">← {{ui.back}}</button>
+        <div class="meta">
+          <button v-if="root||focus||page!=='index'" class="primary" @click="back">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12H4m7-7-7 7 7 7"/>
+            </svg>
+            {{ui.back}}
+          </button>
+          <span>{{ui.draft}} · {{revision}}</span>
           <button class="mobile quiet" :aria-label="ui.close" @click="mobile=false">×</button>
         </div>
         <h1>{{root?text(nodes.get(root)!.name):room?text(room.name):page==='library'?ui.library:page==='demo/plan'?text(plan.name):ui.layout}}</h1>
@@ -441,7 +421,6 @@ onBeforeUnmount(()=>{
       <div class="side-tabs">
         <button v-for="key in tabs" :key="key"
           :data-panel="key" :aria-pressed="panel===key" @click="setPanel(key)">{{ui[key]}}</button>
-        <button id="showLog" aria-controls="versionLog" :aria-expanded="historyShown" @click="historyShown?historyPanel?.close():historyOpen()">{{ui.versions}}</button>
       </div>
       <section class="side-scroll">
         <nav v-if="breadcrumbs.length>1" class="crumbs" :aria-label="ui.structure">
@@ -516,8 +495,10 @@ onBeforeUnmount(()=>{
           </div>
           <input v-model.number="lo" type="range" min="0" :max="hi" :aria-label="ui.from" @input="setRange()">
           <input v-model.number="hi" type="range" :min="lo" max="2700" :aria-label="ui.to" @input="setRange()">
-          <button v-for="(range,i) in [[0,1350],[0,2700],[1350,2550],[2110,2700]]" :key="i" @click="setRange(range[0],range[1])">{{range.join(' – ')}}</button>
-          <button v-for="preset in project.guides?.levels" :key="String(preset[0])" @click="setRange(Number(preset[1]),Number(preset[2]))">{{text(String(preset[0]))}}</button>
+          <div class="action-row">
+            <button v-for="(range,i) in [[0,1350],[0,2700],[1350,2550],[2110,2700]]" :key="i" @click="setRange(range[0],range[1])">{{range.join(' – ')}}</button>
+            <button v-for="preset in project.guides?.levels" :key="String(preset[0])" @click="setRange(Number(preset[1]),Number(preset[2]))">{{text(String(preset[0]))}}</button>
+          </div>
           <h3>{{ui.local}}</h3>
           <input v-model="levelName" :placeholder="ui.name" :aria-label="ui.name">
           <button @click="saveLevel">{{ui.save}}</button>
@@ -593,8 +574,4 @@ onBeforeUnmount(()=>{
   </main>
   <DrawingSet v-if="delivery&&data&&scene" :context="context" :data="data" :scene="scene" :root="scope" :room="selectedRoom"
     :hidden="hidden" :album="page==='storage06'||!!current.sheet" :sheet="current.sheet??params.get('sheet')??undefined" @close="closeDelivery" @error="fail"/>
-  <dialog id="versionLog" ref="historyPanel" :aria-label="ui.versions" @close="historyClose">
-    <div class="meta"><h2>{{ui.versions}}</h2><button :aria-label="ui.close" @click="historyPanel?.close()">×</button></div>
-    <p>{{t('historyUnavailable')}}</p>
-  </dialog>
 </template>

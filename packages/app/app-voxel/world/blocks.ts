@@ -1,6 +1,6 @@
 import type {VoxelProject} from './project'
 
-// Согласованный SVG 06cp, снимок 269e0d06d3d5, сценарий c9f02784018f. Габариты читаем без запуска просмотрщика из истории.
+// Согласованный снимок 06cp · 269e0d06d3d5, сценарий c9f02784018f.
 
 
 export interface Part {

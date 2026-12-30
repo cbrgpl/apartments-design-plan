@@ -5,7 +5,7 @@ const strings={
   doors:['Двери','Doors'],walls:['Стены','Walls'],openings:['Проёмы','Openings'],light:['Свет','Lighting'],water:['Сантехника','Plumbing'],
   tech:['Техника','Appliances'],pets:['Питомцы','Pets'],decor:['Обстановка','Furnishings'],custom:['Мои пометки','My notes'],
   fastenings:['Крепления','Fastenings'],assembly:['Сборка','Assembly'],units:['мм','mm'],area:['м²','m²'],draft:['Эскиз','Draft'],
-  versions:['История','History'],open:['Перейти','Open'],close:['Закрыть','Close'],up:['На уровень выше','Parent'],back:['Назад','Back'],
+  open:['Перейти','Open'],close:['Закрыть','Close'],up:['На уровень выше','Parent'],back:['Назад','Back'],
   floor:['Низ от пола','Above floor'],top:['Верх от пола','Top above floor'],height:['Высота','Height'],width:['Ширина','Width'],depth:['Глубина','Depth'],
   selected:['Выбрано','Selected'],whole:['Весь план','Full plan'],room:['Комната','Room'],context:['В комнате','In room'],isolate:['Изолировать','Isolate'],
   clear:['Снять выбор','Clear selection'],detail:['Чертёж','Drawing'],structure:['Состав','Contents'],next:['Дальше','Next'],previous:['Назад','Previous'],
