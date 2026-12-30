@@ -4,11 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'plan/**'
-      - 'walk/**'
-      - 'game/**'
-      - 'furniture/**'
-      - 'furniture-lib/**'
+      - 'packages/**'
+      - 'tools/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - '*.config.mjs'
+      - '.stylelintignore'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -26,32 +27,44 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check layouts and history
-        run: node plan/plan.test.cjs
-      - name: Check English translations
-        run: node plan/language.test.cjs
-      - name: Install and check the furniture viewer
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install workspaces
+        run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:packages
+      - name: Verify Pages artifact
+        working-directory: packages/app/root-app/dist
         run: |
-          npm ci --prefix furniture-lib --ignore-scripts
-          npm test --prefix furniture-lib
-      - name: Check the sections and collect the site
+          for file in index.html library.html viewer.html storage06.html walk/index.html walk/voxel.html demo/index.html demo/plan.html proposals/entry-fastenings.html products.json modules/products/kitchen.json modules/products/entry.json; do
+            test -s "$file"
+          done
+          test ! -e history && test ! -e plans.json
+          cmp ../../../current-apartments/apartment.glb walk/apartment.glb
+          test -z "$(find . -name '*.svg' -o -name '*.blend' -o -name '*.ifc' -o -name '*.map' -o -name 'objects.json')"
+          if grep -rE 'renderPlanSvg|ArchitecturalPlanSvg|X-Model-Version|window.specimens|image/svg\+xml' assets; then exit 1; fi
+      - name: Prepare Firefox
+        run: npx playwright install --with-deps firefox
+      - name: Browser checks under a nested URL
+        env:
+          SITE_URL: http://127.0.0.1:8766/dist/
+          FIXTURE_PATH: ../dist-test/demo/index.html
         run: |
-          node --test game/tests/*.test.cjs walk/simulation.test.cjs walk/solar.test.cjs
-          python3 walk/site.py _site
-          test -s _site/index.html
-          test -s _site/library.html
-          test -s _site/modules/viewer.js
-          test -s _site/modules/products/entry.json
-          test -s _site/products.json
-          test -s _site/modules/products/kitchen.json
-          test -s _site/walk/index.html
-          cmp walk/apartment.glb _site/walk/apartment.glb
-          test -s _site/walk/voxel.html
-          test -s _site/viewer.html
-          test -s _site/storage06.html
+          python3 -m http.server 8766 --directory packages/app/root-app --bind 127.0.0.1 > "$RUNNER_TEMP/site.log" 2>&1 &
+          site=$!
+          trap 'kill "$site"' EXIT
+          curl -fsS --retry 5 --retry-connrefused "$SITE_URL" > /dev/null
+          npm run test:browser
+          npm run test:walk
+          npm run test:voxel
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: _site
+          path: packages/app/root-app/dist
 
   deploy:
     needs: build
