@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue'
 import {views,toMm,mm,type Cut,type DesignEngine,type Lens,type Style,type View} from '@apartments/design-engine'
+import PanStick from './PanStick.vue'
 import {label,type Locale} from '../localization/index.ts'
 const props=defineProps<{
   engine:DesignEngine,version:number,locale:Locale,active:string,lenses:Lens[],
@@ -71,6 +72,7 @@ defineExpose({close})
 </script>
 
 <template>
+  <PanStick v-if="!panel" :engine="engine" :locale="locale"/>
   <div class="dv-tools" :aria-label="t('controls')" role="group">
     <div v-if="panel" class="dv-pop" @keydown.esc.stop.prevent="close">
       <div class="dv-heading"><strong>{{t(panel)}}</strong><button :aria-label="t('close')" @click="close">×</button></div>
@@ -128,7 +130,7 @@ defineExpose({close})
         <span>{{t(active==='none'&&!previewMode?'lens':active)}}</span>
       </button>
       <label v-if="spreadEnabled&&!preview&&!state.disabled.includes('spread')" class="dv-spread" :title="t('spread')">
-        <span>{{t('spread')}} {{Math.round(state.spread*100)}}%</span>
+        <span><span>{{t('spread')}}</span> {{Math.round(state.spread*100)}}%</span>
         <input :aria-label="t('spread')" type="range" min="0" max="100" :value="Math.round(state.spread*100)"
           @input="engine.scene.explode(($event.target as HTMLInputElement).valueAsNumber/100)">
       </label>

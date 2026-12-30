@@ -5,7 +5,7 @@ export function gestures(canvas:HTMLCanvasElement,engine:DesignEngine,click:(at:
   interactive:{canDrag:(id:string)=>boolean,drag:(id:string,delta:Vec3)=>void,fit:()=>void}){
   const active=new Map<number,Vec2>()
   let drag:{id:string,anchor:Vec3,offset:Vec3}|undefined
-  let start:Vec2=[0,0],dragged=false
+  let start:Vec2=[0,0],dragged=false,panKey=false
   const point=(event:MouseEvent):Vec2=>{
     const rect=canvas.getBoundingClientRect()
     return [event.clientX-rect.left,event.clientY-rect.top]
@@ -17,8 +17,9 @@ export function gestures(canvas:HTMLCanvasElement,engine:DesignEngine,click:(at:
     start=point(e)
     active.set(e.pointerId,start)
     dragged=active.size>1||e.button!==0
+    panKey=!dragged&&e.pointerType==='mouse'&&e.ctrlKey
     if(drag){engine.scene.offsets(new Map());drag=undefined}
-    if(!dragged&&!e.shiftKey&&!e.altKey&&!engine.renderer.overlay){
+    if(!dragged&&!panKey&&!e.shiftKey&&!e.altKey&&!engine.renderer.overlay){
       const hit=engine.renderer.pick(...start)
       if(hit&&interactive.canDrag(hit.id))drag={id:hit.id,anchor:hit.point,offset:[0,0,0]}
     }
@@ -57,6 +58,8 @@ export function gestures(canvas:HTMLCanvasElement,engine:DesignEngine,click:(at:
       const before=distance(other,prev),after=distance(other,p)
       if(before>1&&after>1)engine.camera.zoom(after/before,[(other[0]+p[0])/2,(other[1]+p[1])/2])
       engine.camera.pan(dx/2,dy/2)
+    }else if(panKey){
+      engine.camera.pan(-dx,-dy)
     }else{
       const view=engine.camera.snapshot().view
       const rotate=(view==='iso'||view==='free')!==e.altKey
