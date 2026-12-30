@@ -86,8 +86,8 @@ dialog p{margin-top:12px}
 
 .side-foot .review-link{min-height:26px}
 .part-row input[type=checkbox]{flex:none;width:16px;height:16px;margin-inline:4px;cursor:pointer}
-.side-foot .action-row+.action-row{margin-top:6px}
-.side-foot .action-row button{font-size:12px;min-height:32px}
+.export-actions{margin:0 0 12px}
+.export-actions button,.side-foot .action-row button{font-size:12px;min-height:32px}
 
 .side-tabs{flex-wrap:wrap}
 .side-tabs button{flex:none}

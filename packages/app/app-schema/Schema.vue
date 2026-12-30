@@ -441,6 +441,7 @@ onBeforeUnmount(()=>{
       <div class="side-tabs">
         <button v-for="key in tabs" :key="key"
           :data-panel="key" :aria-pressed="panel===key" @click="setPanel(key)">{{ui[key]}}</button>
+        <button id="showLog" aria-controls="versionLog" :aria-expanded="historyShown" @click="historyShown?historyPanel?.close():historyOpen()">{{ui.versions}}</button>
       </div>
       <section class="side-scroll">
         <nav v-if="breadcrumbs.length>1" class="crumbs" :aria-label="ui.structure">
@@ -462,6 +463,10 @@ onBeforeUnmount(()=>{
         <div v-if="page==='library'" class="library-links">
           <button v-for="id in ['full','kitchen']" :key="id" :data-preview="id" :aria-pressed="(params.get('view')??'full')===id" @click="libraryView(id)">{{id==='full'?ui.all:text('Кухня')}}</button>
           <a href="viewer.html?v=6">{{ui.open}} ↗</a><a href="viewer.html?v=6#schemes">{{ui.allRooms}}</a>
+        </div>
+        <div v-if="['overview','rooms','allRooms','roster','sheets'].includes(panel)" class="action-row export-actions">
+          <button data-print @click="delivery=true">{{ui.print}}</button>
+          <button data-csv @click="csv">{{ui.csv}}</button>
         </div>
         <template v-if="panel==='rooms' ||panel==='allRooms'">
           <button class="room-link" :aria-current="!focus?'page':undefined" @click="jump('')"><i>⌂</i><b>{{ui.all}}</b><small>{{total}}</small></button>
@@ -551,11 +556,6 @@ onBeforeUnmount(()=>{
           <button v-if="(!root||root==='sofa')&&project.registry.some(p=>p.unfolded)" data-sofa @click="switchSofa">{{open?ui.day:ui.night}}</button>
           <button v-if="sheet&&panel==='sheets'" data-labels :aria-pressed="sheetLabels" @click="sheetLabels=!sheetLabels;mobile=false">{{ui.labels}}</button>
           <button v-else-if="!root" data-labels :aria-pressed="labels" @click="labels=!labels;mobile=false">{{ui.labels}}</button>
-          <button id="showLog" aria-controls="versionLog" :aria-expanded="historyShown" @click="historyShown?historyPanel?.close():historyOpen()">{{ui.versions}}</button>
-        </div>
-        <div class="action-row">
-          <button data-print @click="delivery=true">{{ui.print}}</button>
-          <button data-csv @click="csv">{{ui.csv}}</button>
         </div>
         <a v-if="project.sheets.length" :href="base+'storage06.html'">{{ui.drawingSet}} ↗</a>
         <button v-if="page!=='demo/plan'" class="review-link" :title="data?.hash" @click="share">{{ui.link}} · {{data?.hash.slice(0,10)}}</button>
