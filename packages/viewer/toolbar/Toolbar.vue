@@ -132,7 +132,7 @@ defineExpose({close})
         <input :aria-label="t('spread')" type="range" min="0" max="100" :value="Math.round(state.spread*100)"
           @input="engine.scene.explode(($event.target as HTMLInputElement).valueAsNumber/100)">
       </label>
-      <button data-tool="view" :aria-label="t('view')" :aria-expanded="panel==='view'" @click="show('view')">
+      <button data-tool="view" :disabled="!!engine.lenses.active?.fixedView" :aria-label="t('view')" :aria-expanded="panel==='view'" @click="show('view')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5"/></svg><span>{{t('view')}}</span>
       </button>
       <button v-if="!preview" data-tool="cut" :aria-label="t('cut')" :title="t('cut')" :aria-pressed="!!state.cut" :aria-expanded="panel==='cut'" @click="show('cut')">

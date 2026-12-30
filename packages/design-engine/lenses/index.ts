@@ -1,4 +1,6 @@
 import type {SceneIndex} from '../scene/index.ts'
+import type {View} from '../camera/index.ts'
+import type {Body} from '../geometry/index.ts'
 
 /** Дополнительный режим предметной библиотеки. Надписи и панели поставляет интерфейс. */
 export interface Lens {
@@ -8,6 +10,8 @@ export interface Lens {
   accepts?:(scene:SceneIndex,root?:string)=>boolean
   /** Слои, которые останутся видимыми. */
   layers?:string[]
+  /** Фиксированный ортографический вид с доступными масштабом и сдвигом. */
+  fixedView?:Exclude<View,'free'>
   /** Временно приглушить выбор без потери ID. */
   hideSelection?:boolean
   /** Инструменты, недоступные в режиме. */

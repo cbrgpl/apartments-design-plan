@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import {apartmentFile,apartmentPlan,products,rooms,guides,sheets,details} from 'current-apartments'
-import {buildArchitecturalScene,resolvePlan,type ArchitecturalPlan} from 'architectural-plan'
+import {buildArchitecturalScene,furnitureAccess,unfoldedAccess,resolvePlan,type ArchitecturalPlan} from 'architectural-plan'
 import {inspect,buildFurnitureScene,furnitureTools,drawerSpace,type FurnitureModel} from '@apartments/furniture-lib'
 import {center,createDesignEngine,extent,indexScene,mm,pose,toMm,type Vec3} from '@apartments/design-engine'
 import reference from './reference.json' with {type:'json'}
@@ -64,6 +64,18 @@ test('4С · 23 размещения, состав, крепления, движ
       }
     }
   }
+})
+test('Доступ · все механизмы, выкат в проход и дополнительная глубина дивана',()=>{
+  const index=indexScene(scene)
+  const zones=furnitureAccess(index)
+  assert.deepEqual(new Set(zones.map(t=>t.owner)),new Set(index.movements.keys()))
+  assert.equal(zones.filter(t=>t.sliding).length,8)
+  const platform=zones.find(t=>t.owner===guides.portal.platform&&t.arrow)!
+  const sofa=pose(index).get('sofa')!
+  const depth=buildFurnitureScene(registry(true).sofa).roots[0].size[1]
+  const strip=unfoldedAccess(sofa,depth).find(t=>t.arrow)!
+  assert.deepEqual(strip.points.map(p=>toMm(p[1])),[1550,370])
+  assert.equal(toMm(platform.points[0][1]-platform.points[1][1]),655)
 })
 test('4С · шесть подключений, высота слива и диагностика округления',()=>{
   const world=pose(indexScene(scene))

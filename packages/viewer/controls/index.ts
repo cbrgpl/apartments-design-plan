@@ -60,7 +60,7 @@ export function gestures(canvas:HTMLCanvasElement,engine:DesignEngine,click:(at:
     }else{
       const view=engine.camera.snapshot().view
       const rotate=(view==='iso'||view==='free')!==e.altKey
-      if(rotate&&!e.shiftKey&&e.buttons===1)engine.camera.orbit(-dx*.008,dy*.008)
+      if(rotate&&!engine.lenses.active?.fixedView&&!e.shiftKey&&e.buttons===1)engine.camera.orbit(-dx*.008,dy*.008)
       else engine.camera.pan(dx,dy)
     }
   }

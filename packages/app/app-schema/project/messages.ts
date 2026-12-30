@@ -2,6 +2,7 @@ import type {Locale} from '@apartments/viewer'
 const strings={
   all:['Вся квартира','Whole apartment'],allFurniture:['Вся мебель','All furniture'],layout:['Планировка','Floor plan'],
   furniture:['Мебель','Furniture'],architecture:['Стены и проёмы','Walls and openings'],rooms:['Помещения','Rooms'],connections:['Подключения','Connections'],
+  access:['Доступ','Access'],travelArea:['Зона открывания','Opening area'],sliding:['Сдвиг створок','Sliding doors'],
   doors:['Двери','Doors'],walls:['Стены','Walls'],openings:['Проёмы','Openings'],light:['Свет','Lighting'],water:['Сантехника','Plumbing'],
   tech:['Техника','Appliances'],pets:['Питомцы','Pets'],decor:['Обстановка','Furnishings'],custom:['Мои пометки','My notes'],
   fastenings:['Крепления','Fastenings'],assembly:['Сборка','Assembly'],units:['мм','mm'],area:['м²','m²'],draft:['Эскиз','Draft'],

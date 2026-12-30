@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,shallowRef,watch} from 'vue'
-import {architecturalLenses,type ArchitecturalScene} from 'architectural-plan'
-import {furnitureLenses} from '@apartments/furniture-lib'
+import {architecturalLenses,furnitureAccess,unfoldedAccess,type ArchitecturalScene} from 'architectural-plan'
+import {buildFurnitureScene,furnitureLenses} from '@apartments/furniture-lib'
 import {DesignViewer,type DesignEngine,type SceneNode,type Cut,type Pin,type Trace,type Vec3,type View} from '@apartments/viewer'
 import {loadProject,messages,records,revisionUrl,route,sheetHash,validLevel,validNote,type Context,type Project,type Note} from './project'
 
@@ -71,7 +71,7 @@ const stats=computed(()=>engine.value&&scene.value&&project.guides&&current.valu
 const sheet=computed(()=>project.sheets.find(s=>s.id===current.value.sheet))
 const activeSheet=computed(()=>panel.value==='overview'?sheet.value:undefined)
 const legend=computed(()=>sheet.value&&project.guides?figureLegend(project.guides,sheet.value.figures[current.value.figure??0]):[])
-const labels=ref(true)
+const labels=ref(true),accessLabels=ref(false)
 const notes=records(storage+'.notes.v1',validNote),levels=records(storage+'.levels.v1',validLevel)
 const noteList=shallowRef(notes.items),levelList=shallowRef(levels.items)
 const rootScene=computed(()=>{
@@ -91,8 +91,9 @@ const area=(n:number)=>n.toLocaleString(language.locale,{minimumFractionDigits:2
 const total=computed(()=>area(rooms.value.reduce((n,r)=>n+r.areaM2,0)))
 const size=(item:SceneNode)=>item.size.map(n=>String(n/10).replace('.',language.locale==='ru'?',':'.')).join(' × ')+' '+ui.value.units
 const showTree=computed(()=>panel.value==='overview'&&!sheet.value&&!(page==='storage06'&&!url.value.hash))
-const hasSofa=computed(()=>focus.value&&plan.furniture.some(item=>
-  item.roomRef===focus.value&&item.modelRef==='sofa'&&data.value?.models[item.modelRef+'-open']))
+const foldables=computed(()=>plan.furniture.filter(item=>
+  (!focus.value||item.roomRef===focus.value)&&data.value?.models[item.modelRef+'-open']))
+const hasSofa=computed(()=>focus.value&&foldables.value.some(item=>item.modelRef==='sofa'))
 const search=computed(()=>query.value.trim().toLowerCase())
 const roomLinks=computed(()=>{
   if(!showTree.value||root.value||focus.value||layer.value==='connections')return []
@@ -144,7 +145,7 @@ function focusObject(id:string){
 const room=computed(()=>rooms.value.find(r=>r.id===focus.value))
 const connections=computed(()=>scene.value?.plan.connections.filter(p=>!focus.value||p.roomRef===focus.value)??[])
 const pins=computed<Pin[]>(()=>{
-  if(!labels.value||root.value||selection.value.length||activeSheet.value)return []
+  if(!(layer.value==='access'?accessLabels.value:labels.value)||root.value||selection.value.length||activeSheet.value)return []
   if(layer.value==='connections')return connections.value.map(p=>({
     id:p.id,at:[p.x*10,p.y*10,p.z*10],title:text(p.name),detail:'Z '+Math.round(p.z*10)/10+' '+ui.value.units
   }))
@@ -167,6 +168,23 @@ function csv(){
   download(title,[headings(ui.value),...schedule(scene.value,scope.value??selectedRoom.value,hidden.value,text)])
 }
 const lenses=[...architecturalLenses,...furnitureLenses]
+function hasMotion(node:SceneNode):boolean{
+  return !!node.motion||!!node.children?.some(hasMotion)
+}
+const accessZones=computed(()=>{
+  void sceneVersion.value
+  const e=engine.value,models=data.value?.models
+  if(layer.value!=='access'||!e?.scene.index||!models)return []
+  const zones=furnitureAccess(e.scene.index,focus.value)
+  for(const {id,modelRef} of foldables.value){
+    const body=e.scene.body(id,'design')
+    const other=buildFurnitureScene(models[open.value?modelRef:modelRef+'-open']).roots[0]
+    const closed=open.value?{...body,size:other.size}:body
+    const depth=open.value?body.size[1]:other.size[1]
+    for(const zone of unfoldedAccess(closed,depth))zones.push({...zone,owner:id})
+  }
+  return zones
+})
 const lensIds=computed(()=>{
   const list=['dimensions','ids']
   if(root.value){
@@ -177,6 +195,8 @@ const lensIds=computed(()=>{
     list.push('architecture')
     if(!focus.value&&rooms.value.length>1)list.push('rooms')
     if(scene.value?.plan.furniture.some(f=>!focus.value||f.roomRef===focus.value))list.push('furniture')
+    if(!sheet.value&&(foldables.value.length||scene.value?.roots.some(n=>
+      n.modelId&&(!focus.value||n.roomId===focus.value)&&hasMotion(n))))list.push('access')
     if(connections.value.length)list.push('connections')
     list.push('collisions')
   }
@@ -192,6 +212,7 @@ const mismatch=computed(()=>!!data.value&&(params.value.has('checksum')&&data.va
 const reviewUrl=computed(()=>{
   const address=revisionUrl(context,data.value?.hash??'')
   if(open.value)address.searchParams.set('unfolded','1')
+  if(layer.value==='access')address.searchParams.set('lens','access')
   if(selection.value[0]&&nodes.value.has(selection.value[0]))address.searchParams.set('selected',selection.value[0])
   address.hash=url.value.hash||(root.value?'item-'+root.value:focus.value?'room-'+focus.value:'')
   return address.href
@@ -303,7 +324,7 @@ function selectionChanged(ids:string[]){
 function changeLens(value:string){
   layer.value=value
   if(value==='connections'&&!root.value)panel.value='overview'
-  if(value==='opening'&&extraPanels.value.includes(panel.value))panel.value='overview'
+  if(['opening','access'].includes(value)&&extraPanels.value.includes(panel.value))panel.value='overview'
 }
 function ready(e:DesignEngine){
   engine.value=e
@@ -313,6 +334,8 @@ function ready(e:DesignEngine){
 }
 function switchSofa(){
   const next=new URL(location.href)
+  if(layer.value==='access')next.searchParams.set('lens','access')
+  else if(next.searchParams.get('lens')==='access')next.searchParams.delete('lens')
   next.searchParams.delete('sofa')
   next.searchParams.delete('unfolded')
   if(!open.value){
@@ -357,7 +380,7 @@ function saveNote(remove=false){
 function editNote(note:Note,i:number){editIndex.value=i;noteName.value=note.name;noteBox.value=[...note.box]}
 function setPanel(key:string){
   if(key==='robot'&&root.value){jump('entry-route');mobile.value=true;return}
-  if(layer.value==='opening'&&extraPanels.value.includes(key))viewer.value?.lens('none')
+  if(['opening','access'].includes(layer.value)&&extraPanels.value.includes(key))viewer.value?.lens('none')
   panel.value=key
   mobile.value=true
 }
@@ -638,6 +661,7 @@ onBeforeUnmount(()=>{
       <footer v-if="activeSheet||!root||status" class="side-foot">
         <div class="action-row">
           <button v-if="activeSheet" data-labels :aria-pressed="sheetLabels" @click="sheetLabels=!sheetLabels;mobile=false">{{ui.labels}}</button>
+          <button v-else-if="layer==='access'" data-labels :aria-pressed="accessLabels" @click="accessLabels=!accessLabels;mobile=false">{{ui.labels}}</button>
           <button v-else-if="!root" data-labels :aria-pressed="labels" @click="labels=!labels;mobile=false">{{ui.labels}}</button>
         </div>
         <output v-if="status" @click="status=''">{{status}}</output>
@@ -660,7 +684,8 @@ onBeforeUnmount(()=>{
     <section ref="workspace" class="workspace-view">
       <DesignViewer ref="viewer" :scene="rootScene" :root="root" :focus="focus" :selected="current.selected" :view="sheet?undefined:current.view"
         :lens-ids="lensIds" :spread-enabled="!!model"
-        :locale="language.locale" :translate="text" :lenses="lenses" :names="lensNames" :pins="pins" :traces="activeSheet&&!sheetLabels?[]:traces" :slice="slice" :initial-lens="current.lens"
+        :locale="language.locale" :translate="text" :lenses="lenses" :names="lensNames" :pins="pins"
+        :traces="layer==='access'?accessZones:activeSheet&&!sheetLabels?[]:traces" :slice="slice" :initial-lens="current.lens"
         draggable-layer="custom" @drag="dragNote" @ready="ready" @error="fail" @selection="selectionChanged" @open="show" @back="back" @lens="changeLens">
         <template #lens="{active,engine:stage,selected}">
           <GuidePanel v-if="active==='opening'&&isolated&&project.guides" :key="sceneVersion+':'+isolated.id+':'+(current.preset??0)"
@@ -672,6 +697,10 @@ onBeforeUnmount(()=>{
         </template>
         <template #inspector><span hidden/></template>
         <template #top>
+          <div v-if="layer==='access'" class="access-key">
+            <span v-if="accessZones.some(zone=>zone.fill)" class="area-key">{{ui.travelArea}}</span>
+            <span v-if="accessZones.some(zone=>zone.sliding)" class="slide-key">{{ui.sliding}}</span>
+          </div>
           <div class="project-nav" data-viewer-control>
             <button v-if="root||focus" class="project-back" :aria-label="ui.back" :title="ui.back" @click="back">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>

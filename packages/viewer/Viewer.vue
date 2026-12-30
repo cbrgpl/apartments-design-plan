@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,onUnmounted,onMounted,ref,shallowRef,watch} from 'vue'
+import {computed,nextTick,onUnmounted,onMounted,ref,shallowRef,watch} from 'vue'
 import {createDesignEngine,extent,measure,toMm,sub,local,corners,bounds,type Camera,type Cut,type DesignEngine,type DesignScene,type Lens,type Preview,type Style,type Vec2,type Vec3,type View} from '@apartments/design-engine'
 import {gestures} from './controls/index.ts'
 import {format,label,type Locale} from './localization/index.ts'
@@ -36,6 +36,7 @@ let observer:ResizeObserver|undefined,detach:(()=>void)|undefined
 let savedPreview:Camera|undefined,previewSize:Vec2|undefined,lastSize:Vec2=[0,0]
 const saved=new Map<string,{camera:Camera,fitSpan:number}>()
 let beforePreview:Camera|undefined
+let beforeFixed:Camera|undefined
 const t=(id:string)=>props.names[id]??label(id,props.locale)
 const fmt=(n:number)=>format(toMm(n),props.locale)
 const size=(v:Vec3)=>v.map(fmt).join(' × ')+' '+t('units')
@@ -134,7 +135,7 @@ function fit(){
   e.camera.fit(key,props.root?1.38:props.focus?1.28:1.18)
 }
 function orient(view:View){
-  if(!engine.value)return
+  if(!engine.value||beforeFixed)return
   engine.value.camera.setView(view)
   if(view==='free')engine.value.camera.setProjection('perspective')
   if(preview.value&&savedPreview){
@@ -142,16 +143,31 @@ function orient(view:View){
   }
   fit()
 }
+function restoreView(){
+  if(!beforeFixed)return
+  engine.value?.camera.restore(beforeFixed)
+  beforeFixed=undefined
+}
 function lens(id:string){
   const e=engine.value
   if(!e)return
   if(!available.value.some(item=>item.id===id))id='none'
+  restoreView()
   e.lenses.activate(id)
   active.value=id
   direct.value=id==='opening'
   denied.value=''
   message.value=''
   emit('lens',id)
+  const fixed=e.lenses.active?.fixedView
+  // Сначала закрываем предыдущую панель, которая может восстановить свой ракурс.
+  if(fixed)void nextTick(()=>{
+    if(engine.value!==e||active.value!==id||beforeFixed)return
+    beforeFixed=e.camera.snapshot()
+    e.camera.setProjection('orthographic')
+    e.camera.setView(fixed)
+    fit()
+  })
 }
 function setLayers(keys:string[]){
   hidden.value=keys
@@ -186,6 +202,7 @@ function goTo(root?:string,focus?:string,restore=false){
 function load(scene:DesignScene){
   const e=engine.value
   if(!e)return
+  restoreView()
   const same=e.scene.index?.scene.id===scene.id
   const camera=e.camera.snapshot(),moves=e.motion.snapshot(),previous=e.scene.root
   try{
@@ -207,6 +224,7 @@ watch(()=>props.scene,load)
 watch(()=>[props.root,props.focus] as const,([root,focus],[from,region])=>{
   const e=engine.value
   if(!e||!e.scene.index)return
+  restoreView()
   const key=from??region
   if(!preview.value&&(!key||e.scene.index.nodes.has(key))){
     saved.set(key??'',{camera:e.camera.snapshot(),fitSpan:e.camera.fitSpan(key)})
