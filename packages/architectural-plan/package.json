@@ -1,0 +1,25 @@
+{
+  "name": "architectural-plan",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "node --import tsx --test *.test.ts"
+  },
+  "dependencies": {
+    "@apartments/expressions": "0.1.0",
+    "@apartments/design-engine": "0.1.0",
+    "@apartments/furniture-lib": "0.1.0",
+    "ajv": "^8.21.0"
+  }
+}

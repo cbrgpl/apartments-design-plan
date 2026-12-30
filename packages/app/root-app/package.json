@@ -1,0 +1,21 @@
+{
+  "name": "@apartments/root-app",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@apartments/schema": "1.0.0",
+    "@apartments/walk": "1.0.0",
+    "@apartments/voxel": "1.0.0",
+    "current-apartments": "1.0.0",
+    "vue": "^3.5.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:test": "vite build --mode test --outDir dist-test"
+  }
+}

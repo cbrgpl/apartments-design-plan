@@ -1,0 +1,26 @@
+{
+  "name": "@apartments/viewer",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "node --test *.test.ts"
+  },
+  "dependencies": {
+    "@apartments/design-engine": "0.1.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}

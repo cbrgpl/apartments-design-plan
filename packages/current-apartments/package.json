@@ -1,0 +1,8 @@
+{
+  "name": "current-apartments",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {"architectural-plan":"0.1.0"},
+  "exports": {".":"./index.ts"}
+}
