@@ -19,6 +19,8 @@ export interface Route {
   lens?:string
   panel?:string
   preset?:number
+  slice?:[number,number]
+  openRef?:string
   sheet?:string
   figure?:number
   method?:string
@@ -54,7 +56,8 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
     const node=nodes.get(target)!
     const candidate=part?find(part)??find(id+'/'+part):saved
     const selected=candidate&&nodes.get(candidate)?.instanceId===node.instanceId?candidate:undefined
-    return {root:target,selected:selected??(node.children?undefined:target),view:q.get('view')==='top'?'top':'iso',lens:q.get('lens')??undefined}
+    const lens=q.get('lens')??undefined
+    return {root:target,selected:selected??(node.children?undefined:target),view:q.get('view')==='top'?'top':'iso',lens:lens==='storage'?'opening':lens}
   }
   if(project.page==='demo/index'||project.page==='proposals/entry-fastenings'){
     return {root:'entry',selected:saved,lens:project.page==='demo/index'&&hash!=='fastenings'?'none':'fastenings'}
@@ -63,6 +66,13 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
   const presets=project.guides?.routes
   if(presets&&Object.hasOwn(presets,hash)){
     const {view,...preset}=presets[hash]
+    if(preset.panel==='service'){
+      const {selected,root}=preset
+      if(selected)return {root:nodes.get(selected)?.instanceId,selected,openRef:selected,view:'top',lens:'opening'}
+      const slice=project.guides?.slices[preset.preset??0]
+      return {root,view:'top',lens:'opening',slice:slice?[Number(slice[1]),Number(slice[2])]:undefined}
+    }
+    if(preset.panel==='storage')return {...preset,panel:undefined,lens:'opening',view:view as View|undefined}
     return {...preset,view:view as View|undefined}
   }
   if(project.page==='library'){

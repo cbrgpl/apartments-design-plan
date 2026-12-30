@@ -59,10 +59,13 @@ const open=ref(params.value.get('unfolded')==='1'||params.value.get('sofa')==='o
 const width=ref(plan.parameters.width),depth=ref(plan.parameters.depth)
 const traces=shallowRef<Trace[]>([])
 const sheetLabels=ref(true)
-const extraPanels=computed(()=>root.value?project.guides?.sections[root.value]?.filter(key=>key!=='pose')??[]:
-  focus.value===project.guides?.bath.room&&focus.value?['plumbing']:focus.value===project.guides?.robot.room&&focus.value?['robot']:
-  focus.value===project.guides?.portal.hall&&focus.value?['service']:[])
-const tabs=computed(()=>['overview',...(root.value?['remarks']:['levels','notes']),...extraPanels.value])
+const extraPanels=computed(()=>root.value?project.guides?.sections[root.value]?.filter(key=>!['pose','storage','service'].includes(key))??[]:
+  focus.value===project.guides?.bath.room&&focus.value?['plumbing']:focus.value===project.guides?.robot.room&&focus.value?['robot']:[])
+const tabs=computed(()=>{
+  const sections=root.value?['remarks']:['levels','notes']
+  if(model.value?.project.assumptions?.length)sections.unshift('assumptions')
+  return ['overview',...sections,...extraPanels.value]
+})
 const stats=computed(()=>engine.value&&scene.value&&project.guides&&current.value.sheet?
   sheetMetrics(engine.value,scene.value,project.guides,current.value.sheet,language.locale==='en'):[])
 const sheet=computed(()=>project.sheets.find(s=>s.id===current.value.sheet))
@@ -168,6 +171,7 @@ const lensIds=computed(()=>{
   const list=['dimensions','ids']
   if(root.value){
     if(model.value)list.push('fastenings','assembly')
+    if(model.value&&!sheet.value)list.push('opening')
     if(isolated.value?.children)list.push('collisions')
   }else{
     list.push('architecture')
@@ -230,6 +234,7 @@ function sync(){
   if(open.value!==unfolded){open.value=unfolded;update()}
   lo.value=0;hi.value=1350
   slice.value=state.root?undefined:{axis:'z',min:0,max:13500}
+  if(state.slice)setRange(...state.slice)
 }
 function jump(hash:string,selected?:string){
   const next=new URL(location.href)
@@ -298,10 +303,12 @@ function selectionChanged(ids:string[]){
 function changeLens(value:string){
   layer.value=value
   if(value==='connections'&&!root.value)panel.value='overview'
+  if(value==='opening'&&extraPanels.value.includes(panel.value))panel.value='overview'
 }
 function ready(e:DesignEngine){
   engine.value=e
   sceneVersion.value++
+  if(e.selection.ids.length)selectionChanged(e.selection.ids)
   if(!notes.readable||!levels.readable)status.value=ui.value.dataError
 }
 function switchSofa(){
@@ -350,6 +357,7 @@ function saveNote(remove=false){
 function editNote(note:Note,i:number){editIndex.value=i;noteName.value=note.name;noteBox.value=[...note.box]}
 function setPanel(key:string){
   if(key==='robot'&&root.value){jump('entry-route');mobile.value=true;return}
+  if(layer.value==='opening'&&extraPanels.value.includes(key))viewer.value?.lens('none')
   panel.value=key
   mobile.value=true
 }
@@ -372,6 +380,13 @@ function keydown(e:KeyboardEvent){
   else if(selection.value.length)choose('')
   else back()
 }
+// Прежняя ссылка на выкатную платформу показывает её в открытом положении.
+watch([engine,()=>current.value.openRef],([e,id],_,cleanup)=>{
+  if(!e||!id)return
+  const before=e.motion.progress(id)
+  e.motion.move(id,1)
+  cleanup(()=>e.motion.move(id,before))
+},{flush:'post'})
 // Сохранённые ссылки на ракурсы открывают обзор с заданной камерой.
 watch([engine,current],async([e,state],_,cleanup)=>{
   if(!e||state.panel!=='pose'||!state.root)return
@@ -491,18 +506,17 @@ onBeforeUnmount(()=>{
             {{ui.context}}
           </button>
         </div>
+        <template v-if="panel==='assumptions'&&model">
+          <div class="meta">
+            <h2>{{ui.assumptions}} ({{model.project.assumptions.length}})</h2>
+            <small>{{ui.source}} · {{model.project.revision}}</small>
+          </div>
+          <ol class="assumptions">
+            <li v-for="(item,i) in model.project.assumptions" :key="i">{{text(item)}}</li>
+          </ol>
+        </template>
         <template v-if="showTree&&root">
-          <template v-if="description||model">
-            <div class="meta">
-              <h2>{{ui.details}}</h2>
-              <small v-if="model">{{ui.source}} · {{model.project.revision}}</small>
-            </div>
-            <p v-if="description">{{text(description)}}</p>
-            <details v-if="model?.project.assumptions?.length" :key="root">
-              <summary>{{ui.assumptions}} ({{model.project.assumptions.length}})</summary>
-              <p v-for="s in model.project.assumptions" :key="s">{{text(s)}}</p>
-            </details>
-          </template>
+          <p v-if="description">{{text(description)}}</p>
           <h2>{{ui.structure}}</h2>
         </template>
         <template v-if="showTree">
@@ -572,7 +586,7 @@ onBeforeUnmount(()=>{
         <p v-if="showTree&&!items.length&&!roomLinks.length">{{t('empty')}}</p>
         <GuidePanel v-if="extraPanels.includes(panel)&&project.guides&&engine" :key="panel+(root??focus??'')+(current.preset??0)"
           :guides="project.guides" :engine="engine" :scene="scene" :panel="panel" :unit="isolated" :selected="target" :preset="current.preset"
-          :text="text" :ui="ui" @select="choose" @view="view" @traces="traces=$event" @go="show"/>
+          :text="text" :ui="ui" @select="choose" @view="view" @traces="traces=$event"/>
         <template v-if="panel==='levels'&&!root">
           <h2>{{ui.cut}}</h2>
           <div class="action-row">
@@ -649,6 +663,9 @@ onBeforeUnmount(()=>{
         :locale="language.locale" :translate="text" :lenses="lenses" :names="lensNames" :pins="pins" :traces="activeSheet&&!sheetLabels?[]:traces" :slice="slice" :initial-lens="current.lens"
         draggable-layer="custom" @drag="dragNote" @ready="ready" @error="fail" @selection="selectionChanged" @open="show" @back="back" @lens="changeLens">
         <template #lens="{active,engine:stage,selected}">
+          <GuidePanel v-if="active==='opening'&&isolated&&project.guides" :key="sceneVersion+':'+isolated.id+':'+(current.preset??0)"
+            :guides="project.guides" :engine="stage" :scene="scene" panel="opening" :unit="isolated" :selected="selected"
+            :preset="current.preset" :text="text" :ui="ui" @traces="traces=$event"/>
           <FurnitureLens v-if="isolated&&model&&['assembly','fastenings'].includes(active)" :key="sceneVersion+active+isolated.id"
             :active="active" :engine="stage" :selected="selected" :model="model"
             :recipe="project.recipes[model.root.id]" :root="isolated" :ui="ui" :language="language" @error="fail"/>

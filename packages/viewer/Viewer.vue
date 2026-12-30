@@ -34,21 +34,35 @@ function showLabel(id:string){
 }
 let observer:ResizeObserver|undefined,detach:(()=>void)|undefined
 let savedPreview:Camera|undefined,previewSize:Vec2|undefined,lastSize:Vec2=[0,0]
-const saved=new Map<string,Camera>()
+const saved=new Map<string,{camera:Camera,fitSpan:number}>()
+let beforePreview:Camera|undefined
 const t=(id:string)=>props.names[id]??label(id,props.locale)
 const fmt=(n:number)=>format(toMm(n),props.locale)
 const size=(v:Vec3)=>v.map(fmt).join(' × ')+' '+t('units')
 const index=computed(()=>{void version.value;return engine.value?.scene.index})
 const current=computed(()=>index.value?.nodes.get(ids.value[0]??props.root??''))
 const picked=computed(()=>index.value?.nodes.get(ids.value[0]))
-const motion=computed(()=>{
+const direct=ref(false),denied=ref('')
+const mechanisms=computed(()=>{
+  const tree=index.value,root=props.root
+  if(!tree||!root)return []
+  return [...tree.movements.keys()].filter(id=>tree.path(id).includes(root))
+})
+function mechanism(id:string){
   const tree=index.value
-  if(!tree||!current.value)return
-  return tree.path(current.value.id).reverse().find(id=>tree.movements.has(id))
+  return tree?.path(id).reverse().find(key=>tree.movements.has(key)&&(active.value!=='opening'||mechanisms.value.includes(key)))
+}
+const motion=computed(()=>{
+  const node=active.value==='opening'?picked.value:current.value
+  if(node)return mechanism(node.id)
+})
+const travel=computed(()=>{
+  void version.value
+  return motion.value&&engine.value?Math.round(engine.value.motion.progress(motion.value)*100):0
 })
 const blocked=computed(()=>{
   void version.value
-  const e=engine.value,id=motion.value
+  const e=engine.value,id=direct.value?denied.value:motion.value
   if(!e||!id)return ''
   if(e.motion.available(id,e.motion.goal(id)?0:1))return ''
   const list=e.motion.goal(id)?[...index.value!.movements].filter(([key,m])=>m.requires?.includes(id)&&(e.motion.goal(key)||e.motion.progress(key))).map(([key])=>key):
@@ -65,7 +79,8 @@ const openSize=computed(()=>{
   const b=bounds([closed,...parts.map(n=>e.scene.body(n.id))].flatMap(part=>corners(part).map(p=>local(closed,p))))
   return size(sub(b.max,b.min))
 })
-const presets=computed<Lens[]>(()=>[{id:'none'},{id:'dimensions'},{id:'ids'},...props.lenses,{id:'collisions'}])
+const presets=computed<Lens[]>(()=>[{id:'none'},{id:'dimensions'},{id:'ids'},...props.lenses,
+  {id:'opening',separatePanel:true,accepts:()=>!!mechanisms.value.length},{id:'collisions'}])
 const available=computed(()=>{
   const scene=index.value
   return presets.value.filter(item=>item.id==='none'||(
@@ -133,6 +148,8 @@ function lens(id:string){
   if(!available.value.some(item=>item.id===id))id='none'
   e.lenses.activate(id)
   active.value=id
+  direct.value=id==='opening'
+  denied.value=''
   message.value=''
   emit('lens',id)
 }
@@ -153,8 +170,12 @@ function goTo(root?:string,focus?:string,restore=false){
   e.camera.setProjection('orthographic')
   e.camera.setView(props.view??(root?'iso':'top'))
   const prior=saved.get(root??focus??'')
-  if(restore&&prior)e.camera.restore(prior)
-  else fit()
+  if(restore&&prior){
+    e.camera.restore(prior.camera)
+    // Панель линзы может менять пропорции холста при возврате.
+    const ratio=e.camera.fitSpan(root??focus)/prior.fitSpan
+    if(ratio!==1)e.camera.restore({...prior.camera,span:prior.camera.span*ratio})
+  }else fit()
   points.value=[]
   measuring.value=false
   labels.value=false;filter.value='';omitted.value=new Set()
@@ -186,7 +207,10 @@ watch(()=>props.scene,load)
 watch(()=>[props.root,props.focus] as const,([root,focus],[from,region])=>{
   const e=engine.value
   if(!e||!e.scene.index)return
-  if(!preview.value)saved.set(from??region??'',e.camera.snapshot())
+  const key=from??region
+  if(!preview.value&&(!key||e.scene.index.nodes.has(key))){
+    saved.set(key??'',{camera:e.camera.snapshot(),fitSpan:e.camera.fitSpan(key)})
+  }
   goTo(root,focus,true)
 })
 watch(()=>props.selected,key=>{
@@ -218,14 +242,28 @@ function pick(at:Vec2,multiple:boolean,touch:boolean){
     if(p)points.value=points.value.length===1?[points.value[0],p]:[p]
     return
   }
+  if(active.value==='opening'){
+    const id=hit&&mechanism(hit.id)
+    if(!direct.value)e.selection.select(id?[id]:[])
+    else if(id)toggle(id)
+    return
+  }
   if(!hit)return e.selection.select([])
   const before=e.selection.ids[0]
   e.selection.pick(hit.id,multiple||active.value==='ids')
   if(active.value==='none'&&before===hit.id&&motion.value)toggle()
 }
-function toggle(){
-  const e=engine.value,id=motion.value
-  if(e&&id&&active.value==='none'&&!props.previewMode)e.motion.move(id,e.motion.goal(id)?0:1,true)
+function toggle(id=motion.value){
+  const e=engine.value
+  if(!e||!id||props.previewMode||!['none','opening'].includes(active.value))return
+  denied.value=e.motion.move(id,e.motion.goal(id)?0:1,true)?'':id
+}
+function resetOpening(){
+  const e=engine.value!
+  for(const id of mechanisms.value){
+    if(e.motion.goal(id)||e.motion.progress(id))e.motion.move(id,0)
+  }
+  denied.value=''
 }
 function framePreview(){
   const e=engine.value!
@@ -240,7 +278,7 @@ function usePreview(value?:Preview,dimensions?:Vec2){
   const e=engine.value!
   if(value){
     if(!preview.value){
-      saved.set('::preview',e.camera.snapshot())
+      beforePreview=e.camera.snapshot()
       e.camera.setProjection('orthographic')
       e.camera.setView('iso')
       e.camera.restore({...e.camera.snapshot(),target:[0,0,0]})
@@ -250,8 +288,8 @@ function usePreview(value?:Preview,dimensions?:Vec2){
     framePreview()
   }else if(preview.value){
     preview.value=false
-    const camera=saved.get('::preview')
-    if(camera)e.camera.restore(camera)
+    if(beforePreview)e.camera.restore(beforePreview)
+    beforePreview=undefined
     savedPreview=undefined;previewSize=undefined;lastSize=[0,0]
   }
   e.renderer.preview(value)
@@ -323,7 +361,7 @@ defineExpose({engine,orient,fit,lens,select,setLayers,usePreview})
 <template>
   <div class="dv" :data-preview="preview" :data-split="previewMode||preview||engine?.lenses.active?.separatePanel" @keydown.esc.stop.prevent="escape">
     <canvas ref="canvas" @keydown.m.prevent="measureMode" @keydown.v.prevent="measuring=false;points=[]"  class="dv-canvas" :class="{measuring}" tabindex="0" :aria-label="t('canvas')"
-      @keydown.enter.prevent="picked&&emit('open',picked.id)" @keydown.space.prevent="toggle"/>
+      @keydown.enter.prevent="picked&&emit('open',picked.id)" @keydown.space.prevent="toggle()"/>
     <canvas ref="notes" class="dv-overlay" aria-hidden="true" :hidden="preview"/>
     <div v-if="lost||failed||empty" class="dv-state" role="status">{{t(lost?'lost':failed?'unavailable':'empty')}}</div>
     <button v-for="c in callouts" :key="c.id" class="dv-callout" :class="{active:c.active,muted:ids.length&&!c.active,compact:c.compact}"
@@ -373,6 +411,30 @@ defineExpose({engine,orient,fit,lens,select,setLayers,usePreview})
           <small v-if="message" role="status">{{message}}</small>
         </template>
         <CollisionPanel v-else-if="active==='collisions'" :engine="engine" :locale="locale" :motion="motion" :translate="translate"/>
+        <template v-else-if="active==='opening'">
+          <div class="dv-options dv-opening-mode" role="group" :aria-label="t('clickMode')">
+            <button data-opening-mode="select" :aria-pressed="!direct" @click="direct=false">{{t('selectMode')}}</button>
+            <button data-opening-mode="interactive" :aria-pressed="direct" @click="direct=true;denied='';select('')">{{t('interactive')}}</button>
+          </div>
+          <p v-if="direct||!motion">{{t(direct?'toggleHint':'selectHint')}}</p>
+          <template v-if="!direct">
+            <select data-mechanism :aria-label="t('selectMotion')" :value="motion??''" @change="select(($event.target as HTMLSelectElement).value)">
+              <option value="">{{t('selectMotion')}}</option>
+              <option v-for="id in mechanisms" :key="id" :value="id">{{translate(index.nodes.get(id)!.name)}}</option>
+            </select>
+            <label v-if="motion" class="dv-travel"><span>{{t('travel')}} · {{travel}}%</span>
+              <input data-travel type="range" min="0" max="100" :value="travel" :disabled="!!blocked" :aria-label="t('travel')"
+                @input="engine.motion.move(motion,($event.target as HTMLInputElement).valueAsNumber/100)">
+            </label>
+          </template>
+          <small v-if="blocked" role="status">{{t('blocked')}} · {{blocked}}</small>
+          <div class="dv-row dv-opening-actions">
+            <button v-if="!direct&&motion" class="primary" :disabled="!!blocked" @click="toggle()">{{t(engine.motion.goal(motion)?'shut':'open')}}</button>
+            <button @click="resetOpening">{{t('reset')}}</button>
+            <button v-if="!direct&&motion&&motion!==root" @click="emit('open',motion)">{{t('drawing')}}</button>
+          </div>
+          <slot v-if="!direct" name="lens" :active="active" :engine="engine" :selected="motion?index.nodes.get(motion):undefined"/>
+        </template>
         <slot v-else name="lens" :active="active" :engine="engine" :preview="usePreview" :selected="picked"/>
       </section>
       <Toolbar ref="toolbar" :engine="engine" :version="version" :locale="locale" :lenses="available" :names="names"
@@ -395,7 +457,7 @@ defineExpose({engine,orient,fit,lens,select,setLayers,usePreview})
         <div v-if="!$slots.inspector">{{size(current.size)}} · {{t('floor')}} {{fmt(extent(engine.scene.body(current.id,'design')).min[2])}} {{t('units')}}</div>
         <template v-if="motion&&active==='none'">
           <div class="dv-row">
-            <button data-motion :disabled="!!blocked" @click="toggle">{{t(engine.motion.goal(motion)?'shut':'open')}}</button>
+            <button data-motion :disabled="!!blocked" @click="toggle()">{{t(engine.motion.goal(motion)?'shut':'open')}}</button>
             <input type="range" min="0" max="100" :disabled="!!blocked" :value="Math.round(engine.motion.progress(motion)*100)"
               :aria-label="t('motion')" @input="engine.motion.move(motion,($event.target as HTMLInputElement).valueAsNumber/100)">
           </div>

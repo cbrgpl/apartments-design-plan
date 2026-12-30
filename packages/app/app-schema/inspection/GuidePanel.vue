@@ -9,7 +9,7 @@ const props=defineProps<{
   engine:DesignEngine,scene:ArchitecturalScene,guides:Guides,panel:string,unit?:SceneNode,
   selected?:SceneNode,preset?:number,text:(s:string)=>string,ui:Record<string,string>
 }>()
-const emit=defineEmits<{select:[id:string],go:[id:string],traces:[items:Trace[]],view:[view:View]}>()
+const emit=defineEmits<{select:[id:string],traces:[items:Trace[]],view:[view:View]}>()
 const {engine:e,guides:g,panel,unit}=props
 const index=e.scene.index!
 const scope=unit?.instanceId??unit?.id
@@ -18,26 +18,20 @@ const changes=ref(0)
 const modes=['slide','lift','swing','fold']
 const example=ref(true),angle=ref(45),power=ref([100,100,100]),drain=ref(0),branch=ref(-1)
 const inlet=ref(g.bath.inlet),offset=ref(g.bath.offset),toilet=ref(props.scene.plan.connections.find(p=>p.id===g.bath.toilet)?.z??0)
-const moves=[...index.movements.keys()].map(id=>index.nodes.get(id)!).filter(n=>scope?n.instanceId===scope:n.id===g.portal.platform)
-const active=computed(()=>moves.find(m=>props.selected&&index.path(props.selected.id).includes(m.id))??moves[0])
+const moves=[...index.movements.keys()].map(id=>index.nodes.get(id)!).filter(n=>n.instanceId===scope)
 const slides=moves.filter(m=>m.motion&&'offset' in m.motion&&m.motion.offset[0]!==0)
-const method=ref(panel==='storage'&&scope==='corridor'?modes[preset.value]:'slide')
+const method=ref(panel==='opening'&&unit?.id==='corridor'?modes[preset.value]:'slide')
 const paths=computed(()=>panel==='robot'?robotPath(props.scene,g.robot):undefined)
 const pipes=computed(()=>panel==='plumbing'?pipeStudy(props.scene,g.bath,{position:drain.value,inlet:inlet.value,offset:offset.value,toilet:toilet.value}):undefined)
-const current=computed(()=>{void changes.value;return active.value?e.motion.progress(active.value.id):0})
-const load=computed(()=>{void changes.value;return panel==='storage'&&active.value?sampleLoad(e,active.value,g):undefined})
+const load=computed(()=>{void changes.value;return panel==='opening'&&props.selected?sampleLoad(e,props.selected,g):undefined})
 const service=computed(()=>{void changes.value;return moves.some(n=>n.id===g.portal.platform)?platformAccess(e,g.portal):undefined})
 const lift=computed(()=>method.value!=='slide'&&slides.length?loftStudy(e,slides[0],method.value,angle.value):undefined)
-const snapshot=()=>({index:e.scene.index,cut:e.clipping.current,style:e.renderer.style,camera:e.camera.snapshot(),
-  platform:panel==='service'&&!scope&&service.value?e.motion.progress(g.portal.platform):undefined})
+const snapshot=()=>({index:e.scene.index,cut:e.clipping.current,style:e.renderer.style,camera:e.camera.snapshot()})
 let original:ReturnType<typeof snapshot>
 const label=(key:string)=>props.text(index.nodes.get(key)?.name??key)
 const row=(values:number[])=>values.map(v=>Math.round(v)/10).join(' × ')+' '+props.ui.units
 const rounded=(v:number)=>Math.round(v*10)/10
 const stop=e.on('motionChange',()=>{changes.value++})
-function move(value:number,animate=false){
-  if(active.value)e.motion.move(active.value.id,value,animate)
-}
 function trace(){
   const traces:Trace[]=[]
   if(panel==='lighting')traces.push(...lightStudy(e,g,power.value))
@@ -49,7 +43,7 @@ function trace(){
   if(paths.value)traces.push({points:paths.value.points,color:'#08796c',weight:3,dashed:true})
   if(panel==='levels'&&preset.value===3)traces.push(...mealGuide(e,g))
   if(panel==='route')for(const path of g.catPath)traces.push({points:path.map(([x,y]):Vec3=>[x*10,y*10,g.routeHeight*10]),color:'#b65323',dashed:true})
-  if(panel==='storage'){
+  if(panel==='opening'){
     if(example.value&&load.value)traces.push(...load.value.traces)
     if(example.value&&unit?.id==='entry')traces.push(...storageExamples(e,g,unit))
     if(lift.value)traces.push(...lift.value.traces)
@@ -63,12 +57,6 @@ function view(){
     e.clipping.set({axis:'z',min:Math.min(...parts.map(b=>b.min[2])),max:Math.max(...parts.map(b=>b.max[2]))})
     e.camera.setView('top');e.camera.fit(group.members[0],1.75)
   }
-  if(panel==='service'&&scope==='kitchen'){
-    const [,lo,hi]=g.slices[preset.value]??g.slices[0]
-    e.clipping.set({axis:'z',min:Number(lo)*10,max:Number(hi)*10})
-    e.camera.setView('top');e.camera.fit(undefined,1.35)
-  }
-  if(panel==='service'&&!scope&&service.value)e.motion.move(g.portal.platform,1)
   if(panel==='plumbing'){
     e.camera.setView((['top','top','front','iso','right'] as const)[preset.value])
     e.camera.fit(g.bath.room,1.15)
@@ -77,7 +65,7 @@ function view(){
   }
   if(panel==='robot')e.scene.region()
   if(panel==='lighting')emit('view','front')
-  if(panel==='storage'){
+  if(panel==='opening'&&scope==='corridor'){
     if(lift.value){
       e.camera.setView(method.value==='lift'?'right':'top')
       e.camera.fit(index.parents.get(slides[0].id),2.45)
@@ -100,16 +88,16 @@ onBeforeUnmount(()=>{
   stop()
   emit('traces',[])
   if(!original||e.scene.index!==original.index||e.scene.root!==unit?.id)return
+  if(panel==='opening'&&!lift.value)return
   if(panel==='robot')e.scene.region(g.robot.room)
-  if(original.platform!==undefined)e.motion.move(g.portal.platform,original.platform)
-  if(['levels','plumbing','lighting'].includes(panel)||lift.value||panel==='service'&&scope==='kitchen')e.camera.restore(original.camera)
+  if(['levels','plumbing','lighting'].includes(panel)||lift.value)e.camera.restore(original.camera)
   e.clipping.set(original.cut);e.renderer.setStyle(original.style)
 })
 </script>
 
 <template>
   <div class="guide-panel">
-    <h2>{{ui[panel]}}</h2>
+    <h2 v-if="panel!=='opening'">{{ui[panel]}}</h2>
     <template v-if="panel==='lighting'">
       <button v-for="(values,key) in g.lighting" :key="key" :aria-pressed="values.join()===power.join()" @click="power=[...values]">{{text(key)}}</button>
       <label v-for="(id,i) in g.lightRefs" :key="id">{{label(id)}} · {{power[i]}}%
@@ -148,42 +136,25 @@ onBeforeUnmount(()=>{
       <p v-else-if="preset===1">{{text('ХВС')}} · {{text('ГВС')}}</p>
       <button v-else v-for="id in [g.bath.riser,g.bath.tray,g.bath.water]" :key="id" @click="emit('select',id)">{{label(id)}}</button>
     </template>
-    <template v-if="panel==='service'&&scope==='kitchen'">
-      <button v-for="(slice,i) in g.slices" :key="i" :aria-pressed="preset===i" @click="preset=i">{{text(String(slice[0]))}}</button>
-    </template>
-    <template v-if="moves.length&&['storage','service'].includes(panel)">
-      <h3>{{ui.moving}}</h3>
-      <select :value="active?.id" :aria-label="ui.moving" @change="emit('select',($event.target as HTMLSelectElement).value)">
-        <option v-for="item in moves" :key="item.id" :value="item.id">{{text(item.name)}}</option>
-      </select>
-      <label>{{ui.progress}} · {{Math.round(current*100)}}%
-        <input type="range" min="0" max="100" :value="Math.round(current*100)" @input="move(($event.target as HTMLInputElement).valueAsNumber/100)">
-      </label>
-      <div class="action-row">
-        <button @click="move(current?0:1,true)">{{text(current?'Закрыть':'Открыть')}}</button>
-        <button @click="e.motion.reset()">{{text('Сбросить')}}</button>
-        <button v-if="active" @click="emit('go',active.id)">{{ui.detail}}</button>
-      </div>
-      <p v-if="service" :class="{conflict:service.hit}">{{ui.gap}} · {{rounded(service.gap)}} {{ui.units}}. {{text('Перед выкатом закройте дверь и створки шкафа.')}}</p>
-      <template v-if="panel==='storage'">
-        <button v-if="scope==='entry'||load" :aria-pressed="example" @click="example=!example">{{text(example?'Без наполнения':'Показать вещи')}}</button>
-        <template v-if="load">
-          <p>{{ui.storage}} · {{row(load.space.size)}}</p>
-          <p>{{ui.gap}} · {{load.space.gaps.map(v=>v/10).join(' + ')}} {{ui.units}}</p>
-          <p v-if="example">{{text(load.name)}} · {{load.size.join(' × ')}} {{ui.units}} · {{load.count}} {{ui.qty}}</p>
-        </template>
-        <template v-if="scope==='entry'">
-          <p v-for="shoe in g.shoePlaces06" :key="shoe.name">{{text(shoe.name)}} · {{shoe.clear.join(' × ')}} {{ui.units}}</p>
-        </template>
-        <template v-if="scope==='corridor'">
-          <h3>{{text('Антресоль')}}</h3>
-          <button v-for="(key,i) in modes" :key="key" :aria-pressed="method===key" @click="method=key">{{text(['Купе','Подъём','Распашные','Книжка'][i])}}</button>
-          <label v-if="lift">{{ui.angle}} {{angle}}°<input v-model.number="angle" type="range" min="0" :max="method==='lift'?105:90"></label>
-          <p v-if="lift" :class="{conflict:lift.hit}">{{ui.draft}} · {{ui.progress}} {{rounded(lift.reach)}} {{ui.units}}</p>
-        </template>
+    <p v-if="panel==='opening'&&service" :class="{conflict:service.hit}">{{ui.gap}} · {{rounded(service.gap)}} {{ui.units}}. {{text('Перед выкатом закройте дверь и створки шкафа.')}}</p>
+    <template v-if="panel==='opening'">
+      <button v-if="unit?.id==='entry'||load" :aria-pressed="example" @click="example=!example">{{text(example?'Без наполнения':'Показать вещи')}}</button>
+      <template v-if="load">
+        <p>{{ui.innerSize}} · {{row(load.space.size)}}</p>
+        <p>{{ui.gap}} · {{load.space.gaps.map(v=>v/10).join(' + ')}} {{ui.units}}</p>
+        <p v-if="example">{{text(load.name)}} · {{load.size.join(' × ')}} {{ui.units}} · {{load.count}} {{ui.qty}}</p>
+      </template>
+      <template v-if="unit?.id==='entry'">
+        <p v-for="shoe in g.shoePlaces06" :key="shoe.name">{{text(shoe.name)}} · {{shoe.clear.join(' × ')}} {{ui.units}}</p>
+      </template>
+      <template v-if="unit?.id==='corridor'">
+        <h3>{{text('Антресоль')}}</h3>
+        <button v-for="(key,i) in modes" :key="key" :aria-pressed="method===key" @click="method=key">{{text(['Купе','Подъём','Распашные','Книжка'][i])}}</button>
+        <label v-if="lift">{{ui.angle}} {{angle}}°<input v-model.number="angle" type="range" min="0" :max="method==='lift'?105:90"></label>
+        <p v-if="lift" :class="{conflict:lift.hit}">{{ui.draft}} · {{ui.progress}} {{rounded(lift.reach)}} {{ui.units}}</p>
       </template>
     </template>
-    <p><small>{{ui.exampleOnly}}</small></p>
+    <p v-if="panel!=='opening'||load||unit?.id==='entry'||unit?.id==='corridor'"><small>{{ui.exampleOnly}}</small></p>
   </div>
 </template>
 <style scoped>
