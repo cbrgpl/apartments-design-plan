@@ -13,15 +13,28 @@ h3{font-size:13px;margin:12px 0 6px}
 .workspace{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0}
 .workspace-view{position:relative;min-height:0}
 .access-key{
-  position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:14px;
-  background:#fffffff2;border:1px solid #d9e3e0;border-radius:9px;padding:6px 10px;
-  font-size:12px;white-space:nowrap;pointer-events:none;
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 150px);
+  background:#fffffff5;border:1px solid var(--thin);border-radius:12px;padding:4px;
+  font-size:12px;box-shadow:var(--shadow);
 }
-.access-key span{display:flex;gap:6px;align-items:center}
+.access-mode,.access-hint,.access-hint span,.access-gaps>div{display:flex;align-items:center;gap:6px;justify-content:center}
+.access-mode button{min-height:32px;flex:1;white-space:nowrap}
+.access-mode button[aria-label]{flex:none;padding:0;font-size:18px}
+.access-hint{flex-wrap:wrap;gap:2px 13px;padding:4px 7px;color:#48636a;text-align:center}
 .access-key .area-key::before{content:"";width:16px;height:10px;background:#f59e0b40;border:1px solid #b45309}
 .access-key .slide-key::before{content:"↔";font-size:18px;line-height:12px;color:#036c77}
-@media(width <= 530px){
-  .access-key{top:auto;bottom:74px}
+.access-gaps{width:280px;max-width:100%;padding:5px 9px;overflow-wrap:anywhere}
+.access-gaps summary{cursor:pointer;padding:2px 0}
+.access-gaps small{display:block;color:#526b6e;font-size:11px;margin:2px 0 5px}
+.access-gaps>div{justify-content:space-between;padding:3px 0;border-top:1px solid #e5ecea}
+.access-gaps b{white-space:nowrap}
+@container (width <= 620px){
+  .access-key{top:60px;left:8px;transform:none;max-width:calc(100% - 74px)}
+  .access-mode button{font-size:12px;padding:5px}
+}
+@container (height <= 450px){
+  .access-key{left:auto;right:64px;top:6px;transform:none;max-width:calc(100% - 176px);max-height:calc(100% - 82px);overflow:auto}
+  .access-hint{display:none}
 }
 .dv:has(.dv-measure) .access-key{display:none}
 .sidebar{display:flex;flex-direction:column;border-right:1px solid #dce6e3;min-height:0;background:white}

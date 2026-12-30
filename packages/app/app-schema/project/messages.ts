@@ -2,6 +2,11 @@ import type {Locale} from '@apartments/viewer'
 const strings={
   allFurniture:['Вся мебель','All furniture'],layout:['Планировка','Floor plan'],
   furniture:['Мебель','Furniture'],architecture:['Стены и проёмы','Walls and openings'],rooms:['Помещения','Rooms'],connections:['Подключения','Connections'],
+  allZones:['Все зоны','All zones'],byObject:['По объектам','By object'],
+  pickFurniture:['Нажмите на мебель на плане или в списке','Select furniture on the plan or in the list'],
+  pickZone:['Нажмите на зону для замера','Select a zone to measure'],
+  planGaps:['Зазоры в плане на высоте механизма','Plan clearances at mechanism height'],
+  noNeighbors:['Нет объектов на этой высоте','No objects at this height'],
   access:['Доступ','Access'],travelArea:['Зона открывания','Opening area'],sliding:['Сдвиг створок','Sliding doors'],
   doors:['Двери','Doors'],walls:['Стены','Walls'],openings:['Проёмы','Openings'],light:['Свет','Lighting'],water:['Сантехника','Plumbing'],
   tech:['Техника','Appliances'],pets:['Питомцы','Pets'],decor:['Обстановка','Furnishings'],custom:['Мои пометки','My notes'],

@@ -3,7 +3,7 @@ import {computed,nextTick,onUnmounted,onMounted,ref,shallowRef,watch} from 'vue'
 import {createDesignEngine,extent,measure,toMm,sub,local,corners,bounds,type Camera,type Cut,type DesignEngine,type DesignScene,type Lens,type Preview,type Style,type Vec2,type Vec3,type View} from '@apartments/design-engine'
 import {gestures} from './controls/index.ts'
 import {format,label,type Locale} from './localization/index.ts'
-import {overlay,type Pin,type Trace} from './viewport/index.ts'
+import {overlay,traceHits,type Pin,type Trace} from './viewport/index.ts'
 import {Toolbar} from './toolbar/index.ts'
 import {CollisionPanel} from './lenses/index.ts'
 import './style.css'
@@ -12,6 +12,7 @@ const props=withDefaults(defineProps<{
   scene:DesignScene,root?:string,focus?:string,selected?:string,view?:View,styleMode?:Style,slice?:Cut,
   locale?:Locale,translate?:(s:string)=>string,lenses?:Lens[],names?:Record<string,string>,initialLens?:string,
   lensIds?:string[],spreadEnabled?:boolean,previewMode?:boolean,
+  handlePick?:(owners:string[],hit?:string)=>boolean,
   pins?:Pin[],traces?:Trace[],minimal?:boolean,draggableLayer?:string
 }>(),{locale:'ru',translate:(s:string)=>s,lenses:()=>[],names:()=>({}),pins:()=>[],traces:()=>[],spreadEnabled:true})
 const emit=defineEmits<{
@@ -164,14 +165,14 @@ function lens(id:string){
   denied.value=''
   message.value=''
   emit('lens',id)
-  const fixed=e.lenses.active?.fixedView
+  const initial=e.lenses.active?.fixedView??e.lenses.active?.initialView
   // Сначала закрываем предыдущую панель, которая может восстановить свой ракурс.
-  if(fixed||props.focus&&e.lenses.active?.regionBodies)void nextTick(()=>{
+  if(initial||props.focus&&e.lenses.active?.regionBodies)void nextTick(()=>{
     if(engine.value!==e||active.value!==id||beforeLens)return
     beforeLens=e.camera.snapshot()
-    if(fixed){
+    if(initial){
       e.camera.setProjection('orthographic')
-      e.camera.setView(fixed)
+      e.camera.setView(initial)
     }
     fit()
   })
@@ -267,6 +268,7 @@ function pick(at:Vec2,multiple:boolean,touch:boolean){
     if(p)points.value=points.value.length===1?[points.value[0],p]:[p]
     return
   }
+  if(props.handlePick?.(traceHits(notes.value!,e,props.traces,at,touch),hit?.id))return
   if(active.value==='opening'){
     const id=hit&&mechanism(hit.id)
     if(!direct.value)e.selection.select(id?[id]:[])

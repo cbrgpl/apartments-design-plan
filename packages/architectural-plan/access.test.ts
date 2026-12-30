@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {indexScene,pose,type SceneNode} from '@apartments/design-engine'
-import {furnitureAccess,unfoldedAccess} from './index.ts'
+import {accessClearances,furnitureAccess,unfoldedAccess} from './index.ts'
 
 function cabinet(children:SceneNode[],rotation=0){
   return indexScene({id:'plan',roots:[{
@@ -49,4 +49,40 @@ test('Створки поворачиваются вокруг своей пет
   assert(arc.slice(1,-1).every(([x,y])=>Math.abs(Math.hypot(x-1400,y-2520)-400)<1e-6))
   assert.deepEqual(zones.find(t=>t.owner==='side')?.points.at(-2),[700,2000,0])
   assert.deepEqual(zones.find(t=>t.owner==='flap'&&t.arrow)?.points,[[1700,2520,200],[1700,3070,200]])
+})
+
+test('Зазор считается от контура хода до ближайшей детали разных объектов на высоте ящика',()=>{
+  const drawer:SceneNode={id:'drawer',name:'Ящик',at:[0,0,0],size:[400,500,200],motion:{offset:[0,450,0]}}
+  const scene=cabinet([drawer]).scene
+  scene.roots.push(
+    {id:'table',name:'Стол',at:[1100,3050,0],size:[600,400,300],children:[
+      {id:'leg',name:'Опора',at:[0,0,0],size:[50,50,300]},
+      {id:'other',name:'Опора',at:[0,300,0],size:[50,50,300]}]},
+    {id:'above',name:'Полка над ящиком',at:[1050,2700,200],size:[200,200,100]},
+    {id:'post',name:'Стойка',at:[1700,2800,0],rotation:90,size:[100,100,500]},
+    {id:'corner',name:'Угол',at:[1700,3350,0],size:[100,100,500]},
+    {id:'far',name:'Дальняя стена',at:[3200,2550,0],size:[100,200,500]})
+  const index=indexScene(scene),zone=furnitureAccess(index)[0]
+  const gaps=accessClearances(index,zone)
+  assert.deepEqual(gaps.map(g=>[g.id,g.mm]),[['table',10],['post',20],['corner',50]])
+  assert.deepEqual(gaps[2].points,[[1400,2950,0],[1700,3350,0]])
+  scene.roots.push(
+    {id:'through',name:'Поперёк',at:[950,2600,0],size:[500,20,100]},
+    {id:'inside',name:'Внутри',at:[1100,2820,0],size:[50,40,100]},
+    {id:'touch',name:'Вплотную',at:[1020,2950,0],size:[50,40,100]})
+  const hits=accessClearances(indexScene(scene),zone)
+  assert.deepEqual(hits.map(g=>g.mm),[0,0,0])
+  assert(hits.every(g=>g.points[0].every((n,i)=>n===g.points[1][i])))
+})
+
+test('До дуги и линии купе измеряется кратчайший зазор в плане',()=>{
+  const scene=cabinet([
+    {id:'door',name:'Дверца',at:[0,490,0],size:[400,10,500],motion:{pivot:[0,10,0],axis:[0,0,1],angle:90}},
+    {id:'slide',name:'Купе',at:[0,495,0],size:[400,10,500],role:'facade',motion:{offset:[400,0,0]}}
+  ]).scene
+  scene.roots.push({id:'post',name:'Стойка',at:[1400,2900,0],size:[50,50,500]})
+  const index=indexScene(scene)
+  const [door,slide]=furnitureAccess(index)
+  assert(Math.abs(accessClearances(index,door)[0].mm-(Math.hypot(40,40)-40))<1e-6)
+  assert.equal(accessClearances(index,slide)[0].mm,40)
 })

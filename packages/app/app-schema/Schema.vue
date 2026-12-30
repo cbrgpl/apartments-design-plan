@@ -9,7 +9,7 @@ import {Catalog} from './catalog'
 import {configureFigure,figureLegend,sheetMetrics} from './studies'
 import {download,headings,schedule} from './output'
 import DrawingSet from './DrawingSet.vue'
-import {GuidePanel,FurnitureLens,Remarks} from './inspection'
+import {GuidePanel,FurnitureLens,Remarks,useAccess} from './inspection'
 
 const {context}=defineProps<{context:Context}>()
 const {project,language,base,revision}=context
@@ -185,6 +185,14 @@ const accessZones=computed(()=>{
   }
   return zones
 })
+const {filtered,selected:accessObjects,owner:accessOwner,overlaps,shown:shownZones,traces:accessTraces,gaps,filter:filterAccess,pick:pickAccess}=
+  useAccess(engine,accessZones,selection,focus,ui)
+const accessTitle=computed(()=>{
+  const node=nodes.value.get(accessOwner.value)
+  if(!node)return ''
+  const object=nodes.value.get(node.instanceId??'')
+  return object&&object!==node?text(object.name)+' · '+text(node.name):text(node.name)
+})
 const lensIds=computed(()=>{
   const list=['dimensions','ids']
   if(root.value){
@@ -301,7 +309,8 @@ function choose(id:string){
     hidden.value=hidden.value.filter(h=>!path.includes(h))
     engine.value.scene.hide(hidden.value)
   }
-  if(layer.value==='ids'&&id)engine.value.selection.pick(id,true)
+  if(layer.value==='access'&&filtered.value&&id)pickAccess([],id)
+  else if(layer.value==='ids'&&id)engine.value.selection.pick(id,true)
   else engine.value.selection.select(id?[id]:[])
   mobile.value=false
 }
@@ -671,7 +680,8 @@ onBeforeUnmount(()=>{
       <DesignViewer ref="viewer" :scene="rootScene" :root="root" :focus="focus" :selected="current.selected" :view="sheet?undefined:current.view"
         :lens-ids="lensIds" :spread-enabled="!!model"
         :locale="language.locale" :translate="text" :lenses="lenses" :names="lensNames" :pins="pins"
-        :traces="layer==='access'?accessZones:activeSheet&&!sheetLabels?[]:traces" :slice="slice" :initial-lens="current.lens"
+        :handle-pick="layer==='access'?pickAccess:undefined"
+        :traces="layer==='access'?accessTraces:activeSheet&&!sheetLabels?[]:traces" :slice="slice" :initial-lens="current.lens"
         draggable-layer="custom" @drag="dragNote" @ready="ready" @error="fail" @selection="selectionChanged" @open="show" @back="back" @lens="changeLens">
         <template #lens="{active,engine:stage,selected}">
           <GuidePanel v-if="active==='opening'&&isolated&&project.guides" :key="sceneVersion+':'+isolated.id+':'+(current.preset??0)"
@@ -683,10 +693,35 @@ onBeforeUnmount(()=>{
         </template>
         <template #inspector><span hidden/></template>
         <template #top>
-          <div v-if="layer==='access'" class="access-key">
-            <span v-if="accessZones.some(zone=>zone.fill)" class="area-key">{{ui.travelArea}}</span>
-            <span v-if="accessZones.some(zone=>zone.sliding)" class="slide-key">{{ui.sliding}}</span>
-          </div>
+          <section v-if="layer==='access'" class="access-key" data-viewer-control :aria-label="ui.access">
+            <div class="access-mode" role="group" :aria-label="ui.travelArea">
+              <button data-access="all" :aria-pressed="!filtered" @click="filterAccess(false)">{{ui.allZones}}</button>
+              <button data-access="selected" :aria-pressed="filtered" @click="filterAccess(true)">
+                {{ui.byObject}}<template v-if="filtered"> · {{accessObjects.size}}</template>
+              </button>
+              <button v-if="accessOwner" :aria-label="ui.close" @click="accessOwner=''">×</button>
+              <button v-else-if="filtered&&accessObjects.size" :aria-label="ui.clear" @click="choose('')">×</button>
+            </div>
+            <details v-if="accessTitle" class="access-gaps" open>
+              <summary>
+                <strong>{{accessTitle}}</strong>
+                <template v-if="overlaps.length>1"> · {{overlaps.indexOf(accessOwner)+1}}/{{overlaps.length}}</template>
+              </summary>
+              <small>{{ui.planGaps}}</small>
+              <div v-for="g in gaps" :key="g.id" :data-gap="g.id">
+                <span>{{text(nodes.get(g.id)!.name)}}</span><b :style="{color:g.color}">{{g.label}}</b>
+              </div>
+              <span v-if="!gaps.length">{{ui.noNeighbors}}</span>
+            </details>
+            <div v-else class="access-hint">
+              <span v-if="filtered&&!accessObjects.size">{{ui.pickFurniture}}</span>
+              <template v-else>
+                <span v-if="shownZones.some(zone=>zone.fill)" class="area-key">{{ui.travelArea}}</span>
+                <span v-if="shownZones.some(zone=>zone.sliding)" class="slide-key">{{ui.sliding}}</span>
+                <span>{{ui.pickZone}}</span>
+              </template>
+            </div>
+          </section>
           <div class="project-nav" data-viewer-control>
             <button v-if="root||focus" class="project-back" :aria-label="ui.back" :title="ui.back" @click="back">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>

@@ -42,6 +42,23 @@ export function placeCaption(occupied:Rect[],width:number,height:number,anchor:V
   return [left+w/2,top+h/2]
 }
 
+/** Попадание в заливку или линию в текущей проекции, включая совпадающие контуры. */
+export function traceHits(canvas:HTMLCanvasElement,engine:DesignEngine,traces:Trace[],at:Vec2,touch:boolean){
+  const ctx=canvas.getContext('2d')!,hits=new Set<string>()
+  ctx.save()
+  ctx.resetTransform()
+  ctx.lineWidth=touch?16:8
+  ctx.lineCap='round'
+  for(const {owner,points} of traces){
+    if(!owner||points.length<2||hits.has(owner))continue
+    const path=new Path2D()
+    for(const point of points)path.lineTo(...engine.renderer.project(point)!)
+    if(ctx.isPointInPath(path,...at)||ctx.isPointInStroke(path,...at))hits.add(owner)
+  }
+  ctx.restore()
+  return [...hits]
+}
+
 export function drawTraces(ctx:CanvasRenderingContext2D,engine:DesignEngine,traces:Trace[],scale=1,occupied?:Rect[]){
   ctx.save()
   const project=(p:Vec3)=>engine.renderer.project(p)!
