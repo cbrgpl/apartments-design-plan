@@ -35,7 +35,7 @@ const strings={
   title:['Квартира','Apartment'],technical:['Уровни и измерения','Levels and measurements'],layers:['Слои и измерения','Layers and measurements'],
   filter:['Фильтр','Filter'],allRooms:['Комнаты и схемы','Rooms and drawings'],roster:['Список','List'],location:['Положение','Location'],
   assumptions:['Допущения','Assumptions'],precision:['Округление','Rounding'],unitNote:['Размеры в миллиметрах','Dimensions in millimetres'],
-  controls:['Управление','Controls'],zoom:['Масштаб','Zoom'],pose:['Ракурсы','Views'],review:['Проверка','Review'],
+  controls:['Управление','Controls'],zoom:['Масштаб','Zoom'],overview:['Обзор','Overview'],review:['Проверка','Review'],
   service:['Доступ','Access'],storage:['Хранение','Storage'],plumbing:['Трубы и доступ','Pipes and access'],lighting:['Свет','Lighting'],
   robot:['Робот','Robot'],route:['Маршрут','Route'],level:['Уровень','Level'],fronts:['Фасады','Fronts'],angle:['Угол','Angle'],
   exampleOnly:['Эскиз. Требуются обмеры и паспорта оборудования.','Study only. Verify measurements and equipment specifications.']

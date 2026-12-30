@@ -49,6 +49,7 @@ const breadcrumbs=computed(()=>{
   return id?engine.value?.scene.index?.path(id).filter(key=>nodes.value.has(key))??[]:[]
 })
 const target=computed(()=>nodes.value.get(selection.value[0]??root.value??''))
+const description=computed(()=>target.value?project.details[target.value.id]??target.value.note:undefined)
 const isolated=computed(()=>root.value?nodes.value.get(root.value):undefined)
 const model=computed(()=>{
   const id=isolated.value?.modelId
@@ -58,10 +59,10 @@ const open=ref(params.value.get('unfolded')==='1'||params.value.get('sofa')==='o
 const width=ref(plan.parameters.width),depth=ref(plan.parameters.depth)
 const traces=shallowRef<Trace[]>([])
 const sheetLabels=ref(true)
-const extraPanels=computed(()=>root.value?project.guides?.sections[root.value]??[]:
+const extraPanels=computed(()=>root.value?project.guides?.sections[root.value]?.filter(key=>key!=='pose')??[]:
   focus.value===project.guides?.bath.room&&focus.value?['plumbing']:focus.value===project.guides?.robot.room&&focus.value?['robot']:
   focus.value===project.guides?.portal.hall&&focus.value?['service']:[])
-const tabs=computed(()=>root.value?['structure','details','remarks',...extraPanels.value]:['rooms','roster','levels','notes',...extraPanels.value])
+const tabs=computed(()=>root.value?['overview','remarks',...extraPanels.value]:['rooms','roster','levels','notes',...extraPanels.value])
 const stats=computed(()=>engine.value&&scene.value&&project.guides&&current.value.sheet?
   sheetMetrics(engine.value,scene.value,project.guides,current.value.sheet,language.locale==='en'):[])
 const sheet=computed(()=>project.sheets.find(s=>s.id===current.value.sheet))
@@ -190,7 +191,7 @@ function fail(error:unknown){
 function sync(){
   url.value=new URL(location.href)
   const state=current.value
-  panel.value=state.panel??(state.root?'structure':state.focus?'roster':'rooms')
+  panel.value=state.panel==='pose'?'overview':state.panel??(state.root?'overview':state.focus?'roster':'rooms')
   hidden.value=[]
   query.value=''
   expanded.value.clear()
@@ -351,6 +352,20 @@ function keydown(e:KeyboardEvent){
   else if(selection.value.length)choose('')
   else back()
 }
+// Сохранённые ссылки на ракурсы открывают обзор с заданной камерой.
+watch([engine,current],async([e,state],_,cleanup)=>{
+  if(!e||state.panel!=='pose'||!state.root)return
+  const cameras=project.guides?.cameras[state.root]
+  const camera=cameras?.[state.preset??0]??cameras?.[0]
+  if(!camera)return
+  await nextTick()
+  if(current.value!==state||engine.value!==e)return
+  const previous=e.camera.snapshot()
+  cleanup(()=>e.camera.restore(previous))
+  e.camera.setView('front')
+  e.camera.orbit(camera.a*Math.PI/180,camera.b)
+  e.camera.fit(undefined,1.25)
+})
 watch([engine,()=>panel.value==='sheets'?sheet.value:undefined,()=>current.value.figure,scene,()=>language.locale],async([e,page,i,document],_,cleanup)=>{
   if(!e||!page||i===undefined||!document||!project.guides)return
   // Снимаем настройки листа до перехода Viewer, применяем новые после перехода.
@@ -455,7 +470,21 @@ onBeforeUnmount(()=>{
             <span>{{text(r.name)}}</span><small>{{area(r.areaM2)}}</small>
           </button>
         </template>
-        <template v-if="panel==='structure'||panel==='roster'||panel==='allRooms'">
+        <template v-if="panel==='overview'">
+          <template v-if="description||model">
+            <div class="meta">
+              <h2>{{ui.details}}</h2>
+              <small v-if="model">{{ui.source}} · {{model.project.revision}}</small>
+            </div>
+            <p v-if="description">{{text(description)}}</p>
+            <details v-if="model?.project.assumptions?.length" :key="root">
+              <summary>{{ui.assumptions}} ({{model.project.assumptions.length}})</summary>
+              <p v-for="s in model.project.assumptions" :key="s">{{text(s)}}</p>
+            </details>
+          </template>
+          <h2>{{ui.structure}}</h2>
+        </template>
+        <template v-if="panel==='overview'||panel==='roster'||panel==='allRooms'">
           <div v-if="layer==='connections'" class="connection-list">
             <button v-for="point in connections" :key="point.id" @click="choose(point.id)">{{text(point.name)}} · Z {{Math.round(point.z*10)/10}} {{ui.units}}</button>
           </div>
@@ -505,14 +534,6 @@ onBeforeUnmount(()=>{
           </form>
         </template>
         <Remarks v-if="panel==='remarks'&&isolated" :key="isolated.id" :root="isolated" :project="project" :nodes="nodes" :ui="ui" :text="text" @select="choose"/>
-        <template v-if="panel==='details'&&target">
-          <p>{{text(project.details[target.id]??target.note??'')}}</p>
-          <p v-if="target.modelId&&data">
-            {{ui.source}} · {{data.models[target.modelId].project.revision}}
-          </p>
-          <h3>{{ui.assumptions}}</h3>
-          <p v-for="s in data?.models[target.modelId??'']?.project.assumptions" :key="s">{{text(s)}}</p>
-        </template>
         <template v-if="sheet&&panel==='sheets'">
           <h2>{{text(sheet.name)}}</h2>
           <button v-for="(figure,i) in sheet.figures" :key="i" :aria-pressed="current.figure===i" @click="jump(sheetHash(sheet,i))">{{text(figure.title)}}</button>
@@ -528,7 +549,6 @@ onBeforeUnmount(()=>{
       <footer class="side-foot">
         <div class="action-row">
           <button v-if="(!root||root==='sofa')&&project.registry.some(p=>p.unfolded)" data-sofa @click="switchSofa">{{open?ui.day:ui.night}}</button>
-          <button v-if="root" @click="view('front')">{{ui.front}}</button>
           <button v-if="sheet&&panel==='sheets'" data-labels :aria-pressed="sheetLabels" @click="sheetLabels=!sheetLabels;mobile=false">{{ui.labels}}</button>
           <button v-else-if="!root" data-labels :aria-pressed="labels" @click="labels=!labels;mobile=false">{{ui.labels}}</button>
           <button id="showLog" aria-controls="versionLog" :aria-expanded="historyShown" @click="historyShown?historyPanel?.close():historyOpen()">{{ui.versions}}</button>

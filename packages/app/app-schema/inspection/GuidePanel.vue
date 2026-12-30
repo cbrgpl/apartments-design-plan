@@ -18,7 +18,6 @@ const changes=ref(0)
 const modes=['slide','lift','swing','fold']
 const example=ref(true),angle=ref(45),power=ref([100,100,100]),drain=ref(0),branch=ref(-1)
 const inlet=ref(g.bath.inlet),offset=ref(g.bath.offset),toilet=ref(props.scene.plan.connections.find(p=>p.id===g.bath.toilet)?.z??0)
-const cameras=scope?g.cameras[scope]??[]:[]
 const moves=[...index.movements.keys()].map(id=>index.nodes.get(id)!).filter(n=>scope?n.instanceId===scope:n.id===g.portal.platform)
 const active=computed(()=>moves.find(m=>props.selected&&index.path(props.selected.id).includes(m.id))??moves[0])
 const slides=moves.filter(m=>m.motion&&'offset' in m.motion&&m.motion.offset[0]!==0)
@@ -58,12 +57,6 @@ function trace(){
   emit('traces',traces)
 }
 function view(){
-  if(panel==='pose'&&cameras.length){
-    const camera=cameras[preset.value]??cameras[0]
-    e.camera.setView('front')
-    e.camera.orbit(camera.a*Math.PI/180,camera.b)
-    e.camera.fit(undefined,1.25)
-  }
   if(panel==='levels'&&scope==='cats'){
     const group=g.cat[preset.value]??g.cat[0]
     const parts=group.members.map(id=>e.scene.bounds(id))
@@ -109,7 +102,7 @@ onBeforeUnmount(()=>{
   if(!original||e.scene.index!==original.index||e.scene.root!==unit?.id)return
   if(panel==='robot')e.scene.region(g.robot.room)
   if(original.platform!==undefined)e.motion.move(g.portal.platform,original.platform)
-  if(['levels','pose','plumbing','lighting'].includes(panel)||lift.value||panel==='service'&&scope==='kitchen')e.camera.restore(original.camera)
+  if(['levels','plumbing','lighting'].includes(panel)||lift.value||panel==='service'&&scope==='kitchen')e.camera.restore(original.camera)
   e.clipping.set(original.cut);e.renderer.setStyle(original.style)
 })
 </script>
@@ -117,14 +110,6 @@ onBeforeUnmount(()=>{
 <template>
   <div class="guide-panel">
     <h2>{{ui[panel]}}</h2>
-    <template v-if="panel==='pose'&&cameras.length">
-      <select v-model.number="preset" :aria-label="ui.pose">
-        <option v-for="(camera,i) in cameras" :key="i" :value="i">{{text(camera.name)}}</option>
-      </select>
-      <strong>{{text(cameras[preset].title)}}</strong>
-      <p>{{text(cameras[preset].description)}}</p>
-      <button v-for="id in cameras[preset].pins" :key="id" @click="emit('select',id)">{{label(id)}}</button>
-    </template>
     <template v-if="panel==='lighting'">
       <button v-for="(values,key) in g.lighting" :key="key" :aria-pressed="values.join()===power.join()" @click="power=[...values]">{{text(key)}}</button>
       <label v-for="(id,i) in g.lightRefs" :key="id">{{label(id)}} · {{power[i]}}%
@@ -166,7 +151,7 @@ onBeforeUnmount(()=>{
     <template v-if="panel==='service'&&scope==='kitchen'">
       <button v-for="(slice,i) in g.slices" :key="i" :aria-pressed="preset===i" @click="preset=i">{{text(String(slice[0]))}}</button>
     </template>
-    <template v-if="moves.length&&['storage','service','pose'].includes(panel)">
+    <template v-if="moves.length&&['storage','service'].includes(panel)">
       <h3>{{ui.moving}}</h3>
       <select :value="active?.id" :aria-label="ui.moving" @change="emit('select',($event.target as HTMLSelectElement).value)">
         <option v-for="item in moves" :key="item.id" :value="item.id">{{text(item.name)}}</option>
