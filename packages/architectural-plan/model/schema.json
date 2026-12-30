@@ -1,0 +1,162 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Architectural Plan v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format","version","units","id","name","parameters","formulas","vertices","rooms","walls","openings","furniture","connections"],
+  "properties": {
+    "format": {"const": "architectural-plan"},
+    "version": {"const": "2"},
+    "units": {"const": "mm"},
+    "id": {"$ref": "#/definitions/id"},
+    "name": {"type": "string"},
+    "parameters": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/definitions/name"},
+      "additionalProperties": {"type": "number"}
+    },
+    "formulas": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/definitions/name"},
+      "additionalProperties": {"$ref": "#/definitions/expr"}
+    },
+    "bindings": {
+      "type":"object", "propertyNames":{"$ref":"#/definitions/name"},
+      "additionalProperties":{
+        "type":"object","additionalProperties":false,"required":["instanceRef","property"],
+        "properties":{
+          "instanceRef":{"$ref":"#/definitions/id"},
+          "property":{"enum":["width","depth","height","xMin","xMax","yMin","yMax","zMin","zMax"]}
+        }
+      }
+    },
+    "fixtures": {"type":"array","items":{
+      "type":"object","additionalProperties":false,"required":["id","name","layer","kind","parts"],
+      "properties":{
+        "id":{"$ref":"#/definitions/id"},"name":{"type":"string"},"roomRef":{"$ref":"#/definitions/id"},
+        "kind":{"$ref":"#/definitions/id"},"layer":{"$ref":"#/definitions/id"},
+        "note":{"type":"string"},"hideWhenOpen":{"$ref":"#/definitions/id"},
+        "parts":{"type":"array","minItems":1,"items":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"number"}}}
+      }
+    }},
+    "vertices": {"type": "array", "items": {"$ref": "#/definitions/vertex"}},
+    "rooms": {"type": "array", "items": {"$ref": "#/definitions/room"}},
+    "walls": {"type": "array", "items": {"$ref": "#/definitions/wall"}},
+    "openings": {"type": "array", "items": {"$ref": "#/definitions/opening"}},
+    "furniture": {"type": "array", "items": {"$ref": "#/definitions/furniture"}},
+    "connections": {"type": "array", "items": {"$ref": "#/definitions/connection"}}
+  },
+  "definitions": {
+    "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z_0-9]*$"},
+    "id": {"type": "string", "pattern": "\\S"},
+    "expr": {
+      "description": "Числовой литерал или строка по грамматике выражений Architectural Plan v2.",
+      "oneOf": [{"type": "number"}, {"type": "string", "pattern": "\\S", "maxLength": 4096}]
+    },
+    "point": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"$ref": "#/definitions/expr"}
+    },
+    "vertex": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id","at"],
+      "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "at": {"$ref": "#/definitions/point"}
+      }
+    },
+    "room": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id","name","outline","floor","ceiling"],
+      "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "name": {"type": "string"},
+        "labelAt": {"$ref":"#/definitions/point"},
+        "outline": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 3, "uniqueItems": true},
+        "floor": {"$ref": "#/definitions/expr"},
+        "ceiling": {"$ref": "#/definitions/expr"}
+      }
+    },
+    "wall": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id","name","startRef","endRef","thickness","bottom","height"],
+      "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "name": {"type": "string"},
+        "startRef": {"$ref": "#/definitions/id"},
+        "endRef": {"$ref": "#/definitions/id"},
+        "thickness": {"$ref": "#/definitions/expr"},
+        "bottom": {"$ref": "#/definitions/expr"},
+        "height": {"$ref": "#/definitions/expr"},
+        "materialRef": {"$ref": "#/definitions/id"},
+        "loadBearing": {"type": "boolean"}
+      }
+    },
+    "opening": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id","name","kind","wallRef","offset","width","bottom","height"],
+      "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "name": {"type": "string"},
+        "kind": {"enum": ["window","door","passage"]},
+        "swing": {
+          "type":"object","additionalProperties":false,"required":["hinge","side"],
+          "properties":{"hinge":{"enum":["start","end"]},"side":{"enum":["left","right"]}}
+        },
+        "wallRef": {"$ref": "#/definitions/id"},
+        "offset": {"$ref": "#/definitions/expr"},
+        "width": {"$ref": "#/definitions/expr"},
+        "bottom": {"$ref": "#/definitions/expr"},
+        "height": {"$ref": "#/definitions/expr"}
+      }
+    },
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind","at","rotation"],
+          "properties": {
+            "kind": {"const": "free"},
+            "at": {"$ref": "#/definitions/point"},
+            "rotation": {"$ref": "#/definitions/expr"}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind","wallRef","side","offset","gap"],
+          "properties": {
+            "kind": {"const": "wall"},
+            "wallRef": {"$ref": "#/definitions/id"},
+            "side": {"enum": ["left","right"]},
+            "offset": {"$ref": "#/definitions/expr"},
+            "gap": {"$ref": "#/definitions/expr"}
+          }
+        }
+      ]
+    },
+    "furniture": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id","name","roomRef","anchor","elevation","modelRef"],
+      "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "name": {"type": "string"},
+        "roomRef": {"$ref": "#/definitions/id"},
+        "anchor": {"$ref": "#/definitions/anchor"},
+        "elevation": {"$ref": "#/definitions/expr"},
+        "modelRef": {"$ref": "#/definitions/id"}
+      }
+    },
+    "connection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id","name","roomRef","anchor","elevation","system"],
+      "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "name": {"type": "string"},
+        "roomRef": {"$ref": "#/definitions/id"},
+        "anchor": {"$ref": "#/definitions/anchor"},
+        "elevation": {"$ref": "#/definitions/expr"},
+        "system": {"enum": ["power","water","drain","ventilation"]}
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "format": "architectural-plan",
+  "version": "2",
+  "units": "mm",
+  "id": "demo",
+  "name": "Учебная комната",
+  "parameters": {"width": 3600, "depth": 3000, "height": 2700, "wall": 160},
+  "formulas": {
+    "center": "$width / 2",
+    "axis": "-$wall / 2",
+    "doorOffset": "$width - 1000"
+  },
+  "vertices": [
+    {"id": "a", "at": [0, 0]},
+    {"id": "b", "at": ["$width", 0]},
+    {"id": "c", "at": ["$width", "$depth"]},
+    {"id": "d", "at": [0, "$depth"]},
+    {"id": "n1", "at": [0, "$axis"]},
+    {"id": "n2", "at": ["$width", "$axis"]}
+  ],
+  "rooms": [
+    {"id": "room", "name": "Кабинет", "outline": ["a", "b", "c", "d"], "floor": 0, "ceiling": "$height"}
+  ],
+  "walls": [
+    {"id": "north", "name": "Перегородка", "startRef": "n1", "endRef": "n2", "thickness": "$wall", "bottom": 0, "height": "$height"}
+  ],
+  "openings": [
+    {"id": "door", "name": "Дверь", "kind": "door", "wallRef": "north", "offset": "$doorOffset", "width": 800, "bottom": 0, "height": 2100}
+  ],
+  "furniture": [
+    {"id": "desk1", "name": "Стол", "modelRef": "desk", "roomRef": "room", "elevation": 0,
+     "anchor": {"kind": "wall", "wallRef": "north", "side": "right", "offset": "$center", "gap": 20}}
+  ],
+  "connections": [
+    {"id": "outlet", "name": "Розетка", "system": "power", "roomRef": "room", "elevation": 900,
+     "anchor": {"kind": "wall", "wallRef": "north", "side": "right", "offset": "$center", "gap": 0}}
+  ]
+}
