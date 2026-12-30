@@ -56,11 +56,6 @@ export function furnishCabinet({id,span:w,depth:d,box,rows}:Cabinet,add:Furnishi
     add([50,top-150,200,100,top-100,350],0xffd593,'light')
     return
   }
-  if(id==='hood'){
-    add([200,bottom+50,100,400,top-50,250],metal,'metal')
-    for(const y of [bottom+100,top-150])add([150,y,50,450,y+50,300],iron,'metal')
-    return
-  }
   if(id==='sink'){
     add([100,top-200,150,500,top-50,450],metal,'metal')
     add([250,top-450,300,350,top-200,400],cream,'metal')

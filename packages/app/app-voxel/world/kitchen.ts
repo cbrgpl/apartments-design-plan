@@ -30,25 +30,23 @@ export function furnishKitchen({kind,bounds,color,add,light}:Furnishing,cuts?:nu
     case 'kGap':
     case 'cab':
     case 'duct06':{
-      const upper=kind==='duct06'||kind==='cab'&&y>0
-      const start=upper?y:100
-      if(!upper)metal([x,z+100,0,X,Z,100],ink)
-      add([x,z+50,start,X,Z,Y],0x724530)
-      add([x,z,start,X,z+50,Y],color)
-      const pulls=cuts?cuts.slice(1):[upper?start+100:Y]
+      const upper=y>100
+      add([x,z+50,y,X,Z,Y],0x724530)
+      add([x,z,y,X,z+50,Y],color)
+      const pulls=cuts?cuts.slice(1):[upper?y+100:Y]
       for(const h of pulls){
         metal([x,z,h-50,X,z+50,h],0x382d2d)
         metal([x+100,z-50,h-50,X-100,z,h],brass)
       }
-      if(upper)for(const a of [x,X-50])add([a,z,start,a+50,z+50,Y],0x9d7046)
+      if(upper)for(const a of [x,X-50])add([a,z,y,a+50,z+50,Y],0x9d7046)
       break
     }
     case 'dish':
-      metal([x,z+50,0,X,Z,250],0x51535b)
-      add([x,z,100,X,z+50,250],0x20554d)
-      metal([x,Z-50,250,X,Z,Y],0x667078)
-      for(const a of [x,X-50])metal([a,z+50,250,a+50,Z,Y],0x889398)
-      for(const h of [300,600]){
+      metal([x,z+50,y,X,Z,300],0x51535b)
+      add([x,z,y,X,z+50,300],0x20554d)
+      metal([x,Z-50,300,X,Z,Y],0x667078)
+      for(const a of [x,X-50])metal([a,z+50,300,a+50,Z,Y],0x889398)
+      for(const h of [350,650]){
         metal([x+50,z+100,h,X-50,Z-50,h+50],0x6f8585)
         for(let a=x+100;a<X-50;a+=100)metal([a,z+100,h+50,a+50,z+150,h+100],0xb1bcbc)
       }
@@ -56,8 +54,7 @@ export function furnishKitchen({kind,bounds,color,add,light}:Furnishing,cuts?:nu
     case 'oven':
     case 'micro06':{
       if(Z-z<300)break
-      const oven=kind==='oven'
-      const h=oven?100:y
+      const h=y
       metal([x,z,y,X,Z,Y])
       metal([x+50,z-50,h+50,X-50,z,Y-150],ink)
       metal([x+100,z-50,h+100,X-100,z,h+150],0x60444b)
@@ -83,13 +80,13 @@ export function furnishKitchen({kind,bounds,color,add,light}:Furnishing,cuts?:nu
       glow([x+50,z,y-50,X-50,z+50,y])
       break
     case 'workLight':
-      glow([x,3600,1450,X,3650,1500])
-      for(let a=x+300;a<X;a+=600)light(a,3500,1360,.68,1,.49,.18)
+      glow([x,3600,1550,X,3650,1600])
+      for(let a=x+300;a<X;a+=600)light(a,3500,1460,.68,1,.49,.18)
       break
     case 'kTop':
       add(bounds,color)
-      add([x,z,850,X,z+50,900],0xc0895b)
-      for(let h=900;h<1500;h+=100){
+      add([x,z,950,X,z+50,1000],0xc0895b)
+      for(let h=1000;h<1600;h+=100){
         for(let a=x;a<X;a+=50){
           const brick=Math.floor((a-x+(h%200?100:0))/250)
           const tint=[0xb36d57,0x864435,0x995443,0xb97551][(brick+h/100)%4]
@@ -97,37 +94,36 @@ export function furnishKitchen({kind,bounds,color,add,light}:Furnishing,cuts?:nu
         }
       }
       for(let i=0;i<5;i++){
-        const a=3650+i*100,h=1050+(i%3)*50
-        stone([a,3750,900,a+100,3850,h],[0x679452,0xa13e27,0xd4944b][i%3])
+        const a=3650+i*100,h=1150+(i%3)*50
+        stone([a,3750,1000,a+100,3850,h],[0x679452,0xa13e27,0xd4944b][i%3])
         metal([a,3750,h,a+100,3850,h+50],brass)
       }
       break
     case 'hob':
-      metal([x,z,900,X,Z,950],ink)
-      for(const a of [3000,3300])for(const b of [3550,3800]){
-        rounded([a-100,b-100,950,a+100,b+100,1000],0x84616a,'metal')
-        metal([a-50,b-50,950,a+50,b+50,1000],0x262232)
+      metal([x,z,1000,X,Z,1050],ink)
+      for(const a of [2700,3000])for(const b of [3550,3800]){
+        rounded([a-100,b-100,1050,a+100,b+100,1100],0x84616a,'metal')
+        metal([a-50,b-50,1050,a+50,b+50,1100],0x262232)
       }
       break
     case 'sink':
-      metal([x,z,900,X,Z,950],0xb2bdc0)
-      metal([x+50,z+50,900,X-50,Z-50,950],0x495d68)
-      metal([x+250,z+150,900,x+300,z+200,950],ink)
+      metal([x,z,1000,X,Z,1050],0xb2bdc0)
+      metal([x+50,z+50,1000,X-50,Z-50,1050],0x495d68)
+      metal([x+250,z+150,1000,x+300,z+200,1050],ink)
       break
     case 'tap':
-      metal([x,Z-50,900,x+50,Z,1250],brass)
-      metal([x,z,1200,x+50,Z,1250],brass)
-      metal([x,z,1150,x+50,z+50,1200],brass)
-      metal([x+50,Z-50,950,x+100,Z,1050],brass)
+      metal([x,Z-50,1000,x+50,Z,1350],brass)
+      metal([x,z,1300,x+50,Z,1350],brass)
+      metal([x+50,Z-50,1050,x+100,Z,1150],brass)
       break
     case 'kettle06':
-      rounded([x,z,900,X,Z,950],ink,'metal')
-      rounded([x,z,950,X-50,Z,1150],color,'metal')
-      metal([x+50,z+50,1150,X-100,Z-50,1200],iron)
-      metal([x-50,z+50,1050,x+50,z+100,1100],brass)
-      metal([x-50,z+50,1100,x,z+100,1150],ink)
-      for(const h of [950,1100])metal([X-50,z+50,h,X+50,z+100,h+50],iron)
-      metal([X,z+50,1000,X+50,z+100,1100],iron)
+      rounded([x,z,1000,X,Z,1050],ink,'metal')
+      rounded([x,z,1050,X-50,Z,1250],color,'metal')
+      metal([x+50,z+50,1250,X-100,Z-50,1300],iron)
+      metal([x-50,z+50,1150,x+50,z+100,1200],brass)
+      metal([x-50,z+50,1200,x,z+100,1250],ink)
+      for(const h of [1050,1200])metal([X-50,z+50,h,X+50,z+100,h+50],iron)
+      metal([X,z+50,1100,X+50,z+100,1200],iron)
       break
     case 'coffee06':
       metal([x,z+150,y,X,Z,Y],ink)

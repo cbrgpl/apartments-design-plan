@@ -176,7 +176,7 @@ export function litVoxels({grid,lights}:ReturnType<typeof voxelize>,inside:boole
     let circuit=room
     if(type===kindId.light){
       // Индикация техники и подсветка холодильника не зависят от общего света.
-      if(room===4 && pz>=iz(3200))circuit=px>=ix(1650) && py>=iy(1450) && py<=iy(1550)?5:0
+      if(room===4 && pz>=iz(3200))circuit=px>=ix(1650) && py>=iy(1550) && py<=iy(1650)?5:0
       if(room===3 && pz<=iz(-2500))circuit=0
     }else if(lr)data[base+11]=255*work/lr
     data[base+3]=circuit*16+type

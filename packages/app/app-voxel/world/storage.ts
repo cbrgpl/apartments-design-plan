@@ -42,38 +42,37 @@ export function storageUnits(parts:Part[]){
   const drawer=(label:string,travel:number,to?:number)=>({type:'drawer' as const,label,travel,...(to===undefined?{}:{to})})
   const sea=0x488982,pale=0xedd3a4
 
-  // Кухня. Деление ящиков и вылеты из kitchenBlocks и схемы открывания.
+  // Кухня. Секции и ходы по плану 06cq r02.
   const kitchen=(kind:string,x:number)=>take(4,kind,b=>b[0]===x)
   const fridge=take(4,'fridge'),oven=take(4,'oven')
   unit(fridge,'fridge','Холодильник','-z',[
     {to:650,hinge:'left',label:'Морозилка'},{hinge:'left'}
   ],0x627075,fridge.find(p=>p.box[2]===0)?.box)
-  unit(oven,'oven','Духовка','-z',[{type:'oven',travel:550}],0x3b3944,oven.find(p=>p.box[2]===0)?.box)
+  unit(oven,'oven','Духовка','-z',[{type:'oven',travel:550}],0x3b3944,oven[0]?.box)
   // Боковины пенала толщиной 18 мм вошли в корпуса, чтобы не перекрывать проём на сетке 50 мм.
   const column=take(4,'mwBoard')
   if(column.length){
     const [x,z,,X,Z]=bounds(column)
     for(const p of column)skip.add(p)
-    unit(kitchen('cab',1078).filter(p=>!p.box[2]),'pantry','Пенал','-z',[
-      drawer('Запасы',450,390),drawer('Посуда',450,790),drawer('Мелочи',450)
-    ],pale,[x,z,0,X,Z,1180])
+    unit(kitchen('cab',1078).filter(p=>p.box[2]===100),'pantry','Пенал','-z',[
+      drawer('Запасы',450,280),drawer('Посуда',450)
+    ],pale,[x,z,100,X,Z,560])
     unit(take(4,'micro06'),'microwave','Микроволновая печь','-z',[{hinge:'right'}],0x3b3944,[x,z,1180,X,Z,1620])
-    unit(kitchen('cab',1078).filter(p=>p.box[2]>0),'pantry-top','Шкаф над СВЧ','-z',[{}],pale,[x,z,1620,X,Z,2550])
+    unit(kitchen('cab',1078).filter(p=>p.box[2]===1620),'pantry-top','Шкаф над СВЧ','-z',[{hinge:'right'}],pale,[x,z,1620,X,Z,2550])
   }
   for(const [x,id,title,labels] of [
-    [1660,'boards','Хранение',['Доски и противни','Хранение','Мелочи']],
-    [2260,'cookware','Рабочие ящики',['Сковороды','Кастрюли','Приборы и ножи']]
+    [1660,'boards','Рабочие ящики',['Доски и противни','Хранение','Приборы и ножи']],
+    [2560,'cookware','Тумба под варочной панелью',['Сковороды','Кастрюли']]
   ] as const){
     const parts=kitchen('kBase',x)
     unit(parts,id,title,'-z',labels.map((label,i)=>drawer(label,450,parts[0]?.cuts?.[i+1])))
   }
   unit(take(4,'kGap'),'cargo','Корзина для ПММ','-z',[drawer('Средства для ПММ',470)])
-  unit(kitchen('kBase',4360),'sink','Тумба под мойкой','-z',[{hinge:'left'}])
-  for(const [x,id,label] of [[1660,'cups','Кружки'],[2260,'cooking','Для готовки'],[3460,'spices','Специи'],
-    [3760,'plates','Тарелки'],[4360,'drying','Сушка']] as const){
-    unit(kitchen('cab',x),id,label,'-z',[{hinge:x===4360?'left':'right'}])
+  unit(kitchen('kBase',4160),'sink','Тумба под мойкой','-z',[{count:2}])
+  for(const [x,id,label,count] of [[1660,'cups','Кружки',2],[3760,'spices','Специи',1],
+    [3160,'plates','Тарелки',2],[4160,'drying','Сушка',2]] as const){
+    unit(kitchen('cab',x),id,label,'-z',[count===1?{hinge:'right'}:{count}])
   }
-  unit(take(4,'duct06'),'hood','Доступ к воздуховоду')
 
   // Прихожая. В плане каждая деталь короба и фасада записана отдельным блоком.
   unit([...take(9,'robotKit'),...take(9,'built',b=>b[2]<1120)],'entry-drawers','Ящики над станцией','-z',[

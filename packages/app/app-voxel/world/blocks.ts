@@ -1,6 +1,6 @@
 import type {VoxelProject} from './project'
 
-// Согласованный снимок 06cp · 269e0d06d3d5, сценарий c9f02784018f.
+// Согласованный план 06cp · 06cq r02 · R05.05, d1702dd27e6c.
 
 
 export interface Part {
@@ -22,7 +22,7 @@ export const finish={
 const defaults:Partial<Record<string,keyof typeof finish>>={tech:'slate',water:'linen',pets:'clay',light:'ochre'}
 const materials:Partial<Record<string,keyof typeof finish>>={
   wall:'wall',sill:'sill',lintel:'lintel',pipe:'pipe',window:'window',cab:'pale',built:'pale',
-  kBase:'pine',kGap:'pine',kTop:'pale',dish:'sea',oven:'ink',hob:'ink',hood06:'slate',
+  plinth:'ink',kBase:'pine',kGap:'pine',kTop:'pale',dish:'sea',oven:'ink',hob:'ink',hood06:'slate',
   sink:'slate',fridge:'slate',monitor:'ink',tv:'ink',coffee06:'slate',kettle06:'clay',
   glass:'window',corner:'window',chair:'slate',round:'clay',seat:'sea',pouf:'clay',coupe:'mint',linen:'sea',
   rug:'mint',mat:'clay',lamp:'ochre',chase:'tile',shower:'linen',plant:'clay',bowl:'ochre',
@@ -96,8 +96,8 @@ export function apartmentBlocks({rooms,voxelPlan}:VoxelProject){
       add(parts[0],'pine',room,kind)
       continue
     }
-    if(kind==='kBase'&&parts[0][0]<2860){
-      result.push({box:parts[0],room,kind,color:finish.pine,cuts:baseDrawerCuts06})
+    if(kind==='kBase'&&parts[0][0]<3160){
+      result.push({box:parts[0],room,kind,color:finish.pine,cuts:parts[0][0]===2560?[100,473,865]:baseDrawerCuts06})
       continue
     }
     if(sliding||kind==='loftSlide'){

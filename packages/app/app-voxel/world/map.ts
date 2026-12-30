@@ -28,7 +28,7 @@ export function createHome(parts:Part[],radius=225){
     return [[9225,900+d,100,9250,1300+d],[9250+d,875,100,9650+d,900]]
   }
   const open=mask.slice()
-  mark(open,[3750,2750,250,4350,3350,300],2)
+  mark(open,[3150,2750,300,3750,3350,350],2)
   const grid=(m:Uint8Array)=>floorGrid(m,w,h,Math.ceil(radius/size))
   const maps=[grid(mask),grid(open)]
   function cellAt({x,z}:Point){
@@ -55,15 +55,15 @@ export function createHome(parts:Part[],radius=225){
   }
   place('home','Кухня-гостиная',3300,2040,-.58,4)
   place('fridge','Холодильник',790,2740,0,4)
-  place('stove','Плита',3150,2980,0,4)
+  place('stove','Плита',2860,2980,0,4)
   place('table','Обеденный стол',3530,1310,Math.PI/2,4,[3940,1300,700])
-  place('machine','Посудомойка',4620,3020,-1,4)
+  place('machine','Посудомойка',4020,3020,-1,4)
   place('basin','Раковина в санузле',9100,560,Math.PI/2,7)
   place('desk','Кабинет',2470,-1950,Math.PI/2,3,[3010,-1990,500])
   place('sofa','Диван',1780,1190,Math.PI,4,[1730,1870,500])
   place('bed','Спальня',7975,-775,Math.PI/2,1,[8250,-1550,650])
   place('entry','Входная дверь',6287.5,2737.5,1.69,9)
-  place('sink','Мойка на кухне',4687.5,2862.5,-.052,4)
+  place('sink','Мойка на кухне',4562.5,2862.5,-.052,4)
   place('vacuum','Пылесос',5437.5,2012.5,1.71,6)
   place('washer','Стиральная машина',5540,1970,2.37,6)
   place('balcony','Балкон',412.5,-2412.5,-2.44,11)

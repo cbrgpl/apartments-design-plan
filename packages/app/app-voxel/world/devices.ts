@@ -48,7 +48,7 @@ export function createDevices(scene:T.Scene){
   function update(devices:Record<string,boolean>,inside:boolean,seconds:number){
     solid.count=mist.count=0
     if(inside){
-      if(devices.kitchenTap)stream(4675,3725,950,1150,seconds)
+      if(devices.kitchenTap)stream(4575,3725,1050,1300,seconds)
       if(devices.bathTap)stream(9925,575,900,1050,seconds)
       if(devices.shower)for(let i=0;i<15;i++){
         const a=i*2.4,r=16*Math.sqrt(i)
@@ -58,22 +58,22 @@ export function createDevices(scene:T.Scene){
           box(mist,9650+spread*Math.sin(a),1375+spread*Math.cos(a),2070-fall*1945,10,10,51+96*t,j%3?water:foam)
         }
       }
-      if(devices.hob)for(const x of [3000,3300])for(const z of [3550,3800]){
+      if(devices.hob)for(const x of [2700,3000])for(const z of [3550,3800]){
         for(const side of [-1,1]){
-          box(solid,x+side*66,z,1003,27,100,6,0xff5524)
-          box(solid,x,z+side*66,1003,100,27,6,0xff7124)
+          box(solid,x+side*66,z,1103,27,100,6,0xff5524)
+          box(solid,x,z+side*66,1103,100,27,6,0xff7124)
         }
-        box(solid,x,z,1003,58,58,6,0xf72a10)
+        box(solid,x,z,1103,58,58,6,0xf72a10)
       }
       if(devices.coffee){
-        box(solid,1875,3550,1052,130,84,4,0x643224)
-        box(solid,1875,3530,1077,16,16,46,0xe69043)
-        box(solid,1875,3530,1057,34+9*Math.sin(seconds*12),26,6,0xffcf80)
-        box(solid,1875,3447,1225,116,6,26,0x60e1ac)
+        box(solid,1875,3550,1152,130,84,4,0x643224)
+        box(solid,1875,3530,1177,16,16,46,0xe69043)
+        box(solid,1875,3530,1157,34+9*Math.sin(seconds*12),26,6,0xffcf80)
+        box(solid,1875,3447,1325,116,6,26,0x60e1ac)
       }
       if(devices.kettle)for(let i=0;i<5;i++){
         const t=(seconds*.91+i/5)%1,size=17+25*Math.sin(Math.PI*t)
-        box(mist,2125-63*t+18*Math.sin(9*t),3475+14*Math.sin(15*t),1160+245*t,size,size,19,foam)
+        box(mist,2125-63*t+18*Math.sin(9*t),3475+14*Math.sin(15*t),1260+245*t,size,size,19,foam)
       }
       if(devices.washer){
         box(solid,6247,1600,750,6,144,26,0x55e3ff)

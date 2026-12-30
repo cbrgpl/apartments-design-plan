@@ -26,7 +26,7 @@ export function createFronts(scene:T.Scene,fixtures:ReturnType<typeof apartmentF
     const w=f.size??(unit.face.endsWith('z')?box[3]-box[0]:box[4]-box[1])
     const h=box[5]-box[2]
     const pivot=type==='door' && right?w:0
-    const hinge=type==='switch'?h/2:type==='oven'?100:0
+    const hinge=type==='switch'?h/2:0
     const [x,z,y]=fixturePoint({face:unit.face,box:unit.box??box},(f.u||0)+pivot,box[2]+hinge,0)
     root.position.set((x+500)/cell,(y+250)/cell,(z+3800)/cell)
     root.rotation.y=rotation
@@ -86,10 +86,7 @@ export function createFronts(scene:T.Scene,fixtures:ReturnType<typeof apartmentF
       block(100,500,-42,w-100,550,0,brass)
     }else if(type==='oven'||unit.id==='microwave'){
       const oven=type==='oven',top=oven?hinge+f.travel:h
-      if(oven){
-        block(4,4,0,w-4,hinge,45,ink,true)
-        block(4,top,0,w-4,h-4,45,iron,true)
-      }
+      if(oven)block(4,top,0,w-4,h-4,45,iron,true)
       block(4,hinge+4,0,w-4,top-4,45,iron)
       block(34,hinge+46,-10,w-34,top-132,0,ink)
       block(65,hinge+70,-15,w-65,top-165,-10,0x4b404b)
@@ -134,7 +131,7 @@ export function createFronts(scene:T.Scene,fixtures:ReturnType<typeof apartmentF
           block(74,low+15,80,w-74,low+105,d,iron)
           block(115,low+105,130,w-115,top-120,185,0xadb3b5)
           block(85,top-420,90,w-85,top-200,210,0x38857e)
-        }else if(f.id==='cookware-3-1'){
+        }else if(f.id==='boards-3-1'){
           for(let x=105;x<w-70;x+=80){
             block(x+22,low+15,55,x+32,low+60,d-40,wood)
             block(x-12,low+15,85,x+12,low+38,225,ink)
@@ -143,7 +140,7 @@ export function createFronts(scene:T.Scene,fixtures:ReturnType<typeof apartmentF
           }
         }else if(unit.id==='cookware'){
           for(const x of [185,405]){
-            const y=low+15,b=y+(f.base?115:55)
+            const y=low+15,b=y+(f.base===unit.box[2]?55:115)
             block(x-92,y,110,x+92,b,285,iron)
             block(x-74,b,128,x+74,b+10,267,ink)
             block(x-17,b-26,280,x+17,b,d-25,0x8b5941)

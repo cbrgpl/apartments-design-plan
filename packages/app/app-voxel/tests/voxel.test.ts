@@ -9,16 +9,17 @@ import * as world from '../world'
 const parts=world.apartmentBlocks({rooms,voxelPlan})
 const fixtures=apartmentFixtures(parts)
 const inside=world.voxelize(parts,0,'inside',fixtures)
-test('06cp · открытая штанга, коврик, полка лотка и два одинаковых ряда ящиков',()=>{
+test('06cp · открытая штанга, коврик, полка лотка и ящики кухни 06cq',()=>{
   assert(!fixtures.list.some(f=>f.unit.id==='entry-coats'))
   for(const box of [[5787,3367,696,6747,3917,701],[5780,3635,1965,6754,3665,1995],[6927,1250,772,7583,1550,788]]){
     assert(fixtures.fixedPanels.some(p=>p.box.every((v,i)=>v===box[i])))
   }
-  for(const id of ['boards','cookware'])
-    assert.deepEqual(fixtures.list.filter(f=>f.unit.id===id).map(f=>{
-      assert(f.type==='drawer')
-      return f.top-f.base
-    }),[373,292,200])
+  for(const [id,levels] of [['boards',[100,473,765,965]],['cookware',[100,473,865]],['pantry',[100,280,560]]] as const){
+    const drawers=fixtures.list.filter(f=>f.unit.id===id)
+    assert.deepEqual(drawers.map(f=>[f.base,f.top]),levels.slice(1).map((top,i)=>[levels[i],top]))
+  }
+  assert.deepEqual(fixtures.units.find(u=>u.id==='oven')?.box,[1063,3360,580,1657,3910,1175])
+  assert.deepEqual(parts.find(p=>p.kind==='kTop')?.box,[1660,3360,965,4960,3960,1000])
 })
 test('Воксели · десять комнат, непрерывные полы и три вида макета',()=>{
   assert.equal(rooms.length,10)
@@ -178,10 +179,10 @@ test('Срез и полный макет · опоры мебели, место
   const at=(x:number,z:number,y:number)=>ix(x)+iz(z)*width+iy(y)*plane
   for(const layer of ['cut','full']){
     const {grid}=world.voxelize(parts,0,layer)
-    for(let x=3750;x<4350;x+=50)for(let z=2750;z<3400;z+=50)for(let y=250;y<850;y+=50){
+    for(let x=3150;x<3750;x+=50)for(let z=2750;z<3400;z+=50)for(let y=300;y<900;y+=50){
       assert.equal(grid[at(x,z,y)],0)
     }
-    for(const [x,z,h] of [[4500,1300,950],[4500,1900,950],[3300,3550,1000]]){
+    for(const [x,z,h] of [[4500,1300,950],[4500,1900,950],[3000,3550,1100]]){
       assert(grid[at(x,z,h-50)])
       assert.equal(grid[at(x,z,h)],0)
     }

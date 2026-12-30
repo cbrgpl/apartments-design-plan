@@ -51,7 +51,7 @@ export function apartmentFixtures(parts:Part[]){
   const units:Cabinet[]=[],list:Front[]=[]
   const snap=(n:number)=>Math.round(n/50)*50
   for(const source of raw){
-    const exact=source.rows.every(row=>row.type==='drawer')&&source.id!=='vacuum'
+    const exact=source.rows.every(row=>row.type==='drawer')&&source.id!=='vacuum'||source.id==='oven'
     const box=exact?source.box:source.box.map(snap)
     const [x,z,y,X,Z]=box
     const across=source.face.endsWith('z')
@@ -72,7 +72,7 @@ export function apartmentFixtures(parts:Part[]){
         let obstacle
         if(base<1700){
           if(row.type==='drawer')obstacle=fixtureBox(unit,[u,base,-row.travel,u+size,top,0])
-          if(row.type==='oven')obstacle=fixtureBox(unit,[u,base+100,-row.travel,u+size,base+150,0])
+          if(row.type==='oven')obstacle=fixtureBox(unit,[u,base,-row.travel,u+size,base+50,0])
           if(row.type==='door')obstacle=fixtureBox(unit,[pivot-25,base,-size,pivot+25,top,0])
         }
         list.push({id,label,unit,...motion,u,base,top,size,pivot,right,box,obstacle})
@@ -82,6 +82,11 @@ export function apartmentFixtures(parts:Part[]){
   }
   // На сетке 50 мм стойки перекрыли бы утопленный захват задней створки.
   const fixedPanels:Part[]=[]
+  const hobBase=units.find(u=>u.id==='cookware')
+  if(hobBase){
+    const [x,z,,X,,top]=hobBase.box
+    fixedPanels.push({room:4,kind:'panel',color:hobBase.color,box:[x+18,z,hobBase.rows.at(-1)!.to,X-18,z+16,top]})
+  }
   for(const p of parts){
     if(p.room===9&&['coatBay','coatMat','coat','rail'].includes(p.kind)||
        p.room===8&&p.kind==='rail'&&p.box[2]===772){
@@ -109,7 +114,7 @@ export function apartmentFixtures(parts:Part[]){
   for(const unit of lightSwitches()){
     list.push({id:unit.id,label:unit.label,unit,type:'switch',box:unit.box})
   }
-  list.push({id:'dish',label:'Посудомойка',type:'dish',unit:{room:4,face:'-z'},box:[3750,3350,250,4350,3400,850]})
+  list.push({id:'dish',label:'Посудомойка',type:'dish',unit:{room:4,face:'-z'},box:[3150,3350,300,3750,3400,900]})
   list.push({id:'showerDoor',label:'Створки душевой',type:'partition',unit:{room:7,face:'-z'},box:[9250,875,100,9650,900,2000]})
   const platform=parts.find(p=>p.room===8 && p.kind==='mat')
   const tray=parts.find(p=>p.room===8 && p.kind==='sphere')
