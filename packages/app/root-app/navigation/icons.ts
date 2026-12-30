@@ -4,7 +4,6 @@ export const paths:Record<string,string>={
   cube:'M12 2 3 7v10l9 5 9-5V7Zm0 20V12L3 7m9 5 9-5',
   blocks:'M12 2 7 5v5l5 3 5-3V5ZM7 5l5 3 5-3m-5 3v5L7 16l-5-3 5-3m-5 3v6l5 3 5-3v-6l5 3 5-3-5-3m5 3v6l-5 3-5-3m5-3v6M7 16v6',
   book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
-  file:'M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4',
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   ruler:'M3 16 16 3l5 5L8 21ZM7 12l2 2m1-5 3 3m0-6 2 2',

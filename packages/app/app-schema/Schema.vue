@@ -271,13 +271,6 @@ function jump(hash:string,selected?:string){
   history.pushState({design:true},'',next)
   sync()
 }
-function libraryView(key:string){
-  const next=new URL(location.href)
-  next.searchParams.delete('sheet')
-  next.searchParams.set('view',key)
-  history.replaceState(history.state,'',next)
-  sync()
-}
 function chooseMethod(key:string){
   const next=new URL(location.href)
   next.searchParams.set('model',key)
@@ -338,10 +331,7 @@ function switchSofa(){
   else next.searchParams.delete('lens')
   next.searchParams.delete('sofa')
   next.searchParams.delete('unfolded')
-  if(!open.value){
-    if(page==='library')next.searchParams.set('sofa','open')
-    else next.searchParams.set('unfolded','1')
-  }
+  if(!open.value)next.searchParams.set('unfolded','1')
   history.replaceState(history.state,'',next)
   sync()
 }
@@ -470,7 +460,7 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
-  <component :is="context.navigation" :base="base" :section="catalog??(page==='library'?'library':'plan')" :room="focus" :revision="revision">
+  <component :is="context.navigation" :base="base" :section="catalog??'plan'" :room="focus" :revision="revision">
     <template #actions>
       <div v-if="data&&page!=='demo/plan'&&(!catalog||root)" class="revision-action">
         <button class="review-link" :aria-label="ui.link" :title="data.hash" @click="share">
@@ -503,7 +493,7 @@ onBeforeUnmount(()=>{
           <span>{{ui.draft}} · {{revision}}</span>
           <button class="mobile quiet" :aria-label="ui.close" @click="mobile=false">×</button>
         </div>
-        <h1>{{root?text(nodes.get(root)!.name):room?text(room.name):page==='library'?ui.library:page==='demo/plan'?text(plan.name):ui.layout}}</h1>
+        <h1>{{root?text(nodes.get(root)!.name):room?text(room.name):page==='demo/plan'?text(plan.name):ui.layout}}</h1>
         <p v-if="isolated">{{size(isolated)}}
           <small v-if="engine?.scene.index?.nodes.has(isolated.id)"> · {{ui.floor}} {{engine.scene.bounds(isolated.id).min[2]/10}} {{ui.units}}</small>
         </p>
@@ -519,10 +509,6 @@ onBeforeUnmount(()=>{
           <button v-for="key in breadcrumbs" :key="key" :aria-current="key===target?.id?'step':undefined"
              @click="root&&!engine?.scene.index?.path(key).includes(root)?show(key):choose(key)">{{text(nodes.get(key)!.name)}}</button>
         </nav>
-        <div v-if="page==='library'&&panel==='overview'" class="library-links">
-          <button v-for="id in ['full','kitchen']" :key="id" :data-preview="id" :aria-pressed="(params.get('view')??'full')===id" @click="libraryView(id)">{{id==='full'?ui.all:text('Кухня')}}</button>
-          <a href="viewer.html?v=6">{{ui.editor}} ↗</a><a href="viewer.html?v=6#schemes">{{ui.allRooms}}</a>
-        </div>
         <div v-if="showTree&&!selection.length&&isolated?.instanceId&&targetRoom" class="part-actions">
           <button data-locate @click="locate">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -653,7 +639,7 @@ onBeforeUnmount(()=>{
           <p v-for="s in stats" :key="s"><strong>{{s}}</strong></p>
           <p v-for="(detail,i) in activeSheet.notes" :key="i">{{text(detail)}}</p>
         </template>
-        <div v-if="panel==='overview'&&(sheet||page==='library'||page==='storage06'||page==='viewer'&&!root&&!focus)" class="sheets">
+        <div v-if="panel==='overview'&&(sheet||page==='storage06'||page==='viewer'&&!root&&!focus)" class="sheets">
           <h2 class="group-heading">{{ui.sheets}}</h2>
           <button v-for="(sheet,i) in project.sheets" :key="sheet.id" @click="jump(sheetHash(sheet,0))">{{i+1}} · {{text(sheet.name)}}</button>
         </div>

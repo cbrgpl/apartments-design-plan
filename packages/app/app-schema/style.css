@@ -149,7 +149,6 @@ dialog p{margin-top:12px}
   .expanded .sidebar{overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:64px}
   .side-scroll{flex:1 0 auto;overflow:visible}
 }
-.library-links{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 14px}
 .sidebar .crumbs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin:0 0 6px}
 .sidebar .crumbs button{padding:3px 7px;min-height:29px;font-size:12px;font-weight:500;border:0;background:#f1f6f4}
 .sidebar .crumbs button+button::before{content:"›";color:#647d76}

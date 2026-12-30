@@ -10,10 +10,10 @@ const current=computed(()=>props.section??(props.voxel?'voxels':'walkthrough'))
 const prefix=new URL('.',location.href).href===props.base?'':'../'
 const routes=computed(()=>[
   ['plan','plan','index.html'],['furniture','chair','?page=furniture'],['hardware','book','?page=hardware'],
-  ['walkthrough','cube','walk/index.html'],['voxels','blocks','walk/voxel.html'],['library','file','library.html']
+  ['walkthrough','cube','walk/index.html'],['voxels','blocks','walk/voxel.html']
 ].map(([label,glyph,path])=>{
   const room=props.room??new URLSearchParams(location.search).get('room')
-  const query=room&&label!=='hardware'&&label!=='library'?(path.includes('?')?'&':'?')+'room='+encodeURIComponent(room):''
+  const query=room&&label!=='hardware'?(path.includes('?')?'&':'?')+'room='+encodeURIComponent(room):''
   return {label,glyph,href:prefix+path+query}
 }))
 async function change(event:Event){

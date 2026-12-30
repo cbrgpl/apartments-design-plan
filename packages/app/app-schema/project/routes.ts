@@ -36,7 +36,7 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
   const specified=q.get('selected')
   const saved=specified?find(specified):undefined
   const mode=q.get('lens')
-  const planLens=mode==='access'||mode==='architecture'?mode:undefined
+  const planLens=mode&&['access','architecture','furniture','connections'].includes(mode)?mode:undefined
   if(hash==='plan')return {selected:saved,lens:planLens}
   if(hash.startsWith('room-'))return nodes.get(hash.slice(5))?.role==='room'?{focus:hash.slice(5),selected:saved,lens:planLens}:{error:hash}
   if(hash.startsWith('sheet-')){
@@ -76,12 +76,6 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
     }
     if(preset.panel==='storage')return {...preset,panel:undefined,lens:'opening',view:view as View|undefined}
     return {...preset,view:view as View|undefined}
-  }
-  if(project.page==='library'){
-    const sheet=q.get('sheet')
-    const lens=planLens??(sheet&&['architecture','furniture','connections'].includes(sheet)?sheet:undefined)
-    const kitchen=project.plan.furniture.find(f=>f.modelRef==='kitchen')
-    return {selected:saved,lens,focus:q.get('view')==='kitchen'?kitchen?.roomRef:undefined}
   }
   return {focus:room&&nodes.get(room)?.role==='room'?room:undefined,selected:saved,lens:planLens}
 }

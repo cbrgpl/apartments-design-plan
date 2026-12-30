@@ -8,10 +8,10 @@ const base=new URL(page.includes('/')?'../':'./',location.href).href
 const common={base,language,navigation:Navigation}
 const root=document.querySelector<HTMLElement>('#app,#walk,#voxel,#album')!
 const section=page==='walk/index'?'walkthrough':page==='walk/voxel'?'voxels':
-  page==='library'?'library':page==='storage06'?'album':new URLSearchParams(location.search).get('page')
+  page==='storage06'?'album':new URLSearchParams(location.search).get('page')
 watchEffect(()=>{
   document.documentElement.lang=language.locale
-  document.title=t(section&&['walkthrough','voxels','album','library','hardware','furniture'].includes(section)?section:'plan')+' · '+t('project')
+  document.title=t(section&&['walkthrough','voxels','album','hardware','furniture'].includes(section)?section:'plan')+' · '+t('project')
 })
 if(page==='walk/index'){
   const {mountWalk}=await import('@apartments/walk')

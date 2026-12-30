@@ -4,12 +4,12 @@ import {chromium,firefox,type Page} from 'playwright'
 const base=process.env.SITE_URL||'http://127.0.0.1:8766/'
 const url=new URL('walk/voxel.html?play=1',base).href
 
-test('Главная · переходы к библиотеке, прогулке и вокселям',async t=>{
+test('Главная · переходы к прогулке и вокселям',async t=>{
   const browser=await chromium.launch({channel:'chrome'})
   t.after(()=>browser.close())
   const p=await browser.newPage({locale:'ru-RU'})
   await p.goto(base)
-  for(const file of ['library.html','walk/index.html','walk/voxel.html']){
+  for(const file of ['walk/index.html','walk/voxel.html']){
     await p.locator('a[href="'+file+'"]').first().waitFor({state:'attached'})
   }
 })

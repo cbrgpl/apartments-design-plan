@@ -116,9 +116,8 @@ test('Ресурсы · текущий GLB и реестр, отсутствие
   assert.equal(await p.locator('#showLog,#versionLog,.site-history,dialog[open]').count(),0)
   assert.equal(await p.locator('svg:not([aria-hidden=true])').count(),0)
   for(const path of ['walk/index.html','walk/voxel.html'])assert(await p.locator('a[href="'+path+'"]').count())
-  await p.getByRole('link',{name:'Библиотека',exact:true}).click()
-  await p.waitForURL(address('library.html'))
-  await p.locator('.site-head nav [aria-current=page][href="library.html"]').waitFor()
+  assert.deepEqual(await p.locator('.site-head nav a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+    ['index.html','?page=furniture','?page=hardware','walk/index.html','walk/voxel.html'])
 })
 test('Два виджета · камера, клавиатура, выбор по ветви, движение, потеря контекста и очистка',async t=>{
   const p=await pageFor(t)
@@ -825,7 +824,7 @@ test('Калибровка ссылок · номер и SHA-256 восстан�
   assert.match(await p.locator('.project-alert').innerText(),/контрольную сумму/)
 })
 
-test('Библиотека и замечания · фильтр вида, прежний путь, редактирование, пометки и уровни после перезагрузки',async t=>{
+test('Прежние ссылки · переход к кухне, редактирование пометок и уровни после перезагрузки',async t=>{
   const p=await pageFor(t)
   await p.addInitScript(()=>{
     if(!localStorage.getItem('plan4c.remarks.v1.entry')){
@@ -833,12 +832,13 @@ test('Библиотека и замечания · фильтр вида, пр�
     }
   })
   await ready(p,'library.html?view=kitchen')
+  assert.equal(p.url(),address('index.html#room-4'))
   await checkOverview(p)
   await p.click('.room-interactions [data-sofa]')
-  assert.equal(new URL(p.url()).searchParams.get('sofa'),'open')
-  await p.click('[data-preview=full]')
+  assert.equal(new URL(p.url()).searchParams.get('unfolded'),'1')
+  await p.click('.sidebar .primary')
   assert.equal(await p.locator('.room-interactions,[data-sofa]').count(),0)
-  assert.equal(new URL(p.url()).searchParams.get('view'),'full')
+  assert.equal(await p.locator('.room-link[data-room]').count(),10)
   await p.click('[data-panel=levels]')
   await p.getByRole('button',{name:'1350 – 2550'}).click()
   const saveRange=p.getByRole('button',{name:'Сохранить 1350–2550 мм'})
@@ -896,6 +896,7 @@ test('Узкий экран · модель крепления отделена 
   }
   await p.setViewportSize({width:375,height:780})
   await ready(p,'library.html?sheet=connections')
+  assert.equal(p.url(),address('index.html?lens=connections'))
   assert.equal(await p.locator('.dv-lens,.view-top,[data-mode],[data-sheet]').count(),0)
   await p.tap('.project-menu')
   assert.equal(await p.locator('.connection-list button').count(),6)
