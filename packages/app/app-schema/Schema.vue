@@ -62,10 +62,11 @@ const sheetLabels=ref(true)
 const extraPanels=computed(()=>root.value?project.guides?.sections[root.value]?.filter(key=>key!=='pose')??[]:
   focus.value===project.guides?.bath.room&&focus.value?['plumbing']:focus.value===project.guides?.robot.room&&focus.value?['robot']:
   focus.value===project.guides?.portal.hall&&focus.value?['service']:[])
-const tabs=computed(()=>root.value?['overview','remarks',...extraPanels.value]:['rooms','roster','levels','notes',...extraPanels.value])
+const tabs=computed(()=>['overview',...(root.value?['remarks']:['levels','notes']),...extraPanels.value])
 const stats=computed(()=>engine.value&&scene.value&&project.guides&&current.value.sheet?
   sheetMetrics(engine.value,scene.value,project.guides,current.value.sheet,language.locale==='en'):[])
 const sheet=computed(()=>project.sheets.find(s=>s.id===current.value.sheet))
+const activeSheet=computed(()=>panel.value==='overview'?sheet.value:undefined)
 const legend=computed(()=>sheet.value&&project.guides?figureLegend(project.guides,sheet.value.figures[current.value.figure??0]):[])
 const labels=ref(true)
 const notes=records(storage+'.notes.v1',validNote),levels=records(storage+'.levels.v1',validLevel)
@@ -86,20 +87,27 @@ const rooms=computed(()=>scene.value?.plan.rooms??[])
 const area=(n:number)=>n.toLocaleString(language.locale,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+ui.value.area
 const total=computed(()=>area(rooms.value.reduce((n,r)=>n+r.areaM2,0)))
 const size=(item:SceneNode)=>item.size.map(n=>String(n/10).replace('.',language.locale==='ru'?',':'.')).join(' × ')+' '+ui.value.units
-const showTree=computed(()=>['overview','roster','allRooms'].includes(panel.value))
+const showTree=computed(()=>panel.value==='overview'&&!sheet.value&&!(page==='storage06'&&!url.value.hash))
+const search=computed(()=>query.value.trim().toLowerCase())
+const roomLinks=computed(()=>{
+  if(!showTree.value||root.value||focus.value||layer.value==='connections')return []
+  return rooms.value.filter(r=>[text(r.name),r.name,r.id].join(' ').toLowerCase().includes(search.value))
+})
+const layerOrder=['furniture','tech','water','light','decor','pets','connections','walls','openings']
 const items=computed(()=>{
   const tree=engine.value?.scene.index
-  const q=query.value.trim().toLowerCase()
+  const q=search.value
   if(!tree||!showTree.value)return []
-  const first=root.value?nodes.value.get(root.value):undefined
-  const initial=first?first.children??[first]:scene.value!.roots.filter(n=>focus.value?n.roomId===focus.value&&n.role!=='room':
-    !!n.modelId||panel.value==='roster'&&n.role!=='room')
-  const rows:{node:SceneNode,depth:number,outside?:boolean}[]=[]
-  function list(node:SceneNode,depth:number){
-    if(!q||[text(node.name),node.name,node.number].join(' ').toLowerCase().includes(q))rows.push({node,depth:q?0:depth})
-    if(q||expanded.value.has(node.id))for(const child of node.children??[])list(child,depth+1)
+  const first=isolated.value
+  const initial=first?first.children??[first]:scene.value!.roots
+    .filter(n=>n.role!=='room'&&(!focus.value||n.roomId===focus.value)&&!(layer.value==='connections'&&n.layer==='connections'))
+    .sort((a,b)=>layerOrder.indexOf(a.layer??'')-layerOrder.indexOf(b.layer??''))
+  const rows:{node:SceneNode,depth:number,group?:string,outside?:boolean}[]=[]
+  function list(node:SceneNode,depth:number,group?:string){
+    if(!q||[text(node.name),node.name,node.number].join(' ').toLowerCase().includes(q))rows.push({node,depth:q?0:depth,group})
+    if(q||expanded.value.has(node.id))for(const child of node.children??[])list(child,depth+1,group)
   }
-  for(const item of initial)list(item,0)
+  for(const item of initial)list(item,0,first?undefined:item.layer)
   return rows
 })
 // Вне дерева (например, в замечаниях) оставляем доступ к выбранной детали.
@@ -131,7 +139,7 @@ function focusObject(id:string){
 const room=computed(()=>rooms.value.find(r=>r.id===focus.value))
 const connections=computed(()=>scene.value?.plan.connections.filter(p=>!focus.value||p.roomRef===focus.value)??[])
 const pins=computed<Pin[]>(()=>{
-  if(!labels.value||root.value||selection.value.length||sheet.value&&panel.value==='sheets')return []
+  if(!labels.value||root.value||selection.value.length||activeSheet.value)return []
   if(layer.value==='connections')return connections.value.map(p=>({
     id:p.id,at:[p.x*10,p.y*10,p.z*10],title:text(p.name),detail:'Z '+Math.round(p.z*10)/10+' '+ui.value.units
   }))
@@ -152,10 +160,6 @@ function csv(){
   if(!scene.value)return
   const title=text(target.value?.name??room.value?.name??plan.name)
   download(title,[headings(ui.value),...schedule(scene.value,scope.value??selectedRoom.value,hidden.value,text)])
-}
-function closeDelivery(){
-  delivery.value=false
-  if(page==='storage06'&&!url.value.hash)panel.value='sheets'
 }
 const lenses=[...architecturalLenses,...furnitureLenses]
 const lensIds=computed(()=>{
@@ -214,12 +218,12 @@ function fail(error:unknown){
 function sync(){
   url.value=new URL(location.href)
   const state=current.value
-  panel.value=state.panel==='pose'?'overview':state.panel??(state.root?'overview':state.focus?'roster':'rooms')
+  panel.value=state.panel==='pose'?'overview':state.panel??'overview'
   hidden.value=[]
   query.value=''
   expanded.value.clear()
   selectionChanged(state.selected?[state.selected]:[])
-  mobile.value=state.panel==='allRooms'&&url.value.hash==='#schemes'
+  mobile.value=url.value.hash==='#schemes'
   const unfolded=params.value.get('unfolded')==='1'||params.value.get('sofa')==='open'||sheet.value?.figures[state.figure??0]?.study==='sofa-night'
   if(open.value!==unfolded){open.value=unfolded;update()}
   lo.value=0;hi.value=1350
@@ -283,7 +287,6 @@ function choose(id:string){
 function selectionChanged(ids:string[]){
   selection.value=ids
   if(ids[0])for(const id of engine.value?.scene.index?.path(ids[0]).slice(0,-1)??[])expanded.value.add(id)
-  if(ids.length&&layer.value==='none'&&['rooms','allRooms'].includes(panel.value))panel.value='roster'
   const id=ids[0]
   if(id?.startsWith('local-note-')){
     const i=Number(id.slice('local-note-'.length))
@@ -292,7 +295,7 @@ function selectionChanged(ids:string[]){
 }
 function changeLens(value:string){
   layer.value=value
-  if(value==='connections'&&!root.value)panel.value='roster'
+  if(value==='connections'&&!root.value)panel.value='overview'
 }
 function ready(e:DesignEngine){
   engine.value=e
@@ -373,7 +376,7 @@ watch([engine,current],async([e,state],_,cleanup)=>{
   e.camera.orbit(camera.a*Math.PI/180,camera.b)
   e.camera.fit(undefined,1.25)
 })
-watch([engine,()=>panel.value==='sheets'?sheet.value:undefined,()=>current.value.figure,scene,()=>language.locale],async([e,page,i,document],_,cleanup)=>{
+watch([engine,activeSheet,()=>current.value.figure,scene,()=>language.locale],async([e,page,i,document],_,cleanup)=>{
   if(!e||!page||i===undefined||!document||!project.guides)return
   // Снимаем настройки листа до перехода Viewer, применяем новые после перехода.
   let active=true
@@ -429,7 +432,7 @@ onBeforeUnmount(()=>{
   <Catalog v-else-if="!root&&catalog==='furniture'" :hardware="false"
     :context="context" :scene="scene" @open="show" @back="back" @error="fail"/>
   <main v-else class="workspace" :class="{expanded:mobile}">
-    <aside id="project-sidebar" class="sidebar">
+    <aside id="project-sidebar" :key="focus" class="sidebar">
       <div class="project-heading">
         <div class="meta">
           <button v-if="root||focus||page!=='index'" class="primary" @click="back">
@@ -457,28 +460,17 @@ onBeforeUnmount(()=>{
           <button v-for="key in breadcrumbs" :key="key" :aria-current="key===target?.id?'step':undefined"
              @click="root&&!engine?.scene.index?.path(key).includes(root)?show(key):choose(key)">{{text(nodes.get(key)!.name)}}</button>
         </nav>
-        <div v-if="page==='library'" class="library-links">
+        <div v-if="page==='library'&&panel==='overview'" class="library-links">
           <button v-for="id in ['full','kitchen']" :key="id" :data-preview="id" :aria-pressed="(params.get('view')??'full')===id" @click="libraryView(id)">{{id==='full'?ui.all:text('Кухня')}}</button>
           <a href="viewer.html?v=6">{{ui.editor}} ↗</a><a href="viewer.html?v=6#schemes">{{ui.allRooms}}</a>
         </div>
-        <div v-if="panel==='overview'&&!selection.length&&isolated?.instanceId&&targetRoom" class="part-actions">
+        <div v-if="showTree&&!selection.length&&isolated?.instanceId&&targetRoom" class="part-actions">
           <button data-locate @click="locate">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             {{ui.context}}
           </button>
         </div>
-        <div v-if="['overview','rooms','allRooms','roster','sheets'].includes(panel)" class="action-row export-actions">
-          <button data-print @click="delivery=true">{{ui.print}}</button>
-          <button data-csv @click="csv">{{ui.csv}}</button>
-        </div>
-        <template v-if="panel==='rooms' ||panel==='allRooms'">
-          <button class="room-link" :aria-current="!focus?'page':undefined" @click="jump('')"><i>⌂</i><b>{{ui.all}}</b><small>{{total}}</small></button>
-          <button v-for="r in rooms" :key="r.id" class="room-link" :data-room="r.id" :aria-current="focus===r.id?'page':undefined" @click="show(r.id)">
-            <i :style="{background:'#'+nodes.get(r.id)?.color?.toString(16).padStart(6,'0')}">{{r.id.padStart(2,'0')}}</i>
-            <span>{{text(r.name)}}</span><small>{{area(r.areaM2)}}</small>
-          </button>
-        </template>
-        <template v-if="panel==='overview'">
+        <template v-if="showTree&&root">
           <template v-if="description||model">
             <div class="meta">
               <h2>{{ui.details}}</h2>
@@ -496,50 +488,60 @@ onBeforeUnmount(()=>{
           <div v-if="layer==='connections'" class="connection-list">
             <button v-for="point in connections" :key="point.id" @click="choose(point.id)">{{text(point.name)}} · Z {{Math.round(point.z*10)/10}} {{ui.units}}</button>
           </div>
-          <input v-model="query" class="search" type="search" :placeholder="ui.find" :aria-label="ui.search">
+          <input v-model="query" class="search" type="search" :placeholder="root||focus?ui.findObject:ui.find" :aria-label="ui.search">
           <button v-if="hidden.length" @click="hidden=[];engine?.scene.hide([])">{{ui.show}}</button>
         </template>
-        <div v-for="{node,depth:indent,outside} in rows" :key="node.id" class="part-row"
-          :class="{chosen:selection.includes(node.id),current:node.id===selection[0],outside}">
-          <div class="part-line" :style="{paddingLeft:Math.min(4,indent)*11+'px'}">
-            <input v-if="!outside&&root" type="checkbox" :aria-label="ui.visible+' · '+text(node.name)" :checked="!hidden.includes(node.id)" @change="hideNode(node.id)">
-            <component :is="outside?'div':'button'" class="part-name" :data-node="outside?undefined:node.id"
-              :aria-pressed="outside?undefined:selection.includes(node.id)" @click="!outside&&choose(node.id)">
-              <strong v-if="outside">{{ui.selected}} · </strong><strong v-if="node.id===selection[0]&&node.number">{{node.number}} · </strong>{{text(node.name)}}
-              <small>{{size(node)}}</small>
-              <small v-if="node.id===selection[0]&&engine?.scene.index?.nodes.has(node.id)">{{ui.floor}} · {{engine.scene.bounds(node.id).min[2]/10}} {{ui.units}}</small>
-            </component>
-            <div class="part-tools" role="group" :aria-label="text(node.name)">
-              <button data-focus :title="ui.focusObject" :aria-label="ui.focusObject+' · '+text(node.name)" @click="focusObject(node.id)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+        <template v-if="roomLinks.length">
+          <h2 class="group-heading">{{ui.rooms}}</h2>
+          <button v-for="r in roomLinks" :key="r.id" class="room-link" :data-room="r.id" @click="show(r.id)">
+            <i :style="{background:'#'+nodes.get(r.id)?.color?.toString(16).padStart(6,'0')}">{{r.id.padStart(2,'0')}}</i>
+            <span>{{text(r.name)}}</span><small>{{area(r.areaM2)}}</small>
+          </button>
+        </template>
+        <template v-for="({node,depth:indent,group,outside},i) in rows" :key="node.id">
+          <h2 v-if="group&&group!==rows[i-1]?.group" class="group-heading" :data-layer="group">{{ui[group]}}</h2>
+          <div class="part-row"
+            :class="{chosen:selection.includes(node.id),current:node.id===selection[0],outside}">
+            <div class="part-line" :style="{paddingLeft:Math.min(4,indent)*11+'px'}">
+              <input v-if="!outside&&root" type="checkbox" :aria-label="ui.visible+' · '+text(node.name)" :checked="!hidden.includes(node.id)" @change="hideNode(node.id)">
+              <component :is="outside?'div':'button'" class="part-name" :data-node="outside?undefined:node.id"
+                :aria-pressed="outside?undefined:selection.includes(node.id)" @click="!outside&&choose(node.id)">
+                <strong v-if="outside">{{ui.selected}} · </strong><strong v-if="node.id===selection[0]&&node.number">{{node.number}} · </strong>{{text(node.name)}}
+                <small>{{size(node)}}</small>
+                <small v-if="node.id===selection[0]&&engine?.scene.index?.nodes.has(node.id)">{{ui.floor}} · {{engine.scene.bounds(node.id).min[2]/10}} {{ui.units}}</small>
+              </component>
+              <div class="part-tools" role="group" :aria-label="text(node.name)">
+                <button data-focus :title="ui.focusObject" :aria-label="ui.focusObject+' · '+text(node.name)" @click="focusObject(node.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+                </button>
+                <button data-isolate :disabled="node.id===root||node.id===focus" :title="node.role==='room'?ui.openRoom:ui.isolate"
+                  :aria-label="(node.role==='room'?ui.openRoom:ui.isolate)+' · '+text(node.name)" @click="show(node.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7m0-7L10 14"/></svg>
+                </button>
+                <button :disabled="outside||!node.children?.length||!!query.trim()" :aria-expanded="node.children?.length?expanded.has(node.id):undefined"
+                  :title="expanded.has(node.id)?text('Свернуть'):text('Раскрыть')"
+                  :aria-label="(expanded.has(node.id)?text('Свернуть'):text('Раскрыть'))+' · '+text(node.name)" @click="toggleGroup(node.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+            <div v-if="node.id===selection[0]" class="part-actions">
+              <button v-if="node.instanceId&&targetRoom" data-locate @click="locate">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                {{focus?ui.floorplan:ui.context}}
               </button>
-              <button data-isolate :disabled="node.id===root||node.id===focus" :title="node.role==='room'?ui.openRoom:ui.isolate"
-                :aria-label="(node.role==='room'?ui.openRoom:ui.isolate)+' · '+text(node.name)" @click="show(node.id)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7m0-7L10 14"/></svg>
+              <button v-if="parentNode&&node.id!==root" :title="ui.up" @click="engine?.selection.parent()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H9V5m-6 6 6-6 6 6"/></svg>
+                {{ui.select}} · {{text(parentNode.name)}}
               </button>
-              <button :disabled="outside||!node.children?.length||!!query.trim()" :aria-expanded="node.children?.length?expanded.has(node.id):undefined"
-                :title="expanded.has(node.id)?text('Свернуть'):text('Раскрыть')"
-                :aria-label="(expanded.has(node.id)?text('Свернуть'):text('Раскрыть'))+' · '+text(node.name)" @click="toggleGroup(node.id)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              <button @click="choose('')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+                {{ui.clear}}
               </button>
             </div>
           </div>
-          <div v-if="node.id===selection[0]" class="part-actions">
-            <button v-if="node.instanceId&&targetRoom" data-locate @click="locate">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              {{focus?ui.floorplan:ui.context}}
-            </button>
-            <button v-if="parentNode&&node.id!==root" :title="ui.up" @click="engine?.selection.parent()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H9V5m-6 6 6-6 6 6"/></svg>
-              {{ui.select}} · {{text(parentNode.name)}}
-            </button>
-            <button @click="choose('')">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
-              {{ui.clear}}
-            </button>
-          </div>
-        </div>
-        <p v-if="showTree&&!items.length">{{t('empty')}}</p>
+        </template>
+        <p v-if="showTree&&!items.length&&!roomLinks.length">{{t('empty')}}</p>
         <GuidePanel v-if="extraPanels.includes(panel)&&project.guides&&engine" :key="panel+(root??focus??'')+(current.preset??0)"
           :guides="project.guides" :engine="engine" :scene="scene" :panel="panel" :unit="isolated" :selected="target" :preset="current.preset"
           :text="text" :ui="ui" @select="choose" @view="view" @traces="traces=$event" @go="show"/>
@@ -576,33 +578,48 @@ onBeforeUnmount(()=>{
           </form>
         </template>
         <Remarks v-if="panel==='remarks'&&isolated" :key="isolated.id" :root="isolated" :project="project" :nodes="nodes" :ui="ui" :text="text" @select="choose"/>
-        <template v-if="sheet&&panel==='sheets'">
-          <h2>{{text(sheet.name)}}</h2>
-          <button v-for="(figure,i) in sheet.figures" :key="i" :aria-pressed="current.figure===i" @click="jump(sheetHash(sheet,i))">{{text(figure.title)}}</button>
+        <template v-if="activeSheet">
+          <h2>{{text(activeSheet.name)}}</h2>
+          <div class="action-row">
+            <button v-for="(figure,i) in activeSheet.figures" :key="i" :aria-pressed="current.figure===i" @click="jump(sheetHash(activeSheet,i))">{{text(figure.title)}}</button>
+          </div>
           <ol v-if="legend.length"><li v-for="marker in legend" :key="marker">{{text(marker)}}</li></ol>
           <p v-for="s in stats" :key="s"><strong>{{s}}</strong></p>
-          <p v-for="(detail,i) in sheet.notes" :key="i">{{text(detail)}}</p>
+          <p v-for="(detail,i) in activeSheet.notes" :key="i">{{text(detail)}}</p>
         </template>
-        <div v-if="panel==='sheets'||panel==='allRooms'||page==='library'||page==='storage06'" class="sheets">
-          <h2>{{ui.drawingSet}}</h2>
+        <div v-if="panel==='overview'&&(sheet||page==='library'||page==='storage06'||page==='viewer'&&!root&&!focus)" class="sheets">
+          <h2 class="group-heading">{{ui.sheets}}</h2>
           <button v-for="(sheet,i) in project.sheets" :key="sheet.id" @click="jump(sheetHash(sheet,0))">{{i+1}} · {{text(sheet.name)}}</button>
         </div>
       </section>
       <footer class="side-foot">
         <div class="action-row">
           <button v-if="(!root||root==='sofa')&&project.registry.some(p=>p.unfolded)" data-sofa @click="switchSofa">{{open?ui.day:ui.night}}</button>
-          <button v-if="sheet&&panel==='sheets'" data-labels :aria-pressed="sheetLabels" @click="sheetLabels=!sheetLabels;mobile=false">{{ui.labels}}</button>
+          <button v-if="activeSheet" data-labels :aria-pressed="sheetLabels" @click="sheetLabels=!sheetLabels;mobile=false">{{ui.labels}}</button>
           <button v-else-if="!root" data-labels :aria-pressed="labels" @click="labels=!labels;mobile=false">{{ui.labels}}</button>
         </div>
-        <a v-if="project.sheets.length" :href="base+'storage06.html'">{{ui.drawingSet}} ↗</a>
         <button v-if="page!=='demo/plan'" class="review-link" :title="data?.hash" @click="share">{{ui.link}} · {{data?.hash.slice(0,10)}}</button>
         <output v-if="status" @click="status=''">{{status}}</output>
       </footer>
+      <div v-if="panel==='overview'" class="export-actions" role="group" :aria-label="ui.exports">
+        <button data-print @click="delivery=true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>
+          {{ui.print}}
+        </button>
+        <button data-csv @click="csv">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></svg>
+          {{ui.csv}}
+        </button>
+        <a data-album :href="project.sheets.length?base+'storage06.html':undefined" :aria-disabled="!project.sheets.length">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+          {{ui.drawingSet}}
+        </a>
+      </div>
     </aside>
     <section ref="workspace" class="workspace-view">
       <DesignViewer ref="viewer" :scene="rootScene" :root="root" :focus="focus" :selected="current.selected" :view="sheet?undefined:current.view"
         :lens-ids="lensIds" :spread-enabled="!!model"
-        :locale="language.locale" :translate="text" :lenses="lenses" :names="lensNames" :pins="pins" :traces="sheet&&panel==='sheets'&&!sheetLabels?[]:traces" :slice="slice" :initial-lens="current.lens"
+        :locale="language.locale" :translate="text" :lenses="lenses" :names="lensNames" :pins="pins" :traces="activeSheet&&!sheetLabels?[]:traces" :slice="slice" :initial-lens="current.lens"
         draggable-layer="custom" @drag="dragNote" @ready="ready" @error="fail" @selection="selectionChanged" @open="show" @back="back" @lens="changeLens">
         <template #lens="{active,engine:stage,selected}">
           <FurnitureLens v-if="isolated&&model&&['assembly','fastenings'].includes(active)" :key="sceneVersion+active+isolated.id"
@@ -629,5 +646,5 @@ onBeforeUnmount(()=>{
     </section>
   </main>
   <DrawingSet v-if="delivery&&data&&scene" :context="context" :data="data" :scene="scene" :root="scope" :room="selectedRoom"
-    :hidden="hidden" :album="page==='storage06'||!!current.sheet" :sheet="current.sheet??params.get('sheet')??undefined" @close="closeDelivery" @error="fail"/>
+    :hidden="hidden" :album="page==='storage06'||!!current.sheet" :sheet="current.sheet??params.get('sheet')??undefined" @close="delivery=false" @error="fail"/>
 </template>

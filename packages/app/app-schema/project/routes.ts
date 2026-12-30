@@ -33,14 +33,14 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
   const root=q.get('model'),part=q.get('part')
   const specified=q.get('selected')
   const saved=specified?find(specified):undefined
-  if(hash==='plan')return {panel:'roster',selected:saved}
+  if(hash==='plan')return {selected:saved}
   if(hash.startsWith('room-'))return nodes.get(hash.slice(5))?.role==='room'?{focus:hash.slice(5),selected:saved}:{error:hash}
   if(hash.startsWith('sheet-')){
     const [key,num]=hash.slice(6).split('~')
     const sheet=project.sheets.find(s=>s.id===key||s.slug===key)
     const i=Number(num??0),figure=sheet?.figures[i]
     if(!sheet||!figure)return {error:hash}
-    return {root:figure.target||undefined,focus:figure.target?undefined:sheet.room,view:figure.view as View,sheet:sheet.id,figure:i,panel:'sheets'}
+    return {root:figure.target||undefined,focus:figure.target?undefined:sheet.room,view:figure.view as View,sheet:sheet.id,figure:i}
   }
   if(hash.startsWith('locate-')){
     const id=find(hash.slice(7))
@@ -59,7 +59,7 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
   if(project.page==='demo/index'||project.page==='proposals/entry-fastenings'){
     return {root:'entry',selected:saved,lens:project.page==='demo/index'&&hash!=='fastenings'?'none':'fastenings'}
   }
-  if(hash==='schemes')return {panel:'allRooms'}
+  if(hash==='schemes')return {}
   const presets=project.guides?.routes
   if(presets&&Object.hasOwn(presets,hash)){
     const {view,...preset}=presets[hash]
@@ -71,5 +71,5 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
     const kitchen=project.plan.furniture.find(f=>f.modelRef==='kitchen')
     return {selected:saved,lens,focus:q.get('view')==='kitchen'?kitchen?.roomRef:undefined}
   }
-  return {focus:room&&nodes.get(room)?.role==='room'?room:undefined,selected:saved,panel:project.page==='viewer'?'allRooms':undefined}
+  return {focus:room&&nodes.get(room)?.role==='room'?room:undefined,selected:saved}
 }

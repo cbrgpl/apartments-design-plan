@@ -1,7 +1,7 @@
 import type {Locale} from '@apartments/viewer'
 const strings={
   all:['Вся квартира','Whole apartment'],allFurniture:['Вся мебель','All furniture'],layout:['Планировка','Floor plan'],
-  furniture:['Мебель','Furniture'],architecture:['Архитектура','Architecture'],rooms:['Помещения','Rooms'],connections:['Подключения','Connections'],
+  furniture:['Мебель','Furniture'],architecture:['Стены и проёмы','Walls and openings'],rooms:['Помещения','Rooms'],connections:['Подключения','Connections'],
   doors:['Двери','Doors'],walls:['Стены','Walls'],openings:['Проёмы','Openings'],light:['Свет','Lighting'],water:['Сантехника','Plumbing'],
   tech:['Техника','Appliances'],pets:['Питомцы','Pets'],decor:['Обстановка','Furnishings'],custom:['Мои пометки','My notes'],
   fastenings:['Крепления','Fastenings'],assembly:['Сборка','Assembly'],units:['мм','mm'],area:['м²','m²'],draft:['Эскиз','Draft'],
@@ -13,7 +13,7 @@ const strings={
   visible:['Видимость','Visibility'],floorplan:['Показать на плане квартиры','Show on floor plan'],drawingSet:['Альбом чертежей','Drawing set'],sheets:['Листы','Sheets'],
   library:['Планы и чертежи','Plans and drawings'],notes:['Пометки','Notes'],remarks:['Замечания','Remarks'],levels:['Уровни','Levels'],
   save:['Сохранить','Save'],edit:['Изменить','Edit'],remove:['Удалить','Delete'],create:['Добавить','Add'],cancel:['Отмена','Cancel'],
-  search:['Поиск','Search'],find:['Найти комнату или деталь','Find room or part'],details:['Характеристики','Properties'],
+  search:['Поиск','Search'],find:['Найти комнату или деталь','Find room or part'],findObject:['Найти объект или деталь','Find object or part'],details:['Характеристики','Properties'],
   print:['Комплект А3','A3 set'],csv:['Ведомость CSV','CSV schedule'],positions:['Позиции','Positions'],part:['Деталь','Part'],group:['Узел','Assembly'],
   example:['Пример установки','Installation example'],joint:['Соединение','Joint'],links:['Связи','Links'],progress:['Ход','Travel'],step:['Шаг','Step'],
   noHardware:['Крепления не заданы','No fastenings specified'],qty:['шт.','pcs'],unknown:['Количество уточнить','Quantity unknown'],
@@ -34,7 +34,7 @@ const strings={
   nominal:['Печатать на А3, 100%, без полей браузера','Print on A3 at 100% without browser margins'],loading:['Загрузка проекта…','Loading project…'],
   front:['Спереди','Front'],side:['Сбоку','Side'],right:['Справа','Right'],left:['Слева','Left'],plan:['Сверху','Top'],iso:['Изометрия','Isometric'],
   title:['Квартира','Apartment'],technical:['Уровни и измерения','Levels and measurements'],layers:['Слои и измерения','Layers and measurements'],
-  filter:['Фильтр','Filter'],allRooms:['Комнаты и схемы','Rooms and drawings'],roster:['Список','List'],location:['Положение','Location'],
+  filter:['Фильтр','Filter'],allRooms:['Комнаты и схемы','Rooms and drawings'],exports:['Печать и экспорт','Print and export'],location:['Положение','Location'],
   assumptions:['Допущения','Assumptions'],precision:['Округление','Rounding'],unitNote:['Размеры в миллиметрах','Dimensions in millimetres'],
   controls:['Управление','Controls'],zoom:['Масштаб','Zoom'],overview:['Обзор','Overview'],review:['Проверка','Review'],
   service:['Доступ','Access'],storage:['Хранение','Storage'],plumbing:['Трубы и доступ','Pipes and access'],lighting:['Свет','Lighting'],
