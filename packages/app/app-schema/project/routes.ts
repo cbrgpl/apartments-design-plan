@@ -33,6 +33,7 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
   const root=q.get('model'),part=q.get('part')
   const specified=q.get('selected')
   const saved=specified?find(specified):undefined
+  if(hash==='plan')return {panel:'roster',selected:saved}
   if(hash.startsWith('room-'))return nodes.get(hash.slice(5))?.role==='room'?{focus:hash.slice(5),selected:saved}:{error:hash}
   if(hash.startsWith('sheet-')){
     const [key,num]=hash.slice(6).split('~')

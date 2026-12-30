@@ -17,7 +17,7 @@ h3{font-size:13px;margin:12px 0 6px}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .meta>span{font-size:11px;color:#087569;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
 .project-heading h1{margin-top:6px}
-.project-heading p,.selected-object p,.selected-object small,.side-foot output,.sidebar p{color:#586e75;margin-top:6px}
+.project-heading p,.side-foot output,.sidebar p{color:#586e75;margin-top:6px}
 .sidebar button,.sidebar a,.project-alert button,dialog button{display:inline-flex;align-items:center;gap:5px;background:white;border:1px solid #d9e3e0;border-radius:9px;padding:7px 11px;min-height:36px;font:600 13px/1.35 system-ui,sans-serif;text-decoration:none}
 .sidebar button:hover,.sidebar a:hover,.sidebar button[aria-pressed=true],.sidebar button[aria-current],.sidebar button.chosen{background:#e5f3ee;color:#0d675b}
 .sidebar input,.sidebar select,.sidebar textarea{padding:8px;border:1px solid #d3dfdd;border-radius:7px;background:white;width:100%;min-width:0;margin:5px 0;max-width:100%}
@@ -31,8 +31,6 @@ h3{font-size:13px;margin:12px 0 6px}
 .room-link[aria-current] i{background:#106b60;color:white}
 .room-link small{margin-left:auto;white-space:nowrap;color:#547072}
 .sidebar .quiet{padding:2px 5px;border:0;background:transparent;color:#36615e;min-height:26px;white-space:nowrap}
-.selected-object{border-radius:12px;background:#f2f7f5;padding:10px 12px;margin-bottom:8px}
-.selected-object h2{margin-top:4px}
 .action-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px}
 .action-row label{flex:1;min-width:0}
 .sidebar .primary{color:white;background:#0f685d;border-color:#0f685d}
@@ -40,11 +38,27 @@ h3{font-size:13px;margin:12px 0 6px}
 .project-heading .primary{flex:none;min-height:40px;padding:8px 14px;gap:8px;font-size:14px}
 .project-heading .primary:focus-visible{outline-offset:2px}
 .project-heading .primary+span{text-align:right;text-wrap:balance;color:#586e75}
-.part-row{display:flex;align-items:center;gap:4px;border-bottom:1px solid #e4ecea;padding:3px 0}
+.part-row{border-bottom:1px solid #e4ecea;padding:3px 0}
 .part-row.chosen{background:#ecf6f2;border-radius:9px}
-.part-row button{display:block;border:0;background:transparent;text-align:left;flex:1}
+.part-row.outside{background:transparent;margin-bottom:10px}
+.part-line{display:flex;align-items:center;gap:4px}
+.part-line .part-name{display:block;min-width:0;flex:1;padding:7px 5px;overflow-wrap:anywhere;border:0;background:transparent;text-align:left}
+.part-name strong{color:#0d675b}
+.part-line .part-name[aria-pressed=true]{background:transparent}
+.part-row.outside .part-name{font-size:13px;font-weight:600}
 .part-row small{display:block;font-size:12px;color:#61777b;font-weight:450;margin-top:2px}
-.part-row button:last-child:not([data-node]){font-size:20px;flex:none}
+.part-tools{display:flex;flex:none;border:1px solid #d9e3e0;border-radius:9px;background:white;color:#235a55}
+.part-tools button{justify-content:center;width:33px;min-height:34px;padding:0;background:transparent;border:0;border-radius:0}
+.part-tools button:first-child{border-radius:8px 0 0 8px}
+.part-tools button:last-child{border-radius:0 8px 8px 0}
+.part-tools button+button{border-left:1px solid #d9e3e0}
+.part-tools button:disabled{background:transparent;opacity:.35}
+.part-tools [aria-expanded=true] svg{transform:rotate(90deg)}
+.part-actions{display:grid;gap:2px}
+.part-row .part-actions:not(:empty){margin:0 8px;padding-top:3px;border-top:1px solid #d2e6df}
+.part-actions button{padding:6px 10px;gap:9px;background:transparent;border:0;color:#0d675b;text-align:left;overflow-wrap:anywhere}
+.part-actions button:hover{background:#d6ede5}
+.part-tools svg,.part-actions svg{flex:none;width:17px;height:17px;fill:none;stroke:currentcolor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .side-foot{padding:10px 14px;border-top:1px solid #dee7e4}
 .side-foot .action-row{margin-top:0}
 .side-foot a,.side-foot .review-link{border:0;display:flex;width:100%;min-height:30px;padding:6px 4px;color:#326963}
@@ -108,6 +122,4 @@ dialog p{margin-top:12px}
 .sidebar .crumbs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin:0 0 6px}
 .sidebar .crumbs button{padding:3px 7px;min-height:29px;font-size:12px;font-weight:500;border:0;background:#f1f6f4}
 .sidebar .crumbs button+button::before{content:"›";color:#647d76}
-.sidebar .part-row .branch{flex:none;width:25px;font-size:17px;padding:2px;text-align:center;color:#356462}
-.part-row [data-node]{min-width:0;overflow-wrap:anywhere}
 .connection-list button{margin-bottom:4px}
