@@ -1,0 +1,163 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Зона чтения",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Офис · reading",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки.", "Силуэты составных предметов упрощены по 06cp. Условные части не предназначены для раскроя."]
+  },
+  "parameters": {
+    "width": {
+      "value": 1208,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 640,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 850,
+      "basis": "design",
+      "source": "06cp · высота"
+    }
+  },
+  "formulas": {},
+  "materials": {},
+  "root": {
+    "id": "reading",
+    "name": "Зона чтения",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "reading__plant-4822--1758-482",
+        "name": "Растение · у кресла",
+        "at": [110, 207, 482],
+        "shape": "cylinder",
+        "kind": "component",
+        "role": "other",
+        "size": [116, 116, 96],
+        "textureRef": "sage",
+        "number": "K1"
+      },
+      {
+        "id": "reading__arm-4505--2740-0",
+        "name": "Кресло для чтения",
+        "at": [
+          "$width - 720",
+          0,
+          0
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [720, "$depth", "$height"],
+        "children": [
+          {
+            "id": "reading__arm-4505--2740-0_sofaBase1",
+            "kind": "component",
+            "role": "other",
+            "name": "Основание 1",
+            "at": [0, 0, 0],
+            "size": [720, 640, 348.5],
+            "textureRef": "graphite",
+            "number": "K4"
+          },
+          {
+            "id": "reading__arm-4505--2740-0_seatPad2",
+            "kind": "component",
+            "role": "other",
+            "name": "Мягкая секция 2",
+            "at": [0, 0, 348.5],
+            "size": [720, 544, 65],
+            "textureRef": "sage",
+            "number": "K2"
+          },
+          {
+            "id": "reading__arm-4505--2740-0_seatPad3",
+            "kind": "component",
+            "role": "other",
+            "name": "Мягкая секция 3",
+            "at": [0, 544, 0],
+            "size": [720, 96, 850],
+            "textureRef": "sage",
+            "number": "K3"
+          },
+          {
+            "id": "reading__arm-4505--2740-0_sofaBase4",
+            "kind": "component",
+            "role": "other",
+            "name": "Основание 4",
+            "at": [0, 128, 413.5],
+            "size": [79.2, 416, 120],
+            "textureRef": "graphite",
+            "number": "K5"
+          },
+          {
+            "id": "reading__arm-4505--2740-0_sofaBase5",
+            "kind": "component",
+            "role": "other",
+            "name": "Основание 5",
+            "at": [640.8, 128, 413.5],
+            "size": [79.2, 416, 120],
+            "textureRef": "graphite",
+            "number": "K6"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "reading__round-4702--1908-0",
+        "name": "Приставной столик",
+        "at": [0, 67, 0],
+        "kind": "module",
+        "role": "section",
+        "size": [376, 376, 482],
+        "children": [
+          {
+            "id": "reading__round-4702--1908-0_pedestal1",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 1",
+            "at": [18.8, 18.8, 0],
+            "size": [338.4, 338.4, 25],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K7"
+          },
+          {
+            "id": "reading__round-4702--1908-0_pedestal2",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 2",
+            "at": [150.4, 150.4, 25],
+            "size": [75.2, 75.2, 384],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K8"
+          },
+          {
+            "id": "reading__round-4702--1908-0_round3",
+            "kind": "component",
+            "role": "other",
+            "name": "Сиденье 3",
+            "at": [0, 0, 409],
+            "size": [376, 376, 73],
+            "textureRef": "oak",
+            "shape": "cylinder",
+            "number": "K9"
+          }
+        ],
+        "number": "S2"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": []
+}

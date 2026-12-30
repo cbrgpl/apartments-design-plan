@@ -1,0 +1,165 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Диван · разложен",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Кухня-гостиная · sofa",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 2100,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 2080,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 760,
+      "basis": "design",
+      "source": "06cp · высота"
+    }
+  },
+  "formulas": {},
+  "materials": {},
+  "root": {
+    "id": "sofa",
+    "name": "Диван",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "sofa__double-650-370-0",
+        "name": "Диван · двое лёжа",
+        "at": [
+          "$width - 1400",
+          0,
+          0
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [1400, 2000, 455],
+        "children": [
+          {
+            "id": "sofa__double-650-370-0__seat0",
+            "name": "Модуль 1",
+            "at": [0, 0, 0],
+            "kind": "module",
+            "role": "section",
+            "size": [700, 2000, 455],
+            "children": [
+              {
+                "id": "sofa__double-650-370-0__seat0_sofaBase1",
+                "kind": "component",
+                "role": "other",
+                "name": "Основание 1",
+                "at": [22, 12, 0],
+                "size": [656, 1976, 300],
+                "textureRef": "graphite",
+                "number": "K5"
+              },
+              {
+                "id": "sofa__double-650-370-0__seat0_seatPad2",
+                "kind": "component",
+                "role": "other",
+                "name": "Мягкая секция 2",
+                "at": [4, 0, 300],
+                "size": [692, 2000, 155],
+                "textureRef": "sage",
+                "number": "K4"
+              }
+            ],
+            "number": "S3"
+          },
+          {
+            "id": "sofa__double-650-370-0__seat1",
+            "name": "Модуль 2",
+            "at": [700, 0, 0],
+            "kind": "module",
+            "role": "section",
+            "size": [700, 2000, 455],
+            "children": [
+              {
+                "id": "sofa__double-650-370-0__seat1_sofaBase1",
+                "kind": "component",
+                "role": "other",
+                "name": "Основание 1",
+                "at": [22, 12, 0],
+                "size": [656, 1976, 300],
+                "textureRef": "graphite",
+                "number": "K5"
+              },
+              {
+                "id": "sofa__double-650-370-0__seat1_seatPad2",
+                "kind": "component",
+                "role": "other",
+                "name": "Мягкая секция 2",
+                "at": [4, 0, 300],
+                "size": [692, 2000, 155],
+                "textureRef": "sage",
+                "number": "K4"
+              }
+            ],
+            "number": "S4"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "sofa__endSeat-2050-1550-0",
+        "name": "Диван · правое место",
+        "at": [0, 1180, 0],
+        "kind": "module",
+        "role": "section",
+        "size": [700, 820, 455],
+        "children": [
+          {
+            "id": "sofa__endSeat-2050-1550-0_sofaBase1",
+            "kind": "component",
+            "role": "other",
+            "name": "Основание 1",
+            "at": [22, 12, 0],
+            "size": [656, 796, 300],
+            "textureRef": "graphite",
+            "number": "K3"
+          },
+          {
+            "id": "sofa__endSeat-2050-1550-0_seatPad2",
+            "kind": "component",
+            "role": "other",
+            "name": "Мягкая секция 2",
+            "at": [4, 0, 300],
+            "size": [692, 820, 155],
+            "textureRef": "sage",
+            "number": "K2"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "sofa__backrest-650-2370-0",
+        "name": "Диван · задний борт",
+        "at": [
+          0,
+          "$depth - 80",
+          0
+        ],
+        "kind": "component",
+        "role": "other",
+        "size": ["$width", 80, "$height"],
+        "textureRef": "sage",
+        "number": "K1"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": []
+}

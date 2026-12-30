@@ -1,0 +1,379 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Кошкин порт",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Кухня-гостиная · cats",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 6065,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 1000,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 2470,
+      "basis": "design",
+      "source": "06cp · высота"
+    }
+  },
+  "formulas": {},
+  "materials": {},
+  "root": {
+    "id": "cats",
+    "name": "Кошкин порт",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "cats__kennel-2230-0-0",
+        "name": "Домик шпица у ТВ",
+        "at": [
+          0,
+          "$depth - 550",
+          0
+        ],
+        "kind": "component",
+        "role": "other",
+        "size": [500, 550, 400],
+        "textureRef": "oak",
+        "number": "K2"
+      },
+      {
+        "id": "cats__sisal-2730-25-35",
+        "name": "Кошка · нижняя когтеточка",
+        "at": [500, 475, 35],
+        "shape": "cylinder",
+        "kind": "component",
+        "role": "other",
+        "size": [20, 500, 330],
+        "textureRef": "oak",
+        "number": "K6"
+      },
+      {
+        "id": "cats__landing-2230-0-400",
+        "name": "Кошка · крыша домика",
+        "at": [
+          0,
+          "$depth - 550",
+          400
+        ],
+        "kind": "component",
+        "role": "other",
+        "size": [690, 550, 30],
+        "textureRef": "oak",
+        "number": "K3"
+      },
+      {
+        "id": "cats__scratchPost-2730-360-430",
+        "name": "Когтеточка · высокая",
+        "at": [500, 480, 430],
+        "shape": "cylinder",
+        "kind": "component",
+        "role": "other",
+        "size": [160, 160, 1702],
+        "textureRef": "white",
+        "number": "K5"
+      },
+      {
+        "id": "cats__mealSupport-2265-0-1408",
+        "name": "Кошка · опоры площадки",
+        "at": [
+          35,
+          "$depth - 300",
+          1408
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [435, 300, 30],
+        "children": [
+          {
+            "id": "cats__mealSupport-2265-0-1408__p0",
+            "name": "Левая консоль",
+            "at": [0, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [40, 300, 30],
+            "textureRef": "steel",
+            "number": "K12"
+          },
+          {
+            "id": "cats__mealSupport-2265-0-1408__p1",
+            "name": "Правая консоль",
+            "at": [395, 10, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [40, 290, 30],
+            "textureRef": "steel",
+            "number": "K13"
+          }
+        ],
+        "number": "S3"
+      },
+      {
+        "id": "cats__mealDeck-1438",
+        "name": "Миски",
+        "at": [
+          0,
+          "$depth - 550",
+          1438
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [590, 550, 82],
+        "children": [
+          {
+            "id": "cats__mealDeck-1438__mealDeck-2230-0-1438",
+            "name": "Кошка · кормовая площадка",
+            "at": [0, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [590, 550, 32],
+            "textureRef": "oak",
+            "number": "K11"
+          },
+          {
+            "id": "cats__mealDeck-1438__catBowl-2245-20-1470",
+            "name": "Миска кошки 1",
+            "at": [15, 405, 32],
+            "shape": "cylinder",
+            "kind": "component",
+            "role": "other",
+            "size": [125, 125, 50],
+            "textureRef": "white",
+            "number": "K10"
+          },
+          {
+            "id": "cats__mealDeck-1438__catBowl-2245-195-1470",
+            "name": "Миска кошки 2",
+            "at": [15, 230, 32],
+            "shape": "cylinder",
+            "kind": "component",
+            "role": "other",
+            "size": [125, 125, 50],
+            "textureRef": "white",
+            "number": "K9"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "cats__catStep-2730-0-1800",
+        "name": "Кошка · ступень",
+        "at": [
+          500,
+          "$depth - 230",
+          1800
+        ],
+        "kind": "component",
+        "role": "other",
+        "size": [190, 230, 20],
+        "textureRef": "oak",
+        "number": "K1"
+      },
+      {
+        "id": "cats__hammock-2230-220-2040",
+        "name": "Кошка · гамак над домиком",
+        "at": [0, 340, 2040],
+        "kind": "module",
+        "role": "section",
+        "size": [500, 440, 130],
+        "children": [
+          {
+            "id": "cats__hammock-2230-220-2040_sling1",
+            "kind": "component",
+            "role": "other",
+            "name": "Полотно 1",
+            "at": [15, 18, 0],
+            "size": [470, 404, 105],
+            "textureRef": "sage",
+            "number": "K8"
+          },
+          {
+            "id": "cats__hammock-2230-220-2040_hammock2",
+            "kind": "component",
+            "role": "other",
+            "name": "Каркас 2",
+            "at": [0, 0, 105],
+            "size": [500, 440, 25],
+            "textureRef": "sage",
+            "number": "K7"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "cats__landing-2920-0-2132",
+        "name": "Мост · разворот у ТВ",
+        "at": [
+          690,
+          "$depth - 550",
+          2132
+        ],
+        "kind": "component",
+        "role": "other",
+        "size": [390, 550, 38],
+        "textureRef": "oak",
+        "number": "K4"
+      },
+      {
+        "id": "cats__route",
+        "name": "Мосты, рубка и лежанка",
+        "at": [
+          "$width - 4985",
+          0,
+          "$height - 338"
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [4985, "$depth", 338],
+        "children": [
+          {
+            "id": "cats__route__bridge-3310-0-2132",
+            "name": "Мост · над кабинетом",
+            "at": [0, 680, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [590, 320, 38],
+            "textureRef": "oak",
+            "number": "K14"
+          },
+          {
+            "id": "cats__route__cabin-3900-0-2132",
+            "name": "Кошка · рубка",
+            "at": [590, 580, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [1060, 420, 38],
+            "textureRef": "oak",
+            "number": "K17"
+          },
+          {
+            "id": "cats__route__wave-3900-402-2170",
+            "name": "Рубка · иллюминаторы",
+            "at": [590, 580, 38],
+            "kind": "component",
+            "role": "other",
+            "size": [1060, 18, 300],
+            "textureRef": "white",
+            "number": "K25"
+          },
+          {
+            "id": "cats__route__catwalk-4960-0-2132",
+            "name": "Галерея · северная ветка",
+            "at": [1650, 680, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [1260, 320, 38],
+            "textureRef": "oak",
+            "number": "K18"
+          },
+          {
+            "id": "cats__route__landing-6220-0-2132",
+            "name": "Галерея · развилка",
+            "at": [2910, 680, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [340, 320, 38],
+            "textureRef": "oak",
+            "number": "K21"
+          },
+          {
+            "id": "cats__route__bridge-4960-320-2132",
+            "name": "Мост у гостиной",
+            "at": [1650, 320, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [340, 360, 38],
+            "textureRef": "oak",
+            "number": "K15"
+          },
+          {
+            "id": "cats__route__bridge-6220-320-2132",
+            "name": "Мост над постирочной",
+            "at": [2910, 320, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [340, 360, 38],
+            "textureRef": "oak",
+            "number": "K16"
+          },
+          {
+            "id": "cats__route__catwalk-4960-680-2132",
+            "name": "Галерея · над зеркалом",
+            "at": [1650, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [840, 320, 38],
+            "textureRef": "oak",
+            "number": "K19"
+          },
+          {
+            "id": "cats__route__spyglass-5800-580-2132",
+            "name": "Кошка · окно в полу",
+            "at": [2490, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [420, 420, 38],
+            "textureRef": "white",
+            "number": "K24"
+          },
+          {
+            "id": "cats__route__landing-6220-680-2132",
+            "name": "Галерея · поворот",
+            "at": [2910, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [340, 320, 38],
+            "textureRef": "oak",
+            "number": "K22"
+          },
+          {
+            "id": "cats__route__catwalk-6560-0-2132",
+            "name": "Галерея · тихая ветка",
+            "at": [3250, 680, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [1210, 320, 38],
+            "textureRef": "oak",
+            "number": "K20"
+          },
+          {
+            "id": "cats__route__nest-7770-0-2132",
+            "name": "Кошка · лежанка у спальни",
+            "at": [4460, 520, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [525, 480, 38],
+            "textureRef": "linen",
+            "number": "K23"
+          },
+          {
+            "id": "cats__route__wave-7770-462-2170",
+            "name": "Лежанка · борт",
+            "at": [4460, 520, 38],
+            "kind": "component",
+            "role": "other",
+            "size": [525, 18, 180],
+            "textureRef": "white",
+            "number": "K26"
+          }
+        ],
+        "number": "S4"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": []
+}

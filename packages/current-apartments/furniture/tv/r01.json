@@ -1,0 +1,109 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Зона ТВ",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Кухня-гостиная · tv",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 1740,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 288,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 2550,
+      "basis": "design",
+      "source": "06cp · высота"
+    }
+  },
+  "formulas": {},
+  "materials": {},
+  "root": {
+    "id": "tv",
+    "name": "Зона ТВ",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "tv__shelf-468-1-0",
+        "name": "Панель за ТВ",
+        "at": [
+          0,
+          "$depth - 179",
+          0
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": ["$width", 179, "$height"],
+        "children": [
+          {
+            "id": "tv__shelf-468-1-0__p0",
+            "name": "Лицевая панель",
+            "at": [0, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": ["$width", 49, "$height"],
+            "textureRef": "oak",
+            "number": "K1"
+          },
+          {
+            "id": "tv__shelf-468-1-0__p1",
+            "name": "Подконструкция",
+            "at": [727, 49, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [1013, 130, "$height"],
+            "textureRef": "oak",
+            "number": "K2"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "tv__tv-499-216-874",
+        "name": "Телевизор 75″",
+        "at": [31, 0, 874],
+        "kind": "module",
+        "role": "section",
+        "size": [1678, 73, 952],
+        "children": [
+          {
+            "id": "tv__tv-499-216-874__p0",
+            "name": "Корпус",
+            "at": [0, 3, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [1678, 70, 952],
+            "textureRef": "graphite",
+            "number": "K3"
+          },
+          {
+            "id": "tv__tv-499-216-874__p1",
+            "name": "Экран",
+            "at": [9, 0, 9],
+            "kind": "component",
+            "role": "other",
+            "size": [1660, 3, 934],
+            "textureRef": "graphite",
+            "number": "K4"
+          }
+        ],
+        "number": "S2"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": []
+}

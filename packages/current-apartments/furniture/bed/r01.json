@@ -1,0 +1,365 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Кровать и тумбы",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Спальня · bed",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки.", "Силуэты составных предметов упрощены по 06cp. Условные части не предназначены для раскроя."]
+  },
+  "parameters": {
+    "width": {
+      "value": 2340,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 2095,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 1200,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t16": {
+      "value": 16,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {},
+  "materials": {
+    "1": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "oak"
+    }
+  },
+  "root": {
+    "id": "bed",
+    "name": "Кровать и тумбы",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "bed__bed-7200--2690-0",
+        "name": "Кровать 160 × 200",
+        "at": [360, 0, 0],
+        "kind": "module",
+        "role": "section",
+        "size": [1600, 2090, 1050],
+        "children": [
+          {
+            "id": "bed__bed-7200--2690-0__p0",
+            "name": "Изголовье",
+            "at": [0, 2000, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [1600, 90, 1050],
+            "textureRef": "oak",
+            "number": "K1"
+          },
+          {
+            "id": "bed__bed-7200--2690-0__p1",
+            "name": "Основание с матрасом",
+            "at": [0, 0, 0],
+            "kind": "module",
+            "role": "section",
+            "size": [1600, 2000, 515],
+            "children": [
+              {
+                "id": "bed__bed-7200--2690-0__p1_sofaBase1",
+                "kind": "component",
+                "role": "other",
+                "name": "Основание 1",
+                "at": [0, 0, 0],
+                "size": [1600, 2000, 283.25],
+                "textureRef": "graphite",
+                "number": "K6"
+              },
+              {
+                "id": "bed__bed-7200--2690-0__p1_linenPad2",
+                "kind": "component",
+                "role": "other",
+                "name": "Подушка 2",
+                "at": [0, 0, 283.25],
+                "size": [1600, 2000, 164.8],
+                "textureRef": "linen",
+                "number": "K2"
+              },
+              {
+                "id": "bed__bed-7200--2690-0__p1_quilt3",
+                "kind": "component",
+                "role": "other",
+                "name": "Покрывало 3",
+                "at": [2, 0, 448.05],
+                "size": [1596, 1440, 20.6],
+                "textureRef": "sage",
+                "number": "K5"
+              },
+              {
+                "id": "bed__bed-7200--2690-0__p1_linenPad4",
+                "kind": "component",
+                "role": "other",
+                "name": "Подушка 4",
+                "at": [80, 1500, 448.05],
+                "size": [672, 420, 66.95],
+                "textureRef": "linen",
+                "number": "K3"
+              },
+              {
+                "id": "bed__bed-7200--2690-0__p1_linenPad5",
+                "kind": "component",
+                "role": "other",
+                "name": "Подушка 5",
+                "at": [848, 1500, 448.05],
+                "size": [672, 420, 66.95],
+                "textureRef": "linen",
+                "number": "K4"
+              }
+            ],
+            "number": "S4"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "bed__night-7195--3070-350",
+        "name": "Прикроватная тумба 1",
+        "at": [
+          "$width - 340",
+          "$depth - 240",
+          350
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [340, 240, 190],
+        "children": [
+          {
+            "id": "bed__night-7195--3070-350__left",
+            "name": "Левая боковина",
+            "at": [0, 0, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": [240, 190],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "bed__night-7195--3070-350__right",
+            "name": "Правая боковина",
+            "at": [324, 0, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": [240, 190],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "bed__night-7195--3070-350__base",
+            "name": "Дно корпуса",
+            "at": [16, 0, 0],
+            "kind": "panel",
+            "role": "bottom",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [308, 240],
+            "textureDirection": "along:1",
+            "number": "D1"
+          },
+          {
+            "id": "bed__night-7195--3070-350__lid",
+            "name": "Крышка",
+            "at": [16, 0, 174],
+            "kind": "panel",
+            "role": "top",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [308, 240],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "bed__night-7195--3070-350__back",
+            "name": "Задняя стенка",
+            "at": [16, 224, 16],
+            "kind": "panel",
+            "role": "back",
+            "material": 1,
+            "plane": "uz",
+            "dimensions": [308, 158],
+            "textureDirection": "along:1",
+            "number": "Z1"
+          }
+        ],
+        "number": "S3"
+      },
+      {
+        "id": "bed__lamp-7195--2970-1010",
+        "name": "Бра · место 1",
+        "at": [
+          2100,
+          "$depth - 140",
+          "$height - 190"
+        ],
+        "shape": "cylinder",
+        "kind": "component",
+        "role": "light",
+        "size": [140, 140, 190],
+        "textureRef": "white",
+        "number": "E1"
+      },
+      {
+        "id": "bed__night-7195--1070-350",
+        "name": "Прикроватная тумба 2",
+        "at": [
+          0,
+          "$depth - 240",
+          350
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": [340, 240, 190],
+        "children": [
+          {
+            "id": "bed__night-7195--1070-350__left",
+            "name": "Левая боковина",
+            "at": [0, 0, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": [240, 190],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "bed__night-7195--1070-350__right",
+            "name": "Правая боковина",
+            "at": [324, 0, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": [240, 190],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "bed__night-7195--1070-350__base",
+            "name": "Дно корпуса",
+            "at": [16, 0, 0],
+            "kind": "panel",
+            "role": "bottom",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [308, 240],
+            "textureDirection": "along:1",
+            "number": "D1"
+          },
+          {
+            "id": "bed__night-7195--1070-350__lid",
+            "name": "Крышка",
+            "at": [16, 0, 174],
+            "kind": "panel",
+            "role": "top",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [308, 240],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "bed__night-7195--1070-350__back",
+            "name": "Задняя стенка",
+            "at": [16, 224, 16],
+            "kind": "panel",
+            "role": "back",
+            "material": 1,
+            "plane": "uz",
+            "dimensions": [308, 158],
+            "textureDirection": "along:1",
+            "number": "Z1"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "bed__lamp-7195--970-1010",
+        "name": "Бра · место 2",
+        "at": [
+          100,
+          "$depth - 140",
+          "$height - 190"
+        ],
+        "shape": "cylinder",
+        "kind": "component",
+        "role": "light",
+        "size": [140, 140, 190],
+        "textureRef": "white",
+        "number": "E1"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": [
+    {
+      "id": "tie_bed__night-7195--3070-350__base_to_bed__night-7195--3070-350__left",
+      "methodRef": "tie",
+      "partRef": "bed__night-7195--3070-350__base",
+      "supportRef": "bed__night-7195--3070-350__left"
+    },
+    {
+      "id": "tie_bed__night-7195--3070-350__base_to_bed__night-7195--3070-350__right",
+      "methodRef": "tie",
+      "partRef": "bed__night-7195--3070-350__base",
+      "supportRef": "bed__night-7195--3070-350__right"
+    },
+    {
+      "id": "tie_bed__night-7195--3070-350__lid_to_bed__night-7195--3070-350__left",
+      "methodRef": "tie",
+      "partRef": "bed__night-7195--3070-350__lid",
+      "supportRef": "bed__night-7195--3070-350__left"
+    },
+    {
+      "id": "tie_bed__night-7195--3070-350__lid_to_bed__night-7195--3070-350__right",
+      "methodRef": "tie",
+      "partRef": "bed__night-7195--3070-350__lid",
+      "supportRef": "bed__night-7195--3070-350__right"
+    },
+    {
+      "id": "tie_bed__night-7195--1070-350__base_to_bed__night-7195--1070-350__left",
+      "methodRef": "tie",
+      "partRef": "bed__night-7195--1070-350__base",
+      "supportRef": "bed__night-7195--1070-350__left"
+    },
+    {
+      "id": "tie_bed__night-7195--1070-350__base_to_bed__night-7195--1070-350__right",
+      "methodRef": "tie",
+      "partRef": "bed__night-7195--1070-350__base",
+      "supportRef": "bed__night-7195--1070-350__right"
+    },
+    {
+      "id": "tie_bed__night-7195--1070-350__lid_to_bed__night-7195--1070-350__left",
+      "methodRef": "tie",
+      "partRef": "bed__night-7195--1070-350__lid",
+      "supportRef": "bed__night-7195--1070-350__left"
+    },
+    {
+      "id": "tie_bed__night-7195--1070-350__lid_to_bed__night-7195--1070-350__right",
+      "methodRef": "tie",
+      "partRef": "bed__night-7195--1070-350__lid",
+      "supportRef": "bed__night-7195--1070-350__right"
+    }
+  ]
+}

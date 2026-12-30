@@ -1,0 +1,377 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Рабочее место",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Кабинет · study",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки.", "Силуэты составных предметов упрощены по 06cp. Условные части не предназначены для раскроя."]
+  },
+  "parameters": {
+    "width": {
+      "value": 1600,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 1406,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 1599,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t34": {
+      "value": 34,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    },
+    "t29": {
+      "value": 29,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {
+    "spanWidth116": "$width - 116"
+  },
+  "materials": {
+    "1": {
+      "name": "Плита · 34 мм",
+      "thickness": "$t34",
+      "textureRef": "oak"
+    },
+    "2": {
+      "name": "Плита · 29 мм",
+      "thickness": "$t29",
+      "textureRef": "oak"
+    }
+  },
+  "root": {
+    "id": "study",
+    "name": "Рабочее место",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "study__desk-3450--2790-0",
+        "name": "Рабочий стол · Кабинет",
+        "at": [
+          0,
+          "$depth - 750",
+          0
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": ["$width", 750, 750],
+        "children": [
+          {
+            "id": "study__desk-3450--2790-0__p0",
+            "name": "Столешница",
+            "at": [0, 0, 716],
+            "kind": "panel",
+            "role": "countertop",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": ["$width", 750],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "study__desk-3450--2790-0__p1",
+            "name": "Передняя левая опора",
+            "at": [31, 31, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [38, 38, 716],
+            "textureRef": "steel",
+            "number": "K5"
+          },
+          {
+            "id": "study__desk-3450--2790-0__p2",
+            "name": "Передняя правая опора",
+            "at": [1531, 31, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [38, 38, 716],
+            "textureRef": "steel",
+            "number": "K6"
+          },
+          {
+            "id": "study__desk-3450--2790-0__p3",
+            "name": "Задняя левая опора",
+            "at": [31, 681, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [38, 38, 716],
+            "textureRef": "steel",
+            "number": "K7"
+          },
+          {
+            "id": "study__desk-3450--2790-0__p4",
+            "name": "Задняя правая опора",
+            "at": [1531, 681, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [38, 38, 716],
+            "textureRef": "steel",
+            "number": "K8"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "study__chair-2794--2274-60",
+        "name": "Рабочее кресло · Кабинет",
+        "at": [516, 0, 60],
+        "kind": "module",
+        "role": "section",
+        "size": [568, 549, 1009],
+        "children": [
+          {
+            "id": "study__chair-2794--2274-60__p0",
+            "name": "Сиденье и спинка",
+            "at": [0, 0, 362],
+            "kind": "module",
+            "role": "section",
+            "size": [568, 549, 647],
+            "children": [
+              {
+                "id": "study__chair-2794--2274-60__p0_seatPad1",
+                "kind": "component",
+                "role": "other",
+                "name": "Мягкая секция 1",
+                "at": [0, 82.35, 0],
+                "size": [568, 466.65, 155.58],
+                "textureRef": "sage",
+                "number": "K15"
+              },
+              {
+                "id": "study__chair-2794--2274-60__p0_seatPad2",
+                "kind": "component",
+                "role": "other",
+                "name": "Мягкая секция 2",
+                "at": [0, 0, 0],
+                "size": [568, 82.35, 647],
+                "textureRef": "sage",
+                "number": "K16"
+              },
+              {
+                "id": "study__chair-2794--2274-60__p0_sofaBase3",
+                "kind": "component",
+                "role": "other",
+                "name": "Основание 3",
+                "at": [505.52, 82.35, 155.58],
+                "size": [62.48, 356.85, 120],
+                "textureRef": "graphite",
+                "number": "K17"
+              },
+              {
+                "id": "study__chair-2794--2274-60__p0_sofaBase4",
+                "kind": "component",
+                "role": "other",
+                "name": "Основание 4",
+                "at": [0, 82.35, 155.58],
+                "size": [62.48, 356.85, 120],
+                "textureRef": "graphite",
+                "number": "K18"
+              }
+            ],
+            "number": "S6"
+          },
+          {
+            "id": "study__chair-2794--2274-60__p1",
+            "name": "Стойка",
+            "at": [245, 265, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [78, 78, 375],
+            "textureRef": "steel",
+            "number": "K4"
+          }
+        ],
+        "number": "S1"
+      },
+      {
+        "id": "study__keyboard-3530--2200-750",
+        "name": "Клавиатура · Кабинет",
+        "at": [590, 736, 750],
+        "kind": "component",
+        "role": "other",
+        "size": [420, 154, 19],
+        "textureRef": "graphite",
+        "number": "K1"
+      },
+      {
+        "id": "study__mouse-3561--1690-750",
+        "name": "Мышь · Кабинет",
+        "at": [1100, 767, 750],
+        "kind": "component",
+        "role": "other",
+        "size": [61, 90, 34],
+        "textureRef": "graphite",
+        "number": "K2"
+      },
+      {
+        "id": "study__shelf-3974--2732-1570",
+        "name": "Настенная полка · Кабинет",
+        "at": [
+          58,
+          1180,
+          "$height - 29"
+        ],
+        "kind": "panel",
+        "role": "shelf",
+        "material": 2,
+        "plane": "uv",
+        "dimensions": ["$spanWidth116", 218],
+        "textureDirection": "along:1",
+        "number": "P1"
+      },
+      {
+        "id": "study__pc-3680--2770-750",
+        "name": "Системный блок",
+        "at": [20, 886, 750],
+        "kind": "component",
+        "role": "other",
+        "size": [246, 445, 510],
+        "textureRef": "graphite",
+        "number": "K3"
+      },
+      {
+        "id": "study__monitor-3937--2482-750",
+        "name": "Монитор 1",
+        "at": [308, 1143, 750],
+        "kind": "module",
+        "role": "section",
+        "size": [592, 194, 489],
+        "children": [
+          {
+            "id": "study__monitor-3937--2482-750__p0",
+            "name": "Экран",
+            "at": [0, 36, 140],
+            "kind": "component",
+            "role": "other",
+            "size": [592, 41, 349],
+            "textureRef": "graphite",
+            "number": "K12"
+          },
+          {
+            "id": "study__monitor-3937--2482-750__p1",
+            "name": "Подставка",
+            "at": [199, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [194, 194, 12],
+            "textureRef": "steel",
+            "number": "K13"
+          },
+          {
+            "id": "study__monitor-3937--2482-750__p2",
+            "name": "Кронштейн",
+            "at": [281, 82, 12],
+            "kind": "component",
+            "role": "other",
+            "size": [30, 30, 246],
+            "textureRef": "steel",
+            "number": "K14"
+          }
+        ],
+        "number": "S5"
+      },
+      {
+        "id": "study__monitor-3937--1880-750",
+        "name": "Монитор 2",
+        "at": [910, 1143, 750],
+        "kind": "module",
+        "role": "section",
+        "size": [592, 194, 489],
+        "children": [
+          {
+            "id": "study__monitor-3937--1880-750__p0",
+            "name": "Экран",
+            "at": [0, 36, 140],
+            "kind": "component",
+            "role": "other",
+            "size": [592, 41, 349],
+            "textureRef": "graphite",
+            "number": "K12"
+          },
+          {
+            "id": "study__monitor-3937--1880-750__p1",
+            "name": "Подставка",
+            "at": [199, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [194, 194, 12],
+            "textureRef": "steel",
+            "number": "K13"
+          },
+          {
+            "id": "study__monitor-3937--1880-750__p2",
+            "name": "Кронштейн",
+            "at": [281, 82, 12],
+            "kind": "component",
+            "role": "other",
+            "size": [30, 30, 246],
+            "textureRef": "steel",
+            "number": "K14"
+          }
+        ],
+        "number": "S4"
+      },
+      {
+        "id": "study__lamp-3510--1410-750",
+        "name": "Лампа · Кабинет",
+        "at": [1380, 716, 750],
+        "kind": "module",
+        "role": "section",
+        "size": [198, 198, 494],
+        "children": [
+          {
+            "id": "study__lamp-3510--1410-750_pedestal1",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 1",
+            "at": [0, 0, 0],
+            "size": [198, 198, 16],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K10"
+          },
+          {
+            "id": "study__lamp-3510--1410-750_pedestal2",
+            "kind": "component",
+            "role": "other",
+            "name": "Опора 2",
+            "at": [89.1, 89.1, 16],
+            "size": [19.8, 19.8, 354.5],
+            "textureRef": "steel",
+            "shape": "cylinder",
+            "number": "K11"
+          },
+          {
+            "id": "study__lamp-3510--1410-750_lamp3",
+            "kind": "component",
+            "role": "other",
+            "name": "Плафон 3",
+            "at": [0, 0, 370.5],
+            "size": [198, 198, 123.5],
+            "textureRef": "white",
+            "shape": "cylinder",
+            "number": "K9"
+          }
+        ],
+        "number": "S3"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": []
+}

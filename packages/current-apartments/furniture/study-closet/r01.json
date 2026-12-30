@@ -1,0 +1,267 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Встроенный шкаф",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Кабинет · study-closet",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 1525,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 460,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 2160,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t16": {
+      "value": 16,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {
+    "spanDepth26": "$depth - 26",
+    "spanHeight32": "$height - 2 * $t16"
+  },
+  "materials": {
+    "1": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "oak"
+    },
+    "2": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "white"
+    }
+  },
+  "root": {
+    "id": "study-closet",
+    "name": "Встроенный шкаф",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "study-closet__built-1195--580-0",
+        "name": "Шкаф · Кабинет",
+        "at": [0, 0, 0],
+        "kind": "module",
+        "role": "cabinet",
+        "size": ["$width", "$depth", "$height"],
+        "children": [
+          {
+            "id": "study-closet__built-1195--580-0__filler",
+            "name": "Добор у стены",
+            "at": [1400, 0, 0],
+            "kind": "component",
+            "role": "other",
+            "size": [125, "$depth", "$height"],
+            "textureRef": "oak",
+            "number": "K1"
+          },
+          {
+            "id": "study-closet__built-1195--580-0__body",
+            "name": "Корпус",
+            "at": [0, 0, 0],
+            "kind": "module",
+            "role": "section",
+            "size": [1400, 450, "$height"],
+            "children": [
+              {
+                "id": "study-closet__built-1195--580-0__body__left",
+                "name": "Левая боковина",
+                "at": [0, 16, 0],
+                "kind": "panel",
+                "role": "side",
+                "material": 1,
+                "plane": "vz",
+                "dimensions": ["$spanDepth26", "$height"],
+                "textureDirection": "along:1",
+                "number": "G1"
+              },
+              {
+                "id": "study-closet__built-1195--580-0__body__right",
+                "name": "Правая боковина",
+                "at": [1384, 16, 0],
+                "kind": "panel",
+                "role": "side",
+                "material": 1,
+                "plane": "vz",
+                "dimensions": ["$spanDepth26", "$height"],
+                "textureDirection": "along:1",
+                "number": "G1"
+              },
+              {
+                "id": "study-closet__built-1195--580-0__body__base",
+                "name": "Дно корпуса",
+                "at": [16, 16, 0],
+                "kind": "panel",
+                "role": "bottom",
+                "material": 1,
+                "plane": "uv",
+                "dimensions": [1368, "$spanDepth26"],
+                "textureDirection": "along:1",
+                "number": "D1"
+              },
+              {
+                "id": "study-closet__built-1195--580-0__body__lid",
+                "name": "Крышка",
+                "at": [16, 16, 2144],
+                "kind": "panel",
+                "role": "top",
+                "material": 1,
+                "plane": "uv",
+                "dimensions": [1368, "$spanDepth26"],
+                "textureDirection": "along:1",
+                "number": "T1"
+              },
+              {
+                "id": "study-closet__built-1195--580-0__body__back",
+                "name": "Задняя стенка",
+                "at": [16, 434, 16],
+                "kind": "panel",
+                "role": "back",
+                "material": 1,
+                "plane": "uz",
+                "dimensions": [1368, "$spanHeight32"],
+                "textureDirection": "along:1",
+                "number": "Z1"
+              },
+              {
+                "id": "study-closet__built-1195--580-0__body__face0",
+                "name": "Фасад 1",
+                "at": [0, 0, 0],
+                "opening": {
+                  "methodRef": "swing",
+                  "pivot": [0, 16, 0],
+                  "angleDeg": -90
+                },
+                "kind": "panel",
+                "role": "facade",
+                "material": 2,
+                "plane": "uz",
+                "dimensions": [350, "$height"],
+                "number": "F1"
+              },
+              {
+                "id": "study-closet__built-1195--580-0__body__face1",
+                "name": "Фасад 2",
+                "at": [350, 0, 0],
+                "opening": {
+                  "methodRef": "swing",
+                  "pivot": [350, 16, 0],
+                  "angleDeg": 90
+                },
+                "kind": "panel",
+                "role": "facade",
+                "material": 2,
+                "plane": "uz",
+                "dimensions": [350, "$height"],
+                "number": "F1"
+              },
+              {
+                "id": "study-closet__built-1195--580-0__body__face2",
+                "name": "Фасад 3",
+                "at": [700, 0, 0],
+                "opening": {
+                  "methodRef": "swing",
+                  "pivot": [0, 16, 0],
+                  "angleDeg": -90
+                },
+                "kind": "panel",
+                "role": "facade",
+                "material": 2,
+                "plane": "uz",
+                "dimensions": [350, "$height"],
+                "number": "F1"
+              },
+              {
+                "id": "study-closet__built-1195--580-0__body__face3",
+                "name": "Фасад 4",
+                "at": [1050, 0, 0],
+                "opening": {
+                  "methodRef": "swing",
+                  "pivot": [350, 16, 0],
+                  "angleDeg": 90
+                },
+                "kind": "panel",
+                "role": "facade",
+                "material": 2,
+                "plane": "uz",
+                "dimensions": [350, "$height"],
+                "number": "F1"
+              }
+            ],
+            "number": "S1"
+          }
+        ],
+        "number": "A2"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": [
+    {
+      "id": "tie_study-closet__built-1195--580-0__body__base_to_study-closet__built-1195--580-0__body__left",
+      "methodRef": "tie",
+      "partRef": "study-closet__built-1195--580-0__body__base",
+      "supportRef": "study-closet__built-1195--580-0__body__left"
+    },
+    {
+      "id": "tie_study-closet__built-1195--580-0__body__base_to_study-closet__built-1195--580-0__body__right",
+      "methodRef": "tie",
+      "partRef": "study-closet__built-1195--580-0__body__base",
+      "supportRef": "study-closet__built-1195--580-0__body__right"
+    },
+    {
+      "id": "tie_study-closet__built-1195--580-0__body__lid_to_study-closet__built-1195--580-0__body__left",
+      "methodRef": "tie",
+      "partRef": "study-closet__built-1195--580-0__body__lid",
+      "supportRef": "study-closet__built-1195--580-0__body__left"
+    },
+    {
+      "id": "tie_study-closet__built-1195--580-0__body__lid_to_study-closet__built-1195--580-0__body__right",
+      "methodRef": "tie",
+      "partRef": "study-closet__built-1195--580-0__body__lid",
+      "supportRef": "study-closet__built-1195--580-0__body__right"
+    },
+    {
+      "id": "hinge_study-closet__built-1195--580-0__body__face0_to_study-closet__built-1195--580-0__body__left",
+      "methodRef": "hinge",
+      "partRef": "study-closet__built-1195--580-0__body__face0",
+      "supportRef": "study-closet__built-1195--580-0__body__left"
+    },
+    {
+      "id": "hinge_study-closet__built-1195--580-0__body__face1_to_study-closet__built-1195--580-0__body__right",
+      "methodRef": "hinge",
+      "partRef": "study-closet__built-1195--580-0__body__face1",
+      "supportRef": "study-closet__built-1195--580-0__body__right"
+    },
+    {
+      "id": "hinge_study-closet__built-1195--580-0__body__face2_to_study-closet__built-1195--580-0__body__left",
+      "methodRef": "hinge",
+      "partRef": "study-closet__built-1195--580-0__body__face2",
+      "supportRef": "study-closet__built-1195--580-0__body__left"
+    },
+    {
+      "id": "hinge_study-closet__built-1195--580-0__body__face3_to_study-closet__built-1195--580-0__body__right",
+      "methodRef": "hinge",
+      "partRef": "study-closet__built-1195--580-0__body__face3",
+      "supportRef": "study-closet__built-1195--580-0__body__right"
+    }
+  ]
+}

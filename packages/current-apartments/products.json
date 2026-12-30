@@ -1,0 +1,183 @@
+[
+  {
+    "id": "kitchen",
+    "file": "kitchen/r02.json"
+  },
+  {
+    "id": "entry",
+    "file": "entry-wardrobe/r02.json",
+    "aliases": {
+      "entry/coats": "coats",
+      "entry/coats/coatBay-5780-3360-680": "coats",
+      "entry/coats/coatBay-5780-3360-680/p0": "coatLeft",
+      "entry/coats/coatBay-5780-3360-680/p1": "coatBase",
+      "entry/coats/coatBay-5780-3360-680/p2": "coatBack",
+      "entry/coats/rail-5780-3635-1965": "rod",
+      "entry/coats/coatMat-5787-3367-696": "mat",
+      "entry/loft": "loft",
+      "entry/loft/built-5780-3360-2110/p0": "loftLeft",
+      "entry/loft/built-5780-3360-2110/p1": "leftBottom",
+      "entry/loft/built-5780-3360-2110/p2": "leftTop",
+      "entry/loft/built-5780-3360-2110/p3": "leftBack",
+      "entry/loft/panelEntry-5080-3360-2110/p0": "loftRight",
+      "entry/loft/panelEntry-5080-3360-2110/p1": "divider",
+      "entry/loft/panelEntry-5080-3360-2110/p2": "rightBottom",
+      "entry/loft/panelEntry-5080-3360-2110/p3": "rightTop",
+      "entry/loft/panelEntry-5080-3360-2110/p4": "rightBack",
+      "entry/loft/loftSlide-5096-3360-2126": "coupe",
+      "entry/loft/loftSlide-5096-3360-2126/lowerTrack": "lowerTrack",
+      "entry/loft/loftSlide-5096-3360-2126/upperTrack": "upperTrack",
+      "entry/loft/loftSlide-5096-3360-2126/face0": "frontLeaf",
+      "entry/loft/loftSlide-5096-3360-2126/face1": "rearLeaf",
+      "entry/trays/shoeTray-5780-3360-0": "pad",
+      "entry/trays/shoeShelf-5780-3360-309/p0": "shoeShelf",
+      "entry/trays/shoeShelf-5780-3360-309/p1": "shoeBack",
+      "entry/trays/shoeDrawer-5780-3360-569": "care",
+      "entry/trays/shoeDrawer-5780-3360-569/face": "careFront",
+      "entry/trays/shoeDrawer-5780-3360-569/box": "careBox",
+      "entry/trays/shoeDrawer-5780-3360-569/box/base": "careBottom",
+      "entry/trays/shoeDrawer-5780-3360-569/box/left": "careLeft",
+      "entry/trays/shoeDrawer-5780-3360-569/box/right": "careRight",
+      "entry/trays/shoeDrawer-5780-3360-569/box/inner": "careInner",
+      "entry/trays/shoeDrawer-5780-3360-569/box/back": "careBack",
+      "entry/trays/panelEntry-5780-3860-5": "lowerBack",
+      "entry/shelf/shoeShelf-6246-3360-360/p0": "dryShelf",
+      "entry/shelf/shoeShelf-6246-3360-360/p1": "dryBack",
+      "entry/shelf/panelEntry-6230-3360-360/p0": "upperRight",
+      "entry/shelf/panelEntry-6230-3360-360/p1": "upperLeft",
+      "entry/dryer/panelEntry-6230-3360-0/p0": "dryRight",
+      "entry/dryer/panelEntry-6230-3360-0/p1": "dryLeft",
+      "entry/dryer/shoeTray-6255-3390-0": "tray",
+      "entry/arch": "portal",
+      "entry/arch/portal-5080-3360-1136": "portal",
+      "entry/arch/portal-5080-3360-1136/p0": "portalRight",
+      "entry/arch/portal-5080-3360-1136/p1": "portalLeft",
+      "entry/arch/portal-5080-3360-1136/p2": "portalBack",
+      "entry/arch/shelf-5096-3480-1844": "hats",
+      "entry/arch/panelEntry-5096-3360-1364/p0": "nicheLow",
+      "entry/arch/panelEntry-5096-3360-1364/p1": "nicheHigh",
+      "entry/keys/built-5080-3360-920": "smallUnit",
+      "entry/keys/built-5080-3360-920/p0": "smallSupportR",
+      "entry/keys/built-5080-3360-920/p1": "smallSupportL",
+      "entry/keys/built-5080-3360-920/drawer": "small",
+      "entry/keys/built-5080-3360-920/drawer/face": "smallFront",
+      "entry/keys/built-5080-3360-920/drawer/box": "smallBox",
+      "entry/keys/built-5080-3360-920/drawer/box/base": "smallBottom",
+      "entry/keys/built-5080-3360-920/drawer/box/left": "smallLeft",
+      "entry/keys/built-5080-3360-920/drawer/box/right": "smallRight",
+      "entry/keys/built-5080-3360-920/drawer/box/inner": "smallInner",
+      "entry/keys/built-5080-3360-920/drawer/box/back": "smallBack",
+      "entry/keys/robotKit-5080-3360-730": "robotKitUnit",
+      "entry/keys/robotKit-5080-3360-730/p0": "robotKitSupportR",
+      "entry/keys/robotKit-5080-3360-730/p1": "robotKitSupportL",
+      "entry/keys/robotKit-5080-3360-730/drawer": "robotKit",
+      "entry/keys/robotKit-5080-3360-730/drawer/face": "robotKitFront",
+      "entry/keys/robotKit-5080-3360-730/drawer/box": "robotKitBox",
+      "entry/keys/robotKit-5080-3360-730/drawer/box/base": "robotKitBottom",
+      "entry/keys/robotKit-5080-3360-730/drawer/box/left": "robotKitLeft",
+      "entry/keys/robotKit-5080-3360-730/drawer/box/right": "robotKitRight",
+      "entry/keys/robotKit-5080-3360-730/drawer/box/inner": "robotKitInner",
+      "entry/keys/robotKit-5080-3360-730/drawer/box/back": "robotKitBack",
+      "entry/keys/panelEntry-5080-3360-1120": "keys",
+      "entry/dock": "dock",
+      "entry/dock/panelEntry-5096-3360-0": "screen",
+      "entry/dock/panelEntry-5764-3360-0": "dockLeft",
+      "entry/dock/panelEntry-5080-3360-0": "dockRight",
+      "entry/dock/panelEntry-5250-3360-0": "cheek",
+      "entry/entrySocket-5734-3540-515": "socket",
+      "entry/strip-5130-3410-2070": "light",
+      "entry/pocket-5260-3756-1136": "pocket",
+      "entry/pocket-5260-3756-2110": "reserve",
+      "entry/entrySocket-6724-3430-270": "drySockets",
+      "entry/panelEntry-5764-3756-730": "extensionPanel",
+      "entry/dock/dock-5290-3390-0": "entry-dock-dock-5290-3390-0",
+      "entry/dock/robot-5343-3360-0": "entry-dock-robot-5343-3360-0",
+      "entry/shoeHorn-5710-3330-1180": "entry-shoeHorn-5710-3330-1180"
+    }
+  },
+  {
+    "id": "cats",
+    "file": "cats/r01.json"
+  },
+  {
+    "id": "sofa",
+    "file": "sofa/r01.json",
+    "unfolded": "sofa/unfolded-r01.json"
+  },
+  {
+    "id": "tv",
+    "file": "tv/r01.json"
+  },
+  {
+    "id": "dining",
+    "file": "dining/r01.json"
+  },
+  {
+    "id": "bowls",
+    "file": "bowls/r01.json"
+  },
+  {
+    "id": "bedroom",
+    "file": "bedroom/r01.json"
+  },
+  {
+    "id": "bed",
+    "file": "bed/r01.json"
+  },
+  {
+    "id": "bed-screen",
+    "file": "bed-screen/r01.json"
+  },
+  {
+    "id": "study",
+    "file": "study/r01.json"
+  },
+  {
+    "id": "study-closet",
+    "file": "study-closet/r01.json"
+  },
+  {
+    "id": "office",
+    "file": "office/r01.json"
+  },
+  {
+    "id": "office-closet",
+    "file": "office-closet/r01.json"
+  },
+  {
+    "id": "rack",
+    "file": "rack/r01.json"
+  },
+  {
+    "id": "reading",
+    "file": "reading/r01.json"
+  },
+  {
+    "id": "corridor",
+    "file": "corridor/r01.json"
+  },
+  {
+    "id": "laundry",
+    "file": "laundry/r01.json"
+  },
+  {
+    "id": "basin",
+    "file": "basin/r01.json"
+  },
+  {
+    "id": "towels",
+    "file": "towels/r01.json"
+  },
+  {
+    "id": "wc",
+    "file": "wc/r01.json"
+  },
+  {
+    "id": "shower",
+    "file": "shower/r01.json"
+  },
+  {
+    "id": "loggia",
+    "file": "loggia/r01.json"
+  }
+]

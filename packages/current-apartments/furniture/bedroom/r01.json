@@ -1,0 +1,950 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Бельевой шкаф и столик",
+    "revision": "r01",
+    "units": "mm",
+    "source": "План 06cp · 269e0d06d3d5 · Спальня · bedroom",
+    "assumptions": ["Наружные размеры и деталировка по эскизу. Готовые предметы показаны габаритами. Декоры условные.", "Положение и способ крепления эскизные. Присадка, нагрузки и доступ при открывании требуют проверки."]
+  },
+  "parameters": {
+    "width": {
+      "value": 1860,
+      "basis": "design",
+      "source": "06cp · ширина по фасаду"
+    },
+    "depth": {
+      "value": 415,
+      "basis": "design",
+      "source": "06cp · глубина"
+    },
+    "height": {
+      "value": 2490,
+      "basis": "design",
+      "source": "06cp · высота"
+    },
+    "t20": {
+      "value": 20,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    },
+    "t16": {
+      "value": 16,
+      "basis": "design",
+      "source": "06cp · толщина плиты"
+    }
+  },
+  "formulas": {
+    "spanDepth10": "$depth - 10",
+    "spanDepth83": "$depth - 83",
+    "spanWidth32": "$width - 2 * $t16"
+  },
+  "materials": {
+    "1": {
+      "name": "Плита · 20 мм",
+      "thickness": "$t20",
+      "textureRef": "oak"
+    },
+    "2": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "sage"
+    },
+    "3": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "oak"
+    },
+    "4": {
+      "name": "Плита · 16 мм",
+      "thickness": "$t16",
+      "textureRef": "white"
+    }
+  },
+  "root": {
+    "id": "bedroom",
+    "name": "Бельевой шкаф и столик",
+    "at": [0, 0, 0],
+    "kind": "module",
+    "role": "assembly",
+    "size": ["$width", "$depth", "$height"],
+    "children": [
+      {
+        "id": "bedroom__vanity-9360--535-0",
+        "name": "Туалетный столик",
+        "at": [0, 0, 0],
+        "kind": "module",
+        "role": "section",
+        "size": [820, 405, 760],
+        "children": [
+          {
+            "id": "bedroom__vanity-9360--535-0__p1",
+            "name": "Правая опора",
+            "at": [800, 0, 0],
+            "kind": "panel",
+            "role": "other",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": ["$spanDepth10", 660],
+            "textureDirection": "along:1",
+            "number": "B1"
+          },
+          {
+            "id": "bedroom__vanity-9360--535-0__p2",
+            "name": "Левая опора",
+            "at": [0, 0, 0],
+            "kind": "panel",
+            "role": "other",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": ["$spanDepth10", 660],
+            "textureDirection": "along:1",
+            "number": "B2"
+          },
+          {
+            "id": "bedroom__vanity-9360--535-0__top",
+            "name": "Столешница",
+            "at": [0, 0, 740],
+            "kind": "panel",
+            "role": "countertop",
+            "material": 1,
+            "plane": "uv",
+            "dimensions": [820, "$spanDepth10"],
+            "textureDirection": "along:1",
+            "number": "T3"
+          },
+          {
+            "id": "bedroom__vanity-9360--535-0__end0",
+            "name": "Левая щека",
+            "at": [0, 0, 660],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": ["$spanDepth10", 80],
+            "textureDirection": "along:1",
+            "number": "G5"
+          },
+          {
+            "id": "bedroom__vanity-9360--535-0__end1",
+            "name": "Правая щека",
+            "at": [800, 0, 660],
+            "kind": "panel",
+            "role": "side",
+            "material": 1,
+            "plane": "vz",
+            "dimensions": ["$spanDepth10", 80],
+            "textureDirection": "along:1",
+            "number": "G5"
+          },
+          {
+            "id": "bedroom__vanity-9360--535-0__drawer",
+            "name": "Ящик для косметики",
+            "at": [20, 0, 660],
+            "opening": {
+              "methodRef": "pullOut",
+              "travel": 290
+            },
+            "kind": "module",
+            "role": "drawer",
+            "size": [780, 348, 80],
+            "children": [
+              {
+                "id": "bedroom__vanity-9360--535-0__drawer__face",
+                "name": "Фасад",
+                "at": [0, 0, 0],
+                "kind": "panel",
+                "role": "drawer_front",
+                "material": 2,
+                "plane": "uz",
+                "dimensions": [780, 80],
+                "number": "F3"
+              },
+              {
+                "id": "bedroom__vanity-9360--535-0__drawer__box",
+                "name": "Короб",
+                "at": [15, 16, 0],
+                "kind": "module",
+                "role": "box",
+                "size": [750, 332, 64],
+                "children": [
+                  {
+                    "id": "bedroom__vanity-9360--535-0__drawer__box__base",
+                    "name": "Дно",
+                    "at": [0, 0, 0],
+                    "kind": "panel",
+                    "role": "drawer_bottom",
+                    "material": 3,
+                    "plane": "uv",
+                    "dimensions": [750, "$spanDepth83"],
+                    "textureDirection": "along:1",
+                    "number": "D3"
+                  },
+                  {
+                    "id": "bedroom__vanity-9360--535-0__drawer__box__left",
+                    "name": "Левая стенка",
+                    "at": [0, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_side",
+                    "material": 3,
+                    "plane": "vz",
+                    "dimensions": ["$spanDepth83", 48],
+                    "textureDirection": "along:1",
+                    "number": "G7"
+                  },
+                  {
+                    "id": "bedroom__vanity-9360--535-0__drawer__box__right",
+                    "name": "Правая стенка",
+                    "at": [734, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_side",
+                    "material": 3,
+                    "plane": "vz",
+                    "dimensions": ["$spanDepth83", 48],
+                    "textureDirection": "along:1",
+                    "number": "G7"
+                  },
+                  {
+                    "id": "bedroom__vanity-9360--535-0__drawer__box__inner",
+                    "name": "Передняя стенка",
+                    "at": [16, 0, 16],
+                    "kind": "panel",
+                    "role": "drawer_inner",
+                    "material": 3,
+                    "plane": "uz",
+                    "dimensions": [718, 48],
+                    "textureDirection": "along:1",
+                    "number": "G6"
+                  },
+                  {
+                    "id": "bedroom__vanity-9360--535-0__drawer__box__back",
+                    "name": "Задняя стенка",
+                    "at": [16, 316, 16],
+                    "kind": "panel",
+                    "role": "back",
+                    "material": 3,
+                    "plane": "uz",
+                    "dimensions": [718, 48],
+                    "textureDirection": "along:1",
+                    "number": "Z3"
+                  }
+                ],
+                "number": "J2"
+              }
+            ],
+            "number": "J1"
+          }
+        ],
+        "number": "S2"
+      },
+      {
+        "id": "bedroom__pouf-9590--510-0",
+        "name": "Пуф у зеркала",
+        "at": [230, 25, 0],
+        "shape": "cylinder",
+        "kind": "component",
+        "role": "other",
+        "size": [360, 360, 440],
+        "textureRef": "sage",
+        "number": "K2"
+      },
+      {
+        "id": "bedroom__glass-9445--160-920",
+        "name": "Зеркало столика",
+        "at": [85, 375, 920],
+        "kind": "component",
+        "role": "other",
+        "size": [650, 35, 940],
+        "textureRef": "clear",
+        "number": "K1"
+      },
+      {
+        "id": "bedroom__strip-9395--165-970",
+        "name": "Свет у зеркала слева",
+        "at": [755, 370, 970],
+        "kind": "component",
+        "role": "light",
+        "size": [30, 35, 840],
+        "textureRef": "white",
+        "number": "E1"
+      },
+      {
+        "id": "bedroom__strip-10115--165-970",
+        "name": "Свет у зеркала справа",
+        "at": [35, 370, 970],
+        "kind": "component",
+        "role": "light",
+        "size": [30, 35, 840],
+        "textureRef": "white",
+        "number": "E1"
+      },
+      {
+        "id": "bedroom__linen-8320--440-0",
+        "name": "Шкаф для белья · спальня",
+        "at": [
+          "$width - 1040",
+          "$depth - 320",
+          0
+        ],
+        "kind": "module",
+        "role": "cabinet",
+        "size": [1040, 320, 1980],
+        "children": [
+          {
+            "id": "bedroom__linen-8320--440-0__left",
+            "name": "Левая боковина",
+            "at": [0, 44, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 3,
+            "plane": "vz",
+            "dimensions": [276, 1980],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__right",
+            "name": "Правая боковина",
+            "at": [1024, 44, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 3,
+            "plane": "vz",
+            "dimensions": [276, 1980],
+            "textureDirection": "along:1",
+            "number": "G1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__base",
+            "name": "Дно корпуса",
+            "at": [16, 44, 0],
+            "kind": "panel",
+            "role": "bottom",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [1008, 276],
+            "textureDirection": "along:1",
+            "number": "D1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__lid",
+            "name": "Крышка",
+            "at": [16, 44, 1964],
+            "kind": "panel",
+            "role": "top",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [1008, 276],
+            "textureDirection": "along:1",
+            "number": "T1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__back",
+            "name": "Задняя стенка",
+            "at": [16, 304, 16],
+            "kind": "panel",
+            "role": "back",
+            "material": 3,
+            "plane": "uz",
+            "dimensions": [1008, 1948],
+            "textureDirection": "along:1",
+            "number": "Z1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__upright1",
+            "name": "Перегородка 1",
+            "at": [512, 44, 16],
+            "kind": "panel",
+            "role": "divider",
+            "material": 3,
+            "plane": "vz",
+            "dimensions": [260, 1948],
+            "textureDirection": "along:1",
+            "number": "G2"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf0-0",
+            "name": "Полка 1 · ряд 1",
+            "at": [16, 44, 322],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf0-1",
+            "name": "Полка 2 · ряд 1",
+            "at": [16, 44, 652],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf0-2",
+            "name": "Полка 3 · ряд 1",
+            "at": [16, 44, 982],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf0-3",
+            "name": "Полка 4 · ряд 1",
+            "at": [16, 44, 1312],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf0-4",
+            "name": "Полка 5 · ряд 1",
+            "at": [16, 44, 1642],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf1-0",
+            "name": "Полка 1 · ряд 2",
+            "at": [528, 44, 322],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf1-1",
+            "name": "Полка 2 · ряд 2",
+            "at": [528, 44, 652],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf1-2",
+            "name": "Полка 3 · ряд 2",
+            "at": [528, 44, 982],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf1-3",
+            "name": "Полка 4 · ряд 2",
+            "at": [528, 44, 1312],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__shelf1-4",
+            "name": "Полка 5 · ряд 2",
+            "at": [528, 44, 1642],
+            "kind": "panel",
+            "role": "shelf",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": [496, 260],
+            "textureDirection": "along:1",
+            "number": "P1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__face0",
+            "name": "Раздвижная створка 1",
+            "at": [0, 0, 0],
+            "opening": {
+              "methodRef": "slide",
+              "travel": 520
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 4,
+            "plane": "uz",
+            "dimensions": [520, 1980],
+            "number": "F1"
+          },
+          {
+            "id": "bedroom__linen-8320--440-0__face1",
+            "name": "Раздвижная створка 2",
+            "at": [520, 22, 0],
+            "opening": {
+              "methodRef": "slide",
+              "travel": -520
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 4,
+            "plane": "uz",
+            "dimensions": [520, 1980],
+            "number": "F1"
+          }
+        ],
+        "number": "A2"
+      },
+      {
+        "id": "bedroom__loft-8320--440-1980",
+        "name": "Антресоль · спальня",
+        "at": [
+          0,
+          "$depth - 320",
+          "$height - 510"
+        ],
+        "kind": "module",
+        "role": "section",
+        "size": ["$width", 320, 510],
+        "children": [
+          {
+            "id": "bedroom__loft-8320--440-1980__left",
+            "name": "Левая боковина",
+            "at": [0, 16, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 3,
+            "plane": "vz",
+            "dimensions": [304, 510],
+            "textureDirection": "along:1",
+            "number": "G3"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__right",
+            "name": "Правая боковина",
+            "at": [1844, 16, 0],
+            "kind": "panel",
+            "role": "side",
+            "material": 3,
+            "plane": "vz",
+            "dimensions": [304, 510],
+            "textureDirection": "along:1",
+            "number": "G3"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__base",
+            "name": "Дно корпуса",
+            "at": [16, 16, 0],
+            "kind": "panel",
+            "role": "bottom",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": ["$spanWidth32", 304],
+            "textureDirection": "along:1",
+            "number": "D2"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__lid",
+            "name": "Крышка",
+            "at": [16, 16, 494],
+            "kind": "panel",
+            "role": "top",
+            "material": 3,
+            "plane": "uv",
+            "dimensions": ["$spanWidth32", 304],
+            "textureDirection": "along:1",
+            "number": "T2"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__back",
+            "name": "Задняя стенка",
+            "at": [16, 304, 16],
+            "kind": "panel",
+            "role": "back",
+            "material": 3,
+            "plane": "uz",
+            "dimensions": ["$spanWidth32", 478],
+            "textureDirection": "along:1",
+            "number": "Z2"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__upright1",
+            "name": "Перегородка 1",
+            "at": [612, 16, 16],
+            "kind": "panel",
+            "role": "divider",
+            "material": 3,
+            "plane": "vz",
+            "dimensions": [288, 478],
+            "textureDirection": "along:1",
+            "number": "G4"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__upright2",
+            "name": "Перегородка 2",
+            "at": [1232, 16, 16],
+            "kind": "panel",
+            "role": "divider",
+            "material": 3,
+            "plane": "vz",
+            "dimensions": [288, 478],
+            "textureDirection": "along:1",
+            "number": "G4"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__face0",
+            "name": "Фасад 1",
+            "at": [0, 0, 0],
+            "opening": {
+              "methodRef": "swing",
+              "pivot": [0, 16, 0],
+              "angleDeg": -90
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 4,
+            "plane": "uz",
+            "dimensions": [620, 510],
+            "number": "F2"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__face1",
+            "name": "Фасад 2",
+            "at": [620, 0, 0],
+            "opening": {
+              "methodRef": "swing",
+              "pivot": [620, 16, 0],
+              "angleDeg": 90
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 4,
+            "plane": "uz",
+            "dimensions": [620, 510],
+            "number": "F2"
+          },
+          {
+            "id": "bedroom__loft-8320--440-1980__face2",
+            "name": "Фасад 3",
+            "at": [1240, 0, 0],
+            "opening": {
+              "methodRef": "swing",
+              "pivot": [0, 16, 0],
+              "angleDeg": -90
+            },
+            "kind": "panel",
+            "role": "facade",
+            "material": 4,
+            "plane": "uz",
+            "dimensions": [620, 510],
+            "number": "F2"
+          }
+        ],
+        "number": "S1"
+      }
+    ],
+    "number": "A1"
+  },
+  "fastenings": [
+    {
+      "id": "runner_bedroom__vanity-9360--535-0__drawer_to_bedroom__vanity-9360--535-0__end0",
+      "methodRef": "runner",
+      "partRef": "bedroom__vanity-9360--535-0__drawer",
+      "supportRef": "bedroom__vanity-9360--535-0__end0",
+      "qty": 1
+    },
+    {
+      "id": "runner_bedroom__vanity-9360--535-0__drawer_to_bedroom__vanity-9360--535-0__end1",
+      "methodRef": "runner",
+      "partRef": "bedroom__vanity-9360--535-0__drawer",
+      "supportRef": "bedroom__vanity-9360--535-0__end1",
+      "qty": 1
+    },
+    {
+      "id": "woodScrew_bedroom__vanity-9360--535-0__drawer__face_to_bedroom__vanity-9360--535-0__drawer__box__inner",
+      "methodRef": "woodScrew",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__face",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__inner"
+    },
+    {
+      "id": "woodScrew_bedroom__vanity-9360--535-0__drawer__box__base_to_bedroom__vanity-9360--535-0__drawer__box__left",
+      "methodRef": "woodScrew",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__box__base",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__left"
+    },
+    {
+      "id": "woodScrew_bedroom__vanity-9360--535-0__drawer__box__base_to_bedroom__vanity-9360--535-0__drawer__box__right",
+      "methodRef": "woodScrew",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__box__base",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__right"
+    },
+    {
+      "id": "woodScrew_bedroom__vanity-9360--535-0__drawer__box__base_to_bedroom__vanity-9360--535-0__drawer__box__inner",
+      "methodRef": "woodScrew",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__box__base",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__inner"
+    },
+    {
+      "id": "woodScrew_bedroom__vanity-9360--535-0__drawer__box__base_to_bedroom__vanity-9360--535-0__drawer__box__back",
+      "methodRef": "woodScrew",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__box__base",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__back"
+    },
+    {
+      "id": "confirmat_bedroom__vanity-9360--535-0__drawer__box__inner_to_bedroom__vanity-9360--535-0__drawer__box__left",
+      "methodRef": "confirmat",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__box__inner",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__left"
+    },
+    {
+      "id": "confirmat_bedroom__vanity-9360--535-0__drawer__box__inner_to_bedroom__vanity-9360--535-0__drawer__box__right",
+      "methodRef": "confirmat",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__box__inner",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__right"
+    },
+    {
+      "id": "confirmat_bedroom__vanity-9360--535-0__drawer__box__back_to_bedroom__vanity-9360--535-0__drawer__box__left",
+      "methodRef": "confirmat",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__box__back",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__left"
+    },
+    {
+      "id": "confirmat_bedroom__vanity-9360--535-0__drawer__box__back_to_bedroom__vanity-9360--535-0__drawer__box__right",
+      "methodRef": "confirmat",
+      "partRef": "bedroom__vanity-9360--535-0__drawer__box__back",
+      "supportRef": "bedroom__vanity-9360--535-0__drawer__box__right"
+    },
+    {
+      "id": "tie_bedroom__linen-8320--440-0__base_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "tie",
+      "partRef": "bedroom__linen-8320--440-0__base",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "tie_bedroom__linen-8320--440-0__base_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "tie",
+      "partRef": "bedroom__linen-8320--440-0__base",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "tie_bedroom__linen-8320--440-0__lid_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "tie",
+      "partRef": "bedroom__linen-8320--440-0__lid",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "tie_bedroom__linen-8320--440-0__lid_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "tie",
+      "partRef": "bedroom__linen-8320--440-0__lid",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-0_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-0",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-0_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-0",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-1_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-1",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-1_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-1",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-2_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-2",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-2_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-2",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-3_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-3",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-3_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-3",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-4_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-4",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf0-4_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf0-4",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-0_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-0",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-0_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-0",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-1_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-1",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-1_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-1",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-2_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-2",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-2_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-2",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-3_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-3",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-3_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-3",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-4_to_bedroom__linen-8320--440-0__left",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-4",
+      "supportRef": "bedroom__linen-8320--440-0__left"
+    },
+    {
+      "id": "shelfPin_bedroom__linen-8320--440-0__shelf1-4_to_bedroom__linen-8320--440-0__right",
+      "methodRef": "shelfPin",
+      "partRef": "bedroom__linen-8320--440-0__shelf1-4",
+      "supportRef": "bedroom__linen-8320--440-0__right"
+    },
+    {
+      "id": "track_bedroom__linen-8320--440-0__face0_to_bedroom__linen-8320--440-0__base",
+      "methodRef": "track",
+      "partRef": "bedroom__linen-8320--440-0__face0",
+      "supportRef": "bedroom__linen-8320--440-0__base"
+    },
+    {
+      "id": "track_bedroom__linen-8320--440-0__face0_to_bedroom__linen-8320--440-0__lid",
+      "methodRef": "track",
+      "partRef": "bedroom__linen-8320--440-0__face0",
+      "supportRef": "bedroom__linen-8320--440-0__lid"
+    },
+    {
+      "id": "track_bedroom__linen-8320--440-0__face1_to_bedroom__linen-8320--440-0__base",
+      "methodRef": "track",
+      "partRef": "bedroom__linen-8320--440-0__face1",
+      "supportRef": "bedroom__linen-8320--440-0__base"
+    },
+    {
+      "id": "track_bedroom__linen-8320--440-0__face1_to_bedroom__linen-8320--440-0__lid",
+      "methodRef": "track",
+      "partRef": "bedroom__linen-8320--440-0__face1",
+      "supportRef": "bedroom__linen-8320--440-0__lid"
+    },
+    {
+      "id": "tie_bedroom__loft-8320--440-1980__base_to_bedroom__loft-8320--440-1980__left",
+      "methodRef": "tie",
+      "partRef": "bedroom__loft-8320--440-1980__base",
+      "supportRef": "bedroom__loft-8320--440-1980__left"
+    },
+    {
+      "id": "tie_bedroom__loft-8320--440-1980__base_to_bedroom__loft-8320--440-1980__right",
+      "methodRef": "tie",
+      "partRef": "bedroom__loft-8320--440-1980__base",
+      "supportRef": "bedroom__loft-8320--440-1980__right"
+    },
+    {
+      "id": "tie_bedroom__loft-8320--440-1980__lid_to_bedroom__loft-8320--440-1980__left",
+      "methodRef": "tie",
+      "partRef": "bedroom__loft-8320--440-1980__lid",
+      "supportRef": "bedroom__loft-8320--440-1980__left"
+    },
+    {
+      "id": "tie_bedroom__loft-8320--440-1980__lid_to_bedroom__loft-8320--440-1980__right",
+      "methodRef": "tie",
+      "partRef": "bedroom__loft-8320--440-1980__lid",
+      "supportRef": "bedroom__loft-8320--440-1980__right"
+    },
+    {
+      "id": "hinge_bedroom__loft-8320--440-1980__face0_to_bedroom__loft-8320--440-1980__left",
+      "methodRef": "hinge",
+      "partRef": "bedroom__loft-8320--440-1980__face0",
+      "supportRef": "bedroom__loft-8320--440-1980__left"
+    },
+    {
+      "id": "hinge_bedroom__loft-8320--440-1980__face1_to_bedroom__loft-8320--440-1980__right",
+      "methodRef": "hinge",
+      "partRef": "bedroom__loft-8320--440-1980__face1",
+      "supportRef": "bedroom__loft-8320--440-1980__right"
+    },
+    {
+      "id": "hinge_bedroom__loft-8320--440-1980__face2_to_bedroom__loft-8320--440-1980__left",
+      "methodRef": "hinge",
+      "partRef": "bedroom__loft-8320--440-1980__face2",
+      "supportRef": "bedroom__loft-8320--440-1980__left"
+    }
+  ]
+}
