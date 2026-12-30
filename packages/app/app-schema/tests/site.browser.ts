@@ -529,6 +529,31 @@ test('Доступность линз и разнесения следует з�
   await waitForView(p,'room-1')
   assert.equal(await p.locator('.joint-browser,.dv-spread,.dv-lens').count(),0)
 })
+test('Стены и проёмы · окно и двери кабинета видны в линзе и по прямой ссылке',async t=>{
+  const p=await pageFor(t)
+  await ready(p,'index.html#room-3')
+  const original=await frame(p)
+  const openings=()=>p.locator('.dv-overlay').evaluate((el:HTMLCanvasElement)=>{
+    const {data}=el.getContext('2d')!.getImageData(0,0,el.width,el.height)
+    let glass=0,doors=0
+    for(let i=0;i<data.length;i+=4){
+      if(data[i+3]<100)continue
+      if(data[i+2]>data[i]+50)glass++
+      if(data[i]>data[i+2]+50)doors++
+    }
+    return glass>500&&doors>500
+  })
+  await lens(p,'architecture')
+  await waitForView(p)
+  assert(await openings())
+  await lens(p,'none')
+  assert((await frame(p))===original)
+  assert(!await openings())
+  await ready(p,'index.html?lens=architecture#room-3')
+  await waitForView(p)
+  assert(await openings())
+})
+
 test('Доступ · зоны открывания видны сверху, выход восстанавливает ракурс',async t=>{
   const p=await pageFor(t)
   await ready(p,'index.html#room-3')

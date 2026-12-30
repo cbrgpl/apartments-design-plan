@@ -10,6 +10,8 @@ export interface Lens {
   accepts?:(scene:SceneIndex,root?:string)=>boolean
   /** Слои, которые останутся видимыми. */
   layers?:string[]
+  /** Собственная обрезка области для линз, показывающих объекты за краем контура. */
+  regionBodies?:(scene:SceneIndex,id:string,bodies:ReadonlyMap<string,Body>)=>ReadonlyMap<string,Body>
   /** Фиксированный ортографический вид с доступными масштабом и сдвигом. */
   fixedView?:Exclude<View,'free'>
   /** Временно приглушить выбор без потери ID. */

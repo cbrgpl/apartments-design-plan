@@ -11,7 +11,10 @@ export function openingGuides(plan:ResolvedPlan){
       mm(start.x+(item.offset+u)*ux-v*uy),mm(start.y+(item.offset+u)*uy+v*ux),mm(item.bottom)
     ]
     const w=item.width,d=thickness/2
-    if(item.kind==='window'){
+    const window=item.kind==='window'
+    result.push({owner:item.id,lens:'architecture',color:window?'#19658a':'#a46b32',fill:window?'#b2e5f9ed':'#ffe4ac99',
+      points:[local(0,-d),local(w,-d),local(w,d),local(0,d),local(0,-d)]})
+    if(window){
       for(const y of [-d*.27,d*.27])result.push({owner:item.id,points:[local(0,y),local(w,y)],color:'#54788b'})
       result.push({owner:item.id,points:[local(w/2,-d),local(w/2,d)],color:'#54788b'})
     }else if(item.swing){

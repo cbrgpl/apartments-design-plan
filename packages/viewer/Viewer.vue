@@ -36,7 +36,7 @@ let observer:ResizeObserver|undefined,detach:(()=>void)|undefined
 let savedPreview:Camera|undefined,previewSize:Vec2|undefined,lastSize:Vec2=[0,0]
 const saved=new Map<string,{camera:Camera,fitSpan:number}>()
 let beforePreview:Camera|undefined
-let beforeFixed:Camera|undefined
+let beforeLens:Camera|undefined
 const t=(id:string)=>props.names[id]??label(id,props.locale)
 const fmt=(n:number)=>format(toMm(n),props.locale)
 const size=(v:Vec3)=>v.map(fmt).join(' × ')+' '+t('units')
@@ -131,11 +131,16 @@ function fit(){
   const e=engine.value
   if(!e)return
   if(preview.value&&savedPreview){e.camera.restore(savedPreview);return}
+  if(beforeLens&&props.focus&&e.lenses.active?.regionBodies){
+    const points=e.scene.visible().flatMap(item=>corners(item.body))
+    for(const guide of e.scene.annotations())points.push(...guide.points)
+    if(points.length)return e.camera.frame(bounds(points),1.25)
+  }
   const key=props.root??props.focus
   e.camera.fit(key,props.root?1.38:props.focus?1.28:1.18)
 }
 function orient(view:View){
-  if(!engine.value||beforeFixed)return
+  if(!engine.value||engine.value.lenses.active?.fixedView)return
   engine.value.camera.setView(view)
   if(view==='free')engine.value.camera.setProjection('perspective')
   if(preview.value&&savedPreview){
@@ -144,9 +149,9 @@ function orient(view:View){
   fit()
 }
 function restoreView(){
-  if(!beforeFixed)return
-  engine.value?.camera.restore(beforeFixed)
-  beforeFixed=undefined
+  if(!beforeLens)return
+  engine.value?.camera.restore(beforeLens)
+  beforeLens=undefined
 }
 function lens(id:string){
   const e=engine.value
@@ -161,11 +166,13 @@ function lens(id:string){
   emit('lens',id)
   const fixed=e.lenses.active?.fixedView
   // Сначала закрываем предыдущую панель, которая может восстановить свой ракурс.
-  if(fixed)void nextTick(()=>{
-    if(engine.value!==e||active.value!==id||beforeFixed)return
-    beforeFixed=e.camera.snapshot()
-    e.camera.setProjection('orthographic')
-    e.camera.setView(fixed)
+  if(fixed||props.focus&&e.lenses.active?.regionBodies)void nextTick(()=>{
+    if(engine.value!==e||active.value!==id||beforeLens)return
+    beforeLens=e.camera.snapshot()
+    if(fixed){
+      e.camera.setProjection('orthographic')
+      e.camera.setView(fixed)
+    }
     fit()
   })
 }

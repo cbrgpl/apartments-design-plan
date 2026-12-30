@@ -56,7 +56,7 @@ export function createDesignEngine({canvas,ownsCanvas=false,reducedMotion=false}
     set.add(handle)
     return ()=>{set.delete(handle)}
   }
-  let region:Bounds|undefined
+  let region:{id:string,bounds:Bounds,polygon:Vec2[]}|undefined
   let index:SceneIndex|undefined,base=new Map<string,Body>(),physical=new Map<string,Body>()
   let selection:string[]=[],root:string|undefined,hidden=new Set<string>(),layers:Set<string>|undefined
   let style:Style='materials',cut:Cut|undefined,spread=0,depth=1000,turn=0
@@ -89,16 +89,20 @@ export function createDesignEngine({canvas,ownsCanvas=false,reducedMotion=false}
     if(!index)return items
     const anchor=root?center(base.get(root)!):undefined
     const lens=registry.active
+    const cropped=region&&lens?.regionBodies?.(index,region.id,physical)
+    output?.setRegion(cropped?undefined:region?.polygon)
     const chosen=new Set(lens?.hideSelection?[]:selection)
     for(const node of index.leaves){
       const path=index.path(node.id)
       if(root&&!path.includes(root)||path.some(id=>hidden.has(id)))continue
       const layer=node.layer??index.nodes.get(path[0])!.layer
       if(layer&&(layers&&!layers.has(layer)||lens?.layers&&!lens.layers.includes(layer)))continue
-      let body=physical.get(node.id)!
-      if(region){
+      let body=(cropped??physical).get(node.id)
+      if(!body)continue
+      if(region&&!cropped){
         const {min,max}=extent(body)
-        if(max[0]<=region.min[0]||min[0]>=region.max[0]||max[1]<=region.min[1]||min[1]>=region.max[1])continue
+        const area=region.bounds
+        if(max[0]<=area.min[0]||min[0]>=area.max[0]||max[1]<=area.min[1]||min[1]>=area.max[1])continue
       }
       if(cut&&!node.outline&&!intersects(body,cut))continue
       if(cut&&node.outline&&'axis' in cut&&cut.axis==='z'&&(body.origin[2]<cut.min||body.origin[2]>cut.max))continue
@@ -225,11 +229,10 @@ export function createDesignEngine({canvas,ownsCanvas=false,reducedMotion=false}
       region(id?:string){
         const polygon=id?index?.nodes.get(check(id))?.outline:undefined
         if(id&&!polygon)throw new Error('region must be a polygon')
-        region=id?box(id):undefined
-        output?.setRegion(polygon?.map(([x,y]):Vec2=>{
-          const p=transform(base.get(id!)!,[x,y,0])
+        region=id&&polygon?{id,bounds:box(id),polygon:polygon.map(([x,y]):Vec2=>{
+          const p=transform(base.get(id)!,[x,y,0])
           return [p[0],p[1]]
-        }))
+        })}:undefined
         changed('region')
       },
       body(id:string,mode:'design'|'physical'='physical'){return (mode==='design'?base:physical).get(check(id))!},
@@ -237,7 +240,7 @@ export function createDesignEngine({canvas,ownsCanvas=false,reducedMotion=false}
       annotations(){
         if(view.view!=='top'||root||preview||!index?.scene.annotations)return []
         const shown=new Set((dirty?display():visible).map(i=>i.node.id))
-        return index.scene.annotations.filter(a=>!a.owner||shown.has(a.owner))
+        return index.scene.annotations.filter(a=>(!a.lens||a.lens===registry.active?.id)&&(!a.owner||shown.has(a.owner)))
       },
       hide(ids:string[]){hidden=new Set(ids.map(check));changed('hide',ids)},
       get hidden(){return [...hidden]},

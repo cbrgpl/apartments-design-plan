@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import {apartmentFile,apartmentPlan,products,rooms,guides,sheets,details} from 'current-apartments'
-import {buildArchitecturalScene,furnitureAccess,unfoldedAccess,resolvePlan,type ArchitecturalPlan} from 'architectural-plan'
+import {architecturalLenses,buildArchitecturalScene,furnitureAccess,unfoldedAccess,resolvePlan,type ArchitecturalPlan} from 'architectural-plan'
 import {inspect,buildFurnitureScene,furnitureTools,drawerSpace,type FurnitureModel} from '@apartments/furniture-lib'
 import {center,createDesignEngine,extent,indexScene,mm,pose,toMm,type Vec3} from '@apartments/design-engine'
 import reference from './reference.json' with {type:'json'}
@@ -31,6 +31,40 @@ test('4С · контуры, площади и 71 участок стен и п�
   const lower=buildArchitecturalScene(apartmentPlan,{furniture,parameters:{ceiling:2600}})
   assert(lower.plan.rooms.filter(r=>Number(r.id)<10).every(r=>r.ceiling===2600))
   assert.equal(lower.plan.walls.find(w=>w.id==='west')?.height,2700)
+})
+
+test('Стены и проёмы · границы комнат включают общие двери, проход и остекление',()=>{
+  const expected:Record<string,string[]>={
+    1:['bed-window','bed-door'],2:['office-window','office-door'],3:['study-window','study-door','loggia-door'],
+    4:['living-window','kitchen-window','study-door'],6:['laundry-passage'],7:['bath-door'],
+    8:['office-door','bed-door','bath-door'],9:['entry-door','laundry-passage'],
+    10:['loggia-door','balcony-door','glazing'],11:['balcony-door']
+  }
+  const e=createDesignEngine()
+  e.scene.load(scene)
+  e.lenses.register(architecturalLenses.find(l=>l.id==='architecture')!)
+  e.camera.setView('top')
+  e.clipping.set({axis:'z',min:0,max:mm(1350)})
+  e.lenses.activate('architecture')
+  const ids=(layer:string)=>e.scene.visible().filter(i=>i.node.layer===layer).map(i=>i.node.id).sort()
+  for(const [id,openings] of Object.entries(expected)){
+    e.scene.region(id)
+    assert.deepEqual(ids('rooms'),[id])
+    assert(ids('walls').length)
+    assert.deepEqual(ids('openings'),openings.sort(),id)
+    assert.deepEqual(e.scene.annotations().filter(a=>a.fill).map(a=>a.owner).sort(),openings,id)
+  }
+  e.scene.region('3')
+  const wall=(key:string)=>extent(e.scene.visible().find(i=>i.node.id===key)!.body)
+  assert.equal(wall('study-facade/0').min[0],wall('loggia-entry/0').min[0])
+  assert.equal(wall('hall-north/0').min[0],mm(1195))
+  e.scene.region()
+  assert.deepEqual(ids('openings'),scene.plan.openings.map(o=>o.id).sort())
+  e.lenses.activate()
+  assert(!e.scene.annotations().some(a=>a.fill))
+  e.scene.region('3')
+  assert.deepEqual(ids('openings'),[])
+  e.dispose()
 })
 
 test('4С · 23 размещения, состав, крепления, движения и оба положения дивана',()=>{

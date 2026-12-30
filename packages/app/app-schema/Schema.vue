@@ -212,7 +212,7 @@ const mismatch=computed(()=>!!data.value&&(params.value.has('checksum')&&data.va
 const reviewUrl=computed(()=>{
   const address=revisionUrl(context,data.value?.hash??'')
   if(open.value)address.searchParams.set('unfolded','1')
-  if(layer.value==='access')address.searchParams.set('lens','access')
+  if(['access','architecture'].includes(layer.value))address.searchParams.set('lens',layer.value)
   if(selection.value[0]&&nodes.value.has(selection.value[0]))address.searchParams.set('selected',selection.value[0])
   address.hash=url.value.hash||(root.value?'item-'+root.value:focus.value?'room-'+focus.value:'')
   return address.href
@@ -334,8 +334,8 @@ function ready(e:DesignEngine){
 }
 function switchSofa(){
   const next=new URL(location.href)
-  if(layer.value==='access')next.searchParams.set('lens','access')
-  else if(next.searchParams.get('lens')==='access')next.searchParams.delete('lens')
+  if(['access','architecture'].includes(layer.value))next.searchParams.set('lens',layer.value)
+  else next.searchParams.delete('lens')
   next.searchParams.delete('sofa')
   next.searchParams.delete('unfolded')
   if(!open.value){

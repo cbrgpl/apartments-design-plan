@@ -35,9 +35,10 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
   const root=q.get('model'),part=q.get('part')
   const specified=q.get('selected')
   const saved=specified?find(specified):undefined
-  const access=q.get('lens')==='access'?'access':undefined
-  if(hash==='plan')return {selected:saved,lens:access}
-  if(hash.startsWith('room-'))return nodes.get(hash.slice(5))?.role==='room'?{focus:hash.slice(5),selected:saved,lens:access}:{error:hash}
+  const mode=q.get('lens')
+  const planLens=mode==='access'||mode==='architecture'?mode:undefined
+  if(hash==='plan')return {selected:saved,lens:planLens}
+  if(hash.startsWith('room-'))return nodes.get(hash.slice(5))?.role==='room'?{focus:hash.slice(5),selected:saved,lens:planLens}:{error:hash}
   if(hash.startsWith('sheet-')){
     const [key,num]=hash.slice(6).split('~')
     const sheet=project.sheets.find(s=>s.id===key||s.slug===key)
@@ -63,7 +64,7 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
   if(project.page==='demo/index'||project.page==='proposals/entry-fastenings'){
     return {root:'entry',selected:saved,lens:project.page==='demo/index'&&hash!=='fastenings'?'none':'fastenings'}
   }
-  if(hash==='schemes')return {lens:access}
+  if(hash==='schemes')return {lens:planLens}
   const presets=project.guides?.routes
   if(presets&&Object.hasOwn(presets,hash)){
     const {view,...preset}=presets[hash]
@@ -78,9 +79,9 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
   }
   if(project.page==='library'){
     const sheet=q.get('sheet')
-    const lens=access??(sheet&&['architecture','furniture','connections'].includes(sheet)?sheet:undefined)
+    const lens=planLens??(sheet&&['architecture','furniture','connections'].includes(sheet)?sheet:undefined)
     const kitchen=project.plan.furniture.find(f=>f.modelRef==='kitchen')
     return {selected:saved,lens,focus:q.get('view')==='kitchen'?kitchen?.roomRef:undefined}
   }
-  return {focus:room&&nodes.get(room)?.role==='room'?room:undefined,selected:saved,lens:access}
+  return {focus:room&&nodes.get(room)?.role==='room'?room:undefined,selected:saved,lens:planLens}
 }
