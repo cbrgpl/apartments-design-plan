@@ -88,6 +88,8 @@ const area=(n:number)=>n.toLocaleString(language.locale,{minimumFractionDigits:2
 const total=computed(()=>area(rooms.value.reduce((n,r)=>n+r.areaM2,0)))
 const size=(item:SceneNode)=>item.size.map(n=>String(n/10).replace('.',language.locale==='ru'?',':'.')).join(' × ')+' '+ui.value.units
 const showTree=computed(()=>panel.value==='overview'&&!sheet.value&&!(page==='storage06'&&!url.value.hash))
+const hasSofa=computed(()=>focus.value&&plan.furniture.some(item=>
+  item.roomRef===focus.value&&item.modelRef==='sofa'&&data.value?.models[item.modelRef+'-open']))
 const search=computed(()=>query.value.trim().toLowerCase())
 const roomLinks=computed(()=>{
   if(!showTree.value||root.value||focus.value||layer.value==='connections')return []
@@ -310,7 +312,8 @@ function switchSofa(){
     if(page==='library')next.searchParams.set('sofa','open')
     else next.searchParams.set('unfolded','1')
   }
-  history.pushState({design:true},'',next);sync()
+  history.replaceState(history.state,'',next)
+  sync()
 }
 function setRange(low=lo.value,high=hi.value){
   if(!validLevel({lo:low,hi:high,name:''}))return
@@ -351,10 +354,17 @@ function setPanel(key:string){
   mobile.value=true
 }
 function view(value:View){viewer.value?.orient(value)}
+const shareStatus=ref('')
+let shareTimer:number|undefined
 async function share(){
-  try{await navigator.clipboard.writeText(reviewUrl.value);status.value=ui.value.copied}
-  catch{status.value=reviewUrl.value}
+  window.clearTimeout(shareTimer)
+  try{
+    await navigator.clipboard.writeText(reviewUrl.value)
+    shareStatus.value=ui.value.copied
+    shareTimer=window.setTimeout(()=>{shareStatus.value=''},2200)
+  }catch{shareStatus.value=reviewUrl.value}
 }
+watch([reviewUrl,()=>language.locale],()=>{shareStatus.value=''})
 function keydown(e:KeyboardEvent){
   if(e.key!=='Escape'||e.defaultPrevented)return
   if(document.querySelector('dialog:modal'))return
@@ -414,6 +424,7 @@ onMounted(()=>{
 })
 onBeforeUnmount(()=>{
   pending++
+  window.clearTimeout(shareTimer)
   window.removeEventListener('popstate',sync)
   window.removeEventListener('hashchange',sync)
   window.removeEventListener('keydown',keydown)
@@ -421,7 +432,17 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
-  <component :is="context.navigation" :base="base" :section="catalog??(page==='library'?'library':'plan')" :room="focus" :revision="revision"/>
+  <component :is="context.navigation" :base="base" :section="catalog??(page==='library'?'library':'plan')" :room="focus" :revision="revision">
+    <template #actions>
+      <div v-if="data&&page!=='demo/plan'&&(!catalog||root)" class="revision-action">
+        <button class="review-link" :aria-label="ui.link" :title="data.hash" @click="share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+          <span>{{ui.link}}</span>
+        </button>
+        <output v-if="shareStatus" @click="shareStatus=''">{{shareStatus}}</output>
+      </div>
+    </template>
+  </component>
   <div v-if="problem||mismatch||current.error&&scene" role="alert" class="project-alert">
     {{problem|| (mismatch?ui.mismatch:ui.missing+' · '+current.error)}}
     <button v-if="problem" @click="load">{{ui.retry}}</button>
@@ -455,7 +476,7 @@ onBeforeUnmount(()=>{
         <button v-for="key in tabs" :key="key"
           :data-panel="key" :aria-pressed="panel===key" @click="setPanel(key)">{{ui[key]}}</button>
       </div>
-      <section ref="sidebarContent" class="side-scroll">
+      <section :key="panel" ref="sidebarContent" class="side-scroll">
         <nav v-if="breadcrumbs.length>1" class="crumbs" :aria-label="ui.structure">
           <button v-for="key in breadcrumbs" :key="key" :aria-current="key===target?.id?'step':undefined"
              @click="root&&!engine?.scene.index?.path(key).includes(root)?show(key):choose(key)">{{text(nodes.get(key)!.name)}}</button>
@@ -490,6 +511,13 @@ onBeforeUnmount(()=>{
           </div>
           <input v-model="query" class="search" type="search" :placeholder="root||focus?ui.findObject:ui.find" :aria-label="ui.search">
           <button v-if="hidden.length" @click="hidden=[];engine?.scene.hide([])">{{ui.show}}</button>
+          <section v-if="hasSofa" class="room-interactions" aria-labelledby="room-interactions-title">
+            <h2 id="room-interactions-title" class="group-heading">{{ui.interactions}}</h2>
+            <button data-sofa @click="switchSofa">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M3 18v-6a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6ZM5 18v2m14-2v2"/></svg>
+              {{open?ui.day:ui.night}}
+            </button>
+          </section>
         </template>
         <template v-if="roomLinks.length">
           <h2 class="group-heading">{{ui.rooms}}</h2>
@@ -557,16 +585,17 @@ onBeforeUnmount(()=>{
             <button v-for="(range,i) in [[0,1350],[0,2700],[1350,2550],[2110,2700]]" :key="i" @click="setRange(range[0],range[1])">{{range.join(' – ')}}</button>
             <button v-for="preset in project.guides?.levels" :key="String(preset[0])" @click="setRange(Number(preset[1]),Number(preset[2]))">{{text(String(preset[0]))}}</button>
           </div>
-          <h3>{{ui.local}}</h3>
-          <input v-model="levelName" :placeholder="ui.name" :aria-label="ui.name">
-          <button @click="saveLevel">{{ui.save}}</button>
+          <h3>{{ui.myRanges}}</h3>
+          <p>{{ui.rangeHelp}}</p>
+          <input v-model="levelName" :placeholder="ui.rangeName" :aria-label="ui.rangeName">
+          <button :disabled="!levelName.trim()" @click="saveLevel">{{ui.save}} {{lo}}–{{hi}} {{ui.units}}</button>
           <div v-for="(item,i) in levelList" :key="i" class="action-row">
             <button @click="setRange(item.lo,item.hi)">{{item.name}} · {{item.lo}}–{{item.hi}}</button>
             <button :aria-label="ui.remove+' '+item.name" @click="removeLevel(i)">×</button>
           </div>
         </template>
         <template v-if="panel==='notes'">
-          <h2>{{ui.custom}}</h2><p>{{ui.local}}</p>
+          <h2>{{ui.custom}}</h2><p>{{ui.noteHelp}}</p>
           <button v-for="(note,i) in noteList" :key="i" @click="editNote(note,i)">{{note.name}} · {{ui.edit}}</button>
           <form @submit.prevent="saveNote()">
             <input v-model="noteName" :placeholder="ui.name" :aria-label="ui.name" required>
@@ -592,13 +621,11 @@ onBeforeUnmount(()=>{
           <button v-for="(sheet,i) in project.sheets" :key="sheet.id" @click="jump(sheetHash(sheet,0))">{{i+1}} · {{text(sheet.name)}}</button>
         </div>
       </section>
-      <footer class="side-foot">
+      <footer v-if="activeSheet||!root||status" class="side-foot">
         <div class="action-row">
-          <button v-if="(!root||root==='sofa')&&project.registry.some(p=>p.unfolded)" data-sofa @click="switchSofa">{{open?ui.day:ui.night}}</button>
           <button v-if="activeSheet" data-labels :aria-pressed="sheetLabels" @click="sheetLabels=!sheetLabels;mobile=false">{{ui.labels}}</button>
           <button v-else-if="!root" data-labels :aria-pressed="labels" @click="labels=!labels;mobile=false">{{ui.labels}}</button>
         </div>
-        <button v-if="page!=='demo/plan'" class="review-link" :title="data?.hash" @click="share">{{ui.link}} · {{data?.hash.slice(0,10)}}</button>
         <output v-if="status" @click="status=''">{{status}}</output>
       </footer>
       <div v-if="panel==='overview'" class="export-actions" role="group" :aria-label="ui.exports">

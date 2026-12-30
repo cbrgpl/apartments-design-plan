@@ -28,7 +28,7 @@ function save(i:number,remove=false){
 }
 </script>
 <template>
-  <p>{{ui.local}}</p>
+  <p>{{ui.remarkHelp}}</p>
   <p v-if="error" role="alert">{{ui.dataError}}</p>
   <p v-else-if="!rows.length">{{ui.none}}</p>
   <article v-for="(n,i) in rows" :key="i">
