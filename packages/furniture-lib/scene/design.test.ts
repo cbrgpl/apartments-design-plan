@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createDesignEngine,center,measure,mm,toMm,section,cutNormal,intersects,world,transform} from '@apartments/design-engine'
-import {Mesh,Vector3,type Object3D} from 'three'
+import {Group,Mesh,Vector3,type Object3D} from 'three'
 import {buildFurnitureScene} from './model.ts'
 import {sampleBase,sampleWardrobe} from '../parametric/index.ts'
 import {furnitureLenses,furnitureTools} from '../lenses/index.ts'
@@ -85,6 +85,21 @@ test('Линза доступна только на ветвях с привяз
     assert.equal(dots,0)
   }
   e.dispose()
+})
+
+test('Ход направляющей сохраняет масштаб кадра и положение наружной шины в просмотрщике',t=>{
+  const tools=furnitureTools(sampleBase),demo=tools.open('runnerDrawerLeft')
+  t.after(()=>{demo.dispose();tools.dispose()})
+  const frame=demo.update(0)
+  const preview=new Group()
+  preview.scale.setScalar(10)
+  preview.add(demo.scene)
+  const rail=demo.scene.getObjectByName('anchor')!
+  const start=position(rail)
+  for(const value of [.01,.5,1,0]){
+    assert.deepEqual(demo.update(value),frame)
+    assert.deepEqual(position(rail),start)
+  }
 })
 
 test('Направляющие на повёрнутом экземпляре следуют за ящиком и опорой, включая разнесение',t=>{

@@ -443,7 +443,7 @@ export function mechanismScene(link: T.Object3D) {
       for(const wheel of wheels) wheel.rotation.y=-distance/16
     }
   }
-  // Для примера установки держим один масштаб на всём ходе.
+  // Рассчитываем кадр на весь ход до подключения сцены к масштабированной группе просмотра.
   function frame(example:boolean) {
     const box=new T.Box3()
     for(const fraction of [0,.25,.5,.75,1]) {
@@ -468,14 +468,6 @@ export function mechanismScene(link: T.Object3D) {
       root.position.copy(carriage.position).negate()
       root.position.x-=moving.position.x
       return [145,110]
-    }
-    if(methodRef==='runner' && !example) {
-      // Следим за серединой телескопа, чтобы приближение сохраняло узел в кадре.
-      root.position.set(0,0,0)
-      root.updateMatrixWorld(true)
-      const bounds=new T.Box3().setFromObject(fixed).expandByObject(carriage).expandByObject(middle)
-      bounds.getCenter(root.position).negate()
-      bounds.getSize(frame.size)
     }
     const {x,y,z}=frame.size
     const width=Math.hypot(x,z)
