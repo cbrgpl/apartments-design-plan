@@ -1,0 +1,238 @@
+{
+  "format": "architectural-plan",
+  "version": "2",
+  "units": "mm",
+  "id": "demo",
+  "name": "Кабинет",
+  "parameters": {
+    "width": 4200,
+    "depth": 3400
+  },
+  "formulas": {
+    "center": "$width / 2",
+    "east": "$width + 60",
+    "south": "$depth + 60",
+    "right": "$width + 120",
+    "windowOffset": "$center - 780"
+  },
+  "vertices": [
+    {
+      "id": "a",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "b",
+      "at": [
+        "$width",
+        0
+      ]
+    },
+    {
+      "id": "c",
+      "at": [
+        "$width",
+        "$depth"
+      ]
+    },
+    {
+      "id": "d",
+      "at": [
+        0,
+        "$depth"
+      ]
+    },
+    {
+      "id": "nw",
+      "at": [
+        -120,
+        -60
+      ]
+    },
+    {
+      "id": "ne",
+      "at": [
+        "$right",
+        -60
+      ]
+    },
+    {
+      "id": "sw",
+      "at": [
+        -120,
+        "$south"
+      ]
+    },
+    {
+      "id": "se",
+      "at": [
+        "$right",
+        "$south"
+      ]
+    },
+    {
+      "id": "w1",
+      "at": [
+        -60,
+        0
+      ]
+    },
+    {
+      "id": "w2",
+      "at": [
+        -60,
+        "$depth"
+      ]
+    },
+    {
+      "id": "e1",
+      "at": [
+        "$east",
+        0
+      ]
+    },
+    {
+      "id": "e2",
+      "at": [
+        "$east",
+        "$depth"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "room",
+      "name": "Кабинет",
+      "outline": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "floor": 0,
+      "ceiling": 2700
+    }
+  ],
+  "walls": [
+    {
+      "id": "north",
+      "name": "Стена",
+      "startRef": "nw",
+      "endRef": "ne",
+      "thickness": 120,
+      "height": 2700,
+      "bottom": 0
+    },
+    {
+      "id": "south",
+      "name": "Стена",
+      "startRef": "sw",
+      "endRef": "se",
+      "thickness": 120,
+      "height": 2700,
+      "bottom": 0
+    },
+    {
+      "id": "west",
+      "name": "Стена",
+      "startRef": "w1",
+      "endRef": "w2",
+      "thickness": 120,
+      "height": 2700,
+      "bottom": 0
+    },
+    {
+      "id": "east",
+      "name": "Стена",
+      "startRef": "e1",
+      "endRef": "e2",
+      "thickness": 120,
+      "height": 2700,
+      "bottom": 0
+    }
+  ],
+  "openings": [
+    {
+      "id": "window",
+      "kind": "window",
+      "name": "Окно",
+      "wallRef": "north",
+      "offset": "$windowOffset",
+      "width": 1800,
+      "bottom": 850,
+      "height": 1500
+    },
+    {
+      "id": "door",
+      "kind": "door",
+      "name": "Дверь",
+      "wallRef": "south",
+      "offset": 420,
+      "width": 900,
+      "bottom": 0,
+      "height": 2100
+    }
+  ],
+  "furniture": [
+    {
+      "id": "work",
+      "modelRef": "study",
+      "name": "Стол",
+      "roomRef": "room",
+      "elevation": 0,
+      "anchor": {
+        "kind": "wall",
+        "wallRef": "north",
+        "side": "right",
+        "offset": "$center + 120",
+        "gap": 50
+      }
+    },
+    {
+      "id": "books",
+      "modelRef": "rack",
+      "name": "Стеллаж",
+      "roomRef": "room",
+      "elevation": 0,
+      "anchor": {
+        "kind": "wall",
+        "wallRef": "west",
+        "side": "left",
+        "offset": 1200,
+        "gap": 10
+      }
+    },
+    {
+      "id": "seat",
+      "modelRef": "sofa",
+      "name": "Диван",
+      "roomRef": "room",
+      "elevation": 0,
+      "anchor": {
+        "kind": "wall",
+        "wallRef": "south",
+        "side": "left",
+        "offset": "$width - 1000",
+        "gap": 40
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "power",
+      "name": "Розетка",
+      "roomRef": "room",
+      "system": "power",
+      "elevation": 300,
+      "anchor": {
+        "kind": "wall",
+        "wallRef": "north",
+        "side": "right",
+        "offset": "$center + 1100",
+        "gap": 0
+      }
+    }
+  ]
+}

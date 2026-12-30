@@ -1,0 +1,832 @@
+{
+  "cat": [
+    {
+      "name": "Домик",
+      "members": [
+        "cats/cats__kennel-2230-0-0",
+        "cats/cats__sisal-2730-25-35"
+      ]
+    },
+    {
+      "name": "Крыша",
+      "members": [
+        "cats/cats__landing-2230-0-400"
+      ]
+    },
+    {
+      "name": "Столб",
+      "members": [
+        "cats/cats__scratchPost-2730-360-430"
+      ]
+    },
+    {
+      "name": "Миски",
+      "members": [
+        "cats/cats__mealDeck-1438__mealDeck-2230-0-1438",
+        "cats/cats__mealDeck-1438__catBowl-2245-20-1470",
+        "cats/cats__mealDeck-1438__catBowl-2245-195-1470"
+      ]
+    },
+    {
+      "name": "Ступень",
+      "members": [
+        "cats/cats__catStep-2730-0-1800"
+      ]
+    },
+    {
+      "name": "Гамак",
+      "members": [
+        "cats/cats__hammock-2230-220-2040",
+        "cats/cats__landing-2920-0-2132"
+      ]
+    }
+  ],
+  "cameras": {
+    "cats": [
+      {
+        "name": "От стола",
+        "a": 33,
+        "b": 0.31,
+        "title": "Подъём с угла",
+        "description": "По крыше 690 × 550 мм, с гамаком глубина 660 мм. Гамак слева от столба, по одной оси с ним. Ступень у стены. Гамак вынесен к комнате. Вход в домик обращён в гостиную.",
+        "pins": [
+          "cats/cats__kennel-2230-0-0",
+          "cats/cats__mealDeck-1438__mealDeck-2230-0-1438",
+          "cats/cats__catStep-2730-0-1800"
+        ]
+      },
+      {
+        "name": "У мисок",
+        "a": 24,
+        "b": 0.72,
+        "title": "Вырез под столб",
+        "description": "Верхний ярус условно снят. Выемка радиусом 120 мм огибает столб Ø160 мм. До изготовления нужно проверить зазор и защиту кромки.",
+        "pins": [
+          "cats/cats__mealDeck-1438__mealDeck-2230-0-1438",
+          "cats/cats__scratchPost-2730-360-430"
+        ]
+      },
+      {
+        "name": "Весь порт",
+        "a": 16,
+        "b": 0.46,
+        "title": "От ТВ до спальни",
+        "description": "За рубкой маршрут разветвляется. По прямому мостику можно дойти до лежанки, а по петле — заглянуть в прозрачное окно над зеркалом.",
+        "pins": [
+          "cats/cats__route__cabin-3900-0-2132",
+          "cats/cats__route__spyglass-5800-580-2132",
+          "cats/cats__route__nest-7770-0-2132"
+        ]
+      },
+      {
+        "name": "Гамак",
+        "a": 14,
+        "b": 0.63,
+        "title": "Верхний ярус",
+        "description": "Рама слева от столба. Справа виден зазор до моста. Подъём со ступени идёт прямо на мост."
+      },
+      {
+        "name": "Из коридора",
+        "a": 8,
+        "b": -0.95,
+        "title": "Плафоны за мостами",
+        "description": "Вид снизу к потолку. № 8 внутри петли над зеркалом, № 9 рядом с лежанкой. Показаны существующие светильники без расчёта освещённости."
+      }
+    ],
+    "entry": [
+      {
+        "name": "От входа",
+        "a": 38,
+        "b": 0.3,
+        "title": "От входа",
+        "description": "Шкаф и сушка · Две полки и ящик для ухода · Станция у кухни"
+      },
+      {
+        "name": "Из кухни",
+        "a": -38,
+        "b": 0.3,
+        "title": "Из кухни",
+        "description": "Входная дверь · Две полки и ящик для ухода · Полка для шапок"
+      },
+      {
+        "name": "От шкафа",
+        "a": -146,
+        "b": 0.3,
+        "title": "От шкафа",
+        "description": "Входная дверь · Открытая постирочная"
+      }
+    ],
+    "kitchen": [
+      {
+        "name": "От окна",
+        "a": -34,
+        "b": 0.32,
+        "title": "От окна",
+        "description": ""
+      },
+      {
+        "name": "От стола",
+        "a": 4,
+        "b": 0.32,
+        "title": "От стола",
+        "description": ""
+      },
+      {
+        "name": "От мойки",
+        "a": 34,
+        "b": 0.32,
+        "title": "От мойки",
+        "description": ""
+      }
+    ]
+  },
+  "deck": [
+    "cats/cats__hammock-2230-220-2040",
+    "cats/cats__landing-2920-0-2132",
+    "cats/cats__route__bridge-3310-0-2132",
+    "cats/cats__route__cabin-3900-0-2132",
+    "cats/cats__route__catwalk-4960-0-2132",
+    "cats/cats__route__landing-6220-0-2132",
+    "cats/cats__route__bridge-4960-320-2132",
+    "cats/cats__route__bridge-6220-320-2132",
+    "cats/cats__route__catwalk-4960-680-2132",
+    "cats/cats__route__spyglass-5800-580-2132",
+    "cats/cats__route__landing-6220-680-2132",
+    "cats/cats__route__catwalk-6560-0-2132",
+    "cats/cats__route__nest-7770-0-2132"
+  ],
+  "shoePlaces06": [
+    {
+      "name": "Полка 1",
+      "z": 0,
+      "top": 309,
+      "clear": [
+        450,
+        500,
+        304
+      ],
+      "across": true,
+      "care": false
+    },
+    {
+      "name": "Полка 2",
+      "z": 309,
+      "top": 569,
+      "clear": [
+        450,
+        500,
+        244
+      ],
+      "across": true,
+      "care": false
+    },
+    {
+      "name": "Полка",
+      "clear": [
+        508,
+        350,
+        304
+      ],
+      "z": 360,
+      "top": 680
+    },
+    {
+      "name": "Сушка",
+      "clear": [
+        480,
+        410,
+        330
+      ]
+    }
+  ],
+  "entryLoftBins06": [
+    [
+      64,
+      137,
+      2126,
+      394,
+      527,
+      2346
+    ],
+    [
+      442,
+      137,
+      2126,
+      772,
+      527,
+      2346
+    ],
+    [
+      1050,
+      120,
+      2126,
+      1630,
+      360,
+      2291
+    ]
+  ],
+  "sections": {
+    "kitchen": [
+      "pose",
+      "storage",
+      "service",
+      "lighting"
+    ],
+    "cats": [
+      "pose",
+      "levels",
+      "route"
+    ],
+    "entry": [
+      "pose",
+      "storage",
+      "robot"
+    ],
+    "corridor": [
+      "storage",
+      "service"
+    ]
+  },
+  "routes": {
+    "entry-route": {
+      "focus": "9",
+      "panel": "robot",
+      "view": "top"
+    },
+    "cats-levels": {
+      "root": "cats",
+      "panel": "levels",
+      "view": "top"
+    },
+    "cats-meal": {
+      "root": "cats",
+      "panel": "levels",
+      "view": "top",
+      "preset": 3
+    },
+    "cats-views": {
+      "root": "cats",
+      "panel": "pose",
+      "view": "iso"
+    },
+    "cats-top": {
+      "root": "cats",
+      "panel": "pose",
+      "view": "iso",
+      "preset": 3
+    },
+    "cats-hall": {
+      "root": "cats",
+      "panel": "pose",
+      "view": "iso",
+      "preset": 4
+    },
+    "entry-small": {
+      "root": "entry",
+      "panel": "storage",
+      "selected": "entry/small"
+    },
+    "entry-care": {
+      "root": "entry",
+      "panel": "storage",
+      "selected": "entry/care"
+    },
+    "entry-robot": {
+      "root": "entry",
+      "panel": "storage",
+      "selected": "entry/robotKit"
+    },
+    "entry-loft": {
+      "root": "entry",
+      "panel": "storage",
+      "selected": "entry/frontLeaf",
+      "view": "front"
+    },
+    "kitchen-section": {
+      "root": "kitchen",
+      "panel": "service",
+      "view": "top",
+      "preset": 4
+    },
+    "kitchen-front": {
+      "root": "kitchen",
+      "view": "front"
+    },
+    "kitchen-plan": {
+      "root": "kitchen",
+      "panel": "service",
+      "view": "top"
+    },
+    "corridor-access": {
+      "focus": "8",
+      "panel": "service",
+      "selected": "corridor/corridor__platform",
+      "view": "top"
+    },
+    "bedroom": {
+      "focus": "1"
+    },
+    "laundry": {
+      "focus": "6"
+    },
+    "kitchen-storage": {
+      "root": "kitchen",
+      "panel": "storage",
+      "view": "front"
+    },
+    "entry-storage": {
+      "root": "entry",
+      "panel": "storage",
+      "view": "front"
+    },
+    "corridor-storage": {
+      "root": "corridor",
+      "panel": "storage",
+      "view": "front"
+    },
+    "kitchen-views": {
+      "root": "kitchen",
+      "panel": "pose",
+      "view": "iso"
+    },
+    "entry-views": {
+      "root": "entry",
+      "panel": "pose",
+      "view": "iso"
+    },
+    "kitchen-lighting": {
+      "root": "kitchen",
+      "panel": "lighting",
+      "view": "front"
+    },
+    "corridor-loft-slide": {
+      "root": "corridor",
+      "panel": "storage",
+      "selected": "corridor/corridor__built-6910-1250-2110__face0",
+      "view": "front",
+      "preset": 0
+    },
+    "corridor-loft-lift": {
+      "root": "corridor",
+      "panel": "storage",
+      "selected": "corridor/corridor__built-6910-1250-2110__face0",
+      "view": "front",
+      "preset": 1
+    },
+    "corridor-loft-swing": {
+      "root": "corridor",
+      "panel": "storage",
+      "selected": "corridor/corridor__built-6910-1250-2110__face0",
+      "view": "front",
+      "preset": 2
+    },
+    "corridor-loft-fold": {
+      "root": "corridor",
+      "panel": "storage",
+      "selected": "corridor/corridor__built-6910-1250-2110__face0",
+      "view": "front",
+      "preset": 3
+    },
+    "plumbing": {
+      "focus": "7",
+      "panel": "plumbing",
+      "view": "top",
+      "preset": 0
+    },
+    "plumbing-water": {
+      "focus": "7",
+      "panel": "plumbing",
+      "view": "top",
+      "preset": 1
+    },
+    "plumbing-height": {
+      "focus": "7",
+      "panel": "plumbing",
+      "view": "front",
+      "preset": 2
+    },
+    "plumbing-access": {
+      "focus": "7",
+      "panel": "plumbing",
+      "view": "iso",
+      "preset": 3
+    },
+    "plumbing-cut": {
+      "focus": "7",
+      "panel": "plumbing",
+      "view": "right",
+      "preset": 4
+    }
+  },
+  "lightRefs": [
+    "kitchen/kitchen__workLight-1660-3642-1470",
+    "kitchen/kitchen__m2860__hood06-2860-3560-1570",
+    "kitchen/kitchen__workLight-3460-3642-1470"
+  ],
+  "lighting": {
+    "Готовка": [
+      100,
+      100,
+      100
+    ],
+    "Кофе": [
+      100,
+      0,
+      0
+    ],
+    "Вечер": [
+      20,
+      0,
+      20
+    ],
+    "Выключить": [
+      0,
+      0,
+      0
+    ]
+  },
+  "taskSurface": "kitchen/kitchen__kTop-1660-3360-865",
+  "levels": [
+    [
+      "Нижние тумбы",
+      100,
+      965
+    ],
+    [
+      "Кофе и чай",
+      965,
+      1410
+    ],
+    [
+      "СВЧ в пенале",
+      1180,
+      1620
+    ],
+    [
+      "Вытяжка",
+      1670,
+      1970
+    ],
+    [
+      "Верх до потолка",
+      2300,
+      2300
+    ],
+    [
+      "Миски кошки",
+      1438,
+      1520
+    ],
+    [
+      "Мостики кошки",
+      2132,
+      2170
+    ]
+  ],
+  "slices": [
+    [
+      "Открывание",
+      0,
+      1350
+    ],
+    [
+      "Тумбы",
+      500,
+      500
+    ],
+    [
+      "Столешница",
+      965,
+      1000
+    ],
+    [
+      "Навесные",
+      1650,
+      1650
+    ],
+    [
+      "Над вытяжкой",
+      2300,
+      2300
+    ]
+  ],
+  "catPath": [
+    [
+      [
+        2825,
+        115
+      ],
+      [
+        3115,
+        115
+      ],
+      [
+        3115,
+        160
+      ],
+      [
+        8020,
+        160
+      ]
+    ],
+    [
+      [
+        5130,
+        160
+      ],
+      [
+        5130,
+        838
+      ],
+      [
+        6390,
+        838
+      ],
+      [
+        6390,
+        160
+      ]
+    ]
+  ],
+  "routeHeight": 2170,
+  "robot": {
+    "unit": "entry-dock-robot-5343-3360-0",
+    "room": "9",
+    "exit": "laundry-passage",
+    "turn": 510,
+    "bend": 150,
+    "goal": 4760,
+    "mat": "item-doormat-5850-2230-0"
+  },
+  "portal": {
+    "platform": "corridor/corridor__platform",
+    "door": "bath-door",
+    "hall": "8"
+  },
+  "bath": {
+    "room": "7",
+    "riser": "item-pipe-8415-1790-0",
+    "shower": "shower-drain",
+    "basin": "basin-drain",
+    "toilet": "wc-drain",
+    "water": "shower-water",
+    "tray": "shower/shower__shower-9225-890-0",
+    "bend": 80,
+    "side": 70,
+    "cut": 260,
+    "diameters": [
+      50,
+      50,
+      110
+    ],
+    "slopes": [
+      30,
+      30,
+      20
+    ],
+    "offset": 90,
+    "inlet": 60,
+    "supplies": [
+      [
+        [
+          312,
+          1797
+        ],
+        [
+          1215,
+          1797
+        ],
+        [
+          1215,
+          1740
+        ]
+      ],
+      [
+        [
+          252,
+          1876
+        ],
+        [
+          1707,
+          1876
+        ],
+        [
+          1707,
+          540
+        ],
+        [
+          1660,
+          540
+        ]
+      ],
+      [
+        [
+          193,
+          1840
+        ],
+        [
+          193,
+          1670
+        ],
+        [
+          285,
+          1670
+        ]
+      ],
+      [
+        [
+          312,
+          1828
+        ],
+        [
+          1255,
+          1828
+        ],
+        [
+          1255,
+          1740
+        ]
+      ],
+      [
+        [
+          252,
+          1910
+        ],
+        [
+          1751,
+          1910
+        ],
+        [
+          1751,
+          584
+        ],
+        [
+          1660,
+          584
+        ]
+      ]
+    ],
+    "access": [
+      "wc/wc__hatch-8425-1740-780",
+      "wc/wc__hatch-8425-1740-20",
+      "basin/basin__hatch-10075-290-365"
+    ],
+    "toiletUnit": "wc/wc__wc-8610-1102-0",
+    "chase": "wc/wc__chase-8415-1740-0",
+    "lining": 41
+  },
+  "storage": {
+    "kitchen__m1660__kBase-1660-3400-0__drawer2": [
+      "Вставка для ножей",
+      168,
+      480,
+      60
+    ],
+    "kitchen__m1660__kBase-1660-3400-0__drawer0": [
+      "Доска на ребре",
+      20,
+      400,
+      300,
+      5
+    ],
+    "kitchen__m2260__kBase-2260-3400-0__drawer0": [
+      "Сковорода с ручкой",
+      280,
+      450,
+      110
+    ],
+    "kitchen__m2260__kBase-2260-3400-0__drawer1": [
+      "Кастрюля",
+      320,
+      280,
+      180
+    ],
+    "kitchen__m3760__cab-3760-3600-1480": [
+      "Стопка тарелок",
+      250,
+      250,
+      140
+    ],
+    "kitchen__m1660__cab-1660-3600-1480": [
+      "Кружка",
+      125,
+      95,
+      115
+    ],
+    "default": [
+      "Контейнер",
+      180,
+      240,
+      140
+    ]
+  },
+  "shoePositions": [
+    "item-shoeLoad-5845-3365-5",
+    "item-shoeLoad-5845-3365-325",
+    "item-shoeLoad-6262-3440-30",
+    "item-shoeLoad-6252-3375-376"
+  ],
+  "sectionsAt": {
+    "shelves": "kitchen/kitchen__m1660__cab-1660-3600-1480",
+    "hood": "kitchen/kitchen__m2860__hood06-2860-3560-1570",
+    "shoe-section": "entry/nicheLow"
+  },
+  "appliances": [
+    "kitchen/kitchen__m3760__dish-3760-3360-0__door",
+    "kitchen/kitchen__m3460__kGap-3460-3400-0__cargo",
+    "kitchen/kitchen__m1060__cab-1078-3360-0__drawer0",
+    "kitchen/kitchen__m2860__oven-2860-3360-0__door",
+    "kitchen/kitchen__m460__fridge-460-3340-0__door",
+    "kitchen/kitchen__m1060__micro06-1063-3360-1200__p1__door"
+  ],
+  "washer": {
+    "unit": "laundry/laundry__washerLeft-6230-1140-0",
+    "vacuum": "laundry/laundry__vacuum",
+    "reach": 430,
+    "shift": 1200
+  },
+  "meal": {
+    "support": "cats/cats__mealSupport-2265-0-1408",
+    "offset": [
+      310,
+      160
+    ],
+    "diameter": 300,
+    "radius": 120
+  },
+  "entryPoints": [
+    {
+      "id": "entry/drySockets",
+      "edge": "mid"
+    },
+    {
+      "id": "entry-shoeHorn-5710-3330-1180",
+      "edge": "max"
+    },
+    {
+      "id": "entry/socket",
+      "edge": "mid"
+    },
+    {
+      "id": "entry/light",
+      "edge": "min"
+    }
+  ],
+  "kitchen": {
+    "row": [
+      "kitchen/kitchen__m4360__kBase-4360-3400-0",
+      "kitchen/kitchen__m3460__kGap-3460-3400-0",
+      "kitchen/kitchen__m3760__dish-3760-3360-0",
+      "kitchen/kitchen__m2260__kBase-2260-3400-0",
+      "kitchen/kitchen__m1660__kBase-1660-3400-0",
+      "kitchen/kitchen__m1060",
+      "kitchen/kitchen__m460__fridge-460-3340-0"
+    ],
+    "sink": "kitchen/kitchen__m4360__sink-4360-3430-900",
+    "hob": "kitchen/kitchen__m2860__hob-2870-3405-900",
+    "ovenShelf": "kitchen/kitchen__m1060__ovenShelf",
+    "microwaveShelf": "kitchen/kitchen__m1060__mwBoard-1078-3360-1180",
+    "columnBottom": "kitchen/kitchen__m1060__cab-1078-3360-0__drawer0",
+    "upper": "kitchen/kitchen__m4360__cab-4360-3600-1480",
+    "duct": "kitchen/kitchen__m2860__duct06-2860-3600-1870",
+    "table": "dining/dining__table-4260-1000-0"
+  },
+  "terrace": {
+    "rooms": [
+      "10",
+      "11",
+      "3"
+    ],
+    "walls": [
+      "loggia-rail",
+      "loggia-glass",
+      "balcony-rail",
+      "balcony-access",
+      "balcony-north",
+      "loggia-south",
+      "glazing",
+      "balcony-door"
+    ],
+    "context": [
+      "loggia-entry",
+      "loggia-door",
+      "study-facade",
+      "study-window",
+      "study-door",
+      "hall-north",
+      "pier",
+      "office-west"
+    ]
+  },
+  "sequences": {
+    "upper": [
+      "entry/hats",
+      "entry/nicheLow",
+      "entry/nicheHigh"
+    ],
+    "luminaires": [
+      "item-lamp-5455-385-2474",
+      "item-lamp-7425-385-2474"
+    ]
+  }
+}
