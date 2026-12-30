@@ -1,0 +1,580 @@
+<script setup lang="ts">
+import {computed,nextTick,onBeforeUnmount,onMounted,ref,shallowRef,watch} from 'vue'
+import {architecturalLenses,type ArchitecturalScene} from 'architectural-plan'
+import {furnitureLenses} from '@apartments/furniture-lib'
+import {DesignViewer,type DesignEngine,type SceneNode,type Cut,type Pin,type Trace,type Vec3,type View} from '@apartments/viewer'
+import {loadProject,messages,records,revisionUrl,route,sheetHash,validLevel,validNote,type Context,type Project,type Note} from './project'
+
+import {Catalog} from './catalog'
+import {configureFigure,figureLegend,sheetMetrics} from './studies'
+import {download,headings,schedule} from './output'
+import DrawingSet from './DrawingSet.vue'
+import {GuidePanel,FurnitureLens,Remarks} from './inspection'
+
+const {context}=defineProps<{context:Context}>()
+const {project,language,base,revision}=context
+const {page,storage,plan}=project
+const {text,t}=language
+const ui=computed(()=>messages(language.locale))
+const url=shallowRef(new URL(location.href))
+const params=computed(()=>url.value.searchParams)
+const viewer=ref<InstanceType<typeof DesignViewer>>()
+const engine=shallowRef<DesignEngine>()
+const sceneVersion=ref(0)
+const workspace=ref<HTMLElement>()
+const data=shallowRef<Project>()
+const scene=shallowRef<ArchitecturalScene>()
+const problem=ref(''),status=ref(''),mobile=ref(false),panel=ref(''),query=ref(''),layer=ref('none')
+const historyShown=ref(false)
+const wide=matchMedia('(min-width:1150px)')
+const catalog=computed(()=>params.value.get('page'))
+const nodes=computed(()=>{
+  const map=new Map<string,SceneNode>()
+  function add(n:SceneNode){map.set(n.id,n);n.children?.forEach(add)}
+  scene.value?.roots.forEach(add)
+  return map
+})
+const current=computed(()=>{
+  const state=route(url.value,project,nodes.value)
+  const saved=history.state?.picked
+  if(typeof saved==='string'&&nodes.value.has(saved))state.selected=saved
+  return state
+})
+const root=computed(()=>current.value.root)
+const focus=computed(()=>current.value.focus)
+const selection=shallowRef<string[]>([])
+const expanded=ref(new Set<string>())
+const breadcrumbs=computed(()=>{
+  const id=selection.value[0]??root.value
+  return id?engine.value?.scene.index?.path(id).filter(key=>nodes.value.has(key))??[]:[]
+})
+const target=computed(()=>nodes.value.get(selection.value[0]??root.value??''))
+const isolated=computed(()=>root.value?nodes.value.get(root.value):undefined)
+const model=computed(()=>{
+  const id=isolated.value?.modelId
+  if(id&&data.value)return open.value&&data.value.models[id+'-open']||data.value.models[id]
+})
+const open=ref(params.value.get('unfolded')==='1'||params.value.get('sofa')==='open')
+const width=ref(plan.parameters.width),depth=ref(plan.parameters.depth)
+const traces=shallowRef<Trace[]>([])
+const sheetLabels=ref(true)
+const extraPanels=computed(()=>root.value?project.guides?.sections[root.value]??[]:
+  focus.value===project.guides?.bath.room&&focus.value?['plumbing']:focus.value===project.guides?.robot.room&&focus.value?['robot']:
+  focus.value===project.guides?.portal.hall&&focus.value?['service']:[])
+const tabs=computed(()=>root.value?['structure','details','remarks',...extraPanels.value]:['rooms','roster','levels','notes',...extraPanels.value])
+const stats=computed(()=>engine.value&&scene.value&&project.guides&&current.value.sheet?
+  sheetMetrics(engine.value,scene.value,project.guides,current.value.sheet,language.locale==='en'):[])
+const sheet=computed(()=>project.sheets.find(s=>s.id===current.value.sheet))
+const legend=computed(()=>sheet.value&&project.guides?figureLegend(project.guides,sheet.value.figures[current.value.figure??0]):[])
+const labels=ref(true),historyPanel=ref<HTMLDialogElement>()
+const notes=records(storage+'.notes.v1',validNote),levels=records(storage+'.levels.v1',validLevel)
+const noteList=shallowRef(notes.items),levelList=shallowRef(levels.items)
+const rootScene=computed(()=>{
+  const value=scene.value
+  if(!value)return
+  const custom=noteList.value.map(({name,box:source},i):SceneNode=>{
+    const box=source.map(n=>Math.round(n*10))
+    return {
+      id:'local-note-'+i,name,layer:'custom',role:'custom',reference:true,opacity:.7,color:0xe08a5a,
+      at:[box[0],box[1],box[2]],size:[box[3]-box[0],box[4]-box[1],box[5]-box[2]]
+    }
+  })
+  return custom.length?{...value,roots:[...value.roots,...custom]}:value
+})
+const rooms=computed(()=>scene.value?.plan.rooms??[])
+const area=(n:number)=>n.toLocaleString(language.locale,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+ui.value.area
+const total=computed(()=>area(rooms.value.reduce((n,r)=>n+r.areaM2,0)))
+const size=(item:SceneNode)=>item.size.map(n=>String(n/10).replace('.',language.locale==='ru'?',':'.')).join(' × ')+' '+ui.value.units
+const items=computed(()=>{
+  const tree=engine.value?.scene.index
+  const q=query.value.trim().toLowerCase()
+  if(!tree)return []
+  const first=root.value?nodes.value.get(root.value):undefined
+  const initial=first?first.children??[first]:scene.value!.roots.filter(n=>focus.value?n.roomId===focus.value&&n.role!=='room':
+    !!n.modelId||panel.value==='roster'&&n.role!=='room')
+  const rows:{node:SceneNode,depth:number}[]=[]
+  function list(node:SceneNode,depth:number){
+    if(!q||[text(node.name),node.name,node.number].join(' ').toLowerCase().includes(q))rows.push({node,depth:q?0:depth})
+    if(q||expanded.value.has(node.id))for(const child of node.children??[])list(child,depth+1)
+  }
+  for(const item of initial)list(item,0)
+  return rows
+})
+function toggleGroup(id:string){
+  if(expanded.value.has(id))expanded.value.delete(id)
+  else expanded.value.add(id)
+}
+const room=computed(()=>rooms.value.find(r=>r.id===focus.value))
+const connections=computed(()=>scene.value?.plan.connections.filter(p=>!focus.value||p.roomRef===focus.value)??[])
+const pins=computed<Pin[]>(()=>{
+  if(!labels.value||root.value||selection.value.length||sheet.value&&panel.value==='sheets')return []
+  if(layer.value==='connections')return connections.value.map(p=>({
+    id:p.id,at:[p.x*10,p.y*10,p.z*10],title:text(p.name),detail:'Z '+Math.round(p.z*10)/10+' '+ui.value.units
+  }))
+  return rooms.value.filter(r=>!focus.value||r.id===focus.value).map(r=>{
+    const n=nodes.value.get(r.id)!
+    return {id:r.id,at:r.labelAt?[r.labelAt[0]*10,r.labelAt[1]*10,r.floor*10]:[n.at[0]+n.size[0]/2,n.at[1]+n.size[1]/2,r.floor*10],title:text(r.name),detail:area(r.areaM2)}
+  })
+})
+const delivery=ref(page==='storage06')
+const selectedRoom=computed(()=>target.value?.role==='room'?target.value.id:focus.value)
+const scope=computed(()=>target.value?.role==='room'?undefined:target.value?.id??root.value)
+const hidden=shallowRef<string[]>([])
+function hideNode(id:string){
+  hidden.value=hidden.value.includes(id)?hidden.value.filter(v=>v!==id):[...hidden.value,id]
+  engine.value?.scene.hide(hidden.value)
+}
+function csv(){
+  if(!scene.value)return
+  const title=text(target.value?.name??room.value?.name??plan.name)
+  download(title,[headings(ui.value),...schedule(scene.value,scope.value??selectedRoom.value,hidden.value,text)])
+}
+function closeDelivery(){
+  delivery.value=false
+  if(page==='storage06'&&!url.value.hash)panel.value='sheets'
+}
+const lenses=[...architecturalLenses,...furnitureLenses]
+const lensIds=computed(()=>{
+  const list=['dimensions','ids']
+  if(root.value){
+    if(model.value)list.push('fastenings','assembly')
+    if(isolated.value?.children)list.push('collisions')
+  }else{
+    list.push('architecture')
+    if(!focus.value&&rooms.value.length>1)list.push('rooms')
+    if(scene.value?.plan.furniture.some(f=>!focus.value||f.roomRef===focus.value))list.push('furniture')
+    if(connections.value.length)list.push('connections')
+    list.push('collisions')
+  }
+  return list
+})
+const lensNames=computed(()=>Object.fromEntries([...lenses.map(l=>l.id),'walls','openings','water','pets','tech','light','decor','custom'].map(key=>[key,ui.value[key]])))
+const slice=shallowRef<Cut>()
+const levelName=ref('')
+const lo=ref(0),hi=ref(1350)
+const noteName=ref(''),noteBox=ref([0,0,0,500,500,500]),editIndex=ref(-1)
+const mismatch=computed(()=>!!data.value&&(params.value.has('checksum')&&data.value.hash!==params.value.get('checksum')||
+  params.value.has('revision')&&params.value.get('revision')!==revision))
+const reviewUrl=computed(()=>{
+  const address=revisionUrl(context,data.value?.hash??'')
+  if(open.value)address.searchParams.set('unfolded','1')
+  if(selection.value[0]&&nodes.value.has(selection.value[0]))address.searchParams.set('selected',selection.value[0])
+  address.hash=url.value.hash||(root.value?'item-'+root.value:focus.value?'room-'+focus.value:'')
+  return address.href
+})
+function update(){
+  if(!data.value)return
+  try{
+    const parameters=page==='demo/plan'?{width:width.value,depth:depth.value}:undefined
+    scene.value=data.value.scene(open.value,parameters)
+    problem.value=''
+  }catch(error){fail(error)}
+}
+let pending=0
+async function load(){
+  const ticket=++pending
+  problem.value=''
+  try{
+    const project=await loadProject(context)
+    if(ticket!==pending)return
+    const next=project.scene(open.value)
+    data.value=project
+    scene.value=next
+    sync()
+  }catch(error){if(ticket===pending)fail(error)}
+}
+function fail(error:unknown){
+  problem.value=String(error)
+  console.error(error)
+}
+function sync(){
+  url.value=new URL(location.href)
+  const state=current.value
+  panel.value=state.panel??(state.root?'structure':state.focus?'roster':'rooms')
+  hidden.value=[]
+  query.value=''
+  expanded.value.clear()
+  selection.value=state.selected?[state.selected]:[]
+  mobile.value=state.panel==='allRooms'&&url.value.hash==='#schemes'
+  const unfolded=params.value.get('unfolded')==='1'||params.value.get('sofa')==='open'||sheet.value?.figures[state.figure??0]?.study==='sofa-night'
+  if(open.value!==unfolded){open.value=unfolded;update()}
+  lo.value=0;hi.value=1350
+  slice.value=state.root?undefined:{axis:'z',min:0,max:13500}
+}
+function jump(hash:string,roomId?:string){
+  const next=new URL(location.href)
+  for(const key of ['model','part','lens','view','selected','sheet'])next.searchParams.delete(key)
+  if(roomId)next.searchParams.set('room',roomId)
+  else next.searchParams.delete('room')
+  next.hash=hash
+  if(next.href===location.href)return
+  const picked=selection.value[0]
+  history.replaceState({...history.state,picked:picked&&nodes.value.has(picked)?picked:undefined},'',location.href)
+  history.pushState({design:true},'',next)
+  sync()
+}
+function libraryView(key:string){
+  const next=new URL(location.href)
+  next.searchParams.delete('sheet')
+  next.searchParams.set('view',key)
+  history.replaceState(history.state,'',next)
+  sync()
+}
+function chooseMethod(key:string){
+  const next=new URL(location.href)
+  next.searchParams.set('model',key)
+  history.pushState({design:true},'',next)
+  sync()
+}
+function show(id:string){
+  const node=nodes.value.get(id)
+  if(!node)return
+  jump(node.role==='room'?'room-'+id:'item-'+id)
+}
+function back(){
+  if(history.state?.design)return history.back()
+  if(!url.value.hash&&(page==='demo/index'||page==='proposals/entry-fastenings')){
+    location.href=base
+    return
+  }
+  if(root.value||focus.value||url.value.hash||params.value.has('model'))jump('')
+  else if(page!=='index')location.href=base
+}
+function choose(id:string){
+  if(!engine.value)return
+  if(id&&hidden.value.length){
+    const path=engine.value.scene.index!.path(id)
+    hidden.value=hidden.value.filter(h=>!path.includes(h))
+    engine.value.scene.hide(hidden.value)
+  }
+  if(layer.value==='ids'&&id)engine.value.selection.pick(id,true)
+  else engine.value.selection.select(id?[id]:[])
+  mobile.value=false
+}
+function selectionChanged(ids:string[]){
+  selection.value=ids
+  if(ids[0])for(const id of engine.value?.scene.index?.path(ids[0]).slice(0,-1)??[])expanded.value.add(id)
+  if(ids.length&&layer.value==='none'&&['rooms','allRooms'].includes(panel.value))panel.value='roster'
+  const id=ids[0]
+  if(id?.startsWith('local-note-')){
+    const i=Number(id.slice('local-note-'.length))
+    if(notes.items[i]){editNote(notes.items[i],i);setPanel('notes')}
+  }
+}
+function changeLens(value:string){
+  layer.value=value
+  if(value==='connections'&&!root.value)panel.value='roster'
+}
+function ready(e:DesignEngine){
+  engine.value=e
+  sceneVersion.value++
+  if(!notes.readable||!levels.readable)status.value=ui.value.dataError
+}
+function switchSofa(){
+  const next=new URL(location.href)
+  next.searchParams.delete('sofa')
+  next.searchParams.delete('unfolded')
+  if(!open.value){
+    if(page==='library')next.searchParams.set('sofa','open')
+    else next.searchParams.set('unfolded','1')
+  }
+  history.pushState({design:true},'',next);sync()
+}
+function setRange(low=lo.value,high=hi.value){
+  if(!validLevel({lo:low,hi:high,name:''}))return
+  lo.value=low;hi.value=high
+  slice.value={axis:'z',min:low*10,max:high*10}
+}
+function removeLevel(i:number){
+  if(!levels.save(levels.items.filter((_,index)=>i!==index)))status.value=ui.value.dataError
+  else levelList.value=levels.items
+}
+function saveLevel(){
+  if(!levelName.value.trim())return
+  if(!levels.save([...levels.items,{name:levelName.value,lo:lo.value,hi:hi.value}]))status.value=ui.value.dataError
+  else{levelList.value=levels.items;levelName.value=''}
+}
+function dragNote(id:string,delta:Vec3){
+  const i=Number(id.slice('local-note-'.length))
+  const next=notes.items.slice()
+  if(!next[i])return
+  next[i]={...next[i],box:next[i].box.map((n,k)=>Math.round(n*10+delta[k%3])/10)}
+  if(!notes.save(next)){status.value=ui.value.dataError;return}
+  if(editIndex.value===i)editNote(next[i],i)
+  noteList.value=notes.items
+}
+function saveNote(remove=false){
+  const next=notes.items.slice()
+  const value={name:noteName.value.trim(),box:[...noteBox.value]}
+  if(remove&&editIndex.value>=0)next.splice(editIndex.value,1)
+  else if(editIndex.value>=0)next[editIndex.value]=value
+  else next.push(value)
+  if(!notes.save(next)){status.value=ui.value.dataError;return}
+  noteList.value=notes.items;editIndex.value=-1;noteName.value=''
+}
+function editNote(note:Note,i:number){editIndex.value=i;noteName.value=note.name;noteBox.value=[...note.box]}
+function setPanel(key:string){
+  if(key==='robot'&&root.value){jump('entry-route');mobile.value=true;return}
+  panel.value=key
+  mobile.value=true
+}
+function view(value:View){viewer.value?.orient(value)}
+function historyOpen(){
+  if(wide.matches)historyPanel.value?.show()
+  else historyPanel.value?.showModal()
+  historyShown.value=true
+  const address=new URL(location.href)
+  address.searchParams.set('history','1')
+  history.replaceState(history.state,'',address)
+}
+function updateHistorySize(){
+  if(!historyShown.value)return
+  historyPanel.value?.close()
+  historyOpen()
+}
+function historyClose(){
+  if(historyPanel.value?.open)return
+  historyShown.value=false
+  const address=new URL(location.href)
+  address.searchParams.delete('history')
+  history.replaceState(history.state,'',address)
+}
+async function share(){
+  try{await navigator.clipboard.writeText(reviewUrl.value);status.value=ui.value.copied}
+  catch{status.value=reviewUrl.value}
+}
+function keydown(e:KeyboardEvent){
+  if(e.key!=='Escape'||e.defaultPrevented)return
+  if(historyPanel.value?.open){historyPanel.value.close();return}
+  if(document.querySelector('dialog:modal'))return
+  if(mobile.value)mobile.value=false
+  else if(selection.value.length)choose('')
+  else back()
+}
+watch([engine,()=>panel.value==='sheets'?sheet.value:undefined,()=>current.value.figure,scene,()=>language.locale],async([e,page,i,document],_,cleanup)=>{
+  if(!e||!page||i===undefined||!document||!project.guides)return
+  // Снимаем настройки листа до перехода Viewer, применяем новые после перехода.
+  let active=true
+  cleanup(()=>{active=false})
+  await nextTick()
+  if(!active||!e.scene.index)return
+  const {index,hidden,spread}=e.scene
+  const camera=e.camera.snapshot(),cut=e.clipping.current,style=e.renderer.style,moves=e.motion.snapshot()
+  cleanup(()=>{
+    traces.value=[]
+    if(e.scene.index!==index)return
+    e.scene.hide(hidden)
+    e.scene.region(page.figures[i].target?undefined:page.room)
+    e.scene.layers()
+    e.scene.offsets(new Map())
+    e.scene.explode(spread)
+    e.motion.restore(moves)
+    e.clipping.set(cut)
+    e.renderer.setStyle(style)
+    e.camera.restore(camera)
+  })
+  e.motion.reset()
+  e.scene.explode(0)
+  traces.value=configureFigure(e,document,project.guides,page,i,language)
+  const height=workspace.value?.clientHeight
+  if(height)e.camera.zoom(Math.max(.65,Math.min(1,(height-146)*1.12/height)))
+})
+watch([width,depth],update)
+watch(()=>language.locale,()=>{status.value=''})
+onMounted(()=>{
+  if(catalog.value!=='hardware')void load()
+  wide.addEventListener('change',updateHistorySize)
+  window.addEventListener('popstate',sync)
+  window.addEventListener('hashchange',sync)
+  window.addEventListener('keydown',keydown)
+  if(params.value.has('history'))historyOpen()
+})
+onBeforeUnmount(()=>{
+  pending++
+  wide.removeEventListener('change',updateHistorySize)
+  window.removeEventListener('popstate',sync)
+  window.removeEventListener('hashchange',sync)
+  window.removeEventListener('keydown',keydown)
+})
+</script>
+
+<template>
+  <component :is="context.navigation" :base="base" :section="catalog??'plan'" :room="focus" :revision="revision"/>
+  <div v-if="problem||mismatch||current.error&&scene" role="alert" class="project-alert">
+    {{problem|| (mismatch?ui.mismatch:ui.missing+' · '+current.error)}}
+    <button v-if="problem" @click="load">{{ui.retry}}</button>
+  </div>
+  <Catalog v-if="catalog==='hardware'" hardware :context="context" :method="current.method"
+    @choose-method="chooseMethod" @back="back" @error="fail"/>
+  <div v-else-if="!scene||!rootScene" class="loading" role="status">{{problem?'':ui.loading}}</div>
+  <Catalog v-else-if="!root&&catalog==='furniture'" :hardware="false"
+    :context="context" :scene="scene" @open="show" @back="back" @error="fail"/>
+  <main v-else class="workspace" :class="{expanded:mobile}">
+    <aside id="project-sidebar" class="sidebar">
+      <div class="project-heading">
+        <div class="meta"><span>{{ui.draft}} · {{revision}}</span>
+          <button v-if="root||focus||page!=='index'" class="quiet" :aria-label="ui.back" @click="back">← {{ui.back}}</button>
+          <button class="mobile quiet" :aria-label="ui.close" @click="mobile=false">×</button>
+        </div>
+        <h1>{{root?text(nodes.get(root)!.name):room?text(room.name):page==='library'?ui.library:page==='demo/plan'?text(plan.name):ui.layout}}</h1>
+        <p v-if="isolated">{{size(isolated)}}
+          <small v-if="engine?.scene.index?.nodes.has(isolated.id)"> · {{ui.floor}} {{engine.scene.bounds(isolated.id).min[2]/10}} {{ui.units}}</small>
+        </p>
+        <p v-else-if="room">{{area(room.areaM2)}}</p>
+        <p v-else>{{t('rooms',{count:rooms.length})}} · {{total}}</p>
+      </div>
+      <div class="side-tabs">
+        <button v-for="key in tabs" :key="key"
+          :data-panel="key" :aria-pressed="panel===key" @click="setPanel(key)">{{ui[key]}}</button>
+      </div>
+      <section class="side-scroll">
+        <nav v-if="breadcrumbs.length>1" class="crumbs" :aria-label="ui.structure">
+          <button v-for="key in breadcrumbs" :key="key" :aria-current="key===target?.id?'step':undefined"
+             @click="root&&!engine?.scene.index?.path(key).includes(root)?show(key):choose(key)">{{text(nodes.get(key)!.name)}}</button>
+        </nav>
+        <div v-if="target&&selection.length" class="selected-object">
+          <div class="meta"><span>{{target.number??ui.selected}}</span>
+            <button v-if="selection.length" class="quiet" :aria-label="ui.clear" @click="choose('')">×</button>
+          </div>
+          <h2>{{text(target.name)}}</h2><p>{{size(target)}}</p>
+          <small v-if="engine?.scene.index?.nodes.has(target.id)">{{ui.floor}} · {{engine.scene.bounds(target.id).min[2]/10}} {{ui.units}}</small>
+          <div class="action-row">
+            <button v-if="target.id!==root" class="primary" data-isolate @click="show(target.id)">{{ui.open}} ↗</button>
+            <button v-if="breadcrumbs.length>1&&target.id!==root" @click="engine?.selection.parent()">{{ui.up}}</button>
+            <button v-if="target.instanceId" @click="jump('locate-'+target.id)">{{ui.floorplan}}</button>
+          </div>
+        </div>
+        <div v-if="page==='library'" class="library-links">
+          <button v-for="id in ['full','kitchen']" :key="id" :data-preview="id" :aria-pressed="(params.get('view')??'full')===id" @click="libraryView(id)">{{id==='full'?ui.all:text('Кухня')}}</button>
+          <a href="viewer.html?v=6">{{ui.open}} ↗</a><a href="viewer.html?v=6#schemes">{{ui.allRooms}}</a>
+        </div>
+        <template v-if="panel==='rooms' ||panel==='allRooms'">
+          <button class="room-link" :aria-current="!focus?'page':undefined" @click="jump('')"><i>⌂</i><b>{{ui.all}}</b><small>{{total}}</small></button>
+          <button v-for="r in rooms" :key="r.id" class="room-link" :data-room="r.id" :aria-current="focus===r.id?'page':undefined" @click="show(r.id)">
+            <i :style="{background:'#'+nodes.get(r.id)?.color?.toString(16).padStart(6,'0')}">{{r.id.padStart(2,'0')}}</i>
+            <span>{{text(r.name)}}</span><small>{{area(r.areaM2)}}</small>
+          </button>
+        </template>
+        <template v-if="panel==='structure'||panel==='roster'||panel==='allRooms'">
+          <div v-if="layer==='connections'" class="connection-list">
+            <button v-for="point in connections" :key="point.id" @click="choose(point.id)">{{text(point.name)}} · Z {{Math.round(point.z*10)/10}} {{ui.units}}</button>
+          </div>
+          <input v-model="query" class="search" type="search" :placeholder="ui.find" :aria-label="ui.search">
+          <button v-if="hidden.length" @click="hidden=[];engine?.scene.hide([])">{{ui.show}}</button>
+          <div v-for="{node,depth:indent} in items" :key="node.id" class="part-row" :style="{paddingLeft:Math.min(4,indent)*11+'px'}" :class="{chosen:selection.includes(node.id)}">
+            <button v-if="node.children&&!query" class="branch" :aria-label="(expanded.has(node.id)?text('Свернуть'):text('Раскрыть'))+' '+text(node.name)" :aria-expanded="expanded.has(node.id)" @click="toggleGroup(node.id)">{{expanded.has(node.id)?'−':'+'}}</button>
+            <input v-if="root" type="checkbox" :aria-label="ui.visible+' · '+text(node.name)" :checked="!hidden.includes(node.id)" @change="hideNode(node.id)">
+            <button :data-node="node.id" @click="choose(node.id)">
+              <span>{{text(node.name)}}</span><small>{{size(node)}}</small>
+            </button>
+            <button v-if="root!==node.id" :aria-label="ui.open+' · '+text(node.name)" @click="show(node.id)">›</button>
+          </div>
+          <p v-if="!items.length">{{t('empty')}}</p>
+        </template>
+        <GuidePanel v-if="extraPanels.includes(panel)&&project.guides&&engine" :key="panel+(root??focus??'')+(current.preset??0)"
+          :guides="project.guides" :engine="engine" :scene="scene" :panel="panel" :unit="isolated" :selected="target" :preset="current.preset"
+          :text="text" :ui="ui" @select="choose" @view="view" @traces="traces=$event" @go="show"/>
+        <template v-if="panel==='levels'&&!root">
+          <h2>{{ui.cut}}</h2>
+          <div class="action-row">
+            <label>{{ui.from}} <input v-model.number="lo" type="number" min="0" max="2700" @change="setRange()"></label>
+            <label>{{ui.to}} <input v-model.number="hi" type="number" min="0" max="2700" @change="setRange()"></label>
+          </div>
+          <input v-model.number="lo" type="range" min="0" :max="hi" :aria-label="ui.from" @input="setRange()">
+          <input v-model.number="hi" type="range" :min="lo" max="2700" :aria-label="ui.to" @input="setRange()">
+          <button v-for="(range,i) in [[0,1350],[0,2700],[1350,2550],[2110,2700]]" :key="i" @click="setRange(range[0],range[1])">{{range.join(' – ')}}</button>
+          <button v-for="preset in project.guides?.levels" :key="String(preset[0])" @click="setRange(Number(preset[1]),Number(preset[2]))">{{text(String(preset[0]))}}</button>
+          <h3>{{ui.local}}</h3>
+          <input v-model="levelName" :placeholder="ui.name" :aria-label="ui.name">
+          <button @click="saveLevel">{{ui.save}}</button>
+          <div v-for="(item,i) in levelList" :key="i" class="action-row">
+            <button @click="setRange(item.lo,item.hi)">{{item.name}} · {{item.lo}}–{{item.hi}}</button>
+            <button :aria-label="ui.remove+' '+item.name" @click="removeLevel(i)">×</button>
+          </div>
+        </template>
+        <template v-if="panel==='notes'">
+          <h2>{{ui.custom}}</h2><p>{{ui.local}}</p>
+          <button v-for="(note,i) in noteList" :key="i" @click="editNote(note,i)">{{note.name}} · {{ui.edit}}</button>
+          <form @submit.prevent="saveNote()">
+            <input v-model="noteName" :placeholder="ui.name" :aria-label="ui.name" required>
+            <div class="coordinate-grid">
+              <label v-for="(axis,i) in ['X₁','Y₁','Z₁','X₂','Y₂','Z₂']" :key="axis">{{axis}}<input v-model.number="noteBox[i]" type="number" step=".1" required></label>
+            </div>
+            <button class="primary" :disabled="!validNote({name:noteName,box:noteBox})||!noteName.trim()">{{ui.save}}</button>
+            <button v-if="editIndex>=0" type="button" @click="saveNote(true)">{{ui.remove}}</button>
+          </form>
+        </template>
+        <Remarks v-if="panel==='remarks'&&isolated" :key="isolated.id" :root="isolated" :project="project" :nodes="nodes" :ui="ui" :text="text" @select="choose"/>
+        <template v-if="panel==='details'&&target">
+          <p>{{text(project.details[target.id]??target.note??'')}}</p>
+          <p v-if="target.modelId&&data">
+            {{ui.source}} · {{data.models[target.modelId].project.revision}}
+          </p>
+          <h3>{{ui.assumptions}}</h3>
+          <p v-for="s in data?.models[target.modelId??'']?.project.assumptions" :key="s">{{text(s)}}</p>
+        </template>
+        <template v-if="sheet&&panel==='sheets'">
+          <h2>{{text(sheet.name)}}</h2>
+          <button v-for="(figure,i) in sheet.figures" :key="i" :aria-pressed="current.figure===i" @click="jump(sheetHash(sheet,i))">{{text(figure.title)}}</button>
+          <ol v-if="legend.length"><li v-for="marker in legend" :key="marker">{{text(marker)}}</li></ol>
+          <p v-for="s in stats" :key="s"><strong>{{s}}</strong></p>
+          <p v-for="(detail,i) in sheet.notes" :key="i">{{text(detail)}}</p>
+        </template>
+        <div v-if="panel==='sheets'||panel==='allRooms'||page==='library'||page==='storage06'" class="sheets">
+          <h2>{{ui.drawingSet}}</h2>
+          <button v-for="(sheet,i) in project.sheets" :key="sheet.id" @click="jump(sheetHash(sheet,0))">{{i+1}} · {{text(sheet.name)}}</button>
+        </div>
+      </section>
+      <footer class="side-foot">
+        <div class="action-row">
+          <button v-if="(!root||root==='sofa')&&project.registry.some(p=>p.unfolded)" data-sofa @click="switchSofa">{{open?ui.day:ui.night}}</button>
+          <button v-if="root" @click="view('front')">{{ui.front}}</button>
+          <button v-if="sheet&&panel==='sheets'" data-labels :aria-pressed="sheetLabels" @click="sheetLabels=!sheetLabels;mobile=false">{{ui.labels}}</button>
+          <button v-else-if="!root" data-labels :aria-pressed="labels" @click="labels=!labels;mobile=false">{{ui.labels}}</button>
+          <button id="showLog" aria-controls="versionLog" :aria-expanded="historyShown" @click="historyShown?historyPanel?.close():historyOpen()">{{ui.versions}}</button>
+        </div>
+        <div class="action-row">
+          <button data-print @click="delivery=true">{{ui.print}}</button>
+          <button data-csv @click="csv">{{ui.csv}}</button>
+        </div>
+        <a v-if="project.sheets.length" :href="base+'storage06.html'">{{ui.drawingSet}} ↗</a>
+        <button v-if="page!=='demo/plan'" class="review-link" :title="data?.hash" @click="share">{{ui.link}} · {{data?.hash.slice(0,10)}}</button>
+        <output v-if="status" @click="status=''">{{status}}</output>
+      </footer>
+    </aside>
+    <section ref="workspace" class="workspace-view">
+      <DesignViewer ref="viewer" :scene="rootScene" :root="root" :focus="focus" :selected="current.selected" :view="sheet?undefined:current.view"
+        :lens-ids="lensIds" :spread-enabled="!!model"
+        :locale="language.locale" :translate="text" :lenses="lenses" :names="lensNames" :pins="pins" :traces="sheet&&panel==='sheets'&&!sheetLabels?[]:traces" :slice="slice" :initial-lens="current.lens"
+        draggable-layer="custom" @drag="dragNote" @ready="ready" @error="fail" @selection="selectionChanged" @open="show" @back="back" @lens="changeLens">
+        <template #lens="{active,engine:stage,selected}">
+          <FurnitureLens v-if="isolated&&model&&['assembly','fastenings'].includes(active)" :key="sceneVersion+active+isolated.id"
+            :active="active" :engine="stage" :selected="selected" :model="model"
+            :recipe="project.recipes[model.root.id]" :root="isolated" :ui="ui" :language="language" @error="fail"/>
+        </template>
+        <template #inspector><span hidden/></template>
+        <template #top>
+          <div class="project-nav" data-viewer-control>
+            <button v-if="root||focus" class="project-back" :aria-label="ui.back" :title="ui.back" @click="back">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+            </button>
+            <button class="project-menu" :aria-label="ui.menu" :title="ui.menu" aria-controls="project-sidebar"
+              :aria-expanded="mobile" @click="mobile=true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+            </button>
+          </div>
+        </template>
+      </DesignViewer>
+      <div v-if="page==='demo/plan'" class="demo-tuning">
+        <label>{{ui.width}} {{width}}<input v-model.number="width" type="range" min="3400" max="6000" step="50"></label>
+        <label>{{ui.depth}} {{depth}}<input v-model.number="depth" type="range" min="2700" max="4800" step="50"></label>
+      </div>
+    </section>
+  </main>
+  <DrawingSet v-if="delivery&&data&&scene" :context="context" :data="data" :scene="scene" :root="scope" :room="selectedRoom"
+    :hidden="hidden" :album="page==='storage06'||!!current.sheet" :sheet="current.sheet??params.get('sheet')??undefined" @close="closeDelivery" @error="fail"/>
+  <dialog id="versionLog" ref="historyPanel" :aria-label="ui.versions" @close="historyClose">
+    <div class="meta"><h2>{{ui.versions}}</h2><button :aria-label="ui.close" @click="historyPanel?.close()">×</button></div>
+    <p>{{t('historyUnavailable')}}</p>
+  </dialog>
+</template>
