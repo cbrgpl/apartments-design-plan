@@ -1,3 +1,4 @@
+import {schedule} from '../output'
 import {cabinetLoads,configureFigure,figureLegend,platformAccess,pipeStudy,robotPath} from '../studies'
 import type {Sheet} from '../project'
 import assert from 'node:assert/strict'
@@ -280,4 +281,50 @@ test('Альбом · привязанные размеры, обход дива
   assert.deepEqual(lengths(figure('loggia',1)),[1940,800,1100,460])
   for(const key of ['loggia-rail','balcony-rail'])assert(engine.scene.visible().some(v=>v.node.id.startsWith(key+'/')))
   engine.dispose()
+})
+
+test('Наполнение · единый выбор, шаг сборки и строка ведомости при сохранении механизмов',t=>{
+  const e=createDesignEngine()
+  const tools=furnitureTools(furniture.kitchen)
+  t.after(()=>{tools.dispose();e.dispose()})
+  e.scene.load(scene)
+  e.scene.isolate('kitchen')
+  const index=e.scene.index!
+  const content=[...index.nodes.values()].filter(n=>n.instanceId==='kitchen'&&n.contentId===n.id)
+  assert.equal(content.length,10)
+  const stages=tools.assembly('kitchen').steps
+  const rows=schedule(scene,'kitchen',[],name=>name)
+  for(const appliance of content){
+    const {id,name,number}=appliance
+    const parts=index.leaves.filter(n=>n.contentId===id)
+    assert(parts.length)
+    e.selection.select([id])
+    e.selection.pick(parts[0].id)
+    assert.deepEqual(e.selection.ids,[id])
+    e.selection.pick(parts[0].id,true)
+    assert.deepEqual(e.selection.ids,[])
+    const one=schedule(scene,id,[],s=>s)
+    assert.equal(one.length,1)
+    assert.deepEqual(one[0].slice(2),[name,...appliance.size.map(toMm)])
+    assert.equal(rows.filter(r=>r[2]===name).length,1)
+    assert.equal(schedule(scene,'kitchen',[id],s=>s).length,rows.length-1)
+    assert.deepEqual(stages.filter(s=>s.name===name).map(s=>s.numbers),[[number]])
+  }
+  e.scene.explode(1)
+  const kettle=content.find(n=>n.name==='Чайник')!
+  const shifts=e.scene.visible().filter(i=>i.node.contentId===kettle.id).map(({node,body})=>
+    body.origin.map((v,i)=>Math.round(v-e.scene.body(node.id).origin[i])))
+  assert(shifts.length>1&&shifts.some(v=>v.some(Boolean)))
+  assert(shifts.every(delta=>delta.every((v,i)=>v===shifts[0][i])))
+  e.scene.explode(0)
+  const oven=content.find(n=>n.name==='Духовой шкаф')!
+  const door=[...index.movements.keys()].find(k=>index.nodes.get(k)?.contentId===oven.id)!
+  assert(e.motion.move(door,1))
+  const leaf=index.leaves.find(n=>index.path(n.id).includes(door))!
+  const opened=e.scene.body(leaf.id)
+  assert.notDeepEqual(opened,e.scene.body(leaf.id,'design'))
+  e.scene.isolate(oven.id)
+  assert.deepEqual(e.scene.visible().find(i=>i.node.id===leaf.id)?.body,e.scene.body(leaf.id,'design'))
+  e.scene.isolate('kitchen')
+  assert.deepEqual(e.scene.visible().find(i=>i.node.id===leaf.id)?.body,opened)
 })

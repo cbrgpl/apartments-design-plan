@@ -4,9 +4,9 @@
   "catalogVersion": "1",
   "project": {
     "name": "Кухонный гарнитур",
-    "revision": "r02",
+    "revision": "r03",
     "units": "mm",
-    "source": "Кухня 06cq · решение владельца от 29.12.2026 · цоколь 100 мм",
+    "source": "Кухня 06cq r02 · габариты и механизмы сохранены. Наполнение показано условно.",
     "assumptions": [
       "Эскиз. Цоколь под тумбами и пеналом, отступ от фасадов тумб 50 мм. Холодильник стоит на полу.",
       "Под ПММ показана отдельная опора. Сверить высоту ниши, нагрузку, открывание дверцы и подводку за карго по монтажной схеме.",
@@ -1401,7 +1401,8 @@
             "number": "K14"
           }
         ],
-        "number": "S11"
+        "number": "S11",
+        "isContent": true
       },
       {
         "id": "kitchen__m2260__kBase-2260-3400-0",
@@ -2717,12 +2718,21 @@
                     "at": [507, 4, 220],
                     "size": [62, 6, 14],
                     "number": "K53"
+                  },
+                  {
+                    "id": "kitchen__m1060__micro06-1063-3360-1200__p1__indicator",
+                    "name": "Индикатор режима",
+                    "at": [518.0, 4, 303.0],
+                    "kind": "component",
+                    "size": [40, 2, 8],
+                    "textureRef": "sage"
                   }
                 ],
                 "number": "S18"
               }
             ],
-            "number": "S5"
+            "number": "S5",
+            "isContent": true
           },
           {
             "id": "kitchen__m1060__cab-1078-3360-1620",
@@ -3038,9 +3048,18 @@
                 "size": [36, 10, 36],
                 "shape": "ellipsoid",
                 "number": "K26"
+              },
+              {
+                "id": "kitchen__m2860__oven-2860-3360-0__indicator",
+                "name": "Индикатор режима",
+                "at": [277.0, 4, 569.0],
+                "kind": "component",
+                "size": [40, 2, 8],
+                "textureRef": "sage"
               }
             ],
-            "number": "S14"
+            "number": "S14",
+            "isContent": true
           }
         ],
         "number": "S1"
@@ -3277,7 +3296,8 @@
             "number": "A14"
           }
         ],
-        "number": "S13"
+        "number": "S13",
+        "isContent": true
       },
       {
         "id": "kitchen__m4360__cab-4360-3600-1480",
@@ -3993,7 +4013,8 @@
             "number": "K21"
           }
         ],
-        "number": "S12"
+        "number": "S12",
+        "isContent": true
       },
       {
         "id": "kitchen__m4360__tap-4635-3680-925",
@@ -4040,7 +4061,8 @@
             "number": "K23"
           }
         ],
-        "number": "S4"
+        "number": "S4",
+        "isContent": true
       },
       {
         "id": "kitchen__m2860__hob-2870-3405-900",
@@ -4103,9 +4125,46 @@
             "textureRef": "steel",
             "shape": "cylinder",
             "number": "K13"
+          },
+          {
+            "id": "kitchen__m2860__hob-2870-3405-900__touch0",
+            "name": "Кнопка управления",
+            "at": [248, 24, 14],
+            "kind": "component",
+            "size": [12, 12, 2],
+            "textureRef": "steel",
+            "shape": "cylinder"
+          },
+          {
+            "id": "kitchen__m2860__hob-2870-3405-900__touch1",
+            "name": "Кнопка управления",
+            "at": [272, 24, 14],
+            "kind": "component",
+            "size": [12, 12, 2],
+            "textureRef": "steel",
+            "shape": "cylinder"
+          },
+          {
+            "id": "kitchen__m2860__hob-2870-3405-900__touch2",
+            "name": "Кнопка управления",
+            "at": [296, 24, 14],
+            "kind": "component",
+            "size": [12, 12, 2],
+            "textureRef": "steel",
+            "shape": "cylinder"
+          },
+          {
+            "id": "kitchen__m2860__hob-2870-3405-900__touch3",
+            "name": "Кнопка управления",
+            "at": [320, 24, 14],
+            "kind": "component",
+            "size": [12, 12, 2],
+            "textureRef": "steel",
+            "shape": "cylinder"
           }
         ],
-        "number": "S10"
+        "number": "S10",
+        "isContent": true
       },
       {
         "id": "kitchen__m2860__hood06-2860-3560-1570",
@@ -4115,7 +4174,8 @@
         "role": "other",
         "size": [600, 400, 300],
         "textureRef": "graphite",
-        "number": "K4"
+        "number": "K4",
+        "isContent": true
       },
       {
         "id": "kitchen__kTop-1660-3360-865",
@@ -4202,9 +4262,67 @@
             "size": [38, 22, 18],
             "textureRef": "graphite",
             "number": "K9"
+          },
+          {
+            "id": "kitchen__kettle06-2125-3410-900__level",
+            "name": "Шкала уровня воды",
+            "at": [91, 4, 71],
+            "kind": "component",
+            "size": [22, 4, 120],
+            "textureRef": "graphite"
+          },
+          {
+            "id": "kitchen__kettle06-2125-3410-900__mark0",
+            "name": "Деление шкалы",
+            "at": [96, 2, 86],
+            "kind": "component",
+            "size": [12, 2, 3],
+            "textureRef": "white"
+          },
+          {
+            "id": "kitchen__kettle06-2125-3410-900__mark1",
+            "name": "Деление шкалы",
+            "at": [96, 2, 114],
+            "kind": "component",
+            "size": [12, 2, 3],
+            "textureRef": "white"
+          },
+          {
+            "id": "kitchen__kettle06-2125-3410-900__mark2",
+            "name": "Деление шкалы",
+            "at": [96, 2, 142],
+            "kind": "component",
+            "size": [12, 2, 3],
+            "textureRef": "white"
+          },
+          {
+            "id": "kitchen__kettle06-2125-3410-900__mark3",
+            "name": "Деление шкалы",
+            "at": [96, 2, 170],
+            "kind": "component",
+            "size": [12, 2, 3],
+            "textureRef": "white"
+          },
+          {
+            "id": "kitchen__kettle06-2125-3410-900__spout",
+            "name": "Носик чайника",
+            "at": [20, 5, 212],
+            "kind": "component",
+            "size": [26, 26, 49],
+            "textureRef": "steel",
+            "shape": "ellipsoid"
+          },
+          {
+            "id": "kitchen__kettle06-2125-3410-900__switch",
+            "name": "Кнопка управления",
+            "at": [218, 102, 231],
+            "kind": "component",
+            "size": [18, 16, 8],
+            "textureRef": "sage"
           }
         ],
-        "number": "S9"
+        "number": "S9",
+        "isContent": true
       },
       {
         "id": "kitchen__coffee06-1710-3430-900",
@@ -4237,10 +4355,10 @@
           {
             "id": "kitchen__coffee06-1710-3430-900__controls",
             "name": "Панель управления",
-            "at": [0, 0, 305],
+            "at": [0, 8, 305],
             "kind": "component",
             "role": "other",
-            "size": [355, 90, 102],
+            "size": [355, 82, 102],
             "textureRef": "steel",
             "number": "K2"
           },
@@ -4253,9 +4371,62 @@
             "size": [65, 67, 61],
             "textureRef": "graphite",
             "number": "K5"
+          },
+          {
+            "id": "kitchen__coffee06-1710-3430-900__screen",
+            "name": "Дисплей прибора",
+            "at": [111, 3, 328],
+            "kind": "component",
+            "size": [133, 5, 56],
+            "textureRef": "graphite"
+          },
+          {
+            "id": "kitchen__coffee06-1710-3430-900__status",
+            "name": "Индикатор режима",
+            "at": [155, 1, 350],
+            "kind": "component",
+            "size": [45, 2, 9],
+            "textureRef": "sage"
+          },
+          {
+            "id": "kitchen__coffee06-1710-3430-900__control0",
+            "name": "Регулятор",
+            "at": [40, 0, 335],
+            "kind": "component",
+            "size": [42, 8, 42],
+            "textureRef": "graphite",
+            "shape": "ellipsoid"
+          },
+          {
+            "id": "kitchen__coffee06-1710-3430-900__nozzle0",
+            "name": "Носик кофемашины",
+            "at": [153, 39, 218],
+            "kind": "component",
+            "size": [16, 16, 26],
+            "textureRef": "steel",
+            "shape": "cylinder"
+          },
+          {
+            "id": "kitchen__coffee06-1710-3430-900__control1",
+            "name": "Регулятор",
+            "at": [273, 0, 335],
+            "kind": "component",
+            "size": [42, 8, 42],
+            "textureRef": "graphite",
+            "shape": "ellipsoid"
+          },
+          {
+            "id": "kitchen__coffee06-1710-3430-900__nozzle1",
+            "name": "Носик кофемашины",
+            "at": [185, 39, 218],
+            "kind": "component",
+            "size": [16, 16, 26],
+            "textureRef": "steel",
+            "shape": "cylinder"
           }
         ],
-        "number": "S8"
+        "number": "S8",
+        "isContent": true
       },
       {
         "id": "kitchen__workLight-1660-3642-1470",
