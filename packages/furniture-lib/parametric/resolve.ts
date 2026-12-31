@@ -16,6 +16,8 @@ export interface ResolvedNode {
   texture?: TextureRef
   name: string
   kind: Node['kind']
+  /** Локальный ID предмета наполнения, включая сам предмет. */
+  contentId?: string
   shape?: Component['shape']
   number: string
   quantity: number
@@ -121,6 +123,10 @@ export function inspect(model: FurnitureModel, overrides:Record<string,number>={
     assert(record(node)&&named(node.name),path+'.name')
     const { id, opening } = node
     register(id)
+    if(node.kind==='panel')assert(!('isContent' in node),id+'.isContent')
+    else assert(node.isContent===undefined||typeof node.isContent==='boolean',id+'.isContent')
+    const content=node.kind!=='panel'&&node.isContent
+    assert(!content||!parent?.contentId,'Вложенный предмет наполнения '+id)
     assert(['module','panel','component'].includes(node.kind), id)
     assert(node.kind === 'module' ? Array.isArray(node.children) && node.children.length : !node.children, id)
     assert(Array.isArray(node.at)&&node.at.length === 3, id+'.at')
@@ -144,6 +150,7 @@ export function inspect(model: FurnitureModel, overrides:Record<string,number>={
     if (node.kind !== 'module') assert(texture !== undefined && Object.hasOwn(catalog.textures, texture), 'Нет текстуры ' + id)
     if('shape' in node && node.shape!==undefined)assert(node.kind==='component' && ['cylinder','ellipsoid'].includes(node.shape),'Неверная форма '+id)
     const entry:ResolvedNode = { origin, size, opening, texture, name:node.name, kind: node.kind, shape:node.kind==='component' ? node.shape : undefined, number:'', quantity:0 }
+    if(content||parent?.contentId)entry.contentId=parent?.contentId??id
     groupPosition(node,entry,depth)
     nodes.set(id, entry)
     if(opening!==undefined)assert(record(opening),path+'.opening')

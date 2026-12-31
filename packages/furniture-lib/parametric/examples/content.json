@@ -1,0 +1,41 @@
+{
+  "format": "furniture-4c",
+  "version": "2",
+  "catalogVersion": "1",
+  "project": {
+    "name": "Полка с наполнением",
+    "revision": "r01",
+    "units": "mm",
+    "source": "Пример формата",
+    "assumptions": ["Показаны предметы на полке без креплений."]
+  },
+  "parameters": {},
+  "formulas": {},
+  "materials": {},
+  "root": {
+    "id": "display",
+    "kind": "module",
+    "role": "assembly",
+    "name": "Полка с наполнением",
+    "at": [0, 0, 0],
+    "size": [450, 300, 240],
+    "children": [
+      {"id":"shelf","name":"Полка","kind":"component","at":[0,0,0],"size":[450,300,20],"textureRef":"oak"},
+      {"id":"vase","name":"Ваза","kind":"component","isContent":true,"at":[30,60,20],"size":[120,120,200],"shape":"cylinder","textureRef":"sage"},
+      {
+        "id": "jar",
+        "name": "Банка",
+        "kind": "module",
+        "role": "section",
+        "isContent": true,
+        "at": [200, 60, 20],
+        "size": [100, 100, 150],
+        "children": [
+          {"id":"glass","name":"Стекло","kind":"component","at":[0,0,0],"size":[100,100,135],"shape":"cylinder","textureRef":"clear"},
+          {"id":"lid","name":"Крышка","kind":"component","at":[0,0,135],"size":[100,100,15],"shape":"cylinder","textureRef":"steel"}
+        ]
+      }
+    ]
+  },
+  "fastenings": []
+}

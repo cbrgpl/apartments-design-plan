@@ -144,6 +144,8 @@ interface Item {
 export interface Module extends Item {
   /** Признак составного узла. */
   kind: 'module'
+  /** Готовый предмет наполнения. Его части задают внешний вид и движения, а в ведомость он входит целиком. */
+  isContent?: boolean
   /** Назначение сборки в составе изделия. */
   role: 'assembly' | 'cabinet' | 'section' | 'drawer' | 'box' | 'door' | 'platform'
   /** Полный габарит сборки, включая свободное место между деталями. */
@@ -183,6 +185,8 @@ export interface Panel extends Item {
 export interface Component extends Item {
   /** Признак готового элемента. */
   kind: 'component'
+  /** Готовый предмет наполнения без внутренней деталировки. */
+  isContent?: boolean
   /** Назначение готового элемента для группировки типовых позиций. */
   role?: 'rod' | 'track' | 'light' | 'socket' | 'tray' | 'mat' | 'cassette' | 'box' | 'other'
   /** Наружный габарит для размещения в сборке. */

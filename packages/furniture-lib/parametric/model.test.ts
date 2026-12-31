@@ -9,7 +9,8 @@ import { catalog, inspect, type FurnitureModel } from './index.ts'
 
 const base: FurnitureModel = JSON.parse(readFileSync(new URL('./examples/base.json',import.meta.url),'utf8'))
 const wardrobe: FurnitureModel = JSON.parse(readFileSync(new URL('./examples/wardrobe.json',import.meta.url),'utf8'))
-const models: FurnitureModel[] = [base, wardrobe, ...process.argv.slice(2).map(path => JSON.parse(readFileSync(path, 'utf8')))]
+const content:FurnitureModel=JSON.parse(readFileSync(new URL('./examples/content.json',import.meta.url),'utf8'))
+const models: FurnitureModel[] = [base, wardrobe, content, ...process.argv.slice(2).map(path => JSON.parse(readFileSync(path, 'utf8')))]
 
 test('Справочник и исходные JSON соответствуют типам', () => {
   // При обычном импорте JSON TypeScript теряет литеральные типы и длины кортежей.
@@ -133,4 +134,20 @@ test('Граница документа · повреждённая геомет
   assert.throws(()=>inspect(bad),/opening/)
   Object.assign(bad.root.children[0],{at:null})
   assert.throws(()=>inspect(bad),/left.at/)
+})
+
+test('Наполнение · одиночный предмет и стилизованная группа',()=>{
+  const nodes=inspect(content)
+  assert.equal(nodes.get('shelf')?.contentId,undefined)
+  assert.equal(nodes.get('vase')?.contentId,'vase')
+  for(const id of ['jar','glass','lid'])assert.equal(nodes.get(id)?.contentId,'jar')
+  const item=structuredClone(content)
+  Object.assign(item.root.children[0],{isContent:'false'})
+  assert.throws(()=>inspect(item),/shelf.isContent/)
+  const nested=structuredClone(content)
+  nested.root.isContent=true
+  assert.throws(()=>inspect(nested),/Вложенный предмет/)
+  const panel=structuredClone(base)
+  Object.assign(panel.root.children[0],{isContent:true})
+  assert.throws(()=>inspect(panel),/left.isContent/)
 })
