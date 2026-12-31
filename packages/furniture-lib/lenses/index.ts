@@ -5,7 +5,7 @@ import {fasteningOverlay} from './overlay.ts'
 
 const available=new WeakMap<SceneIndex,Set<string>>()
 function fastenings(scene:SceneIndex,id?:string){
-  if(!id||!scene.nodes.get(id)?.instanceId)return false
+  if(!id||!scene.nodes.get(id)?.instanceId||scene.nodes.get(id)?.contentId)return false
   let branches=available.get(scene)
   if(!branches){
     branches=new Set<string>()
@@ -24,7 +24,7 @@ function fastenings(scene:SceneIndex,id?:string){
   return branches.has(id)
 }
 function assembly(scene:SceneIndex,id?:string){
-  if(!id||!scene.nodes.get(id)?.instanceId)return false
+  if(!id||!scene.nodes.get(id)?.instanceId||scene.nodes.get(id)?.contentId)return false
   let count=0
   return scene.leaves.some(part=>scene.path(part.id).includes(id)&&++count>1)
 }

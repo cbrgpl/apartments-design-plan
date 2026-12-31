@@ -35,7 +35,7 @@ function approach(parts: Part[], installed: Part[], distance: number) {
 export function assemblySteps(model: FurnitureModel, recipe?: AssemblyStep[]) {
   const parts: Node[]=[]
   function index(item: Node){
-    if(item.children) item.children.forEach(index)
+    if(item.children&&!item.isContent) item.children.forEach(index)
     else parts.push(item)
   }
   index(model.root)
@@ -55,17 +55,27 @@ export function assemblySteps(model: FurnitureModel, recipe?: AssemblyStep[]) {
 }
 
 export function sequence(scope: Branch,recipe: AssemblyStep[]) {
-  const parts=new Map(scope.parts.map(mesh=>[mesh.name,mesh]))
+  const parts=new Map<string,Part[]>()
+  for(const mesh of scope.parts){
+    const id=mesh.userData.contentId??mesh.name
+    if(!parts.has(id))parts.set(id,[])
+    parts.get(id)!.push(mesh)
+  }
   const installed: Part[]=[]
   const steps: Stage[]=[]
   const at=new Map<string,number>()
   const distance=Math.min(200,Math.max(...scope.size)*.16)
   for(const step of recipe){
-    const batch=step.parts.map(id=>parts.get(id)).filter(part=>part!==undefined)
+    const batch=step.parts.flatMap(id=>parts.get(id)??[])
     if(!batch.length) continue
     const offset=approach(batch,installed,distance)
     const counts=new Map<string,number>()
-    for(const {userData:{number}} of batch) counts.set(number,(counts.get(number)??0)+1)
+    for(const id of step.parts){
+      const part=parts.get(id)?.[0]
+      if(!part)continue
+      const number=part.userData.contentNumber??part.userData.number
+      counts.set(number,(counts.get(number)??0)+1)
+    }
     const numbers=[...counts].map(([number,n])=>n>1?number+' × '+n:number)
     steps.push({name:step.name,batch,offset,numbers,methods:new Set()})
     for(const mesh of batch) at.set(mesh.name,steps.length)

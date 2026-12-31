@@ -90,6 +90,8 @@ export function createDesignEngine({canvas,ownsCanvas=false,reducedMotion=false}
     const anchor=root?center(base.get(root)!):undefined
     const lens=registry.active
     const cropped=region&&lens?.regionBodies?.(index,region.id,physical)
+    // Отдельно показываем закрытый габарит предмета, сохраняя ходы сборки при возврате.
+    const bodies=cropped??(root&&index.nodes.get(root)?.contentId?base:physical)
     output?.setRegion(cropped?undefined:region?.polygon)
     const chosen=new Set(lens?.hideSelection?[]:selection)
     for(const node of index.leaves){
@@ -97,7 +99,7 @@ export function createDesignEngine({canvas,ownsCanvas=false,reducedMotion=false}
       if(root&&!path.includes(root)||path.some(id=>hidden.has(id)))continue
       const layer=node.layer??index.nodes.get(path[0])!.layer
       if(layer&&(layers&&!layers.has(layer)||lens?.layers&&!lens.layers.includes(layer)))continue
-      let body=(cropped??physical).get(node.id)
+      let body=bodies.get(node.id)
       if(!body)continue
       if(region&&!cropped){
         const {min,max}=extent(body)
@@ -106,7 +108,7 @@ export function createDesignEngine({canvas,ownsCanvas=false,reducedMotion=false}
       }
       if(cut&&!node.outline&&!intersects(body,cut))continue
       if(cut&&node.outline&&'axis' in cut&&cut.axis==='z'&&(body.origin[2]<cut.min||body.origin[2]>cut.max))continue
-      if(spread)body=exploded(body,anchor??center(base.get(path[0])!),spread)
+      if(spread)body=exploded(body,anchor??center(base.get(path[0])!),spread,node.contentId?bodies.get(node.contentId):body)
       const offset=offsets.get(node.id)
       if(offset)body={...body,origin:add(body.origin,offset)}
       const active=path.some(id=>chosen.has(id))
@@ -284,7 +286,7 @@ export function createDesignEngine({canvas,ownsCanvas=false,reducedMotion=false}
       select,get ids(){return [...selection]},
       pick(id:string,multiple=false){
         if(!index)return
-        const next=multiple?id:nextSelection(index,id,selection[0],root)
+        const next=multiple?(index.nodes.get(id)?.contentId??id):nextSelection(index,id,selection[0],root)
         if(next)select(multiple?selection.includes(next)?selection.filter(key=>key!==next):[...selection,next]:[next],'pick')
       },
       parent(){

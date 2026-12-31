@@ -22,7 +22,7 @@ export function furnitureGeometry(model:FurnitureModel,source:ReturnType<typeof 
   const depth=source.get(modelId)!.size[1]
   const precision:PrecisionLoss[]=[]
   function build(item:Node,parent:Vec3):SceneNode{
-    const {origin:[x,v,z],size:[w,d,h],number,motion,texture,shape}=source.get(item.id)!
+    const {origin:[x,v,z],size:[w,d,h],number,motion,texture,shape,contentId}=source.get(item.id)!
     const id=qualified(item.id),path=instanceId+'.'+item.id
     const point=(field:string,a:number,b:number,c:number):Vec3=>[
       mm(a,path+field+'[0]',precision),mm(b,path+field+'[1]',precision),mm(c,path+field+'[2]',precision)
@@ -35,6 +35,7 @@ export function furnitureGeometry(model:FurnitureModel,source:ReturnType<typeof 
       role:item.role??item.kind,shape,color:texture?colors[texture]:undefined,opacity:texture==='clear'?.45:1,
       layer:'furniture'
     }
+    if(contentId)result.contentId=qualified(contentId)
     if(motion){
       let movement:Movement
       if(motion.pivot){

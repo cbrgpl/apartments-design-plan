@@ -28,7 +28,7 @@ export function buildAssembly(model: FurnitureModel) {
   const placement=(id:string)=>world(sub(center(local(id)),center(unit))).map(toMm)
   const [w,d,h]=unit.size.map(toMm)
   const group = new T.Group() as { children: Part[] } & T.Group
-  const spread = new T.Vector3(1,1,1)
+  const spread = new T.Vector3()
   const materials = new Map<number,T.MeshLambertMaterial>()
   const lines = new T.LineBasicMaterial({color:0x283c41, transparent:true, opacity:0.72})
   for (const {localId,shape,number,name,color=0xffffff,opacity=1} of scene.leaves) {
@@ -45,6 +45,12 @@ export function buildAssembly(model: FurnitureModel) {
     mesh.name = id
     mesh.userData.kind=required(nodes,id).kind
     mesh.userData.number=number
+    const content=nodes.get(id)?.contentId
+    if(content){
+      mesh.userData.contentId=content
+      mesh.userData.contentCenter=new T.Vector3(...placement(content))
+      mesh.userData.contentNumber=required(nodes,content).number
+    }
     mesh.userData.label=name
     mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry), lines))
     mesh.position.fromArray(placement(id))
@@ -71,8 +77,12 @@ export function buildAssembly(model: FurnitureModel) {
     explode(fraction: number) {
       if (!Number.isFinite(fraction) || fraction<0 || fraction>1) throw new RangeError('Разнесение от 0 до 1')
       // Сохраняем порядок центров по каждой оси, чтобы детали не проходили друг сквозь друга.
-      spread.set(1+0.7*fraction,1+0.5*fraction,1+1.8*fraction)
-      for (const part of group.children) part.position.copy(part.userData.closed).multiply(spread)
+      spread.set(.7*fraction,.5*fraction,1.8*fraction)
+      const offset=new T.Vector3()
+      for (const part of group.children){
+        offset.copy(part.userData.contentCenter??part.userData.closed).multiply(spread)
+        part.position.copy(part.userData.closed).add(offset)
+      }
       hardware.update()
     },
     dispose() {

@@ -38,6 +38,8 @@ export interface SceneNode {
   instanceId?:string
   /** ID в исходной модели. */
   localId?:string
+  /** Предмет наполнения, который выбирается и разносится целиком. */
+  contentId?:string
   /** Обозначение в ведомости. */
   number?:string
   /** Роль в предметной модели. */
@@ -189,7 +191,7 @@ export function envelope(bodies:Iterable<Body>){
   return bounds(points)
 }
 /** Для разнесения берутся только центры. Размеры, опоры и физическое положение не меняются. */
-export function exploded(body:Body,anchor:Vec3,amount:number):Body {
-  const delta=sub(center(body),anchor)
+export function exploded(body:Body,anchor:Vec3,amount:number,group=body):Body {
+  const delta=sub(center(group),anchor)
   return {...body,origin:add(body.origin,scale([delta[0]*.7,delta[1]*1.8,delta[2]*.5],amount))}
 }
