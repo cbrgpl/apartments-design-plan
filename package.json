@@ -19,7 +19,6 @@
     "commitlint": "commitlint",
     "test": "node --import tsx --test packages/app/*/tests/*.test.ts packages/expressions/*.test.ts packages/design-engine/*.test.ts packages/furniture-lib/*/*.test.ts packages/architectural-plan/*.test.ts packages/viewer/*.test.ts",
     "test:browser": "npm run build:test -w @apartments/root-app && node --test --test-concurrency=1 packages/app/app-schema/tests/*.browser.ts",
-    "test:voxel": "node --import tsx --test packages/app/app-voxel/tests/*.browser.ts",
     "test:walk": "node --import tsx --test packages/app/app-3d/tests/*.browser.ts",
     "build:lib": "npm run build -w @apartments/expressions && npm run build -w @apartments/design-engine && npm run build -w @apartments/furniture-lib && npm run build -w architectural-plan && npm run build -w @apartments/viewer",
     "pretest": "npm run build:lib",

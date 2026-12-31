@@ -13,7 +13,7 @@ type Message = string | {other:string;[form:string]:string}
 const messages:Record<'ru'|'en',Record<string,Message>>={
   en:{
     plan:'Floor plan',furniture:'Furniture',hardware:'Hardware',project:'Apartment 4C',
-    walkthrough:'Walkthrough',voxels:'Voxels',layers:'Layers and measurements',
+    walkthrough:'Walkthrough',layers:'Layers and measurements',
     album:'Drawing set',zones:'Zones',dimensions:'Dimensions',
     modelUnavailable:'Could not open the model. Check WebGL 2 support.',
     projectUnavailable:'Could not load the project. Open the site through a local server.',
@@ -23,11 +23,11 @@ const messages:Record<'ru'|'en',Record<string,Message>>={
     modelError:'Could not load the model. Reload the page.',
     webgl:'WebGL is unavailable. Check hardware acceleration in your browser.',
     fileError:'Could not read the file.',restoring:'Waiting for 3D graphics to recover…',
-    action:'{action} · {target}',language:'Language'
+    language:'Language'
   },
   ru:{
     plan:'Планировка',furniture:'Мебель',hardware:'Справочник',project:'Квартира 4С',
-    walkthrough:'Прогулка',voxels:'Воксели',layers:'Слои и измерения',
+    walkthrough:'Прогулка',layers:'Слои и измерения',
     album:'Альбом чертежей',zones:'Зоны',dimensions:'Размеры',
     modelUnavailable:'Не удалось открыть модель. Проверьте поддержку WebGL 2.',
     projectUnavailable:'Не удалось загрузить данные проекта. Откройте сайт через локальный сервер.',
@@ -38,7 +38,7 @@ const messages:Record<'ru'|'en',Record<string,Message>>={
     modelError:'Не удалось загрузить модель. Обновите страницу.',
     webgl:'Нет доступа к WebGL. Проверьте аппаратное ускорение браузера.',
     fileError:'Не удалось прочитать файл.',restoring:'Ожидаю восстановления 3D…',
-    action:'{action} · {target}',language:'Язык'
+    language:'Язык'
   }
 }
 const rules={en:new Intl.PluralRules('en'),ru:new Intl.PluralRules('ru')}

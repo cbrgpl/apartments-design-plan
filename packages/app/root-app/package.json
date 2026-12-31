@@ -9,7 +9,6 @@
   "dependencies": {
     "@apartments/schema": "1.0.0",
     "@apartments/walk": "1.0.0",
-    "@apartments/voxel": "1.0.0",
     "current-apartments": "1.0.0",
     "vue": "^3.5.0"
   },

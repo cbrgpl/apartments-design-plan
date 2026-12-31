@@ -22,10 +22,8 @@ for(const item of products){
 }
 for(const step of steps)check(step.name)
 for(const method of Object.values(catalog.fastenings))check(method.name)
-for(const file of ['../../app-3d/Walk.vue','../../app-voxel/VoxelViewer.vue']){
-  const html=read(file).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g,'')
-  for(const m of html.matchAll(/\$label\('([^']+)'\)/g))check(m[1])
-}
+const html=read('../../app-3d/Walk.vue').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g,'')
+for(const m of html.matchAll(/\$label\('([^']+)'\)/g))check(m[1])
 
 // Количество цифр не выявляет инверсию направления или потерю монтажного условия.
 const source=Object.keys(dictionary)

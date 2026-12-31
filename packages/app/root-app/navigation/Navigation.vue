@@ -4,13 +4,13 @@ import {language,setLanguage,t} from '../localization'
 import Icon from './Icon.vue'
 import {paths} from './icons'
 
-const props=defineProps<{base:string,voxel?:boolean,buttonClass?:string,revision:string,section?:string,room?:string}>()
+const props=defineProps<{base:string,buttonClass?:string,revision:string,section?:string,room?:string}>()
 const menu=ref<HTMLElement>()
-const current=computed(()=>props.section??(props.voxel?'voxels':'walkthrough'))
+const current=computed(()=>props.section??'walkthrough')
 const prefix=new URL('.',location.href).href===props.base?'':'../'
 const routes=computed(()=>[
   ['plan','plan','index.html'],['furniture','chair','?page=furniture'],['hardware','book','?page=hardware'],
-  ['walkthrough','cube','walk/index.html'],['voxels','blocks','walk/voxel.html']
+  ['walkthrough','cube','walk/index.html']
 ].map(([label,glyph,path])=>{
   const room=props.room??new URLSearchParams(location.search).get('room')
   const query=room&&label!=='hardware'?(path.includes('?')?'&':'?')+'room='+encodeURIComponent(room):''

@@ -2,7 +2,6 @@ export const paths:Record<string,string>={
   plan:'M3 3h18v18H3zM3 13h7m6 0h5M14 3v10M9 17v4',
   chair:'M5 11V7q0-3 3-3h8q3 0 3 3v4M3 18v-6a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6ZM5 18v2m14-2v2',
   cube:'M12 2 3 7v10l9 5 9-5V7Zm0 20V12L3 7m9 5 9-5',
-  blocks:'M12 2 7 5v5l5 3 5-3V5ZM7 5l5 3 5-3m-5 3v5L7 16l-5-3 5-3m-5 3v6l5 3 5-3v-6l5 3 5-3-5-3m5 3v6l-5 3-5-3m5-3v6M7 16v6',
   book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',

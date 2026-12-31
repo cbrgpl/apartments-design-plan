@@ -44,7 +44,7 @@ function fileChanged(event:Event){
   <canvas id="labels" :hidden="!ui.overhead" aria-hidden="true"></canvas>
   <Icons/>
   <header>
-    <component :is="context.navigation" :base="context.base" :voxel="false" button-class="panel brand" :revision="context.revision"/>
+    <component :is="context.navigation" :base="context.base" button-class="panel brand" :revision="context.revision"/>
     <nav class="panel" :aria-label="$label('Просмотр')">
       <button id="overview" @click="mode(!ui.overhead)" :aria-pressed="ui.overhead" :title="$label('План сверху (M)')" :aria-label="$label(ui.overhead?'Вернуться в 3D':'План сверху')" :disabled="!ui.model"><svg><use href="#fold"/></svg><span>{{ $label(ui.overhead?'В 3D':'План') }}</span></button>
       <button id="fly" :title="$label('Свободный полёт (Shift + Ё)')" :aria-label="$label('Свободный полёт')" :disabled="!ui.model"><svg><use href="#flyIcon"/></svg><span>{{ $label('Полёт') }}</span></button>

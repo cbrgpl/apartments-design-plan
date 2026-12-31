@@ -41,7 +41,7 @@ jobs:
       - name: Verify Pages artifact
         working-directory: packages/app/root-app/dist
         run: |
-          for file in index.html library.html viewer.html storage06.html walk/index.html walk/voxel.html demo/index.html demo/plan.html proposals/entry-fastenings.html products.json modules/products/kitchen.json modules/products/entry.json; do
+          for file in index.html library.html viewer.html storage06.html walk/index.html demo/index.html demo/plan.html proposals/entry-fastenings.html products.json modules/products/kitchen.json modules/products/entry.json; do
             test -s "$file"
           done
           test ! -e history && test ! -e plans.json
@@ -66,7 +66,6 @@ jobs:
           curl -fsS --retry 5 --retry-connrefused "$SITE_URL" > /dev/null
           npm run test:browser
           npm run test:walk
-          npm run test:voxel
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: packages/app/root-app/dist

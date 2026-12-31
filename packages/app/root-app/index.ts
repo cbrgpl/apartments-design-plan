@@ -6,19 +6,16 @@ import {revisions} from 'current-apartments'
 const page=document.body.dataset.page??'index'
 const base=new URL(page.includes('/')?'../':'./',location.href).href
 const common={base,language,navigation:Navigation}
-const root=document.querySelector<HTMLElement>('#app,#walk,#voxel,#album')!
-const section=page==='walk/index'?'walkthrough':page==='walk/voxel'?'voxels':
+const root=document.querySelector<HTMLElement>('#app,#walk,#album')!
+const section=page==='walk/index'?'walkthrough':
   page==='storage06'?'album':new URLSearchParams(location.search).get('page')
 watchEffect(()=>{
   document.documentElement.lang=language.locale
-  document.title=t(section&&['walkthrough','voxels','album','hardware','furniture'].includes(section)?section:'plan')+' · '+t('project')
+  document.title=t(section&&['walkthrough','album','hardware','furniture'].includes(section)?section:'plan')+' · '+t('project')
 })
 if(page==='walk/index'){
   const {mountWalk}=await import('@apartments/walk')
   mountWalk(root,{...common,revision:revisions.walk,project:{url:new URL('walk/apartment.glb',base).href}})
-}else if(page==='walk/voxel'){
-  const [{mountVoxel},{rooms,voxelPlan}]=await Promise.all([import('@apartments/voxel'),import('current-apartments')])
-  await mountVoxel(root,{...common,revision:revisions.voxel,project:{rooms,voxelPlan}})
 }else{
   const [{mountSchema},{apartmentPlan,lesson,products,steps,sheets,details,guides}]=await Promise.all([import('@apartments/schema'),import('current-apartments')])
   const study=page==='demo/plan'

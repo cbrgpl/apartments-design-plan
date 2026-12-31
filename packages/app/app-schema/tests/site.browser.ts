@@ -115,9 +115,8 @@ test('Ресурсы · текущий GLB и реестр, отсутствие
   assert.equal(await p.locator('.room-link[data-room]').count(),10)
   assert.equal(await p.locator('#showLog,#versionLog,.site-history,dialog[open]').count(),0)
   assert.equal(await p.locator('svg:not([aria-hidden=true])').count(),0)
-  for(const path of ['walk/index.html','walk/voxel.html'])assert(await p.locator('a[href="'+path+'"]').count())
   assert.deepEqual(await p.locator('.site-head nav a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
-    ['index.html','?page=furniture','?page=hardware','walk/index.html','walk/voxel.html'])
+    ['index.html','?page=furniture','?page=hardware','walk/index.html'])
 })
 test('Два виджета · камера, клавиатура, выбор по ветви, движение, потеря контекста и очистка',async t=>{
   const p=await pageFor(t)

@@ -6,9 +6,9 @@ import {parse} from 'vue/compiler-sfc'
 
 const root=resolve(import.meta.dirname,'../packages')
 const allowed:Record<string,string[]>={
-  'root-app':['app-schema','app-3d','app-voxel','current-apartments'],
+  'root-app':['app-schema','app-3d','current-apartments'],
   'app-schema':['architectural-plan','furniture-lib','viewer'],
-  'app-3d':[], 'app-voxel':[],
+  'app-3d':[],
   viewer:['design-engine'],
   'architectural-plan':['expressions','design-engine','furniture-lib'],
   'furniture-lib':['expressions','design-engine'],

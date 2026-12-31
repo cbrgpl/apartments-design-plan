@@ -15,7 +15,6 @@ export interface Product {
 export const apartmentPlan = plan as unknown as ArchitecturalPlan
 export const rooms = roomData as Room[]
 export const products: Product[] = registry
-export {default as voxelPlan} from './voxel.json' with {type:'json'}
 export {default as steps} from './furniture/entry-wardrobe/assembly-r02.json' with {type:'json'}
 
 /** Исходные файлы для сборки сайта, локального сервера и проверок. */
