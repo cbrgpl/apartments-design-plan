@@ -1,4 +1,4 @@
-import {center,dimensionLines,measure,callouts,toMm,type Annotation,type DesignEngine,type Vec3,type Vec2} from '@apartments/design-engine'
+import {add,sub,center,dimensionLines,measure,callouts,toMm,type Annotation,type DesignEngine,type Vec3,type Vec2} from '@apartments/design-engine'
 import {format,label,type Locale} from '../localization/index.ts'
 
 /** Подпись точки в системе модели. */
@@ -223,7 +223,16 @@ export function overlay(canvas:HTMLCanvasElement,engine:DesignEngine,options:Ove
   if(!options.labels)return []
   const query=options.filter.trim().toLowerCase()
   avoid.push(...captions)
-  const items=engine.scene.visible()
+  const seen=new Set<string>()
+  const items=engine.scene.visible().flatMap(item=>{
+    const id=item.node.contentId
+    if(!id)return [item]
+    if(seen.has(id))return []
+    seen.add(id)
+    const node=engine.scene.index!.nodes.get(id)!,body=engine.scene.body(id)
+    const shift=sub(item.body.origin,engine.scene.body(item.node.id).origin)
+    return [{...item,node,body:{...body,origin:add(body.origin,shift)}}]
+  })
   const place=(w:number)=>callouts(items,project,width,height,w,42,avoid,item=>
     !options.omitted.has(item.node.id)&&(!query||[item.node.number,options.translate(item.node.name)].join(' ').toLowerCase().includes(query)))
   let labels=place(Math.min(142,Math.ceil(width*.38)))

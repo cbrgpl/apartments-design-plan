@@ -8,7 +8,7 @@ export function schedule(scene:DesignScene,scope:string|undefined,hidden:string[
     if(omitted.has(item.id)||item.layer==='custom')return
     const include=active||item.id===scope
     const name=text(item.name)
-    if(item.children){
+    if(item.children&&!item.contentId){
       for(const child of item.children)visit(child,[...parents,name],include)
     }else if(include&&!item.outline){
       rows.push([item.number??String(rows.length+1),parents.join(' / '),name,...item.size.map(n=>n/10)])

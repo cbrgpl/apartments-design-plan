@@ -73,6 +73,10 @@ h3{font-size:13px;margin:12px 0 6px}
 .part-row.outside{background:transparent;margin-bottom:10px}
 .part-line{display:flex;align-items:center;gap:4px}
 .part-line .part-name{display:block;min-width:0;flex:1;padding:7px 5px;overflow-wrap:anywhere;border:0;background:transparent;text-align:left}
+.sidebar .content-kind{color:#0d675b;font-size:12px;font-weight:600}
+.content-dimensions{margin:12px 5px}
+.content-dimensions>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #dce6e3}
+.content-dimensions dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 .part-name strong{color:#0d675b}
 .part-line .part-name[aria-pressed=true]{background:transparent}
 .part-row.outside .part-name{font-size:13px;font-weight:600}

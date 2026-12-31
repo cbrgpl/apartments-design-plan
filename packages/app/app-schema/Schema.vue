@@ -35,7 +35,8 @@ const nodes=computed(()=>{
 const current=computed(()=>{
   const state=route(url.value,project,nodes.value)
   const saved=history.state?.picked
-  if(typeof saved==='string'&&nodes.value.has(saved))state.selected=saved
+  const picked=typeof saved==='string'?nodes.value.get(saved):undefined
+  if(picked&&!nodes.value.get(state.root??'')?.contentId)state.selected=picked.contentId??picked.id
   return state
 })
 const root=computed(()=>current.value.root)
@@ -52,6 +53,7 @@ const targetRoom=computed(()=>target.value?.roomId??nodes.value.get(target.value
 const description=computed(()=>target.value?project.details[target.value.id]??target.value.note:undefined)
 const isolated=computed(()=>root.value?nodes.value.get(root.value):undefined)
 const model=computed(()=>{
+  if(isolated.value?.contentId)return
   const id=isolated.value?.modelId
   if(id&&data.value)return open.value&&data.value.models[id+'-open']||data.value.models[id]
 })
@@ -62,6 +64,7 @@ const sheetLabels=ref(true)
 const extraPanels=computed(()=>root.value?project.guides?.sections[root.value]?.filter(key=>!['pose','storage','service'].includes(key))??[]:
   focus.value===project.guides?.bath.room&&focus.value?['plumbing']:focus.value===project.guides?.robot.room&&focus.value?['robot']:[])
 const tabs=computed(()=>{
+  if(isolated.value?.contentId)return ['overview']
   const sections=root.value?['remarks']:['levels','notes']
   if(model.value?.project.assumptions?.length)sections.unshift('assumptions')
   return ['overview',...sections,...extraPanels.value]
@@ -90,7 +93,7 @@ const rooms=computed(()=>scene.value?.plan.rooms??[])
 const area=(n:number)=>n.toLocaleString(language.locale,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+ui.value.area
 const total=computed(()=>area(rooms.value.reduce((n,r)=>n+r.areaM2,0)))
 const size=(item:SceneNode)=>item.size.map(n=>String(n/10).replace('.',language.locale==='ru'?',':'.')).join(' × ')+' '+ui.value.units
-const showTree=computed(()=>panel.value==='overview'&&!sheet.value&&!(page==='storage06'&&!url.value.hash))
+const showTree=computed(()=>!isolated.value?.contentId&&panel.value==='overview'&&!sheet.value&&!(page==='storage06'&&!url.value.hash))
 const foldables=computed(()=>plan.furniture.filter(item=>
   (!focus.value||item.roomRef===focus.value)&&data.value?.models[item.modelRef+'-open']))
 const hasSofa=computed(()=>focus.value&&foldables.value.some(item=>item.modelRef==='sofa'))
@@ -111,6 +114,7 @@ const items=computed(()=>{
   const rows:{node:SceneNode,depth:number,group?:string,outside?:boolean}[]=[]
   function list(node:SceneNode,depth:number,group?:string){
     if(!q||[text(node.name),node.name,node.number].join(' ').toLowerCase().includes(q))rows.push({node,depth:q?0:depth,group})
+    if(node.contentId)return
     if(q||expanded.value.has(node.id))for(const child of node.children??[])list(child,depth+1,group)
   }
   for(const item of initial)list(item,0,first?undefined:item.layer)
@@ -119,7 +123,7 @@ const items=computed(()=>{
 // Вне дерева (например, в замечаниях) оставляем доступ к выбранной детали.
 const rows=computed(()=>{
   const node=target.value
-  if(!node||!selection.value.length||items.value.some(row=>row.node.id===node.id))return items.value
+  if(isolated.value?.contentId||!node||!selection.value.length||items.value.some(row=>row.node.id===node.id))return items.value
   return [{node,depth:0,outside:true},...items.value]
 })
 const sidebarContent=ref<HTMLElement>()
@@ -303,7 +307,7 @@ function back(){
   else if(page!=='index')location.href=base
 }
 function choose(id:string){
-  if(!engine.value)return
+  if(!engine.value||isolated.value?.contentId)return
   if(id&&hidden.value.length){
     const path=engine.value.scene.index!.path(id)
     hidden.value=hidden.value.filter(h=>!path.includes(h))
@@ -315,9 +319,9 @@ function choose(id:string){
   mobile.value=false
 }
 function selectionChanged(ids:string[]){
-  selection.value=ids
-  if(ids[0])for(const id of engine.value?.scene.index?.path(ids[0]).slice(0,-1)??[])expanded.value.add(id)
-  const id=ids[0]
+  selection.value=ids.map(id=>nodes.value.get(id)?.contentId??id)
+  const id=selection.value[0]
+  if(id)for(const key of engine.value?.scene.index?.path(id).slice(0,-1)??[])expanded.value.add(key)
   if(id?.startsWith('local-note-')){
     const i=Number(id.slice('local-note-'.length))
     if(notes.items[i]){editNote(notes.items[i],i);setPanel('notes')}
@@ -503,7 +507,8 @@ onBeforeUnmount(()=>{
           <button class="mobile quiet" :aria-label="ui.close" @click="mobile=false">×</button>
         </div>
         <h1>{{root?text(nodes.get(root)!.name):room?text(room.name):page==='demo/plan'?text(plan.name):ui.layout}}</h1>
-        <p v-if="isolated">{{size(isolated)}}
+        <p v-if="isolated?.contentId" class="content-kind">{{ui.content}}</p>
+        <p v-else-if="isolated">{{size(isolated)}}
           <small v-if="engine?.scene.index?.nodes.has(isolated.id)"> · {{ui.floor}} {{engine.scene.bounds(isolated.id).min[2]/10}} {{ui.units}}</small>
         </p>
         <p v-else-if="room">{{area(room.areaM2)}}</p>
@@ -518,7 +523,12 @@ onBeforeUnmount(()=>{
           <button v-for="key in breadcrumbs" :key="key" :aria-current="key===target?.id?'step':undefined"
              @click="root&&!engine?.scene.index?.path(key).includes(root)?show(key):choose(key)">{{text(nodes.get(key)!.name)}}</button>
         </nav>
-        <div v-if="showTree&&!selection.length&&isolated?.instanceId&&targetRoom" class="part-actions">
+        <dl v-if="panel==='overview'&&isolated?.contentId" class="content-dimensions">
+          <div v-for="(key,i) in ['width','depth','height']" :key="key">
+            <dt>{{ui[key]}}</dt><dd>{{(isolated.size[i]/10).toLocaleString(language.locale)}} {{ui.units}}</dd>
+          </div>
+        </dl>
+        <div v-if="panel==='overview'&&!activeSheet&&!selection.length&&isolated?.instanceId&&targetRoom" class="part-actions">
           <button data-locate @click="locate">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             {{ui.context}}
@@ -567,6 +577,7 @@ onBeforeUnmount(()=>{
               <component :is="outside?'div':'button'" class="part-name" :data-node="outside?undefined:node.id"
                 :aria-pressed="outside?undefined:selection.includes(node.id)" @click="!outside&&choose(node.id)">
                 <strong v-if="outside">{{ui.selected}} · </strong><strong v-if="node.id===selection[0]&&node.number">{{node.number}} · </strong>{{text(node.name)}}
+                <small v-if="node.contentId" class="content-kind">{{ui.content}}</small>
                 <small>{{size(node)}}</small>
                 <small v-if="node.id===selection[0]&&engine?.scene.index?.nodes.has(node.id)">{{ui.floor}} · {{engine.scene.bounds(node.id).min[2]/10}} {{ui.units}}</small>
               </component>
@@ -578,7 +589,7 @@ onBeforeUnmount(()=>{
                   :aria-label="(node.role==='room'?ui.openRoom:ui.isolate)+' · '+text(node.name)" @click="show(node.id)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7m0-7L10 14"/></svg>
                 </button>
-                <button :disabled="outside||!node.children?.length||!!query.trim()" :aria-expanded="node.children?.length?expanded.has(node.id):undefined"
+                <button v-if="!node.contentId" :disabled="outside||!node.children?.length||!!query.trim()" :aria-expanded="node.children?.length?expanded.has(node.id):undefined"
                   :title="expanded.has(node.id)?text('Свернуть'):text('Раскрыть')"
                   :aria-label="(expanded.has(node.id)?text('Свернуть'):text('Раскрыть'))+' · '+text(node.name)" @click="toggleGroup(node.id)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>

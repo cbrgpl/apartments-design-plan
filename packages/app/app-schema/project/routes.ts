@@ -59,7 +59,7 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
     const candidate=part?find(part)??find(id+'/'+part):saved
     const selected=candidate&&nodes.get(candidate)?.instanceId===node.instanceId?candidate:undefined
     const lens=q.get('lens')??undefined
-    return {root:target,selected:selected??(node.children?undefined:target),view:q.get('view')==='top'?'top':'iso',lens:lens==='storage'?'opening':lens}
+    return {root:target,selected:node.contentId?undefined:selected??(node.children?undefined:target),view:q.get('view')==='top'?'top':'iso',lens:lens==='storage'?'opening':lens}
   }
   if(project.page==='demo/index'||project.page==='proposals/entry-fastenings'){
     return {root:'entry',selected:saved,lens:project.page==='demo/index'&&hash!=='fastenings'?'none':'fastenings'}

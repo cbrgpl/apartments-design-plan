@@ -26,7 +26,7 @@ const labels=ref(false),dimensions=ref(true),filter=ref(''),active=ref('none'),m
 const callouts=shallowRef<ReturnType<typeof overlay>>([])
 const empty=ref(false)
 const omitted=shallowRef(new Set<string>())
-const parts=computed(()=>choices.value.filter(n=>!n.children&&n.number))
+const parts=computed(()=>choices.value.filter(n=>n.number&&(n.contentId||!n.children)))
 function showLabel(id:string){
   const next=new Set(omitted.value)
   if(next.has(id))next.delete(id)
@@ -43,6 +43,7 @@ const fmt=(n:number)=>format(toMm(n),props.locale)
 const size=(v:Vec3)=>v.map(fmt).join(' × ')+' '+t('units')
 const index=computed(()=>{void version.value;return engine.value?.scene.index})
 const current=computed(()=>index.value?.nodes.get(ids.value[0]??props.root??''))
+const contentView=computed(()=>!!index.value?.nodes.get(props.root??'')?.contentId)
 const picked=computed(()=>index.value?.nodes.get(ids.value[0]))
 const direct=ref(false),denied=ref('')
 const mechanisms=computed(()=>{
@@ -56,7 +57,7 @@ function mechanism(id:string){
 }
 const motion=computed(()=>{
   const node=active.value==='opening'?picked.value:current.value
-  if(node)return mechanism(node.id)
+  if(node&&!contentView.value)return mechanism(node.id)
 })
 const travel=computed(()=>{
   void version.value
@@ -86,12 +87,13 @@ const presets=computed<Lens[]>(()=>[{id:'none'},{id:'dimensions'},{id:'ids'},...
 const available=computed(()=>{
   const scene=index.value
   return presets.value.filter(item=>item.id==='none'||(
+    (!contentView.value||item.id==='dimensions')&&
     (!props.lensIds||props.lensIds.includes(item.id))&&
     (!item.accepts||scene&&item.accepts(scene,props.root))))
 })
 const canSpread=computed(()=>{
   const tree=index.value
-  if(!tree||!props.spreadEnabled||props.previewMode)return false
+  if(!tree||!props.spreadEnabled||props.previewMode||contentView.value)return false
   if(!props.root)return tree.leaves.length>1&&!tree.leaves.some(n=>n.outline)
   let branch=tree.nodes.get(props.root)
   while(branch?.children?.length===1)branch=branch.children[0]
@@ -115,7 +117,7 @@ watch(canSpread,enabled=>{
 const layers=computed(()=>[...new Set(index.value?.leaves.flatMap(n=>n.layer?[n.layer]:[])??[])])
 const choices=computed(()=>{
   const tree=index.value
-  return tree?[...tree.nodes.values()].filter(n=>!props.root||tree.path(n.id).includes(props.root)):[]
+  return tree?[...tree.nodes.values()].filter(n=>(!n.contentId||n.contentId===n.id)&&(!props.root||tree.path(n.id).includes(props.root))):[]
 })
 function redraw(){
   const e=engine.value
@@ -123,8 +125,8 @@ function redraw(){
   if(preview.value){callouts.value=[];return}
   empty.value=!e.scene.visible().length
   callouts.value=overlay(notes.value,e,{
-    locale:props.locale,translate:props.translate,points:points.value,dimensions:active.value==='dimensions'&&dimensions.value,
-    labels:active.value==='dimensions'&&labels.value,filter:filter.value,omitted:omitted.value,pins:props.pins,traces:props.traces
+    locale:props.locale,translate:props.translate,points:points.value,dimensions:active.value==='dimensions'&&(contentView.value||dimensions.value),
+    labels:active.value==='dimensions'&&!contentView.value&&labels.value,filter:filter.value,omitted:omitted.value,pins:props.pins,traces:props.traces
   })
 }
 watch([()=>props.locale,()=>props.pins,()=>props.traces,points,labels,dimensions,filter,omitted],redraw,{flush:'post'})
@@ -268,6 +270,7 @@ function pick(at:Vec2,multiple:boolean,touch:boolean){
     if(p)points.value=points.value.length===1?[points.value[0],p]:[p]
     return
   }
+  if(contentView.value)return
   if(props.handlePick?.(traceHits(notes.value!,e,props.traces,at,touch),hit?.id))return
   if(active.value==='opening'){
     const id=hit&&mechanism(hit.id)
@@ -409,7 +412,7 @@ defineExpose({engine,orient,fit,lens,select,setLayers,usePreview})
         <button :aria-label="t('close')" @click="measureMode">×</button>
       </div>
       <slot name="top" :engine="engine" :lenses="available"/>
-      <section v-if="(active!=='none'&&!engine.lenses.active?.layers)||preview||previewMode" class="dv-lens" :class="{'dv-dimensions':active==='dimensions'}" :aria-label="t(active)">
+      <section v-if="(active!=='none'&&!contentView&&!engine.lenses.active?.layers)||preview||previewMode" class="dv-lens" :class="{'dv-dimensions':active==='dimensions'}" :aria-label="t(active)">
         <div class="dv-heading"><strong>{{t(active)}}</strong><button v-if="!previewMode" :aria-label="t('close')" @click="lens('none')">×</button></div>
         <template v-if="active==='dimensions'">
           <label><input v-model="dimensions" type="checkbox">{{t('dimensions')}}</label>

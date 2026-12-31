@@ -1,6 +1,6 @@
 import type {Locale} from '@apartments/viewer'
 const strings={
-  allFurniture:['Вся мебель','All furniture'],layout:['Планировка','Floor plan'],
+  content:['Наполнение','Contents'],allFurniture:['Вся мебель','All furniture'],layout:['Планировка','Floor plan'],
   furniture:['Мебель','Furniture'],architecture:['Стены и проёмы','Walls and openings'],rooms:['Помещения','Rooms'],connections:['Подключения','Connections'],
   allZones:['Все зоны','All zones'],byObject:['По объектам','By object'],
   pickFurniture:['Нажмите на мебель на плане или в списке','Select furniture on the plan or in the list'],

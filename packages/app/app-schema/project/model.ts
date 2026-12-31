@@ -141,6 +141,10 @@ export async function loadProject({project,base,revision}:Context){
 
 /** Исторические пути нужны только на входе из URL и хранилища замечаний. */
 export function resolveId(id:string,project:SchemaProject,nodes:ReadonlyMap<string,SceneNode>){
+  const target=lookup(id,project,nodes)
+  return target?nodes.get(target)!.contentId??target:undefined
+}
+function lookup(id:string,project:SchemaProject,nodes:ReadonlyMap<string,SceneNode>){
   if(nodes.has(id))return id
   const [instance]=id.split('/')
   const model=project.plan.furniture.find(p=>p.id===instance)?.modelRef
