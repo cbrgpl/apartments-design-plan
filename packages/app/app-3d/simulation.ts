@@ -135,18 +135,9 @@ declare global {
 }
 
 export function simulate(){
-    const has=(name:string)=>walk.active?.spots.some(s=>s.name===name)
-    const bath=has('Санузел')?'Санузел':'Раковина'
-    const table=has('Стол у постирочной')?'Стол у постирочной':'Стол и рейки'
-    if(!['Спальня',bath,table,'Стол с ПК'].every(has)){
-      notice('Для «Утра дома» нужна модель 4С. Свой маршрут задайте через apartmentSim.',5000)
-      return
-    }
-    const result=startScenario({from:'Спальня',steps:[
-      {to:bath,action:'Умыться',seconds:60},
-      {to:table,action:'Позавтракать',seconds:600},
-      {to:'Стол с ПК',action:'Проверить почту',seconds:300}
-    ]})
+    const scenario=walk.active?.profile?.scenario
+    if(!scenario)return
+    const result=startScenario(scenario)
     if('reason' in result && 'to' in result)notice(result.reason+' · '+result.to,5000)
 }
 export function toggleSimulation(){

@@ -45,7 +45,8 @@ jobs:
             test -s "$file"
           done
           test ! -e history && test ! -e plans.json
-          cmp ../../../current-apartments/apartment.glb walk/apartment.glb
+          test ! -e walk/apartment.glb
+          cmp ../../../assets/appliances/kettle/r01/model.glb assets/appliances/kettle/r01/model.glb
           test -z "$(find . -name '*.svg' -o -name '*.blend' -o -name '*.ifc' -o -name '*.map' -o -name 'objects.json')"
           if grep -rE 'renderPlanSvg|ArchitecturalPlanSvg|X-Model-Version|window.specimens|image/svg\+xml' assets; then exit 1; fi
       - name: Prepare Firefox

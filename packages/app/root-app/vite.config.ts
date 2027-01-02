@@ -5,7 +5,7 @@ import {apartmentAssets} from '../../../tools/vite/build'
 import {testFixture} from '../../../tools/vite/test'
 
 const root=import.meta.dirname
-const pages=['index','library','viewer','storage06','walk/index','demo/index','demo/plan','demo/kettle','demo/assets','demo/kitchen','proposals/entry-fastenings']
+const pages=['index','library','viewer','storage06','walk/index','demo/index','demo/plan','demo/kettle','demo/assets','demo/kitchen','demo/apartment','proposals/entry-fastenings']
 
 export default defineConfig(({mode})=>({
   root,

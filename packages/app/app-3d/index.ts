@@ -1,5 +1,6 @@
 import {createApp} from 'vue'
 import type {SiteContext} from '../../shared/context'
+import type {ApartmentProject} from './assembly'
 import Walk from './Walk.vue'
 import {startWalk} from './load'
 import {configure} from './state'
@@ -7,8 +8,7 @@ import './style.css'
 
 export type {WalkDiagnostics} from './load'
 
-/** Прогулка получает только готовую модель и параметры оболочки. */
-export function mountWalk(root:HTMLElement,context:SiteContext<{url:string}>){
+export function mountTools(root:HTMLElement,context:SiteContext<ApartmentProject>){
   configure(context)
   const app=createApp(Walk,{context})
   app.config.globalProperties.$label=label=>context.language.text(label??'')
@@ -29,4 +29,9 @@ export async function mountModels(root:HTMLElement,props:import('./models').Libr
 export async function mountKitchen(root:HTMLElement,props:import('./kitchen-state').KitchenProject){
   const {default:Kitchen}=await import('./Kitchen.vue')
   return createApp(Kitchen,{...props}).mount(root)
+}
+
+export async function mountWalk(root:HTMLElement,context:SiteContext<ApartmentProject>){
+  const {default:Apartment}=await import('./Apartment.vue')
+  return createApp(Apartment,{context}).mount(root)
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {$} from './state'
+import {ui,$} from './state'
 const closeHelp=()=>$<HTMLDialogElement>('guide').close()
 </script>
 
@@ -20,7 +20,7 @@ const closeHelp=()=>$<HTMLDialogElement>('guide').close()
       <p>{{ $label('Shift + Ё включает полёт. Мышь поворачивает взгляд, WASD или стрелки перемещают камеру. E или R поднимают, Q или F опускают. Колесо меняет скорость, Shift ускоряет, Alt замедляет. Пробел переносит к поверхности под прицелом.') }}</p>
       <p>{{ $label('Esc, Enter или левая кнопка завершают полёт на месте. «Назад» или правая кнопка мыши возвращают к началу полёта.') }}</p>
     </details>
-    <details><summary>{{ $label('Утро дома') }}</summary><p>{{ $label('В меню «Ещё» выберите «Утро дома». Нажмите «Пуск» или переходите по шагам кнопкой «Дальше». Клавиша M меняет план на вид от первого лица. Esc завершает сценарий и возвращает время и ракурс.') }}</p></details>
+    <details v-if="ui.model?.profile?.scenario"><summary>{{ $label(ui.model.profile.scenario.name) }}</summary><p>{{ $label(ui.model.profile.scenario.help) }}</p></details>
     <details><summary>{{ $label('Своя модель') }}</summary><p>{{ $label('Перетащите файл GLB с упакованными текстурами на экран или откройте через «Ещё». Файл останется в браузере. После загрузки в этом же меню можно вернуться к проекту.') }}</p></details>
   </dialog>
 </template>

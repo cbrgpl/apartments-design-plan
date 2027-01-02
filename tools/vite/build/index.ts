@@ -7,7 +7,6 @@ import {apartmentFile, products, walkModels} from 'current-apartments'
 const project = resolve(import.meta.dirname,'../../..')
 const modelFiles = new Map<string,string>([
   ['products.json',fileURLToPath(apartmentFile('products.json'))],
-  ['walk/apartment.glb',fileURLToPath(apartmentFile('apartment.glb'))],
   ['modules/three.LICENSE',join(project,'node_modules/three/LICENSE')]
 ])
 for(const {assetRef} of walkModels.assets){

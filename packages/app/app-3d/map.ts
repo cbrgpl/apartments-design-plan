@@ -51,20 +51,21 @@ export function renderMap() {
     const dx=x-aerial.position.x,dz=z-aerial.position.z
     return [w/2+(dx*c-dz*s)/m,h/2+(dx*s+dz*c)/m]
   }
+  const area=walk.active.profile?.environment
   const inside=m*Math.min(w,h)<38 || !walk.active.sky.labels
   ui.mapInside=inside
-  if(walk.active.sky.labels && !inside){
+  if(area && walk.active.sky.labels && !inside){
     ctx.beginPath()
-    for(const [x,z] of [[-.3,-3.58],[10.51,-3.58],[10.51,2.19],[7.04,2.19],[7.04,4.21],[-.3,4.21]])ctx.lineTo(...project(x,z))
+    for(const [x,z] of area.boundary)ctx.lineTo(...project(x,z))
     ctx.closePath();ctx.fillStyle='#d75e3985';ctx.strokeStyle='#fff';ctx.lineWidth=2
     ctx.fill();ctx.stroke()
     for(const [x,z,name] of walk.active.sky.labels) {
       const [a,b]=project(x,z)
-      if(name==='7' && m>.54)continue
+      if(m>area.hideAt[name])continue
       const length=ctx.measureText(name).width+16
       if(a<length/2+4 || a>w-length/2-4 || b<92 || b>h-93)continue
       ctx.beginPath();ctx.roundRect(a-length/2,b-12,length,24,8)
-      ctx.fillStyle=name==='4С'?'#bf4824':'#173832de'
+      ctx.fillStyle=name===area.highlight?'#bf4824':'#173832de'
       ctx.fill();ctx.fillStyle='white';ctx.fillText(site.language.text(name),a,b)
     }
   }else{

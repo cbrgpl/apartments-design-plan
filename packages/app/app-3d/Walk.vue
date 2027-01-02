@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type {SiteContext} from '../../shared/context'
-const {context}=defineProps<{context:SiteContext<{url:string}>}>()
+const {context}=defineProps<{context:SiteContext<unknown>}>()
 import Icons from './Icons.vue'
 import FlightPad from './FlightPad.vue'
 import MapTools from './MapTools.vue'
@@ -53,7 +53,8 @@ function fileChanged(event:Event){
     </nav>
   </header>
   <div id="extras" @beforetoggle="beforeExtras" @click="closeExtras" class="panel" popover :aria-label="$label('Дополнительные действия')">
-    <button id="simulate" @click="simulate" :title="$label('Симуляция · Утро дома')" :disabled="!ui.model"><svg><use href="#walkIcon"/></svg>{{ $label('Утро дома') }} <small>{{ $label('Симуляция') }}</small></button>
+    <a class="live-link" :href="context.base+'walk/'"><svg><use href="#walkIcon"/></svg>{{ $label('Интерактивная квартира') }}</a>
+    <button v-if="ui.model?.profile?.scenario" id="simulate" @click="simulate" :title="$label(ui.model.profile.scenario.name)" :disabled="!ui.model"><svg><use href="#walkIcon"/></svg>{{ $label(ui.model.profile.scenario.name) }} <small>{{ $label('Симуляция') }}</small></button>
     <button id="full" :hidden="!canFullscreen" @click="fullScreen"><svg><use href="#expand"/></svg>{{ $label('Во весь экран') }}</button>
     <button id="help" @click="help"><svg><use href="#question"/></svg>{{ $label('Управление') }}</button>
     <button id="open" @click="chooseFile"><svg><use href="#file"/></svg>{{ $label('Открыть GLB') }}</button>

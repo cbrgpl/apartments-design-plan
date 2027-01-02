@@ -1,7 +1,8 @@
+import type {Environment} from '../../../shared/walk'
 import * as T from 'three'
 
 // Свет и окружение в системе координат плана, метры. Дальние кварталы условны.
-export function outside(scene:T.Scene,nav:{y:number},apartment:boolean) {
+export function outside(scene:T.Scene,nav:{y:number},env?:Environment) {
   const uniforms={
     snow:{value:0},autumn:{value:0},
     sun:{value:new T.Vector3()}, day:{value:1}, warmth:{value:0},
@@ -41,10 +42,11 @@ export function outside(scene:T.Scene,nav:{y:number},apartment:boolean) {
   sky.renderOrder=100
   sky.layers.set(1)
   scene.add(sky)
-  if(!apartment)return u
+  if(!env)return u
 
-  const ground=nav.y-28
-  let seed=72
+  const {treeHeight}=env
+  const ground=nav.y+env.ground
+  let seed=env.seed
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
   type Instance=[x:number,y:number,z:number,width:number,height:number,depth:number,rotation:number,color:number,shadow?:boolean]
   type Street=[x:number,z:number,length:number,width:number,angle:number]
@@ -64,11 +66,10 @@ export function outside(scene:T.Scene,nav:{y:number},apartment:boolean) {
       }
     }
   }
-  // Карта 3200×1920. Привязка к основанию северо-западного угла №7, над ним квартира 4С.
-  const px=5.8, tilt=Math.atan2(53,268)
+  const {scale:px,tilt,anchor,offset}=env
   function site(X:number,Y:number) {
-    const a=(X-1668)/px, b=(Y-940)/px
-    return [a*Math.cos(tilt)+b*Math.sin(tilt)-.3, b*Math.cos(tilt)-a*Math.sin(tilt)-3.58]
+    const a=(X-anchor[0])/px, b=(Y-anchor[1])/px
+    return [a*Math.cos(tilt)+b*Math.sin(tilt)+offset[0], b*Math.cos(tilt)-a*Math.sin(tilt)+offset[1]]
   }
   // Отрезок по краю здания на уровне земли, глубина направлена вправо от отрезка.
   function footprint(x1:number,y1:number,x2:number,y2:number,depth:number,floors:number,paint:number) {
@@ -76,39 +77,18 @@ export function outside(scene:T.Scene,nav:{y:number},apartment:boolean) {
     const [x,z]=site((x1+x2-(y2-y1)*depth/w)/2,(y1+y2+(x2-x1)*depth/w)/2)
     house(x,z,w/px,depth/px,floors,tilt-Math.atan2(y2-y1,x2-x1),paint,true)
   }
-  footprint(1738,451,1872,610,77,3,0xd9bfa4) // 9Б
-  footprint(1464,739,1617,612,79,2,0xd9d6bf) // 7А
-  footprint(1514,800,1563,759,55,2,0xd9d6bf)
-  footprint(1618,714,1667,673,55,2,0xd9d6bf)
-  footprint(1338,764,1474,924,81,2,0xd1a98a) // 5Б
-  footprint(1520,970,1657,1135,81,3,0xc6b49d) // 5А
-  footprint(1673,1125,1768,1237,118,5,0xc6b49d)
-  footprint(1024,1028,1212,871,78,2,0xd5b9a2) // 5В
-  footprint(1910,650,2044,809,81,3,0xd7c5b2) // 9А
-  footprint(2025,826,2127,948,97,5,0xc5b7a4)
-  footprint(2083,866,2247,730,80,5,0xc6bba9) // 9
-  footprint(1806,380,1971,244,81,3,0xe6dac5) // 15
-  footprint(2279,348,2419,513,81,3,0xc8baab) // 11
-  footprint(2290,694,2458,553,82,3,0xd7d2c4)
-  footprint(1402,439,953,813,154,5,0xa2aab0) // 40к40
-  footprint(1268,309,1050,490,267,5,0xb4b7bb)
-  footprint(1695,218,1531,354,255,4,0xafb6ba) // 40к44
-  footprint(1023,1142,1220,1381,114,3,0xd1c3ae) // детский сад
-  footprint(1304,1514,1415,1420,66,5,0xe1c5aa)
-  footprint(1658,1475,1915,1260,110,5,0xddccbb)
-  footprint(2312,923,2533,743,146,4,0xc6ced1)
-  footprint(1583,510,1616,483,26,1,0xb7b1aa)
+  for(const args of env.blocks)footprint(...args)
   const nearby=blocks.length
-  const names=['9Б','7А','','','5Б','5А','','5В','9А','','9','15','11','11','40к40','','40к44','Детский сад','5','6','14']
+  const names=env.names
   u.labels=names.flatMap((name,i)=>name ? [[blocks[i][0],blocks[i][2],name]] : [])
-  u.labels.push([23,2.93,'7'],[4.9,.2,'4С'])
+  u.labels.push(...env.labels)
   const paints=[0xbcbfc1,0xe4d5c1,0xd1b59c,0xaf9b90,0xdfded4,0xc5cbd0]
   for(let row=0;row<5;row++){
     const radius=188+row*64
     for(let a=0;a<6.28;a+=58/radius){
       const dist=radius+rand()*36
       const x=Math.sin(a)*dist,z=Math.cos(a)*dist
-      if(row===0 && z<-65 && x<20)continue
+      if(env.skipBlock(row,x,z))continue
       house(x,z,19+rand()*23,12+rand()*6,Math.floor(3+rand()*(row?15:7)),rand()<.5 ? .89 : -.68,paints[Math.floor(rand()*paints.length)])
     }
   }
@@ -182,7 +162,8 @@ export function outside(scene:T.Scene,nav:{y:number},apartment:boolean) {
   }
   land.rotation.x=-Math.PI/2;land.position.y=ground;scene.add(land)
   // Ниже квартиры продолжается фасад собственного дома, а не открытый участок земли.
-  const podium:Instance[]=[[23,ground/2-.09,2.93,46.6,-ground-.18,12.85,0,0xb78361]]
+  const [px0,pz0,pw,pd,paint]=env.podium
+  const podium:Instance[]=[[px0,ground/2-.09,pz0,pw,-ground-.18,pd,0,paint]]
   batch(podium,wallMat)
   const streets:Street[]=[]
   function road(points:[number,number][],width:number,cars=false) {
@@ -206,25 +187,7 @@ export function outside(scene:T.Scene,nav:{y:number},apartment:boolean) {
       }
     }
   }
-  road([[1158,1810],[2640,591],[3210,127]],12,true) // Промышленная
-  road([[2175,110],[3035,1150]],11,true) // Индустриальная
-  road([[712,1188],[1778,265],[1980,110]],5.1,true)
-  road([[827,1730],[1230,1448],[1315,1352],[1352,1324],[1462,1411]],6.3,true)
-  road([[1230,1448],[1396,1687]],7,true)
-  road([[1315,1352],[1424,1408],[1462,1411],[1513,1475]],3.6)
-  road([[1334,930],[1306,955],[1064,1158]],3.4)
-  road([[1210,781],[1334,930],[1531,1168]],3.8,true)
-  road([[1546,474],[1580,517],[1578,554],[1410,696],[1544,864],[1732,714]],1.6)
-  road([[1454,962],[1740,728],[1786,686],[1894,615]],1.7)
-  road([[1576,993],[1715,872],[1795,810],[1821,817],[2052,1098]],3.6)
-  road([[1731,349],[1949,600],[2110,804],[2229,703],[2394,569]],3.7,true)
-  road([[1864,520],[2110,561],[2218,480]],1.8)
-  road([[1454,962],[1363,1107],[1331,1230],[1352,1293]],1.8)
-  road([[1306,955],[1376,1023],[1454,962]],1.7)
-  road([[1744,344],[1838,276],[1972,155],[2045,182],[2243,476]],3.6)
-  road([[1993,1149],[2030,1185]],3.8)
-  road([[1632,1359],[1604,1329],[1520,1402]],2.2)
-  road([[1649,872],[1603,825]],1.7)
+  for(const args of env.roads)road(...args)
   const crowns:Instance[]=[]
   function clear(x:number,z:number,r:number) {
     const hits=([a,b,length,width,angle]:Street)=>{
@@ -236,9 +199,7 @@ export function outside(scene:T.Scene,nav:{y:number},apartment:boolean) {
   const obstacles=[...streets, ...[...blocks,...podium].map<Street>(([x,,z,w,,d,r])=>[x,z,w,d,r])]
   const planted:[number,number,number][]=[]
   function plant(x:number,z:number,h:number,pine=false) {
-    // Сохраняем обзор 9Б и 5Б поверх деревьев со стороны десятого этажа.
-    if(Math.abs(x-4)<10 && z<0 && z>-70)h=Math.min(h,24+z*.24)
-    if(Math.abs(z)<11 && x<0 && x>-55)h=Math.min(h,22+x*.26)
+    h=treeHeight(x,z,h)
     const bush=h<3, w=h*(bush ? .69 : pine ? .17 : .175)
     if(!clear(x,z,bush ? .75 : w*.58) || planted.some(([a,b,r])=>(x-a)**2+(z-b)**2<((w+r)*.66)**2))return
     planted.push([x,z,w])
@@ -277,7 +238,7 @@ export function outside(scene:T.Scene,nav:{y:number},apartment:boolean) {
       }
     }
   }
-  for(const [a,b,size,count] of [[1680,710,96,30],[1500,906,99,24],[1260,1110,155,42],[1975,436,170,51],[1602,810,85,14],[1774,790,90,20],[1350,700,90,14]]){
+  for(const [a,b,size,count] of env.groves){
     for(let i=0;i<count;i++){
       const [x,z]=site(a+size*(rand()*2-1),b+size*(rand()*2-1))
       plant(x,z,9+rand()*12,rand()<.33)

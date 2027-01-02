@@ -31,7 +31,7 @@ type RouteScene = {
 }
 
 // Самая большая горизонтальная поверхность вблизи нуля задаёт этаж.
-export function buildPlan(meshes: Mesh[],surfaces: Surface[]=[]) {
+export function buildPlan(meshes: Mesh[],surfaces: Surface[]=[],overhead:string[]=[]) {
   const levels = new Map<number, Floor>()
   const a = new V(), b = new V(), c = new V()
   let count = 0
@@ -94,7 +94,7 @@ export function buildPlan(meshes: Mesh[],surfaces: Surface[]=[]) {
   }
   for (const {coords:v,ids,top,bottom,mesh} of surfaces) {
     // Потолок и подвесы видны только в режиме прогулки.
-    if(bottom>y+2.5 || /^(Шнур|Подвес|Опал|Накладной|Рассеиватель)/.test(mesh.name))mesh.layers.set(1)
+    if(bottom>y+2.5 || overhead.some(prefix=>mesh.name.startsWith(prefix)))mesh.layers.set(1)
     for (let i=0; i<ids.length; i+=3) {
       const A=ids[i]*3, D=ids[i+1]*3, C=ids[i+2]*3
       const low=Math.min(v[A+1],v[D+1],v[C+1])-y

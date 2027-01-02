@@ -26,7 +26,7 @@ async function openWalk(page:Page,url:string){
   await page.waitForFunction(()=>typeof tools!=='undefined' && tools.walk.active && tools.walk.post && tools.walk.engine && !tools.walk.fetching && !tools.walk.redraw)
 }
 
-const url = new URL('walk/',process.env.SITE_URL||'http://127.0.0.1:8766/').href
+const url = new URL('walk/?tools',process.env.SITE_URL||'http://127.0.0.1:8766/').href
 
 async function openRoom(p:Page,name:string){
   await p.click('#roomToggle')
@@ -593,22 +593,27 @@ test('Загрузка · запоздалое чтение и битый GLB н
     assert.deepEqual(result,[true,false,false,'Выберите двоичный файл GLB 2.0.',true])
   }finally{await browser.close()}
 })
-test('Прогулка · после своего файла снова загружается GLB сайта',async()=>{
+test('Прогулка · после своего файла снова собирается квартира',async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
     const p=await browser.newPage({locale:'ru-RU',viewport:{width:760,height:480}})
     const models:string[]=[]
     p.on('request',r=>{
       const path=new URL(r.url()).pathname
-      if(/\/walk\/(apartment\.glb|model\.js|plan-scene\.js)$/.test(path))models.push(path)
+      if(path.endsWith('.glb'))models.push(path)
     })
     await openWalk(p,url)
     await p.setInputFiles('#fileInput',fileURLToPath(apartmentFile('apartment.glb')))
     await p.waitForFunction(()=>walk.local&&!walk.fetching)
+    // Даже тот же файл с теми же именами материалов не подключает профиль проекта.
+    assert(await p.evaluate(()=>!walk.active.profile&&!walk.active.apartment&&!walk.active.sky.labels))
+    assert.equal(await p.locator('#simulate').count(),0)
     await p.click('#more')
     await p.click('#reset')
     await p.waitForFunction(()=>!walk.local&&!walk.fetching&&tools.$('reset').hidden)
-    assert.deepEqual(models,Array(2).fill(new URL('apartment.glb',url).pathname))
+    assert.equal(models.length,522)
+    assert.equal(new Set(models).size,261)
+    assert(models.every(path=>path.endsWith('/model.glb')))
   }finally{await browser.close()}
 })
 test('Антресоли · ссылки, обе дорожки, сенсорное и клавиатурное управление',async()=>{

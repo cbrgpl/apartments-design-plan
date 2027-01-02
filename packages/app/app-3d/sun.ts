@@ -1,8 +1,9 @@
 import {setSun,sunPosition} from './tour'
-import {walk, ui, $, minutes,date,bearing,canvas} from './state'
+import {site,walk, ui, $, minutes,date,bearing,canvas} from './state'
 import {go,mode,frameMap,orient,resetInput} from './camera'
 
-export const localTime = () => new Date(Date.now() + 7*3600000)
+const solarSite=()=>walk.active?walk.active.profile?.sun:site.project.profile.tour.sun
+export const localTime=()=>new Date(Date.now()+(solarSite()?.utcMinutes??0)*60000)
 let validDate:string,validBearing:string
 
 export function initTime(){
@@ -31,7 +32,7 @@ export function illuminate() {
   const month=date.valueAsDate.getUTCMonth()
   ui.season=Math.floor(((month+10)%12)/3)
   ui.lightTitle='Освещение · '+seasons[ui.season].name+' · '+clock
-  const {altitude,azimuth,direction}=sunPosition(date.valueAsDate,t,angle)
+  const {altitude,azimuth,direction}=sunPosition(date.valueAsDate,t,angle,solarSite()??{lat:0,lon:0,utcMinutes:0})
   const up=altitude>0
   ui.bearing=-angle
   ui.sunBearing=azimuth-angle
@@ -74,7 +75,7 @@ export function example(e:MouseEvent){
   if(walk.overhead)mode(false)
   const {view,time,date:photoDate}=e.target.dataset
   if(!time)return
-  date.value=photoDate || (date.valueAsDate || localTime()).getUTCFullYear()+'-06-21'
+  date.value=photoDate || (date.valueAsDate || localTime()).getUTCFullYear()+((solarSite()?.date??'').slice(4)||'-01-01')
   if(photoDate)bearing.value=bearing.defaultValue
   minutes.value=time
   go(walk.active.spots.findIndex(s=>s.name===view))

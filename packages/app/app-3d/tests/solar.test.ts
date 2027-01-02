@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import {sunPosition as sun} from '../tour'
+import {walkProfile} from 'current-apartments'
+import {sunPosition} from '../tour'
+const sun=(day:Date,minute:number,bearing:number)=>sunPosition(day,minute,bearing,walkProfile.tour.sun!)
 const summer = new Date('2026-06-21')
 const noon = sun(summer,810,11)
 const winter = sun(new Date('2026-12-21'),810,11)

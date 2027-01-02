@@ -1,3 +1,4 @@
+import {assemble} from './assembly'
 import {MathUtils, NeutralToneMapping, PCFSoftShadowMap, Scene, WebGLRenderer, Vector3 as V} from 'three'
 import {buildTour,disposeScene,drawTour,makePass,mirrorSize,parseGLB} from './tour'
 import {site,walk, ui, $, canvas, map, aerial, touchScreen, date, minutes, bearing, notice, initElements} from './state'
@@ -50,18 +51,33 @@ function stepLofts(dt:number){
     walk.redraw=true
   }
 }
-async function load(bytes:Uint8Array<ArrayBuffer>,name:string,ticket:number) {
+async function load(bytes:Uint8Array<ArrayBuffer>|null,name:string,ticket:number) {
   let scene:Scene|undefined
   try {
     notice({id:'opening',values:{name}})
     if(!walk.engine || !walk.post) throw Error('Для просмотра нужен WebGL 2. Включите аппаратное ускорение браузера.')
-    const gltf=await parseGLB(bytes)
     scene=new Scene()
-    scene.add(gltf.scene)
+    const model=bytes?await parseGLB(bytes):await assemble(site.project,new AbortController().signal,()=>{},undefined,true)
+    const assembly='root' in model?model:null
+    const group='root' in model?model.root:model.scene
+    scene.add(group)
+    if(assembly){
+      // Расчёт освещения и управление антресолями используют мировые координаты.
+      for(const [id,item] of assembly.models){
+        if(site.project.profile.tour.calibration?.worldModels.some(prefix=>id.startsWith(prefix))){
+          for(const part of [...item.children[0].children])group.attach(part)
+        }
+      }
+      for(const {prefix} of site.project.profile.tour.lofts??[])for(const side of ['Front','Rear']){
+        const leaf=group.getObjectByName(prefix+side)
+        if(leaf)group.attach(leaf)
+      }
+    }
     if(ticket!==pending){disposeScene(scene);return false}
 
     const requested=Number(new URLSearchParams(location.search).get('room'))
-    const tour=buildTour(walk.post,scene,gltf.scene,requested,innerWidth/innerHeight,location.hash)
+    const tour=buildTour(walk.post,scene,group,requested,innerWidth/innerHeight,location.hash,assembly?site.project.profile.tour:undefined)
+    if(assembly)scene.add(assembly.doors.doors)
     const {nav,apartment,initial}=tour
     const prev=walk.active
     resetScenario()
@@ -132,10 +148,7 @@ export async function project() {
   walk.fetching=true
   try{
     notice({id:'loading'})
-    const response=await fetch(site.project.url)
-    if(!response.ok)throw Error(String(response.status))
-    const bytes=new Uint8Array(await response.arrayBuffer())
-    if(ticket===pending && await load(bytes,'apartment.glb · '+site.revision,ticket)){
+    if(await load(null,site.language.text('Интерактивная квартира')+' · '+site.revision,ticket)){
       walk.local=ui.local=false
     }
   }catch{

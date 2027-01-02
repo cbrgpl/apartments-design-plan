@@ -1,10 +1,12 @@
+import type {TourProfile} from '../../../shared/walk'
 import * as T from 'three'
 import {Vector3 as V, Color, MathUtils} from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {outside} from './outside'
 import type {Surface, buildPlan} from './navigation'
+type Lighting=NonNullable<TourProfile['lighting']>
 type Spot={name:string,p:V,yaw:number,pitch:number}
-type Tour=ReturnType<typeof setupLighting>&{scene:T.Scene,cam:T.PerspectiveCamera,nav:ReturnType<typeof buildPlan>}
+type Tour=ReturnType<typeof setupLighting>&{profile?:TourProfile,scene:T.Scene,cam:T.PerspectiveCamera,nav:ReturnType<typeof buildPlan>}
 
 const {clamp}=MathUtils
 
@@ -12,7 +14,7 @@ const {clamp}=MathUtils
 // остаётся только интерполяция двух полей — света из окон и света от приборов.
 export type RenderPass = ReturnType<typeof makePass>
 
-function bakeRoom(post:RenderPass, surfaces:Surface[],{x,y,z,X,Z}:ReturnType<typeof buildPlan>['bounds']) {
+function bakeRoom(post:RenderPass, surfaces:Surface[],{x,y,z,X,Z}:ReturnType<typeof buildPlan>['bounds'],config:Lighting) {
   const compact=post.touchScreen.matches || post.engine.capabilities.maxTextureSize<3200
   const cell=Math.max(compact ? .12 : .09,(X-x)/130,(Z-z)/90)
   const nx=Math.ceil((X-x)/cell),nz=Math.ceil((Z-z)/cell),ny=Math.ceil(2.55/cell)
@@ -27,21 +29,21 @@ function bakeRoom(post:RenderPass, surfaces:Surface[],{x,y,z,X,Z}:ReturnType<typ
     let m=mesh.material as T.MeshStandardMaterial
     if(!m.isMeshStandardMaterial || m.transparent)continue
     // В GLB абажур настольной лампы и обои используют один материал.
-    if(m.name==='Обои • лён' && label.startsWith('Плафон')){
+    if(m.name===config.shade && label.startsWith(config.shadePrefix)){
       m=mesh.material=m.clone()
-      m.name='Тёплый рассеиватель'
+      m.name=config.diffuser
     }
     const pos=a.setFromMatrixPosition(mesh.matrixWorld)
-    if(m.name==='Опал' || m.name==='Тёплый рассеиватель'){
-      if(label.includes('индикатор'))continue
+    if(m.name===config.opal || m.name===config.diffuser){
+      if(label.includes(config.indicator))continue
       const {x,y,z}=pos
       if(y>2.4)emitters.push([x,y-.1,z,2.65,4.5,.58])
       else if(y>1.6)emitters.push([x,y,z,.6,2,.12,.7])
-      else if(label.startsWith('Плафон'))emitters.push([x,y-.075,z,.28,1.2,.065,1.2])
+      else if(label.startsWith(config.shadePrefix))emitters.push([x,y-.075,z,.28,1.2,.065,1.2])
       else emitters.push([x,y,z,.65,1.7,.085])
       continue
     }
-    if(m.name==='Лента 3000 К'){
+    if(m.name===config.strip){
       if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox()
       const size=mesh.geometry.boundingBox!.clone().applyMatrix4(mesh.matrixWorld).getSize(b)
       const n=Math.min(12,Math.round(Math.max(size.x,size.y)/.2))
@@ -52,12 +54,8 @@ function bakeRoom(post:RenderPass, surfaces:Surface[],{x,y,z,X,Z}:ReturnType<typ
       continue
     }
     materials.add(m)
-    if(label.startsWith('Подоконник') || label==='sill'){
-      // shortcut: четыре точки на проём 4С. При смене фасада брать контур из обмеров.
-      const west=pos.x<.2
-      for(const u of [-.37,.37])for(const h of [1.2,1.96]){
-        windows.push([pos.x+(west ? .1 : u),h,pos.z+(west ? u : .1),1.25,5.8,1.45])
-      }
+    if(config.sill.some(prefix=>label.startsWith(prefix))){
+      for(const point of config.windowPoints(pos.x,pos.z))windows.push([...point,1.25,5.8,1.45])
     }
     if(bottom>=y+2.5 || top<=y+.01)continue
     // Заполняем только поверхность. Тонкие перегородки сохраняют тень даже на редкой сетке.
@@ -140,14 +138,14 @@ function bakeRoom(post:RenderPass, surfaces:Surface[],{x,y,z,X,Z}:ReturnType<typ
   return {origin,cell,size:new V(nx,ny,nz),materials,skyField:bake(windows),lampField:bake(emitters)}
 }
 
-function roomLighting(post:RenderPass,surfaces:Surface[],bounds:ReturnType<typeof buildPlan>['bounds']) {
-  const fields=bakeRoom(post,surfaces,bounds)
+function roomLighting(post:RenderPass,surfaces:Surface[],bounds:ReturnType<typeof buildPlan>['bounds'],config:Lighting) {
+  const fields=bakeRoom(post,surfaces,bounds,config)
   if(!fields)return null
   const {origin,cell,size,materials,skyField,lampField}=fields
   const skyTint=new Color(),lampTint=new Color()
   function shade(this:T.MeshStandardMaterial,shader:Parameters<T.Material['onBeforeCompile']>[0]){
-    const wood=/Линолеум|Дуб/.test(this.name)
-    const cloth=/текстиль|Ткань|Рогожка|Хлопок|подушки/.test(this.name)
+    const wood=config.wood.some(token=>this.name.includes(token))
+    const cloth=config.cloth.some(token=>this.name.includes(token))
     Object.assign(shader.uniforms,{
       finishType:{value:wood?1:cloth?2:0},
       skyField:{value:skyField},lampField:{value:lampField},skyTint:{value:skyTint},lampTint:{value:lampTint},
@@ -217,7 +215,7 @@ function roomLighting(post:RenderPass,surfaces:Surface[],bounds:ReturnType<typeo
   return {skyTint,lampTint,skyField,lampField}
 }
 
-export function setupLighting(post:RenderPass,scene:T.Scene,meshes:T.Mesh[],nav:ReturnType<typeof buildPlan>,apartment:boolean,surfaces:Surface[]) {
+export function setupLighting(post:RenderPass,scene:T.Scene,meshes:T.Mesh[],nav:ReturnType<typeof buildPlan>,profile:TourProfile|undefined,surfaces:Surface[]) {
   const hemi=new T.HemisphereLight(), key=new T.DirectionalLight()
   const {x,z,X,Z}=nav.bounds
   const radius=Math.max(3,Math.hypot(X-x,Z-z,3)*.54)
@@ -230,20 +228,21 @@ export function setupLighting(post:RenderPass,scene:T.Scene,meshes:T.Mesh[],nav:
   shadow.mapSize.set(shadowSize,shadowSize)
   shadow.bias=-.000048
   shadow.normalBias=.008
-  const lights=apartment?roomLighting(post,surfaces,nav.bounds):null
+  const config=profile?.lighting
+  const lights=config?roomLighting(post,surfaces,nav.bounds,config):null
   const diffusers=new Set<T.MeshStandardMaterial>()
   let ceiling=nav.y+2.7
   const shadowOnly=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false})
   for(const mesh of meshes) {
     const m=mesh.material as T.MeshStandardMaterial
     const label=mesh.userData.name||mesh.name
-    if(apartment && label.startsWith('Потолок • полотно')){
+    if(config && label.startsWith(config.ceiling)){
       mesh.geometry.computeBoundingBox()
       ceiling=mesh.geometry.boundingBox!.clone().applyMatrix4(mesh.matrixWorld).min.y
     }
     mesh.castShadow=!m.transparent || m.opacity>.85
     mesh.receiveShadow=true
-    if(apartment && m.name==='Линолеум • ясень')m.shadowSide=T.BackSide
+    if(config && m.name===config.floor)m.shadowSide=T.BackSide
     // Three.js фильтрует и тени по слоям камеры. Скрытый на плане потолок по-прежнему закрывает солнце.
     if(mesh.layers.isEnabled(1) && mesh.castShadow) {
       const caster=new T.Mesh(mesh.geometry,shadowOnly)
@@ -253,17 +252,17 @@ export function setupLighting(post:RenderPass,scene:T.Scene,meshes:T.Mesh[],nav:
     }
     if(m.transparent && m.opacity<.8)m.depthWrite=false
     if(m.metalness>.7 && !m.metalnessMap)m.metalness=.42
-    if(lights && m.emissive && ['Опал','Тёплый рассеиватель','Лента 3000 К'].includes(m.name))diffusers.add(m)
+    if(config && lights && m.emissive && [config.opal,config.diffuser,config.strip].includes(m.name))diffusers.add(m)
   }
   const fill=lights?null:new T.PointLight(0xffd49d,0,4)
   if(fill)scene.add(fill)
   if(lights)scene.userData.fields=[lights.skyField,lights.lampField]
   scene.add(hemi,key,key.target)
-  const sky=outside(scene,nav,apartment)
+  const sky=outside(scene,nav,profile?.environment)
   return {hemi,key,sky,fill,lights,diffusers,ceiling}
 }
 
-export function setSun(post:RenderPass,{scene,key,hemi,sky,fill,lights,diffusers}:Tour,altitude:number,direction:number[],time:number,month:number) {
+export function setSun(post:RenderPass,{scene,key,hemi,sky,fill,lights,diffusers,profile}:Tour,altitude:number,direction:number[],time:number,month:number) {
   const day=clamp((altitude+7)/19,0,1)
   const warm=clamp(1-Math.abs(altitude-3)/14,0,1)
   const morning=clamp(1-Math.abs(time-480)/180,0,1)
@@ -290,7 +289,7 @@ export function setSun(post:RenderPass,{scene,key,hemi,sky,fill,lights,diffusers
     lights.lampTint.setRGB(1,.665+.13*morning,.415+.22*morning).multiplyScalar(.19+dusk*(.25+.31*occupied))
     for(const m of diffusers){
       m.emissive.setRGB(1,.71,.4)
-      m.emissiveIntensity=m.name==='Лента 3000 К'?2+3*dusk:1+5*dusk
+      m.emissiveIntensity=m.name===profile?.lighting?.strip?2+3*dusk:1+5*dusk
     }
   }else if(fill){
     fill.intensity=2*(1-clamp((altitude+5)/9,0,1))*(1.4+2.3*occupied)
@@ -356,6 +355,7 @@ export function makePass(renderer:T.WebGLRenderer,touchScreen:MediaQueryList) {
     quad.material=mat
   }
   const uniforms={
+    outline:{value:null as T.Texture|null},hasOutline:{value:false},
     halo:{value:glow.texture},useHalo:{value:false},
     image:{value:target.texture}, depths:{value:target.depthTexture}, shadows:{value:null as T.Texture|null}, moving:{value:false},
     invP:{value:null as T.Matrix4|null}, eyeWorld:{value:null as T.Matrix4|null}, toShadow:{value:null as T.Matrix4|null},
@@ -367,7 +367,8 @@ export function makePass(renderer:T.WebGLRenderer,touchScreen:MediaQueryList) {
     fragmentShader:`
       #include <packing>
       uniform sampler2D image,depths,shadows,halo;
-      uniform bool moving,useHalo;
+      uniform bool moving,useHalo,hasOutline;
+      uniform sampler2D outline;
       uniform mat4 invP,eyeWorld,toShadow;
       uniform vec3 sunDir,direct,regionMin,regionMax;
       varying vec2 coord;
@@ -418,6 +419,17 @@ export function makePass(renderer:T.WebGLRenderer,touchScreen:MediaQueryList) {
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        if(hasOutline){
+          vec2 px=1.7/vec2(textureSize(outline,0));
+          float mask=texture2D(outline,coord).r;
+          float edge=0.;
+          for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+            edge=max(edge,abs(mask-texture2D(outline,coord+vec2(i,j)*px).r));
+          }
+          vec3 tint=vec3(1.,.73,.28);
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,tint,.16*mask);
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.38,.19,.04),tint,mask),edge*.98);
+        }
       }
     `
   })
@@ -426,7 +438,7 @@ export function makePass(renderer:T.WebGLRenderer,touchScreen:MediaQueryList) {
   return {engine:renderer,touchScreen,target,motion,bloom:hdr?bloom:null,moving:false,preview:false,slow:false,uniforms,quad,camera:new T.OrthographicCamera(-1,1,1,-1,0,1)}
 }
 
-export function drawTour(post:RenderPass,{cam,scene,nav,key,hemi,sky,fill,ceiling}:Tour,camera:T.PerspectiveCamera|T.OrthographicCamera=cam) {
+export function drawTour(post:RenderPass,{cam,scene,nav,key,hemi,sky,fill,ceiling}:Tour,camera:T.PerspectiveCamera|T.OrthographicCamera=cam,outline?:(depth:T.DepthTexture)=>T.Texture|null) {
   const {engine}=post
   const fog=scene.fog as T.FogExp2
   if(fill)fill.position.copy(cam.position).y=nav.y+2.38
@@ -443,6 +455,8 @@ export function drawTour(post:RenderPass,{cam,scene,nav,key,hemi,sky,fill,ceilin
   hemi.intensity=ambient
   if(fog)fog.density=density
   const u=post.uniforms
+  u.outline.value=outline?.(target.depthTexture!)??null
+  u.hasOutline.value=!!u.outline.value
   u.image.value=target.texture
   u.moving.value=moving
   u.invP.value=camera.projectionMatrixInverse
@@ -460,9 +474,9 @@ export function drawTour(post:RenderPass,{cam,scene,nav,key,hemi,sky,fill,ceilin
 }
 
 export const mirrorSize=(post:RenderPass)=>post.touchScreen.matches?384:768
-export function setupMirrors(post:RenderPass,scene:T.Scene,meshes:T.Mesh[],spots:Spot[],apartment:boolean){
+export function setupMirrors(post:RenderPass,scene:T.Scene,meshes:T.Mesh[],spots:Spot[],config?:Lighting){
   const mirrors:Reflector[]=[]
-  if(apartment && post.engine.extensions.has('EXT_color_buffer_float'))for(const panel of meshes.filter(o=>!Array.isArray(o.material) && o.material.name==='Зеркало')){
+  if(config && post.engine.extensions.has('EXT_color_buffer_float'))for(const panel of meshes.filter(o=>!Array.isArray(o.material) && o.material.name===config.mirror)){
     const p=panel.getWorldPosition(new V())
     panel.geometry.computeBoundingBox()
     const size=panel.geometry.boundingBox!.getSize(new V())
@@ -482,12 +496,13 @@ export function setupMirrors(post:RenderPass,scene:T.Scene,meshes:T.Mesh[],spots
     mirror.camera.layers.enable(1)
     if(!Array.isArray(mirror.material))mirror.material.addEventListener('dispose',()=>mirror.getRenderTarget().dispose())
     scene.add(mirror)
+    if(panel.userData.dynamic)panel.attach(mirror)
     mirrors.push(mirror)
-    if(size.x>1){
-      // В исходной камере ниши за глазами всего 8 см до перегородки.
-      const niche=spots.find(o=>o.name==='Ниша')
-      if(niche)niche.p.z=Math.max(niche.p.z,p.z-1.4)
-      spots.push({name:'Зеркало',p:new V(p.x,1.58,p.z-.83),yaw:Math.PI,pitch:-.28})
+    const view=config.mirrorView
+    if(size.x>1&&view){
+      const niche=spots.find(o=>o.name===view.other)
+      if(niche)niche.p.z=Math.max(niche.p.z,p.z-view.minZ)
+      spots.push({name:view.name,p:new V(p.x+view.eye[0],view.eye[1],p.z+view.eye[2]),yaw:Math.PI,pitch:-.28})
     }
   }
 

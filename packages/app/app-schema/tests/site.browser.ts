@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {chromium,firefox,type Browser,type Locator,type Page} from 'playwright'
-import {apartmentFile,apartmentPlan,guides,products,sheets} from 'current-apartments'
+import {walkModels,apartmentPlan,guides,products,sheets} from 'current-apartments'
 import reference from './reference.json' with {type:'json'}
 
 const base=process.env.SITE_URL||'http://127.0.0.1:8766/'
@@ -100,11 +100,11 @@ async function hitFastening(p:Page,touch=false){
 }
 test('Ресурсы · текущий GLB и реестр, отсутствие SVG-геометрии и старых маршрутов',async t=>{
   const p=await pageFor(t)
-  const glb=await p.request.get(address('walk/apartment.glb'))
+  assert.equal((await p.request.get(address('walk/apartment.glb'))).status(),404)
+  const [part]=walkModels.assets
+  const glb=await p.request.get(address('assets/'+part.assetRef+'/model.glb'))
   assert.equal(glb.status(),200)
-  assert(!glb.headers()['x-model-version'])
-  const hash=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex')
-  assert.equal(hash(await glb.body()),hash(readFileSync(apartmentFile('apartment.glb'))))
+  assert.equal(createHash('sha256').update(await glb.body()).digest('hex'),part.sha256)
   const registry=await (await p.request.get(address('products.json'))).json()
   assert.equal(registry.length,23)
   for(const key of ['kitchen','entry','sofa','sofa-open']){

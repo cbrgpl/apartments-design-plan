@@ -1,10 +1,11 @@
+import type {ApartmentProject} from './assembly'
 import type {SiteContext} from '../../shared/context'
 
 import {shallowReactive} from 'vue'
 import {OrthographicCamera, type Vector3, type WebGLRenderer} from 'three'
 import type {RenderPass, RoutePlan, Tour, sampleScenario} from './tour'
 
-export let site:SiteContext<{url:string}>
+export let site:SiteContext<ApartmentProject>
 export function configure(context:typeof site){site=context}
 
 type Pose = {p:Vector3, yaw:number, pitch:number, radius?:number}
