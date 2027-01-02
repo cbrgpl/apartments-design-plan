@@ -7,6 +7,7 @@ export function testFixture():Plugin {
     transformIndexHtml:{
       order:'pre',
       handler(html,ctx){
+        if(ctx.path==='/demo/apartment.html')return html.replace('src="./apartment.ts"','src="../../../../tools/vite/test/walk.ts"')
         return ctx.path==='/demo/index.html'?html.replace('src="/index.ts"','src="../../../../tools/vite/test/fixture.ts"'):html
       }
     }
