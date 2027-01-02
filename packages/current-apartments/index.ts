@@ -32,4 +32,4 @@ export {steps,sheets,details,guides,schemaSettings}
 export const schemaProject={plan:apartmentPlan,registry:products,guides,recipes:{entry:steps},sheets,details,...schemaSettings}
 export const lessonProject={plan:lesson,registry:products.filter(p=>lesson.furniture.some(i=>i.modelRef===p.id)),
   recipes:{},sheets:[],details:{},storage:'lesson'}
-export {default as walkModels} from './walk-models.json' with {type:'json'}
+export {walkProject,walkModels,walkActions,kitchenActions,walkProfile,devices,kitchenStorage,station,catalogRooms,modelLinks,studio} from './walk.ts'
