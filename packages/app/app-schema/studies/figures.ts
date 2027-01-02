@@ -15,6 +15,7 @@ export function figureLegend(g:Guides,{markers,camera,preset=0}:Sheet['figures']
 /** Одна конфигурация интерактивной иллюстрации и её кадра на бумаге. */
 export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides,sheet:Sheet,index:number,language?:Context['language']){
   const {study='',target,view,preset=0,camera,include,markers,labels=[],dimensions=[],arrows=[],openRef}=sheet.figures[index]
+  const config=g.presentation
   const text=(s:string)=>language?.text(s)??s
   const codes=language?.locale==='en'?['A','B','C','D']:['А','Б','В','Г']
   const traces:Trace[]=[]
@@ -90,7 +91,7 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
   if(study==='washer'){
     const {min:[x,y],max:[,Y]}=box(g.washer.unit)
     const r=g.washer.reach*10
-    const z=y+5150
+    const z=y+config.washerAxis*10
     traces.push({points:[[box(sheet.room).min[0],z,0],[x-r,z,0]],color,dimension:true,weight:1})
     line(Array.from({length:21},(_,i)=>[x-r*Math.sin(i*Math.PI/40),y+(Y-y)/2+r*(Math.cos(i*Math.PI/40)-.5),0]))
     const id=g.washer.vacuum,part=tree.nodes.get(id)!
@@ -106,9 +107,9 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
     if(study==='organizers')for(const load of cabinetLoads(e,target,g))traces.push(...load.traces)
     if(study==='bins'&&node)traces.push(...storageExamples(e,g,node))
   }
-  if(study==='light')traces.push(...lightStudy(e,g,[100,100,100]))
+  if(study==='light')traces.push(...lightStudy(e,g,g.lightRefs.map(()=>100)))
   if(study==='upper'){
-    const z=Number(g.slices[4][1])*10
+    const z=Number(g.slices[config.upperSlice][1])*10
     e.clipping.set({axis:'z',min:z,max:z})
     const room=box(sheet.room)
     room.min[1]=box(g.kitchen.table).min[1]-1000
@@ -133,9 +134,9 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
     const section=g.sectionsAt[study],{min,max}=box(section),x=(min[0]+max[0])/2
     e.clipping.set({axis:'x',min:x,max:x})
     e.renderer.setStyle('drawing')
-    if(study==='shoe-section'){
-      e.camera.fit('entry',1.3)
-      const {min:[a,b,c],max:[A,B,C]}=box('entry-dock-dock-5290-3390-0')
+    if(study===config.section){
+      e.camera.fit(config.storageUnit,1.3)
+      const {min:[a,b,c],max:[A,B,C]}=box(config.dock)
       line([[a,b,c],[a,B,c],[a,B,C],[a,b,C],[a,b,c]],'#73808b')
       for(const id of g.sequences.upper){
         const shelf=box(id)
@@ -143,12 +144,12 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
       }
     }
   }
-  if(study==='sofa-night'){
-    const {min,max}=box('sofa')
-    const face=box('tv').max[1]
-    for(const s of [1/6,3/6]){
+  if(study===config.unfolded.study){
+    const {min,max}=box(config.unfolded.model)
+    const face=box(config.unfolded.screen).max[1]
+    for(const s of config.unfolded.centers){
       const x=min[0]+s*(max[0]-min[0])
-      traces.push({points:[[x,18200,0],[x,face,0]],color:'#176b5f',dashed:true,arrow:true,label:String((max[0]-min[0])/30),weight:1.5})
+      traces.push({points:[[x,config.unfolded.line*10,0],[x,face,0]],color:'#176b5f',dashed:true,arrow:true,label:String((max[0]-min[0])/30),weight:1.5})
     }
   }
   if(study==='meal')traces.push(...mealGuide(e,g))
@@ -255,12 +256,12 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
       traces.push(...supply)
       for(const [i,id] of [g.bath.riser,g.bath.toilet,g.bath.water,g.bath.basin].entries()){
         const b=box(id)
-        tag([(b.min[0]+b.max[0])/2,(b.min[1]+b.max[1])/2,0],i?codes[i]:codes[i]+' · '+text('С2'))
+        tag([(b.min[0]+b.max[0])/2,(b.min[1]+b.max[1])/2,0],i?codes[i]:codes[i]+' · '+text(config.riserName))
       }
     }
     if(study==='pipes')for(const [i,pipe] of pipes.entries()){
       const [x,y,z]=pipe.points[0]
-      tag([x,y-800,z],text(['Душ','Чаша','WC'][i])+' Ø'+pipe.diameter,pipe.color)
+      tag([x,y-800,z],text(config.plumbingSources[i])+' Ø'+pipe.diameter,pipe.color)
     }
     if(study==='slope'||study==='pipe-section'){
       const [X,Y]=pipes[0].points.at(-1)!
@@ -278,8 +279,8 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
         tag([end-1300,Y,top+380],'Z '+top/10)
         tag([(X+end)/2,Y,-420],String(Math.round(pipes[0].run)))
         tag([(X+end)/2,Y,1650],g.bath.slopes[0]+' ‰')
-        tag([X,Y,-420],text('С2'))
-        tag([end,Y,-420],text('Слив у входа'))
+        tag([X,Y,-420],text(config.riserName))
+        tag([end,Y,-420],text(config.drainLabel))
         traces.push({points:[[end+1600,Y,top-g.bath.offset*10],[end+1600,Y,top]],dimension:true,color,weight:1})
         tag([(X+end)/2,Y,3300],g.bath.inlet+' + '+Math.ceil(pipes[0].fall)+' + '+g.bath.offset+' ≈ '+height)
       }else{
@@ -294,7 +295,7 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
         tag([x,front-580,4180],text('В комнату'))
         tag([x,back+520,4180],text('Стена'))
         for(const [i,pipe] of pipes.entries()){
-          const name=text(['Душ','Чаша','WC'][i])
+          const name=text(config.plumbingSources[i])
           tag([x,Y+2540,pipe.axis*10],name+' Ø'+pipe.diameter+' · Z '+Math.round(pipe.axis*10)/10,pipe.color)
           line(Array.from({length:49},(_,j)=>{
           const a=j*Math.PI/24
@@ -312,8 +313,8 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
   }
   const extent=box(target||sheet.room)
   if(study==='both-balconies'){
-    extent.max[0]=Math.max(extent.max[0],box('loggia-door').max[0]+10000)
-    extent.min[1]=Math.min(extent.min[1],box(g.terrace.rooms[1]).min[1])
+    extent.max[0]=Math.max(extent.max[0],box(config.terraceDoor).max[0]+10000)
+    extent.min[1]=Math.min(extent.min[1],box(config.balcony).min[1])
   }
   if(study==='meal'){
     extent.max[0]+=1800
@@ -341,11 +342,11 @@ export function configureFigure(e:DesignEngine,scene:ArchitecturalScene,g:Guides
     }
   }
   if(study==='both-balconies'||study==='loggia'){
-    const balcony=g.terrace.rooms[1]
-    for(const [i,room] of [sheet.room,balcony].entries()){
+    const balcony=config.balcony
+    for(const room of [sheet.room,balcony]){
       const {min,max}=box(room)
       const name=study==='loggia'?' · '+text(tree.nodes.get(room)!.name):''
-      tag([(min[0]+max[0])/2,(min[1]+max[1])/2,study==='loggia'?14500:0],String(10+i)+name)
+      tag([(min[0]+max[0])/2,(min[1]+max[1])/2,study==='loggia'?14500:0],room+name)
     }
   }
   if(dimensions.length)e.camera.frame(extent,1.18)

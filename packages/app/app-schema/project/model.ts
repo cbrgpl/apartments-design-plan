@@ -70,6 +70,9 @@ export interface SchemaProject {
   details:Record<string,string>
   /** Пространство личных настроек. */
   storage:string
+  remarkId?:(id:string)=>string
+  defaults?:Record<string,{root:string,lens:string,fasteningsHash?:string}>
+  legacyOpen?:{key:string,value:string}
   /** Тематические виды конкретного проекта. */
   guides?:Guides
 }
@@ -106,7 +109,9 @@ export async function loadProject({project,base,revision}:Context){
   const pairs=await Promise.all(registry.flatMap(({id,unfolded})=>
     (unfolded?[id,id+'-open']:[id]).map(async key=>[key,await load(key,id)] as const)))
   const models=Object.fromEntries(pairs)
-  const bytes=new TextEncoder().encode(JSON.stringify({revision,plan,registry,models,recipes,details,sheets,guides:project.guides}))
+  // Сумма ссылки покрывает исходные документы, без исполняемых настроек представления.
+  const {presentation:_,...document}=project.guides??{}
+  const bytes=new TextEncoder().encode(JSON.stringify({revision,plan,registry,models,recipes,details,sheets,guides:project.guides?document:undefined}))
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
   function scene(open:boolean,parameters?:Record<string,number>){
     const furniture={...models},opened:string[]=[]
@@ -154,4 +159,8 @@ function lookup(id:string,project:SchemaProject,nodes:ReadonlyMap<string,SceneNo
   const full=instance+'/'+key
   if(nodes.has(full))return full
   return [...nodes.keys()].find(k=>k.startsWith(full+'__'))
+}
+
+export function resolveRemark(id:string,project:SchemaProject,nodes:ReadonlyMap<string,SceneNode>){
+  return resolveId(project.remarkId?.(id)??id,project,nodes)
 }

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {loadProject,records,route,sheetHash,validNote,validRemark,validLevel,type Context} from '../project'
+import {loadProject,resolveRemark,records,route,sheetHash,validNote,validRemark,validLevel,type Context} from '../project'
 import {csv,schedule} from '../output'
 import {buildFurnitureScene,sampleBase} from '@apartments/furniture-lib'
-import {lesson} from 'current-apartments'
+import {lesson,schemaSettings} from 'current-apartments'
 
 test('Адрес иллюстрации и ключ листа однозначны, совпадение имён блокирует загрузку',async()=>{
   const sheet={id:'test',slug:'outside',room:'room',name:'Лист',figures:[{title:'Вид',target:'',view:'top'}],notes:[]}
@@ -45,4 +45,16 @@ test('Ведомость содержит только выбранные дет
   assert.equal(rows.length,1)
   assert.equal(rows[0][2],'Вкладной фасад')
   assert.equal(csv([['=SUM(1;1)','a"b',-2]]),'\uFEFF"\'=SUM(1;1)";"a""b";"-2"')
+})
+
+test('Пути замечаний и начальные страницы принадлежат выбранному проекту',()=>{
+  const path='entry/loft/panelEntry-5080-3360-2110/p5'
+  const project={page:'demo/index',plan:lesson,registry:[],recipes:{},sheets:[],details:{},storage:'other'}
+  const node=buildFurnitureScene(sampleBase).roots[0]
+  const nodes=new Map([path,'entry/rearLeaf'].map(id=>[id,{...node,id}]))
+  assert.equal(resolveRemark(path,project,nodes),path)
+  assert.equal(resolveRemark(path,{...project,...schemaSettings},nodes),'entry/rearLeaf')
+  const url=new URL('https://example.test/demo/index.html')
+  assert.equal(route(url,project,nodes).root,undefined)
+  assert.equal(route(url,{...project,...schemaSettings},nodes).root,'entry')
 })

@@ -57,7 +57,8 @@ const model=computed(()=>{
   const id=isolated.value?.modelId
   if(id&&data.value)return open.value&&data.value.models[id+'-open']||data.value.models[id]
 })
-const open=ref(params.value.get('unfolded')==='1'||params.value.get('sofa')==='open')
+const unfoldedRequested=()=>params.value.get('unfolded')==='1'||!!project.legacyOpen&&params.value.get(project.legacyOpen.key)===project.legacyOpen.value
+const open=ref(unfoldedRequested())
 const width=ref(plan.parameters.width),depth=ref(plan.parameters.depth)
 const traces=shallowRef<Trace[]>([])
 const sheetLabels=ref(true)
@@ -96,7 +97,7 @@ const size=(item:SceneNode)=>item.size.map(n=>String(n/10).replace('.',language.
 const showTree=computed(()=>!isolated.value?.contentId&&panel.value==='overview'&&!sheet.value&&!(page==='storage06'&&!url.value.hash))
 const foldables=computed(()=>plan.furniture.filter(item=>
   (!focus.value||item.roomRef===focus.value)&&data.value?.models[item.modelRef+'-open']))
-const hasSofa=computed(()=>focus.value&&foldables.value.some(item=>item.modelRef==='sofa'))
+const hasSofa=computed(()=>focus.value&&foldables.value.length>0)
 const search=computed(()=>query.value.trim().toLowerCase())
 const roomLinks=computed(()=>{
   if(!showTree.value||root.value||focus.value||layer.value==='connections')return []
@@ -263,7 +264,7 @@ function sync(){
   expanded.value.clear()
   selectionChanged(state.selected?[state.selected]:[])
   mobile.value=url.value.hash==='#schemes'
-  const unfolded=params.value.get('unfolded')==='1'||params.value.get('sofa')==='open'||sheet.value?.figures[state.figure??0]?.study==='sofa-night'
+  const unfolded=unfoldedRequested()||!!project.guides&&sheet.value?.figures[state.figure??0]?.study===project.guides.presentation.unfolded.study
   if(open.value!==unfolded){open.value=unfolded;update()}
   lo.value=0;hi.value=1350
   slice.value=state.root?undefined:{axis:'z',min:0,max:13500}
@@ -299,7 +300,7 @@ function locate(){
 }
 function back(){
   if(history.state?.design)return history.back()
-  if(!url.value.hash&&(page==='demo/index'||page==='proposals/entry-fastenings')){
+  if(!url.value.hash&&project.defaults?.[page]){
     location.href=base
     return
   }
@@ -342,7 +343,7 @@ function switchSofa(){
   const next=new URL(location.href)
   if(['access','architecture'].includes(layer.value))next.searchParams.set('lens',layer.value)
   else next.searchParams.delete('lens')
-  next.searchParams.delete('sofa')
+  if(project.legacyOpen)next.searchParams.delete(project.legacyOpen.key)
   next.searchParams.delete('unfolded')
   if(!open.value)next.searchParams.set('unfolded','1')
   history.replaceState(history.state,'',next)
@@ -382,7 +383,7 @@ function saveNote(remove=false){
 }
 function editNote(note:Note,i:number){editIndex.value=i;noteName.value=note.name;noteBox.value=[...note.box]}
 function setPanel(key:string){
-  if(key==='robot'&&root.value){jump('entry-route');mobile.value=true;return}
+  if(key==='robot'&&root.value&&project.guides){jump(project.guides.presentation.robotRoute);mobile.value=true;return}
   if(['opening','access'].includes(layer.value)&&extraPanels.value.includes(key))viewer.value?.lens('none')
   panel.value=key
   mobile.value=true

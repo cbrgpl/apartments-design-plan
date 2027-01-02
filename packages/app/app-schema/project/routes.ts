@@ -61,9 +61,8 @@ export function route(url:URL,project:SchemaProject,nodes:ReadonlyMap<string,Sce
     const lens=q.get('lens')??undefined
     return {root:target,selected:node.contentId?undefined:selected??(node.children?undefined:target),view:q.get('view')==='top'?'top':'iso',lens:lens==='storage'?'opening':lens}
   }
-  if(project.page==='demo/index'||project.page==='proposals/entry-fastenings'){
-    return {root:'entry',selected:saved,lens:project.page==='demo/index'&&hash!=='fastenings'?'none':'fastenings'}
-  }
+  const page=project.defaults?.[project.page]
+  if(page)return {root:page.root,selected:saved,lens:page.fasteningsHash===hash?'fastenings':page.lens}
   if(hash==='schemes')return {lens:planLens}
   const presets=project.guides?.routes
   if(presets&&Object.hasOwn(presets,hash)){

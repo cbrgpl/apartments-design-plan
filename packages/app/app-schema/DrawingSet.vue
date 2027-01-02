@@ -57,7 +57,7 @@ async function compose(){
         const w=Math.floor((386-(sheet.figures.length-1)*5)/sheet.figures.length)
         let metrics:string[]=[]
         const figures=sheet.figures.map(({title,target,view},i)=>{
-          const scene=sheet.figures[i].study==='sofa-night'?night:day
+          const scene=project.guides&&sheet.figures[i].study===project.guides.presentation.unfolded.study?night:day
           const options:Picture={root:target||undefined,focus:target?undefined:sheet.room,view:view as View,paper:[w,134],
             style:target&&view!=='top'?'materials':'diagram'}
           const guides=project.guides
