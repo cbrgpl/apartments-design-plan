@@ -2,7 +2,7 @@ import {cpSync, createReadStream, existsSync, mkdirSync, realpathSync} from 'nod
 import {dirname, join, resolve, sep} from 'node:path'
 import type {Plugin} from 'vite'
 import {fileURLToPath} from 'node:url'
-import {apartmentFile, products} from 'current-apartments'
+import {apartmentFile, products, walkModels} from 'current-apartments'
 
 const project = resolve(import.meta.dirname,'../../..')
 const modelFiles = new Map<string,string>([
@@ -10,6 +10,15 @@ const modelFiles = new Map<string,string>([
   ['walk/apartment.glb',fileURLToPath(apartmentFile('apartment.glb'))],
   ['modules/three.LICENSE',join(project,'node_modules/three/LICENSE')]
 ])
+for(const {assetRef} of walkModels.assets){
+  if(!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(assetRef))throw Error('assetRef: '+assetRef)
+  for(const file of ['model.glb','asset.json']){
+    const url='assets/'+assetRef+'/'+file
+    const path=realpathSync(join(project,'packages',url))
+    if(!path.startsWith(join(project,'packages/assets')+sep))throw Error('Файл вне библиотеки '+url)
+    modelFiles.set(url,path)
+  }
+}
 const furniture=realpathSync(fileURLToPath(apartmentFile('furniture/')))
 function register(key:string,path:string){
   const asset='modules/products/'+key+'.json'
