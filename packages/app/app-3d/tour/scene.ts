@@ -68,7 +68,7 @@ function batchInterior(scene:T.Scene,meshes:T.Mesh[]){
     for(const part of parts)part.visible=false
   }
 }
-export function disposeScene(scene?:T.Scene) {
+export function disposeScene(scene?:T.Object3D) {
   if(!scene)return
   const resources=new Set<{dispose():void}>(scene.userData.fields)
   scene.traverse(o=>{
@@ -89,7 +89,7 @@ export function parseGLB(bytes:Uint8Array<ArrayBuffer>){
   const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+dv.getUint32(12,true))))
   if([...(json.buffers||[]),...(json.images||[])].some(x=>x.uri && !x.uri.startsWith('data:'))) throw Error('Упакуйте текстуры и геометрию внутри GLB.')
   if(json.extensionsUsed?.some((s:string)=>/draco|meshopt|basisu/i.test(s))) throw Error('Нужен GLB без сжатия Draco, Meshopt и KTX2.')
-  const buffer=bytes.byteLength===bytes.buffer.byteLength?bytes.buffer:bytes.slice().buffer
+  const buffer=bytes.byteLength===bytes.buffer.byteLength?bytes.buffer:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)
   return new GLTFLoader().parseAsync(buffer,'')
 }
 

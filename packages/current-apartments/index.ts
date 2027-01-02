@@ -28,3 +28,4 @@ export const lesson=sample as unknown as ArchitecturalPlan
 export {default as sheets} from './sheets.json' with {type:'json'}
 export {default as details} from './details.json' with {type:'json'}
 export {default as guides} from './guides.json' with {type:'json'}
+export {default as walkModels} from './walk-models.json' with {type:'json'}
